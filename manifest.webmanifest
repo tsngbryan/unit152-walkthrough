@@ -1,0 +1,16 @@
+{
+  "name": "Unit 152 3D walkthrough",
+  "short_name": "Unit 152",
+  "description": "Walk through the flat in 3D and switch between furnished designs.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#22201d",
+  "theme_color": "#22201d",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

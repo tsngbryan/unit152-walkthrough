@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Unit 152 3D walkthrough</title>
 <meta name="claude:search" content="A 3D walkthrough of a four-room flat built from its floor plan. Walk through it in third person like a life-simulation game or in first person, and switch between furnished designs, layouts and colour palettes. Edit mode adds, moves, rotates, recolours and removes furniture and wall art, and designs can be saved and compared for showing to buyers.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#22201d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -66,6 +72,10 @@ body.edit #joy{display:none}
 body.present #side,body.present #build,body.present #sel,body.present .edonly{display:none!important}
 body.noside #side{display:none}
 @media(max-width:760px){#side{width:auto;right:12px;top:auto;bottom:12px;max-height:55%}#hint{display:none}#mini{display:none}#sel{left:12px;right:12px;width:auto;top:auto;bottom:170px}#top h1{display:none}}
+#tbtn{font-size:18px;padding:6px 12px}#vcyc{display:none}
+body.mini #top{right:auto;padding:6px;flex-wrap:nowrap}
+body.mini #top>*{display:none}body.mini #top>#tbtn,body.mini #top>#vcyc{display:block}
+@media(max-height:500px){#top{top:6px;left:6px;right:6px;padding:6px;gap:6px}button{min-height:36px;padding:6px 10px}#side{top:56px;max-height:calc(100% - 64px);left:6px}#sel{top:56px;right:6px;max-height:calc(100% - 64px);overflow:auto;bottom:auto;left:auto;width:240px}#hint,#mini{display:none}#build{left:6px;right:6px;bottom:6px;padding:6px;gap:6px}#cat button{min-width:72px;padding:4px 6px}#cat button svg{display:none}#cats button{min-height:32px}#joy{left:16px;bottom:16px}#toast{top:56px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -74,6 +84,8 @@ body.noside #side{display:none}
 <canvas id="c" tabindex="0" aria-label="3D view of the flat"></canvas>
 <div id="labels"></div>
 <div id="top" class="ui">
+  <button id="tbtn" aria-label="Show or hide the toolbar" aria-expanded="true">☰</button>
+  <button id="vcyc" title="Switch view">Third person</button>
   <h1>Unit 152</h1>
   <div id="designs" aria-label="Designs"></div>
   <div class="grp" aria-label="Camera">
@@ -567,12 +579,18 @@ function handleKey(e){const k=e.code;
 /* ---------- UI ---------- */
 function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2200)}
 function hint(t){$('hint').textContent=t||(view==='first'?'WASD or arrows to walk, drag to look around, Shift to run. 1, 2, 3 switch views.':view==='top'?'Drag to orbit, right-drag or Shift-drag to pan, scroll to zoom. WASD moves the view.':editing?'Click to select, drag to move, Q and E rotate, Delete removes, F duplicates, Ctrl+Z undoes. Shift turns off snapping.':'Click the floor to walk there, or use WASD. Drag to orbit, scroll to zoom.')}
-function setView(v){const view0=view;view=v;['third','first','top'].forEach(n=>$('v-'+n).classList.toggle('on',n===v));if(v==='top'){topCam.x=CEN.x;topCam.z=CEN.z}if(v==='first'){player.fpPitch=-.05;if(player.face===undefined)player.face=player.yaw}if(v==='third'&&view0==='first'){player.yaw=player.face}camera.position.set(player.x+3,5,player.z+3);hint();persistUI()}
+function setView(v){const view0=view;view=v;['third','first','top'].forEach(n=>$('v-'+n).classList.toggle('on',n===v));$('vcyc').textContent={third:'Third person',first:'First person',top:'Overhead'}[v];if(v==='top'){topCam.x=CEN.x;topCam.z=CEN.z}if(v==='first'){player.fpPitch=-.05;if(player.face===undefined)player.face=player.yaw}if(v==='third'&&view0==='first'){player.yaw=player.face}camera.position.set(player.x+3,5,player.z+3);hint();persistUI()}
 function cycleWalls(){wallMode={cut:'down',down:'up',up:'cut'}[wallMode];$('walls').textContent='Walls: '+{cut:'cutaway',down:'down',up:'up'}[wallMode];persistUI()}
 function toggleEvening(){evening=!evening;$('light').textContent=evening?'Evening':'Day';applyLighting();refreshLights();persistUI()}
 function applyLighting(){const p=PAL();hemi.intensity=evening?.6:1.3;hemi.color.set(evening?'#8090b0':'#ffffff');sun.intensity=evening?.15:2.2;sun.color.set(evening?'#8aa0d0':'#fff2dc');renderer.toneMappingExposure=evening?1.25:1.05;scene.background=new THREE.Color(evening?'#1b2233':p.sky);scene.fog.color.copy(scene.background)}
 function setEdit(on){editing=on;document.body.classList.toggle('edit',on);$('editbtn').classList.toggle('on',on);if(!on){select(null);placing=null}hint()}
 function setPresent(on){present=on;document.body.classList.toggle('present',on);$('present').classList.toggle('on',on);if(on)setEdit(false)}
+const small=matchMedia('(max-width:760px),(max-height:500px)');
+function setMini(on){document.body.classList.toggle('mini',on);$('tbtn').setAttribute('aria-expanded',String(!on));$('tbtn').textContent=on?'☰':'✕'}
+$('tbtn').onclick=()=>setMini(!document.body.classList.contains('mini'));
+$('vcyc').onclick=()=>setView({third:'first',first:'top',top:'third'}[view]);
+$('top').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&small.matches&&(b.dataset.pre||b.dataset.sv||b.id.startsWith('v-')||b.id==='present'))setMini(true)});
+setMini(small.matches);$('tbtn').textContent=small.matches?'☰':'✕';
 $('v-third').onclick=()=>setView('third');$('v-first').onclick=()=>setView('first');$('v-top').onclick=()=>setView('top');
 $('walls').onclick=cycleWalls;$('light').onclick=toggleEvening;$('editbtn').onclick=()=>setEdit(!editing);$('present').onclick=()=>setPresent(!present);
 $('sidebtn').onclick=()=>{document.body.classList.toggle('noside');$('sidebtn').classList.toggle('on',!document.body.classList.contains('noside'))};
@@ -623,5 +641,6 @@ window.__dbg={get placing(){return placing},pw:(x,y)=>{const h=pickWall({clientX
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+<script>if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>

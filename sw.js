@@ -1,6 +1,6 @@
 // Offline cache for the walkthrough. Page files: network first, so updates show up.
 // Library and fonts from CDNs: cache first, since their URLs are versioned.
-const CACHE = 'unit152-v3';
+const CACHE = 'unit152-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js'];
 self.addEventListener('install', e => {
@@ -16,7 +16,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const sameOrigin = url.origin === location.origin;
   if (sameOrigin) {
-    e.respondWith(fetch(req).then(res => {
+    // no-cache: always ask GitHub whether the page changed, instead of reusing its 10-minute browser cache
+    e.respondWith(fetch(req.url, { cache: 'no-cache' }).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(req, copy));
       return res;

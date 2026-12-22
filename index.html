@@ -445,7 +445,10 @@ let facMats=[];
 /* ---------- the storey around the unit and the estate around the block (built after the flat is showing) ---------- */
 const ctx=new THREE.Group(),site=new THREE.Group();scene.add(ctx,site);
 let ctxBuilt=false,siteBuilt=false,showCtx=true;
-const GY=-28; // ground level, about ten storeys down
+const GY=-16.8; // ground level: 7th storey, 6 storeys of 2.8 m above an open void deck
+const VD=3.4; // void deck height
+const VCOL=[];const voidCols=(o)=>{const c=Math.cos(o.a),sn=Math.sin(o.a);const nu=Math.max(1,Math.round(o.hl*2/6)),nv=Math.max(1,Math.round(o.hw*2/6));for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){if(i>0&&i<nu&&j>0&&j<nv)continue;const u=(-o.hl+.4)+(o.hl*2-.8)*i/nu,v=(-o.hw+.4)+(o.hw*2-.8)*j/nv;VCOL.push([o.x+u*c-v*sn,o.z+u*sn+v*c])}};
+const rectO=(x1,z1,x2,z2)=>({x:(x1+x2)/2,z:(z1+z2)/2,a:0,hl:(x2-x1)/2,hw:(z2-z1)/2});
 const segWall=(g,x1,z1,x2,z2,h,t,m,y0=0)=>{const L=Math.hypot(x2-x1,z2-z1);const b=box(g,L,h,t,m,(x1+x2)/2,y0+h/2,(z1+z2)/2,false);b.rotation.y=-Math.atan2(z2-z1,x2-x1);return b};
 const parapet=(g,x1,z1,x2,z2)=>{segWall(g,x1,z1,x2,z2,1.0,.15,M('#efeeea',{roughness:.9}));segWall(g,x1,z1,x2,z2,.05,.08,M('#6d7175',{metalness:.5,roughness:.4}),1.03)};
 function obbFloor(g,o,m,y=-.02){const pl=new THREE.Mesh(new THREE.PlaneGeometry(o.hl*2,o.hw*2),m);pl.rotation.set(-Math.PI/2,0,-o.a);pl.position.set(o.x,y,o.z);pl.receiveShadow=true;g.add(pl);return pl}
@@ -454,7 +457,7 @@ let facTex=null;const facMat=(w,h)=>{facTex=facTex||[facadeTex(false),facadeTex(
 // a neighbouring flat at this storey: a closed white box with its front door, plus the floors below it
 const ctxCut=[];const cutable=(m,cap)=>{m.updateMatrixWorld();const b=new THREE.Box3().setFromObject(m);m.userData.cut={box:[b.min.x,b.min.z,b.max.x,b.max.z],h:m.scale.y,y0:m.position.y-m.scale.y/2,cur:m.scale.y,cap};ctxCut.push(m);return m};
 function unitBox(x1,z1,x2,z2,door){const w=x2-x1,d=z2-z1;const wm=M('#f1f0ec',{roughness:.9});cutable(box(ctx,w,H+.25,d,wm,(x1+x2)/2,(H+.25)/2,(z1+z2)/2,false));cutable(box(ctx,w+.1,.12,d+.1,M('#c9c6bf'),(x1+x2)/2,H+.31,(z1+z2)/2,false),true);
- const low=new THREE.Mesh(BOX,facMat(Math.max(w,d),-GY));low.scale.set(w,-GY-.3,d);low.position.set((x1+x2)/2,GY/2-.15,(z1+z2)/2);ctx.add(low);
+ const lh=-GY-VD-.3;const low=new THREE.Mesh(BOX,facMat(Math.max(w,d),lh));low.scale.set(w,lh,d);low.position.set((x1+x2)/2,GY+VD+lh/2,(z1+z2)/2);ctx.add(low);voidCols(rectO(x1,z1,x2,z2));
  if(door){const[dx,dz,f]=door;const g=new THREE.Group();box(g,1.0,2.1,.06,M('#5a4232',{roughness:.5}),0,1.05,0);for(let i=0;i<9;i++)box(g,.02,2.0,.02,M('#2d2f31',{metalness:.5}),-.45+i*.11,1.05,.08,false);box(g,1.0,.03,.03,M('#2d2f31'),0,2.06,.08,false);box(g,1.0,.03,.03,M('#2d2f31'),0,.05,.08,false);g.position.set(dx,0,dz);g.rotation.y=f;ctx.add(g)}}
 function obbBox(o,h,m,y0=0){const b=new THREE.Mesh(BOX,m);b.scale.set(o.hl*2,h,o.hw*2);b.rotation.y=-o.a;b.position.set(o.x,y0+h/2,o.z);ctx.add(b);return b}
 function buildStorey(){if(ctxBuilt)return;
@@ -464,11 +467,12 @@ function buildStorey(){if(ctxBuilt)return;
  const slab=M('#b9b4ad',{roughness:.95});
  // neighbours at this storey
  unitBox(12.5,.2,22.5,8.2,[13.7,.2,Math.PI]);unitBox(10.7,-11.0,20.8,-3.65,[18.6,-3.65,0]);unitBox(23.1,-12.2,35.6,-2.1,[24.6,-2.1,0]);
- const u148=obb(30.3,6.0,39.7,11.6,9);cutable(obbBox(u148,H+.25,M('#f1f0ec',{roughness:.9})));const l148=obbBox(u148,-GY-.3,facMat(11,-GY),GY);
- const u14x=obb(60.6,6.1,47.6,27.5,9.7);cutable(obbBox(u14x,H+.25,M('#f1f0ec',{roughness:.9})));obbBox(u14x,-GY-.3,facMat(25,-GY),GY);
+ const u148=obb(30.3,6.0,39.7,11.6,9);cutable(obbBox(u148,H+.25,M('#f1f0ec',{roughness:.9})));const l148=obbBox(u148,-GY-VD-.3,facMat(11,-GY-VD),GY+VD);voidCols(u148);
+ const u14x=obb(60.6,6.1,47.6,27.5,9.7);cutable(obbBox(u14x,H+.25,M('#f1f0ec',{roughness:.9})));obbBox(u14x,-GY-VD-.3,facMat(25,-GY-VD),GY+VD);voidCols(u14x);
  // staircase core
  cutable(box(ctx,2.3,H+.25,6.2,M('#d9d6cf'),21.95,(H+.25)/2,-7.3,false));
- {const w=X(1118)-X(120),d=Z(852)-Z(103);const low=new THREE.Mesh(BOX,facMat(w,-GY));low.scale.set(w,-GY-.32,d);low.position.set((X(120)+X(1118))/2,GY/2-.16,(Z(103)+Z(852))/2);ctx.add(low)}for(let i=0;i<8;i++)box(ctx,1.0,.15*(i+1),.28,M('#bdb8b0'),21.5,.075*(i+1),-4.4-i*.28,false);
+ {const w=X(1118)-X(120),d=Z(852)-Z(103),lh=-GY-VD-.32;const low=new THREE.Mesh(BOX,facMat(w,lh));low.scale.set(w,lh,d);low.position.set((X(120)+X(1118))/2,GY+VD+lh/2,(Z(103)+Z(852))/2);ctx.add(low);voidCols(rectO(X(120),Z(103),X(1118),Z(852)))}
+ {const cm=new THREE.InstancedMesh(BOX,M('#e4e1da',{roughness:.9}),VCOL.length);const o=new THREE.Object3D();VCOL.forEach(([x,z],i)=>{o.position.set(x,GY+VD/2,z);o.scale.set(.7,VD,.7);o.updateMatrix();cm.setMatrixAt(i,o.matrix)});cm.castShadow=true;ctx.add(cm)}for(let i=0;i<8;i++)box(ctx,1.0,.15*(i+1),.28,M('#bdb8b0'),21.5,.075*(i+1),-4.4-i*.28,false);
  // parapets along the open sides
  parapet(ctx,8.7,-2.1,8.7,.05);parapet(ctx,8.75,-2.13,10.7,-2.13);parapet(ctx,22.5,.12,29.65,.12);
  {const c=Math.cos(DIAG.a),s=Math.sin(DIAG.a),hw=DIAG.hw+.08,L=DIAG.hl;const P=(t,side)=>[DIAG.x+c*t-s*side*hw,DIAG.z+s*t+c*side*hw];

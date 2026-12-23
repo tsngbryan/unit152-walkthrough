@@ -156,7 +156,8 @@ body.present #side,body.present #build,body.present #sel,body.present .edonly,bo
     <div class="grp" id="todg"><button data-t="day">Day</button><button data-t="real">Real sun</button><button data-t="eve">Evening</button></div>
     <div id="realsun" hidden><p class="note" id="rsn"></p><input type="range" id="rst" min="420" max="1160" step="10" aria-label="Time of day" style="width:100%;height:40px;accent-color:var(--acc)"><input type="date" id="rsd" aria-label="Date" style="font-size:16px;padding:8px 10px;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px"></div>
     <h2>Home</h2>
-    <svg id="homes" viewBox="-2 -13 66 45" style="width:100%;display:block"></svg>
+    <div class="grp" id="blkg"><button data-b="152">126A</button><button data-b="138">125A</button></div>
+    <svg id="homes" style="width:100%;display:block"></svg>
     <h2>Storey</h2>
     <div class="row" style="align-items:center"><input type="range" id="sty" min="2" max="28" step="1" aria-label="Storey" style="flex:1;height:40px;accent-color:var(--acc)"><b id="styn" style="min-width:2ch;text-align:right;font-size:22px"></b></div>
     <h2>Person</h2>
@@ -214,9 +215,9 @@ const $=id=>document.getElementById(id);
 const S=0.01297,FIT=S/.0125,OX=120,OY=100,H=2.6;
 const X=p=>(p-OX)*S,Z=p=>(p-OY)*S;
 const D2R=Math.PI/180;
-// the page holds one plan at a time: the 4-room home, or the 3-room one of units 150 and 154. Each plan keeps its own designs
+// the page holds one plan and one block at a time: the 4-room home or the 3-room one, in block 126A or 125A. Each plan keeps its own designs
 let UI0=null;try{UI0=JSON.parse(localStorage.getItem('unit152.ui')||'null')}catch(e){}
-const three=u=>u===150||u===154,R3=three(UI0?.unit),LS=R3?'unit152.3.':'unit152.';
+const three=u=>u===136||u===150||u===154,R3=three(UI0?.unit),in125=u=>u>=130&&u<=142,B5=in125(UI0?.unit),LS=R3?'unit152.3.':'unit152.';
 
 /* ---------- plan geometry, in pixels of the north-up floor plan ---------- */
 const WALLS=[],GLASS=[],THRESH=[];
@@ -302,24 +303,28 @@ const ROOMS=R3?[
 ];
 const LEDGE=R3?shift([[6,151,200,214]]):[[184,236,452,300]];
 const CORRIDOR=R3?[[645,103,765,245]]:[[838,40,1140,195],[838,195,975,258]],ENTRY=R3?[645,90,765,262]:[838,80,975,258],START=R3?[720,560]:[930,600],MID=R3?[515,458]:[620,470];
-// every home on the storey, in units of 1/FIT metres in unit 152's frame: corner, turn in degrees, mirrored or not (traced from the storey plan)
-const UNIT={152:[0,0,0,1],156:[35.96,-1.45,180,1],148:[33.1,2.7,35,1],146:[40.13,24.92,-55,1],144:[54.28,4.72,125,-1],150:[22.35,0,180,-1],154:[10.93,-3.5,0,-1]},READY=[144,146,148,150,152,154,156];
-let unit=152;
+// every home on the storey, in units of 1/FIT metres in the frame of the block's first home, 152 or 138: corner, turn in degrees, mirrored or not (traced from the storey plan)
+const UNIT=B5?{138:[0,0,0,1],136:[22.35,0,180,-1],134:[28.26,0,0,1],140:[7.46,-1.56,0,-1],142:[32.54,-1.56,180,1],130:[53.5,-17.22,103,-1],132:[47.89,7.16,-77,1]}
+ :{152:[0,0,0,1],156:[35.96,-1.45,180,1],148:[33.1,2.7,35,1],146:[40.13,24.92,-55,1],144:[54.28,4.72,125,-1],150:[22.35,0,180,-1],154:[10.93,-3.5,0,-1]},READY=Object.keys(UNIT).map(Number);
+// how far each block is turned from true north, and where its first home sits on the site plan
+const TILT=B5?26:5,SITE=B5?[285,569]:[416,424];
+let unit=B5?138:152;
 // a mirrored home uses the same flat: the world outside is mirrored around it, and the picture is flipped on screen
 let mir=1;const px=e=>mir<0?innerWidth-e.clientX:e.clientX;
 const onStorey=(u,x,z)=>{const[ox,oz,t,m]=UNIT[u],c=Math.cos(t*D2R),s=Math.sin(t*D2R);return[ox+x*c-z*m*s,oz+x*s+z*m*c]};
-// from unit 152's frame to the frame of the chosen unit
+// from the block's frame to the frame of the chosen unit
 const toHome=(x,z)=>{const[ox,oz,t,m]=UNIT[unit],c=Math.cos(t*D2R),s=Math.sin(t*D2R),a=(x-ox)*FIT,b=(z-oz)*FIT;return[a*c+b*s,(b*c-a*s)*m]};
 // homes 150, 152 and 154 stop at the 28th storey, the rest of the block goes to the 40th
 const topOf=u=>[150,152,154].includes(+u)?28:40;
-const tilt=()=>5+UNIT[unit][2];
+const tilt=()=>TILT+UNIT[unit][2];
 const obb=(x1,z1,x2,z2,w,ext=0)=>{const a=Math.atan2(z2-z1,x2-x1),L=Math.hypot(x2-x1,z2-z1);return{x:(x1+x2)/2,z:(z1+z2)/2,a,hl:L/2+ext,hw:w/2}};
 const WALK=[...ROOMS.flatMap(r=>r.r),...THRESH,ENTRY].map(([a,b,c,d])=>[X(a),Z(b),X(c),Z(d)]);
 // the corridor, the lift lobby and the short corridor to units 144 and 146
-const HALL=[[8.98,-.75,12.75,1.19],[8.75,-2.06,23.4,.05],[23.4,-1.5,30.4,.05],[10.7,-3.65,20.8,-2.06],[20.8,-4.2,23.1,-2.06]];
-const DIAG=obb(30.17,-.25,48.81,12.8,1.6),LOB={x:47.52,z:6.05,a:-55*D2R,hl:4.1,hw:1.7},LINK=obb(48.24,12.4,44.76,17.36,1.35);
+const HALL=B5?[[6.5,-1.53,40.9,0],[40.9,-1.53,43.4,-.5],[38.75,-3.8,43.4,-1.53],[43.4,-3.8,47.7,-2.3],[47.7,-8.5,50.3,-2.3],[43.4,-2.3,45.2,3.05]]
+ :[[8.98,-.75,12.75,1.19],[8.75,-2.06,23.4,.05],[23.4,-1.5,30.4,.05],[10.7,-3.65,20.8,-2.06],[20.8,-4.2,23.1,-2.06]];
+const LOB=B5?{x:43.6,z:-7.94,a:-90*D2R,hl:4.1,hw:1.7}:{x:47.52,z:6.05,a:-55*D2R,hl:4.1,hw:1.7},LINK=B5?obb(50.35,-9.2,48.6,-1.7,1.6):obb(48.24,12.4,44.76,17.36,1.35),DIAG=B5?null:obb(30.17,-.25,48.81,12.8,1.6);
 const OBBS=[];
-function setWalk(){OBBS.length=0;const t=UNIT[unit][2]*D2R;for(const o of[...HALL.filter((q,i)=>storey<29||i===2).map(([a,b,c,d])=>({x:(a+c)/2,z:(b+d)/2,a:0,hl:(c-a)/2,hw:(d-b)/2})),DIAG,LOB,LINK]){const[x,z]=toHome(o.x,o.z);OBBS.push({...o,x,z,a:(o.a-t)*mir,hl:o.hl*FIT,hw:o.hw*FIT})}}
+function setWalk(){OBBS.length=0;const t=UNIT[unit][2]*D2R;for(const o of[...HALL.filter((q,i)=>B5||storey<29||i===2).map(([a,b,c,d])=>({x:(a+c)/2,z:(b+d)/2,a:0,hl:(c-a)/2,hw:(d-b)/2})),...DIAG?[DIAG]:[],LOB,LINK]){const[x,z]=toHome(o.x,o.z);OBBS.push({...o,x,z,a:(o.a-t)*mir,hl:o.hl*FIT,hw:o.hw*FIT})}}
 const CEN=new THREE.Vector3(X(MID[0]),0,Z(MID[1]));
 
 /* ---------- palettes ---------- */
@@ -571,7 +576,9 @@ let ctxBuilt=false,siteBuilt=false,showCtx=true;
 const VD=3.4,groundAt=n=>-(VD+.3)-(n-2)*2.8;let storey=7,GY=groundAt(storey);
 setWalk();
 function setStorey(n){n=Math.min(topOf(unit),Math.max(2,Math.round(n)||7));if(n===storey)return;const y=groundAt(n)-GY;storey=n;GY+=y;setWalk();CTX_LABELS.forEach(l=>{if(l.site)l.y+=y});rebuildOutside()}
-function setUnit(n){if(!READY.includes(n)||n===unit)return;if(three(n)!==R3){unit=n;storey=Math.min(storey,topOf(n));persistUI();location.reload();return}unit=n;mir=UNIT[n][3];document.body.classList.toggle('mir',mir<0);if(storey>topOf(n))setStorey(topOf(n));setWalk();player.target=null;if(!WALK.some(q=>inBox(player.x,player.z,q))){player.x=X(START[0]);player.z=Z(START[1])}standClear();rebuildOutside()}
+// leaving: the page is reloading into another home, so nothing may save the old one over it
+let leaving=false;
+function setUnit(n){if(n===unit||!(in125(n)&&n%2===0||[144,146,148,150,152,154,156].includes(n)))return;if(!READY.includes(n)||three(n)!==R3){const u=unit,f=storey;unit=n;storey=Math.min(f,topOf(n));persistUI();unit=u;storey=f;leaving=true;location.reload();return}unit=n;mir=UNIT[n][3];document.body.classList.toggle('mir',mir<0);if(storey>topOf(n))setStorey(topOf(n));setWalk();player.target=null;if(!WALK.some(q=>inBox(player.x,player.z,q))){player.x=X(START[0]);player.z=Z(START[1])}standClear();rebuildOutside()}
 function placeOutside(){const[x,z]=toHome(0,0);for(const g of[ctx,site]){g.position.set(x,0,z);g.rotation.y=UNIT[unit][2]*D2R*mir;g.scale.set(g===ctx?FIT:1,1,(g===ctx?FIT:1)*mir);g.updateMatrixWorld()}}
 placeOutside();
 function rebuildOutside(){placeOutside();placeLabels();sunBlocks();if(!ctxBuilt&&!siteBuilt){applyLighting();return}for(const g of[ctx,site]){g.traverse(m=>{if(m.geometry&&m.geometry!==BOX)m.geometry.dispose()});g.clear()}
@@ -593,24 +600,33 @@ function home4(u){const t3=three(u),hl=t3?4.93:6.24,hw=t3?4.4:4.68,[x,z]=onStore
  (t3?shift([[0,214,525,690],[275,0,525,214],[645,80,783,273],[525,233,788,587],[525,155,645,233]]):[[120,300,860,830],[450,103,838,300],[975,195,1115,420],[860,275,975,700],[975,420,1118,700]]).forEach(([a,b,c,d])=>{const w=(c-a)*S,e=(d-b)*S,cx=(X(a)+X(c))/2,cz=(Z(b)+Z(d))/2;cutable(box(g,w,H+.25,e,wm,cx,(H+.25)/2,cz,false));cutable(box(g,w,.12,e,M('#c9c6bf'),cx,H+.31,cz,false),true)});
  const dg=new THREE.Group();dg.position.set(X(t3?705:912),0,Z(t3?265:272));dg.rotation.y=Math.PI;g.add(dg);box(dg,1.0,2.1,.06,M('#5a4232',{roughness:.5}),0,1.05,0,false);for(let i=0;i<9;i++)box(dg,.02,2.0,.02,M('#2d2f31',{metalness:.5}),-.45+i*.11,1.05,.08,false)}
 function obbBox(o,h,m,y0=0){const b=new THREE.Mesh(BOX,m);b.scale.set(o.hl*2,h,o.hw*2);b.rotation.y=-o.a;b.position.set(o.x,y0+h/2,o.z);ctx.add(b);return b}
+// a refuse chute: hopper, handle and sign on a wall, facing its own +z
+function chute(x,z,ry,col){const g=new THREE.Group();box(g,.6,.55,.08,M(col,{metalness:.6,roughness:.3}),0,1.0,0);box(g,.3,.04,.05,M('#2b2b2b'),0,1.2,.05,false);box(g,.7,.12,.02,M('#f4f4f0'),0,1.45,.04,false);g.position.set(x,0,z);g.rotation.y=ry;ctx.add(g)}
+// block 125A: two staircases, the refuse area and the parapets along its open sides
+function outside125(){const core=M('#d9d6cf'),wall=M('#ecebe7',{roughness:.9});
+ for(const[a,b,c,d]of[[.9,-2.5,6.4,-.05],[40.95,-.45,43.35,5.8]])cutable(box(ctx,c-a,H+.25,d-b,core,(a+c)/2,(H+.25)/2,(b+d)/2,false));
+ for(const q of[[6.4,-1.6,11.8,-1.6],[28.2,-1.6,38.7,-1.6],[38.7,-1.6,38.7,-3.8],[18.9,.07,32.5,.07],[43.4,3.1,45.3,3.1],[45.3,-2.22,47.9,-2.22],[47.9,-2.22,49.7,-1.45],[47.7,-8.57,51,-8.57]])parapet(ctx,...q);
+ segWall(ctx,45.3,-2.22,45.3,3.1,H,.2,wall);chute(45.16,-.1,-Math.PI/2,'#c9ccce');chute(45.16,1.6,-Math.PI/2,'#4f86b8')}
 function buildStorey(){if(ctxBuilt)return;
  const tile=new THREE.MeshStandardMaterial({map:tileTex('#cdc8bf',2),roughness:.6,envMapIntensity:.3});tile.map.repeat.set(1,1);
  // corridor floors
- HALL.slice(1).forEach((q,i)=>(storey<29||i===1)&&rectFloor(ctx,...q,tile));if(storey>28)parapet(ctx,23.4,-1.5,23.4,.05);obbFloor(ctx,DIAG,tile,-.021);obbFloor(ctx,{...LOB,hl:LOB.hl+.3,hw:LOB.hw+1.2},tile,-.025);obbFloor(ctx,LINK,tile,-.023);if(unit!==152)rectFloor(ctx,8.98,.05,10.7,1.97,tile);for(const u of READY)if(u!=152){const c=onStorey(u,three(u)?7.3:9.83,.98);obbFloor(ctx,{x:c[0],z:c[1],a:UNIT[u][2]*D2R,hl:.86,hw:1.1},tile,-.024)}
+ if(B5)HALL.forEach(q=>rectFloor(ctx,...q,tile));else{HALL.slice(1).forEach((q,i)=>(storey<29||i===1)&&rectFloor(ctx,...q,tile));if(storey>28)parapet(ctx,23.4,-1.5,23.4,.05);obbFloor(ctx,DIAG,tile,-.021)}obbFloor(ctx,{...LOB,hl:LOB.hl+.3,hw:LOB.hw+1.2},tile,-.025);obbFloor(ctx,LINK,tile,-.023);if(!B5&&unit!==152)rectFloor(ctx,8.98,.05,10.7,1.97,tile);for(const u of READY)if(u!=152){const c=onStorey(u,three(u)?7.3:9.83,.98);obbFloor(ctx,{x:c[0],z:c[1],a:UNIT[u][2]*D2R,hl:.86,hw:1.1},tile,-.024)}
  const slab=M('#b9b4ad',{roughness:.95});
  // neighbours at this storey
  for(const u in UNIT)home4(+u);
+ {const cm=new THREE.InstancedMesh(BOX,M('#e4e1da',{roughness:.9}),VCOL.length);const o=new THREE.Object3D();VCOL.forEach(([x,z],i)=>{o.position.set(x,GY+VD/2,z);o.scale.set(.7,VD,.7);o.updateMatrix();cm.setMatrixAt(i,o.matrix)});cm.castShadow=true;ctx.add(cm)}
+ if(B5)outside125();else{
  // staircase core
  cutable(box(ctx,2.3,H+.25,6.2,M('#d9d6cf'),21.95,(H+.25)/2,-7.3,false));
- {const cm=new THREE.InstancedMesh(BOX,M('#e4e1da',{roughness:.9}),VCOL.length);const o=new THREE.Object3D();VCOL.forEach(([x,z],i)=>{o.position.set(x,GY+VD/2,z);o.scale.set(.7,VD,.7);o.updateMatrix();cm.setMatrixAt(i,o.matrix)});cm.castShadow=true;ctx.add(cm)}for(let i=0;i<8;i++)box(ctx,1.0,.15*(i+1),.28,M('#bdb8b0'),21.5,.075*(i+1),-4.4-i*.28,false);
+for(let i=0;i<8;i++)box(ctx,1.0,.15*(i+1),.28,M('#bdb8b0'),21.5,.075*(i+1),-4.4-i*.28,false);
  // parapets along the open sides
  if(storey<29){parapet(ctx,8.7,-2.1,8.7,.05);parapet(ctx,8.75,-2.13,10.7,-2.13)}parapet(ctx,22.5,.12,30.4,.12);
  {const c=Math.cos(DIAG.a),s=Math.sin(DIAG.a),hw=DIAG.hw+.08,L=DIAG.hl;const P=(t,side)=>[DIAG.x+c*t-s*side*hw,DIAG.z+s*t+c*side*hw];
   const[a1,b1]=P(-L+.4,1),[a2,b2]=P(-L+7.8,1);parapet(ctx,a1,b1,a2,b2);
   // refuse room wall with the two chute hoppers on the north side
   const[c1,d1]=P(-L+.6,-1),[c2,d2]=P(-L+11,-1),[e1,f1]=P(-L+11,-1),[e2,f2]=P(-L+14,-1),[g2,h2]=P(-L+16.3,-1);parapet(ctx,c1,d1,c2,d2);segWall(ctx,e1,f1,e2,f2,H,.2,M('#ecebe7',{roughness:.9}));parapet(ctx,e2,f2,g2,h2);
-  [[11.9,'#c9ccce'],[13.2,'#4f86b8']].forEach(([t,col])=>{const[x,z]=P(-L+t,-1);const g=new THREE.Group();box(g,.6,.55,.08,M(col,{metalness:.6,roughness:.3}),0,1.0,0);box(g,.3,.04,.05,M('#2b2b2b'),0,1.2,.05,false);box(g,.7,.12,.02,M('#f4f4f0'),0,1.45,.04,false);g.position.set(x-s*.12,0,z+c*.12);g.rotation.y=-DIAG.a;ctx.add(g)})}
- {const c=Math.cos(LINK.a),s=Math.sin(LINK.a),L=LINK.hl,w=LINK.hw+.08,P=(t,k)=>[LINK.x+c*t-s*k*w,LINK.z+s*t+c*k*w];parapet(ctx,...P(-L+.9,1),...P(L,1));parapet(ctx,...P(L,1),...P(L,-1))}
+  [[11.9,'#c9ccce'],[13.2,'#4f86b8']].forEach(([t,col])=>{const[x,z]=P(-L+t,-1);chute(x-s*.12,z+c*.12,-DIAG.a,col)})}
+ {const c=Math.cos(LINK.a),s=Math.sin(LINK.a),L=LINK.hl,w=LINK.hw+.08,P=(t,k)=>[LINK.x+c*t-s*k*w,LINK.z+s*t+c*k*w];parapet(ctx,...P(-L+.9,1),...P(L,1));parapet(ctx,...P(L,1),...P(L,-1))}}
  // lift lobby: three lifts on one side, two on the other
  {const lg=new THREE.Group();lg.position.set(LOB.x,0,LOB.z);lg.rotation.y=-LOB.a;ctx.add(lg);
   const shaft=M('#eeede9',{roughness:.85}),ss=M('#bfc4c8',{metalness:.85,roughness:.25}),fr=M('#8e9499',{metalness:.7,roughness:.3});
@@ -623,14 +639,17 @@ function buildStorey(){if(ctxBuilt)return;
   box(lg,1.2,.4,.03,M('#2f6b4f'),-3.9,2.2,-1.73,false)}
  // the roof slabs at the second storey seen far below
  ctx.traverse(m=>{if(m.isMesh)m.matrixAutoUpdate=true});ctxBuilt=true;applyLighting()}
-// site plan picture coordinates (1600 px wide) to metres in the unit's frame: block 126A sits about 5 degrees off the picture's axes
-const SP=(px,py)=>{const dx=(px-416)*.25,dy=(py-424)*.25,c=Math.cos(5*D2R),s=Math.sin(5*D2R);return[6.24*FIT+dx*c+dy*s,4.6*FIT-dx*s+dy*c]},SPF=(px,py)=>SP(px,py).map(v=>v/FIT);
+// site plan picture coordinates (1600 px wide) to metres in the unit's frame: each block is turned by TILT against the picture's axes
+const SP=(px,py)=>{const dx=(px-SITE[0])*.25,dy=(py-SITE[1])*.25,c=Math.cos(TILT*D2R),s=Math.sin(TILT*D2R);return[6.24*FIT+dx*c+dy*s,4.6*FIT-dx*s+dy*c]},SPF=(px,py)=>SP(px,py).map(v=>v/FIT);
 function sitePoly(pts,y,m){const sh=new THREE.Shape(pts.map(([px,py])=>{const[x,z]=SP(px,py);return new THREE.Vector2(x,-z)}));const g=new THREE.Mesh(new THREE.ShapeGeometry(sh),m);g.rotation.x=-Math.PI/2;g.position.y=y;site.add(g);return g}
 function siteBand(pts,w,y,m){const v=[],idx=[];const P=pts.map(p=>SP(...p));P.forEach((p,i)=>{const q=P[Math.min(i+1,P.length-1)],o=P[Math.max(i-1,0)];let dx=q[0]-o[0],dz=q[1]-o[1];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;v.push(p[0]-dz*w/2,y,p[1]+dx*w/2,p[0]+dz*w/2,y,p[1]-dx*w/2);if(i)idx.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i)});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(idx);g.computeVertexNormals();const m2=m.clone();m2.side=THREE.DoubleSide;const mesh=new THREE.Mesh(g,m2);site.add(mesh);return mesh}
 const roofM=()=>cg('roofM',()=>new THREE.MeshStandardMaterial({color:'#bdb9b1',roughness:.95,envMapIntensity:.3})),sides=m=>[m,m,roofM(),roofM(),m,m];
-function siteBlock(px,py,w,d,h,rot,m,y0=GY){const[x,z]=SP(px,py);const b=new THREE.Mesh(BOX,m||sides(facMat(Math.max(w,d),h)));b.scale.set(w,h,d);b.position.set(x,y0+h/2,z);b.rotation.y=(rot+5)*D2R;site.add(b);
+function siteBlock(px,py,w,d,h,rot,m,y0=GY){const[x,z]=SP(px,py);const b=new THREE.Mesh(BOX,m||sides(facMat(Math.max(w,d),h)));b.scale.set(w,h,d);b.position.set(x,y0+h/2,z);b.rotation.y=(rot+TILT)*D2R;site.add(b);
  // a plant room and water tank on top
  if(!m&&h>20){const t=new THREE.Group();t.position.set(x,y0+h,z);t.rotation.y=b.rotation.y;box(t,w*.3,3,d*.45,roofM(),-w*.18,1.5,0,false);box(t,w*.18,2,d*.35,roofM(),w*.22,1,0,false);site.add(t)}return b}
+// the estate's other block, seen from this one: place on the site plan, width, depth, height, turn
+const OTHER=B5?[[416,424,13,10,81,-5],[459,429,10,10,81,-5],[459,385,10,10,81,-5],[511,388,13,10,115,-5],[527,456,13,10,115,-40],[604,473,13,10,115,50],[574,508,13,10,115,50],[566,434,12,9,115,-40]]
+ :[[335,540],[372,560],[290,568],[328,590],[385,615],[462,637],[492,605]].map(p=>[...p,13,11,112,-30]);
 function buildSite(){if(siteBuilt)return;
  const green=M('#6f8f5c',{roughness:1}),pave=M('#c8c3b8',{roughness:1}),road=M('#55585c',{roughness:.9}),water=M('#4f7f93',{roughness:.15,metalness:.1,envMapIntensity:1}),bank=M('#a9a59c');
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),pave);ground.rotation.x=-Math.PI/2;ground.position.set(CEN.x,GY-.05,CEN.z);site.add(ground);
@@ -640,20 +659,20 @@ function buildSite(){if(siteBuilt)return;
  siteBand([[-900,-22-900*.028],[2400,-22+2400*.028]],34,GY+.03,road);siteBand([[-900,-22-900*.028],[2400,-22+2400*.028]],1,GY+.06,M('#d8d4c8'));
  siteBand([[600,780],[640,640],[690,520],[760,450],[860,400],[1000,380],[1180,400],[1500,470]],13,GY+.03,road);
  siteBand([[-400,470],[0,590],[200,660],[360,730],[500,800]],11,GY+.03,road);
- // block 125A to the south: forty storeys
- [[335,540],[372,560],[290,568],[328,590],[385,615],[462,637],[492,605]].forEach(([x,y])=>siteBlock(x,y,13,11,112,-35));
+ // the estate's other block
+ OTHER.forEach(b=>siteBlock(...b));
  // carpark with roof garden, pavilion and play areas
  const mscp=[M('#d9d5cc'),M('#d9d5cc'),M('#7da36a',{roughness:1}),M('#d9d5cc'),M('#d9d5cc'),M('#d9d5cc')];
- {const[x,z]=SP(635,292);const b=new THREE.Mesh(new THREE.BoxGeometry(92,20,22),mscp);b.position.set(x,GY+10,z);b.rotation.y=-2*D2R;site.add(b);const[x2,z2]=SP(650,372);const b2=new THREE.Mesh(new THREE.BoxGeometry(16,20,26),mscp);b2.position.set(x2,GY+10,z2);b2.rotation.y=35*D2R;site.add(b2)}
+ {const[x,z]=SP(635,292);const b=new THREE.Mesh(new THREE.BoxGeometry(92,20,22),mscp);b.position.set(x,GY+10,z);b.rotation.y=(TILT-7)*D2R;site.add(b);const[x2,z2]=SP(650,372);const b2=new THREE.Mesh(new THREE.BoxGeometry(16,20,26),mscp);b2.position.set(x2,GY+10,z2);b2.rotation.y=(TILT+30)*D2R;site.add(b2)}
  {const[x,z]=SP(500,532);cyl(site,7,7,4,M('#6b4a33'),x,GY+2,z,8);const[a,b]=SP(372,482);cyl(site,6,6,.3,M('#b6a48c'),a,GY+.15,b,20);const[c,d]=SP(432,500);cyl(site,7,7,.3,M('#b6a48c'),c,GY+.15,d,20)}
  // existing public housing around the estate
  [[300,240],[262,282],[224,324],[186,366],[148,408],[110,450]].forEach(([x,y])=>siteBlock(x,y,24,12,36,-45));
  [[940,318],[1000,300],[1060,282],[1120,264]].forEach(([x,y])=>siteBlock(x,y,22,12,36,-12));
  siteBlock(900,585,40,12,36,0);siteBlock(900,585,12,36,36,0);
  // trees: two instanced meshes for every tree on the site
- {const r=rng(31),pts=[];const ring=[[95,548],[250,420],[430,245],[460,190],[842,218],[832,380],[700,470],[610,640],[430,719],[200,650],[95,548]];
+ {const r=rng(31),pts=[],homes=B5?READY.map(u=>onStorey(u,6.24,4.6).map(v=>v*FIT)):[[6,4.6]];const ring=[[95,548],[250,420],[430,245],[460,190],[842,218],[832,380],[700,470],[610,640],[430,719],[200,650],[95,548]];
   for(let i=0;i<ring.length-1;i++){const[a,b]=ring[i],[c,d]=ring[i+1];const n=Math.round(Math.hypot(c-a,d-b)/16);for(let k=0;k<n;k++)pts.push([a+(c-a)*k/n+(r()-.5)*6,b+(d-b)*k/n+(r()-.5)*6])}
-  for(let i=0;i<70;i++){const px=200+r()*450,py=430+r()*230;const[x,z]=SP(px,py);if(Math.hypot(x-6,z-4.6)>16)pts.push([px,py])}
+  for(let i=0;i<70;i++){const px=200+r()*450,py=430+r()*230;const[x,z]=SP(px,py);if(!homes.some(h=>Math.hypot(x-h[0],z-h[1])<(B5?11:16)))pts.push([px,py])}
   const trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.3,.45,1,7),M('#5e4838'),pts.length),crown=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),M('#4a7a43',{roughness:.9,flatShading:true}),pts.length),o=new THREE.Object3D(),col=new THREE.Color();
   pts.forEach(([px,py],i)=>{const[x,z]=SP(px,py),h=5+r()*5,s=2.4+r()*2;o.position.set(x,GY+h/2,z);o.scale.set(1,h,1);o.rotation.set(0,0,0);o.updateMatrix();trunk.setMatrixAt(i,o.matrix);o.position.set(x,GY+h+s*.5,z);o.scale.set(s,s*.85,s);o.rotation.y=r()*6;o.updateMatrix();crown.setMatrixAt(i,o.matrix);crown.setColorAt(i,col.setHSL(.27+r()*.06,.35+r()*.15,.28+r()*.1))});
   site.add(trunk,crown)}
@@ -911,8 +930,9 @@ const labEls=ROOMS.map(r=>{const d=document.createElement('div');d.textContent=r
 const v3=new THREE.Vector3();
 function drawLabels(){const on=showLabels&&view!=='first'&&!editing&&!measuring;ROOMS.forEach((r,i)=>{const d=labEls[i];if(!on||(view==='third'&&!r.sz)){d.style.display='none';return}v3.set(X(r.lab[0]),view==='top'?.1:2.0,Z(r.lab[1])).project(camera);if(v3.z>1){d.style.display='none';return}d.style.display='block';d.style.left=((v3.x*mir+1)/2*innerWidth)+'px';d.style.top=((1-v3.y)/2*innerHeight)+'px'});
  ctxLabEls.forEach((d,i)=>{const l=CTX_LABELS[i];const far=Math.hypot(l.x-player.x,l.z-player.z);if(!on||!showCtx||l.u===unit||!(l.site?siteBuilt:ctxBuilt)||(view==='third'&&(l.site||far>22))||(view==='top'&&l.site&&topCam.dist<35)){d.style.display='none';return}v3.set(l.x,l.y??(view==='top'?3.2:2.6),l.z).project(camera);if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1){d.style.display='none';return}d.style.display='block';d.style.left=((v3.x*mir+1)/2*innerWidth)+'px';d.style.top=((1-v3.y)/2*innerHeight)+'px'})}
-const CTX_LABELS=[{n:'Common corridor',x:17,z:-1},{n:'Unit 150',u:150},{n:'Unit 154',u:154},{n:'Unit 156',u:156},{n:'Unit 152',u:152},{n:'Staircase',x:21.95,z:-7.3},{n:'Unit 148',u:148},{n:'Refuse chutes',x:40.9,z:5.9},{n:'Lift lobby',x:47.52,z:6.05},{n:'Unit 146',u:146},{n:'Unit 144',u:144},
- {n:'Block 125A',site:1,x:0,z:0,sp:[390,590],y:GY+118},{n:'Multi-storey carpark',site:1,x:0,z:0,sp:[640,300],y:GY+24},{n:'Canal',site:1,x:0,z:0,sp:[420,120],y:GY},{n:'Expressway',site:1,x:0,z:0,sp:[700,30],y:GY+1},{n:'Playground',site:1,x:0,z:0,sp:[400,490],y:GY+2},{n:'Jalan Rajah',site:1,x:0,z:0,sp:[800,420],y:GY+1}];
+const CTX_LABELS=[...READY.map(u=>({n:'Unit '+u,u})),...B5?[{n:'Common corridor',x:15,z:-.75},{n:'Staircase',x:3.6,z:-1.2},{n:'Staircase',x:42.15,z:2.7},{n:'Refuse chutes',x:44.3,z:.6},{n:'Lift lobby',x:43.6,z:-7.9}]
+ :[{n:'Common corridor',x:17,z:-1},{n:'Staircase',x:21.95,z:-7.3},{n:'Refuse chutes',x:40.9,z:5.9},{n:'Lift lobby',x:47.52,z:6.05}],
+ {n:B5?'Block 126A':'Block 125A',site:1,x:0,z:0,sp:B5?[515,430]:[390,590],y:GY+118},{n:'Multi-storey carpark',site:1,x:0,z:0,sp:[640,300],y:GY+24},{n:'Canal',site:1,x:0,z:0,sp:[420,120],y:GY},{n:'Expressway',site:1,x:0,z:0,sp:[700,30],y:GY+1},{n:'Playground',site:1,x:0,z:0,sp:[400,490],y:GY+2},{n:'Jalan Rajah',site:1,x:0,z:0,sp:[800,420],y:GY+1}];
 const placeLabels=()=>CTX_LABELS.forEach(l=>{const b=l.b||=l.sp?SPF(...l.sp):l.u?onStorey(l.u,three(l.u)?4.9:6.24,4.6):[l.x,l.z];[l.x,l.z]=toHome(...b)});placeLabels();
 const ctxLabEls=CTX_LABELS.map(l=>{const d=document.createElement('div');d.className='ctx';d.textContent=l.n;$('labels').append(d);return d});
 const mc=$('mc'),mx=mc.getContext('2d');const mS=400/1040,mO=[100,20];
@@ -1066,7 +1086,7 @@ function solar(date,min){const n=Math.round((Date.UTC(date.getFullYear(),date.ge
  az=Math.atan2(-Math.cos(de)*Math.sin(ha),Math.sin(de)*Math.cos(la)-Math.cos(de)*Math.sin(la)*Math.cos(ha));return{al,az:(az+2*Math.PI)%(2*Math.PI)}}
 // blocks that can stand between the sun and the south windows: site plan position, width, depth, height above our floor, turn
 // heights are measured from the ground, so a higher storey clears more of them
-const BLOCKS=[[335,540,13,11,112,-30],[372,560,13,11,112,-30],[290,568,13,11,112,-30],[328,590,13,11,112,-30],[385,615,13,11,112,-30],[437,592,9,11,112,-30],[462,637,13,11,112,-30],[492,605,13,11,112,-30],[300,240,24,12,36,-40],[262,282,24,12,36,-40],[224,324,24,12,36,-40],[186,366,24,12,36,-40],[148,408,24,12,36,-40],[110,450,24,12,36,-40]].map(([a,b,w,d,h,r])=>{const[x,z]=SPF(a,b);return{x,z,w,d,h,f:-(r+5)}});
+const BLOCKS=[...OTHER,...B5?[]:[[437,592,9,11,112,-30]],[300,240,24,12,36,-40],[262,282,24,12,36,-40],[224,324,24,12,36,-40],[186,366,24,12,36,-40],[148,408,24,12,36,-40],[110,450,24,12,36,-40]].map(([a,b,w,d,h,r])=>{const[x,z]=SPF(a,b);return{x,z,w,d,h,f:-(r+TILT)}});
 let SUNBLK=[];
 function sunBlocks(){const roof=u=>-groundAt(topOf(u)+1),all=[...BLOCKS];for(const u in UNIT)if(u!=unit){const t3=three(+u),[x,z]=onStorey(u,t3?4.9:6.24,4.6);all.push({x,z,w:t3?9.6:12,d:8,h:roof(u),f:UNIT[u][2]})}
  SUNBLK=all.map(b=>{const[x,z]=toHome(b.x,b.z),t=(b.f-UNIT[unit][2])*D2R*mir;return{x,z,w:b.w/2,d:b.d/2,h:b.h+GY,c:Math.cos(t),s:Math.sin(t)}})}
@@ -1114,8 +1134,10 @@ const refit=()=>{if(person)dress(person,lookOf(who));persistUI()};
 $('tall').oninput=e=>{lookOf(who)[0]=+e.target.value;$('talln').textContent=e.target.value+' cm';refit()};$('wide').oninput=e=>{lookOf(who)[1]=+e.target.value;refit()};
 $('whog').onclick=e=>{const w=e.target.closest('button')?.dataset.who;if(w&&w!==who){loadPerson(w);persistUI()}};
 const drawStorey=()=>{const T='text-anchor="middle" dominant-baseline="central" font-size="3.1" font-weight="700"',sh=(n,p,c)=>`<g ${READY.includes(n)?`role="button" tabindex="0" data-u="${n}" aria-label="Unit ${n}" aria-pressed="${n===unit}" style="cursor:pointer"`:'opacity=".35"'}><polygon points="${p.map(q=>q.map(v=>v.toFixed(1)).join()).join(' ')}" fill="${n===unit?'var(--acc)':'var(--chip)'}" stroke="var(--soft)" stroke-width=".25" stroke-linejoin="round"/><text x="${c[0]}" y="${c[1]}" ${T} fill="${n===unit?'#fff':'currentColor'}">${n}</text></g>`,L=[[0,2.5],[4.1,2.5],[4.1,0],[9,0],[9,2],[10.7,2],[10.7,1.2],[12.4,1.2],[12.4,7.5],[9.3,7.5],[9.3,9.1],[0,9.1]],L3=[[0,2.9],[3.4,2.9],[3.4,.2],[6.6,.2],[6.6,1.9],[8.1,1.9],[8.1,1.2],[9.8,1.2],[9.8,7.5],[6.6,7.5],[6.6,8.8],[0,8.8]];
- $('homes').innerHTML=[DIAG,LOB,LINK].map(o=>`<rect x="${-o.hl}" y="${-o.hw}" width="${o.hl*2}" height="${o.hw*2}" transform="translate(${o.x} ${o.z}) rotate(${o.a/D2R})" fill="var(--line)"/>`).join('')+HALL.map(([a,b,c,d])=>`<rect x="${a}" y="${b}" width="${c-a}" height="${d-b}" fill="var(--line)"/>`).join('')+Object.keys(UNIT).map(u=>sh(+u,(three(+u)?L3:L).map(q=>onStorey(u,...q)),onStorey(u,three(+u)?5:6.2,5.6))).join('');$('sty').max=topOf(unit);$('sty').value=storey;$('styn').textContent=storey};
+ $('homes').setAttribute('viewBox',B5?'-2 -20 66 32':'-2 -13 66 45');$('blkg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(+b.dataset.b===138)===B5));
+ $('homes').innerHTML=[...DIAG?[DIAG]:[],LOB,LINK].map(o=>`<rect x="${-o.hl}" y="${-o.hw}" width="${o.hl*2}" height="${o.hw*2}" transform="translate(${o.x} ${o.z}) rotate(${o.a/D2R})" fill="var(--line)"/>`).join('')+HALL.map(([a,b,c,d])=>`<rect x="${a}" y="${b}" width="${c-a}" height="${d-b}" fill="var(--line)"/>`).join('')+Object.keys(UNIT).map(u=>sh(+u,(three(+u)?L3:L).map(q=>onStorey(u,...q)),onStorey(u,three(+u)?5:6.2,5.6))).join('');$('sty').max=topOf(unit);$('sty').value=storey;$('styn').textContent=storey};
 $('homes').onclick=e=>{const u=+e.target.closest('[data-u]')?.dataset.u;if(u){setUnit(u);drawStorey();persistUI()}};$('homes').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
+$('blkg').onclick=e=>{const u=+e.target.closest('button')?.dataset.b;if(u&&in125(u)!==B5)setUnit(R3?(u===138?136:150):u)};
 $('sty').oninput=e=>$('styn').textContent=e.target.value;$('sty').onchange=e=>{setStorey(+e.target.value);drawStorey();persistUI()};
 $('lbl').onclick=()=>{showLabels=!showLabels;$('lbl').classList.toggle('on',showLabels)};
 $('minib').onclick=()=>{const off=!document.body.classList.toggle('nomini');$('minib').classList.toggle('on',off);persistUI()};
@@ -1180,7 +1202,7 @@ const own=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k),NUM={x:[-60,60],y:[-1,4
 function cleanItem(o){if(!o||typeof o!=='object'||!own(CAT,o.t))return null;const v={t:o.t,id:uid()};for(const k in NUM)if(typeof o[k]==='number'&&isFinite(o[k]))v[k]=Math.min(NUM[k][1],Math.max(NUM[k][0],o[k]));for(const k of['c','st'])if(typeof o[k]==='string'&&/^(#[0-9a-f]{3,8}|[a-z0-9]{1,12})$/i.test(o[k]))v[k]=o[k];return 'x'in v&&'z'in v?v:null}
 function cleanDesign(d){if(!d||!Array.isArray(d.items))throw Error('That is not a design');d=fit(d);return{m:2,...(d.h===3?{h:3}:{}),name:String(d.name||'Shared design').slice(0,60),pal:own(PALS,d.pal)?d.pal:'japandi',kitchen:['slide','solid','open'].includes(d.kitchen)?d.kitchen:'slide',items:d.items.slice(0,300).map(cleanItem).filter(Boolean)}}
 $('copy').onclick=async()=>{const code=await pack('HOME1-',{m:2,...(R3?{h:3}:{}),name:state.name,pal:state.pal,kitchen:state.kitchen,items:state.items.map(({id,...o})=>o)});try{await navigator.clipboard.writeText(code);toast('Seed copied. Anyone who loads it gets their own copy.')}catch(e){$('paste').value=code;$('paste').select();toast('Copy the seed from the box below')}};
-$('import').onclick=async()=>{const t=$('paste').value.trim();try{const d=cleanDesign(t[0]==='{'&&t.length<4e5?JSON.parse(t):await unpack('HOME1-',t));if((d.h===3)!==R3){localStorage.setItem((R3?'unit152.':'unit152.3.')+'current.v2',JSON.stringify({...d,src:''}));setUnit(R3?152:150);return}loadDesign(d,'');$('paste').value='';toast('Your own copy is loaded. Save it to keep it.')}catch(e){toast(e instanceof SyntaxError?'That seed could not be read':e.message)}};
+$('import').onclick=async()=>{const t=$('paste').value.trim();try{const d=cleanDesign(t[0]==='{'&&t.length<4e5?JSON.parse(t):await unpack('HOME1-',t));if((d.h===3)!==R3){localStorage.setItem((R3?'unit152.':'unit152.3.')+'current.v2',JSON.stringify({...d,src:''}));setUnit(R3?(B5?138:152):(B5?136:150));return}loadDesign(d,'');$('paste').value='';toast('Your own copy is loaded. Save it to keep it.')}catch(e){toast(e instanceof SyntaxError?'That seed could not be read':e.message)}};
 const fresh=items=>items.map(o=>({...o,id:uid()}));
 function loadDesign(d,src){undoS=[];redoS=[];select(null);state.name=d.name;state.pal=d.pal;state.lay=d.lay||'';state.kitchen=d.kitchen||'slide';state.items=d.items.map(o=>({...o,id:o.id||uid()}));state.src=src;setKitchen(state.kitchen);applyPalette();standClear();drawSide();saveCurrent()}
 function applyPalette(){matCache.clear();artCache.forEach(t=>t.dispose());artCache.clear();buildShell();buildFixtures();rebuildAll();applyLighting();miniBase=null;drawCats()}
@@ -1192,8 +1214,8 @@ function saveCurrent(){try{localStorage.setItem(LS+'current.v2',JSON.stringify({
 function saveWork(){try{localStorage.setItem(LS+'work',JSON.stringify(work))}catch(e){}}
 // every change is kept with the design it was made in, so switching designs and coming back keeps it
 function persist(){const d=curDesign();if(state.src?.[0]==='s'){const i=+state.src.slice(1);if(saved[i]){saved[i]={...d,name:saved[i].name};saveStore()}}else if(state.src?.[0]==='p'){work[state.src]=d;saveWork();drawDesignTabs()}else if(state.src==='live'&&live){live.cur=docsOf(d);saveLive();clearTimeout(pushSoon);pushSoon=setTimeout(pushLive,350)}saveCurrent()}
-function persistUI(){try{localStorage.setItem('unit152.ui',JSON.stringify({view,who,looks,storey,unit,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),nomini:document.body.classList.contains('nomini')}))}catch(e){}}
-window.claude?.hot?.snapshot?.(()=>({r3:R3,cur:{m:2,name:state.name,pal:state.pal,kitchen:state.kitchen,items:state.items,src:state.src},player:{x:player.x,z:player.z,face:player.face},view,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),editing}));
+function persistUI(){if(!leaving)try{localStorage.setItem('unit152.ui',JSON.stringify({view,who,looks,storey,unit,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),nomini:document.body.classList.contains('nomini')}))}catch(e){}}
+window.claude?.hot?.snapshot?.(()=>({r3:R3,b5:B5,cur:{m:2,name:state.name,pal:state.pal,kitchen:state.kitchen,items:state.items,src:state.src},player:{x:player.x,z:player.z,face:player.face},view,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),editing}));
 
 /* ---------- designing together: both phones hold the same design, only changed pieces travel ---------- */
 // live.cur is what this phone shows, live.base what the server last agreed to. The private key stays in this browser and in the link
@@ -1245,14 +1267,14 @@ $('leave').onclick=()=>closeLive('Your copy is under Mine');
 $('endlive').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to end';setTimeout(()=>{delete b.dataset.sure;b.textContent='End for both'},3000);return}try{await call('plan',null,live.key,'DELETE');closeLive('Ended. Your copy is under Mine.')}catch(x){toast(x.message)}};
 async function joinLive(){const key=location.hash.match(/^#d=([\w-]{32})$/)?.[1];if(!key)return;history.replaceState(null,'',location.pathname);
  if(live?.key===key){openDesign('live');return}
- try{const r=await call('sync',{rev:0},key),m=fromServer(r.docs||{});if(/"h":3/.test((m['design/main']||'').slice(0,20))!==R3){history.replaceState(null,'',location.pathname+'#d='+key);setUnit(R3?152:150);return}if(live)keepCopy(designOf(live.cur));if(!state.src)keepCopy(curDesign());live={key,rev:r.rev,cur:fitMap(m),base:{...m}};saveLive();openDesign('live');drawDuo();toast('You are designing together')}catch(e){toast(e.code===404?'This design is no longer shared':e.message)}}
+ try{const r=await call('sync',{rev:0},key),m=fromServer(r.docs||{});if(/"h":3/.test((m['design/main']||'').slice(0,20))!==R3){history.replaceState(null,'',location.pathname+'#d='+key);setUnit(R3?(B5?138:152):(B5?136:150));return}if(live)keepCopy(designOf(live.cur));if(!state.src)keepCopy(curDesign());live={key,rev:r.rev,cur:fitMap(m),base:{...m}};saveLive();openDesign('live');drawDuo();toast('You are designing together')}catch(e){toast(e.code===404?'This design is no longer shared':e.message)}}
 addEventListener('hashchange',joinLive);
 // only the site itself keeps shared designs; copies elsewhere hide the button
 async function findDuo(){try{const r=await fetch('./health');if(r.ok&&(await r.json()).sharing){$('duo').hidden=false;drawDuo()}}catch(e){}}
 
 /* ---------- start ---------- */
 async function start(data){
- if(data&&!!data.r3!==R3)data=null;
+ if(data&&(!!data.r3!==R3||!!data.b5!==B5))data=null;
  const msg=t=>{const e=$('loadmsg');if(e)e.textContent=t};msg('Building the flat…');await new Promise(r=>setTimeout(r,30));
  let cur=data?.cur;if(!cur)try{cur=JSON.parse(localStorage.getItem(LS+'current.v2')||'null')}catch(e){}cur=fit(cur);
  // a starting point nobody has edited follows the current template

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Renovation planner</title>
+<meta name="claude:search" content="A phone-first renovation planner for a new HDB flat. Tap rooms on a floor plan to plan electrical points, carpentry, sizes and defects, agree appliance and furniture ideas together, see where sunlight falls inside by date and time, and tick off HDB must-dos in order. Oak and indigo look with bottom tabs. Also called a reno planner, BTO checklist or sun path viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="/app.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#e0b27a">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#181512);--ink:light-dark(#211a14,#f4ece2);--soft:light-dark(#6a5d51,#b9aa9a);--oak:light-dark(#e0b27a,#5b4026);--oak2:light-dark(#f7ead9,#2a221b);--line:light-dark(#e6d8c7,#3d3228);--blue:light-dark(#2b3f9e,#a9b7ff);--onblue:light-dark(#fff,#141a3c);--sun:light-dark(#f2a900,#ffc83d);--bad:light-dark(#b3261e,#ff9d92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.05;letter-spacing:-.02em}h2{font-size:20px;line-height:1.2;margin:28px 0 8px}h3{font-size:16px;line-height:1.3}
+a{color:var(--blue)}small,.s{font-size:14px;color:var(--soft)}
+header{background:var(--oak);padding:calc(22px + env(safe-area-inset-top)) 16px 20px}header .s{color:inherit}
+header>div,main{max-width:760px;margin:auto}main{padding:0 16px 24px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:8px 14px;background:var(--oak2);cursor:pointer;touch-action:manipulation}
+button.p{background:var(--blue);color:var(--onblue);font-weight:600}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.big{font-size:44px;line-height:1;font-weight:600;letter-spacing:-.03em;margin-top:12px;font-variant-numeric:tabular-nums}
+.ph{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:18px}.ph a{color:inherit;text-decoration:none;font-size:13px;line-height:1.2;padding:4px 0;min-height:44px}
+.ph i,.bar{display:block;height:10px;background:light-dark(#fff8,#0006);border-radius:3px;overflow:hidden;margin-bottom:6px}.ph i b,.bar b{display:block;height:100%;background:var(--blue)}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.wrap{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.li{display:block;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0}
+.li b{font-weight:600}.li .row{align-items:baseline}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tk{display:grid;grid-template-columns:44px 1fr;border-bottom:1px solid var(--line);padding:6px 0;align-items:start}
+.tk input{width:24px;height:24px;margin:10px 0 0;accent-color:var(--blue)}.tk label{padding:8px 0}.tk label small{display:block}.tk.d label{color:var(--soft);text-decoration:line-through}.tk.d small{display:none}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:3}
+nav a{min-height:60px;display:grid;place-content:center;justify-items:center;gap:2px;font-size:13px;text-decoration:none;color:var(--soft)}nav a[aria-current]{color:var(--blue);font-weight:700}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.tag{font-size:13px;border-radius:5px;padding:2px 7px;background:var(--oak2);white-space:nowrap}.bad{color:var(--bad)}
+.map{display:block;width:100%;height:auto;margin-top:14px;max-height:62vh}.map g{cursor:pointer}.map g>rect{fill:light-dark(#fdf3e6,#3a2b1c);stroke:light-dark(#fdf3e6,#3a2b1c);stroke-width:1.5}.map g.on>rect{fill:var(--blue);stroke:var(--blue)}.map text{font-size:36px;text-anchor:middle;fill:var(--ink);font-weight:600}.map text.w{fill:var(--onblue)}.map text.n{font-size:36px;font-weight:700}#ray{fill:var(--sun);opacity:.85}#sar{transition:opacity .2s}#sar circle{fill:var(--sun)}#sar path{fill:none;stroke:#211a14;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.sg{display:flex;gap:6px;overflow-x:auto;margin:14px -16px 0;padding:3px 16px;scrollbar-width:none}.sg button{flex:1 0 auto;padding:8px 11px;font-size:15px;background:light-dark(#fff9,#0004)}.sg [aria-pressed=true]{background:var(--blue);color:var(--onblue);font-weight:600}
+.pk{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line)}.pk .li{border:0}.pk.no{opacity:.55}.ag{min-width:76px;padding:8px}.ag.on{background:var(--blue);color:var(--onblue);font-weight:600}
+input[type=range]{width:100%;height:44px;margin:8px 0 0;accent-color:var(--blue)}
+.th{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.th img{width:72px;height:72px;object-fit:cover;border-radius:8px;background:var(--oak2)}
+details{border-bottom:1px solid var(--line)}summary{min-height:48px;padding:12px 0;font-weight:600;cursor:pointer}details ul{margin:0 0 14px;padding-left:20px}li{margin:6px 0}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:92dvh;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0008}
+dialog form{padding:18px 16px 0}.f{display:block;margin-top:14px;font-size:14px;font-weight:600}.f input,.f select,.f textarea{display:block;width:100%;margin-top:4px;min-height:46px;font-size:16px;font-weight:400;background:var(--oak2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}.ck input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--blue)}
+.act{position:sticky;bottom:0;background:var(--bg);display:flex;gap:8px;padding:14px 0 calc(14px + env(safe-area-inset-bottom));margin-top:14px}.act .p{flex:1}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:none;z-index:4;min-height:48px;align-items:center;justify-content:space-between}#toast.on{display:flex}#toast button{background:none;font-weight:700;color:inherit}
+#net{background:var(--oak2);padding:10px 16px;font-size:14px;text-align:center}#net:empty{display:none}
+</style></head><body>
+<div id="net" role="status"></div><header><div id="hd"></div></header><main id="mn"></main>
+<nav id="nv" aria-label="Sections"></nav><div id="toast" role="status"><span id="tt"></span><button id="tb">Undo</button></div>
+<dialog id="dlg"><form id="fm" novalidate></form></dialog>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),
+ uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+ DAY=864e5,pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)},today=()=>{const d=new Date;return new Date(d.getFullYear(),d.getMonth(),d.getDate())},
+ ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- content ---------- */
+const PH=[['design','Design'],['before','Before works'],['wet','Walls, wiring'],['carp','Carpentry'],['done','Handover']];
+const TASKS=[
+['a1','design','Agree the open decisions together','They are listed under More. Wiring and carpentry both depend on them.'],
+['a2','design','Agree the electrical points room by room','Start from the suggested list in Rooms. Moving a point later means hacking or surface trunking.'],
+['a3','design','Choose hob, hood, oven, fridge and washer models','Cabinets, vents and circuits are built around their exact sizes and wattage.'],
+['a4','design','Check your electrical load','Use the load check under More, then have the electrician confirm it.'],
+['a5','design','Settle aircon positions and piping route','Pipes and drainage decide where boxing and false ceilings go.'],
+['a6','design','Decide the smart home system before wiring','Many smart switches need a neutral wire at the switch box, which is hard to add later.'],
+['b1','before','Inspect the flat and report defects to HDB','Report within 30 days of key collection, and before any works start.'],
+['b2','before','Measure every wall, window and beam on site','The plan and 3D model are only roughly to scale.'],
+['b3','before','Find the DB box, fibre point, water points and floor traps','These fix where the homelab, washer and sinks can sensibly go.'],
+['b4','before','Get the HDB permit approved','Needed before hacking any wall or changing floor finishes. Works must finish within 3 months of approval in a new flat.'],
+['b5','before','Confirm the contractor is in the HDB directory','Windows also need a BCA-approved contractor.'],
+['c1','wet','Hack only the approved walls','Thick black walls on your plan are structural. Household shelter walls cannot be hacked or drilled.'],
+['c2','wet','Bathrooms: overlay tiles, do not remove them','Original wall and floor finishes must stay for the first 3 years.'],
+['c3','wet','Mark every point on the walls in tape, then walk through','Stand where the bed, desk, sofa and counter will be.'],
+['c4','wet','Run aircon pipes, wiring and data cables','A licensed electrical worker must do the wiring. Leave spare conduit to the TV wall, den and foyer.'],
+['c5','wet','Photograph all open walls with a tape measure in shot','You will need this when drilling for shelves later.'],
+['c6','wet','Lay floors and paint the first coat'],
+['d1','carp','Approve carpentry drawings with real dimensions','Check internal shelf heights, drawer counts, hinges and where sockets land.'],
+['d2','carp','Check doors and drawers can open fully','Look for clashes with the main door, windows, beds and the kitchen slider.'],
+['d3','carp','Leave air gaps around the fridge, oven and homelab','Follow each maker’s clearance figures.'],
+['d4','carp','Install carpentry, counter, appliances and lights'],
+['e1','done','Test every socket, switch, tap, drain and door'],
+['e2','done','Label the DB box and test the circuit breakers'],
+['e3','done','List and fix the renovation faults'],
+['e4','done','Set up network, homelab and smart home'],
+['e5','done','Check HDB defects again before the warranty ends','It runs for 1 year from key collection.']];
+// The two flat types in block 126A, traced from the storey plan. Units are 12.5 mm. Kitchen side up, bedrooms down.
+// room: name, rectangles, label x, label y. window: room, line, outward direction, sill, head, shade depth (metres)
+const FLAT={
+4:{rooms:[['Living / dining',[[588,325,387,215],[975,420,123,120],[440,455,148,85],[822,540,268,150],[860,258,115,67]],760,440],['Kitchen',[[575,125,240,200]],695,220],['Service yard',[[462,125,106,175]],515,205],['Main bathroom',[[210,312,175,133]],297,372],['Common bathroom',[[395,312,145,133]],467,372],['Main bedroom',[[150,455,287,85],[150,540,215,260]],258,600],['Bedroom 2',[[375,547,210,253]],480,620],['Bedroom 3',[[600,547,215,253]],707,620],['Household shelter',[[995,218,97,180]],1043,300]],
+ win:[['Living / dining',865,690,1090,690,0,1,.45,2.3,.44],['Bedroom 3',645,800,785,800,0,1,.9,2.2,.44],['Bedroom 2',410,800,585,800,0,1,.9,2.2,.44],['Main bedroom',170,800,365,800,0,1,.9,2.2,.44],['Main bathroom',275,312,330,312,0,-1,1.6,2.2,.8],['Common bathroom',470,312,520,312,0,-1,1.6,2.2,.8],['Service yard',462,125,462,300,-1,0,1,2.6,.1]],mid:[6.24,4.6]},
+3:{rooms:[['Living / dining',[[160,365,250,305],[285,260,123,105],[408,457,284,88]],285,480],['Kitchen',[[440,108,210,190],[408,298,148,159]],520,215],['Common bathroom',[[598,308,145,137]],670,368],['Main bathroom',[[753,305,157,140]],831,368],['Main bedroom',[[692,450,225,318]],805,600],['Bedroom 2',[[445,553,235,215]],562,640],['Household shelter',[[168,198,88,145]],212,262]],
+ win:[['Living / dining',200,670,385,670,0,1,.45,2.3,.44],['Bedroom 2',485,768,640,768,0,1,.9,2.2,.44],['Main bedroom',728,768,875,768,0,1,.9,2.2,.44],['Common bathroom',685,308,735,308,0,-1,1.6,2.2,.8],['Main bathroom',810,305,880,305,0,-1,1.6,2.2,.8],['Kitchen',650,160,650,295,1,0,1,2.6,.1]],mid:[5.4,4.3]}};
+// unit: flat type, degrees its bedroom side is turned from due south, position on the site plan, mirrored or not
+const UNITS={144:[4,-51,605,474,1],146:[4,-51,575,509],148:[4,39,527,457],150:[3,5,458,428],152:[4,5,416,424],154:[3,185,459,385],156:[4,185,512,389]};
+const SHORT={'Living / dining':'Living','Service yard':'Yard','Main bathroom':'Bath 1','Common bathroom':'Bath 2','Main bedroom':'Main bed','Household shelter':'HS'};
+let me,ROOMS,WIN,TILT,SP,BLK,RS=[],SROOM,home='';
+const SEG={points:['Electrical','point'],carpentry:['Carpentry','piece'],measures:['Sizes','size'],defects:['Defects','defect']};
+const RN=n=>me.lab&&me.type===4?({'Bedroom 2':'Bedroom 2 (study)','Bedroom 3':'Bedroom 3 (den)'}[n]||n):n;
+const CATS=['Appliances','Furniture','Lighting','Smart home and network'];
+const RULES=[['Walls and floors',['Get a permit before hacking or altering any wall.','Removing or replacing floor finishes needs a permit, and so does raising floor levels in the kitchen or bathrooms.','Household shelter walls must not be hacked or drilled. Its door must stay in place and close properly.']],
+['Bathrooms',['In a new flat you cannot remove the bathroom wall or floor finishes for the first 3 years. You can lay new tiles over them.','Glass shower screens need no approval, but the floor slab must not be tampered with.']],
+['Electrical and aircon',['Wiring must be done by an EMA licensed electrical worker.','No appliance rated above 15A may go on a 15A point.','Newer flats have a 40A main switch, so new 15A points and aircon need no permit.','Aircon must be installed by a BCA-trained installer.']],
+['Doors',['Moving a door needs a permit.','If the main door faces a staircase or lift lobby, a replacement needs a permit and must be half-hour fire rated.']],
+['Working hours',['General works: Monday to Saturday, 9am to 6pm. None on Sundays or public holidays.','Noisy works: Monday to Friday, 9am to 5pm. None on weekends, public holidays or the eve of major public holidays.']]];
+const LOADS=[['Aircon, whole system running hard',2000,1],['Induction hob, two zones on high',3600,1],['Oven',3000,0],['Kettle',2200,1],['Rice cooker',700,1],['Instant water heater, one shower',3300,1],['Second water heater',3300,0],['Washer heating or dryer',2000,0],['GPU server under load',800,1],['Two desks',400,1],['Fridge, lights, fans, TV',500,1]];
+const ROAD=[['Ready now',['HDB must-dos and works in order','Electrical, carpentry, sizes and defects by room','Appliance, furniture, lighting and smart home ideas','Sun through your windows by date and time','All seven units in block 126A, storeys 2 to 28']],
+['Next',['Drop each socket and switch at its exact spot on the plan','Real sun angles inside the 3D walkthrough','Exact appliance models that fit the suggested sizes']],
+['Then',['3D walkthrough for the 3-room flat and the other units','“Does it fit?” check once you have measured','Block 125A, once its storey plan is available']],
+['During the works',['Photo log of open walls by room','Snag list and warranty folder']]];
+// starting suggestions; a saved row with the same id replaces one, and {gone:true} hides it
+const SEED={"points":{
+"p1":{"room": "Living / dining", "kind": "Double socket", "qty": 3, "where": "TV wall, behind the console", "h": "300 mm", "note": "TV, soundbar, console", "status": "idea", "order": 0},
+"p2":{"room": "Living / dining", "kind": "Data point", "qty": 2, "where": "TV wall", "h": "300 mm", "note": "Wired TV and Wi-Fi access point", "status": "idea", "order": 1},
+"p3":{"room": "Living / dining", "kind": "Double socket", "qty": 2, "where": "Each side of the sofa", "h": "300 mm", "note": "Lamps and phone charging", "status": "idea", "order": 2},
+"p4":{"room": "Living / dining", "kind": "Double socket", "qty": 1, "where": "Beside the dining table", "h": "300 mm", "note": "Hotpot or laptop", "status": "idea", "order": 3},
+"p5":{"room": "Living / dining", "kind": "Socket and data", "qty": 2, "where": "Foyer cabinet, inside", "h": "Above the shelf", "note": "Router, switch and small always-on server. Needs vents", "status": "idea", "order": 4},
+"p6":{"room": "Living / dining", "kind": "Socket, high", "qty": 1, "where": "Foyer, for robot vacuum dock or camera", "h": "300 mm", "note": "", "status": "idea", "order": 5},
+"p7":{"room": "Living / dining", "kind": "Ceiling fan and light point", "qty": 2, "where": "Sofa and dining", "h": "Ceiling", "note": "", "status": "idea", "order": 6},
+"p8":{"room": "Kitchen", "kind": "Hob isolator", "qty": 1, "where": "Under the hob, reachable", "h": "Per hob manual", "note": "Separate circuit if induction. Confirm amps against the hob model", "status": "idea", "order": 7},
+"p9":{"room": "Kitchen", "kind": "Oven point", "qty": 1, "where": "Tall unit or under the counter", "h": "Per oven manual", "note": "Own circuit; nothing above 15A on a 15A point", "status": "idea", "order": 8},
+"p10":{"room": "Kitchen", "kind": "Double socket", "qty": 3, "where": "Along the counter, away from sink and hob", "h": "About 1,100 mm", "note": "Rice cooker, kettle, blender", "status": "idea", "order": 9},
+"p11":{"room": "Kitchen", "kind": "Socket for the hood", "qty": 1, "where": "Inside the wall cabinet", "h": "About 2,100 mm", "note": "", "status": "idea", "order": 10},
+"p12":{"room": "Kitchen", "kind": "Fridge socket", "qty": 1, "where": "Beside the fridge, not behind", "h": "Reachable", "note": "So it can be switched off without moving the fridge", "status": "idea", "order": 11},
+"p13":{"room": "Kitchen", "kind": "Socket under the sink", "qty": 1, "where": "For a water filter or dishwasher", "h": "500 mm", "note": "Keep clear of pipes", "status": "idea", "order": 12},
+"p14":{"room": "Kitchen", "kind": "Under-cabinet light feed", "qty": 1, "where": "Below the wall cabinets", "h": "", "note": "Switch at the counter", "status": "idea", "order": 13},
+"p15":{"room": "Service yard", "kind": "Washer socket", "qty": 1, "where": "Above the washer", "h": "About 1,200 mm", "note": "Weatherproof cover, as the yard is open", "status": "idea", "order": 14},
+"p16":{"room": "Service yard", "kind": "Dryer socket", "qty": 1, "where": "Above or beside the dryer", "h": "About 1,200 mm", "note": "Do not share with the washer", "status": "idea", "order": 15},
+"p17":{"room": "Service yard", "kind": "Clothes rack point", "qty": 1, "where": "Ceiling", "h": "Ceiling", "note": "Only for a motorised rack", "status": "idea", "order": 16},
+"p18":{"room": "Main bathroom", "kind": "Water heater switch", "qty": 1, "where": "Outside the door", "h": "About 1,200 mm", "note": "", "status": "idea", "order": 17},
+"p19":{"room": "Main bathroom", "kind": "Mirror light point", "qty": 1, "where": "Above the basin", "h": "About 1,900 mm", "note": "", "status": "idea", "order": 18},
+"p20":{"room": "Common bathroom", "kind": "Water heater switch", "qty": 1, "where": "Outside the door", "h": "About 1,200 mm", "note": "", "status": "idea", "order": 19},
+"p21":{"room": "Common bathroom", "kind": "Mirror light point", "qty": 1, "where": "Above the basin", "h": "About 1,900 mm", "note": "", "status": "idea", "order": 20},
+"p22":{"room": "Main bedroom", "kind": "Double socket", "qty": 2, "where": "Each side of the bed", "h": "About 700 mm", "note": "Above bedside table height", "status": "idea", "order": 21},
+"p23":{"room": "Main bedroom", "kind": "Two-way switch", "qty": 2, "where": "Door and bedside", "h": "1,200 and 700 mm", "note": "Lights off from bed", "status": "idea", "order": 22},
+"p24":{"room": "Main bedroom", "kind": "Socket in the wardrobe", "qty": 1, "where": "Inside, for a dehumidifier", "h": "300 mm", "note": "", "status": "idea", "order": 23},
+"p25":{"room": "Main bedroom", "kind": "Aircon isolator", "qty": 1, "where": "Near the indoor unit", "h": "High", "note": "", "status": "idea", "order": 24},
+"p26":{"room": "Bedroom 2", "kind": "Double socket", "qty": 3, "where": "Desk wall, just above the desk", "h": "About 850 mm", "note": "Two people working", "status": "idea", "order": 25},
+"p27":{"room": "Bedroom 2", "kind": "Data point", "qty": 2, "where": "Desk wall", "h": "300 mm", "note": "Wired video calls", "status": "idea", "order": 26},
+"p28":{"room": "Bedroom 2", "kind": "Aircon isolator", "qty": 1, "where": "Near the indoor unit", "h": "High", "note": "", "status": "idea", "order": 27},
+"p29":{"room": "Bedroom 3", "kind": "Homelab socket", "qty": 2, "where": "Server corner", "h": "300 mm", "note": "Own circuit for the GPU server, with space for a UPS", "status": "idea", "order": 28},
+"p30":{"room": "Bedroom 3", "kind": "Data point", "qty": 4, "where": "Server corner, back to the foyer cabinet", "h": "300 mm", "note": "Cat 6A for 10 Gb between switch and server", "status": "idea", "order": 29},
+"p31":{"room": "Bedroom 3", "kind": "Double socket", "qty": 3, "where": "Gaming desk or TV wall", "h": "300 mm", "note": "", "status": "idea", "order": 30},
+"p32":{"room": "Bedroom 3", "kind": "Aircon isolator", "qty": 1, "where": "Near the indoor unit", "h": "High", "note": "If a GPU machine lives here, size this unit for its heat", "status": "idea", "order": 31}},
+"carpentry":{
+"c1":{"room": "Living / dining", "name": "Foyer shoe and network cabinet", "size": "1,200 × 350 × 2,400", "inside": "Shoes, bags, umbrella, router, switch, small server", "note": "Louvred or slatted door for airflow. Leave a cable gap at the back", "status": "idea", "order": 0},
+"c2":{"room": "Living / dining", "name": "Low TV console", "size": "2,400 × 400 × 350", "inside": "Game consoles, media, cables", "note": "Floating with a cable slot, so the floor stays clear", "status": "idea", "order": 1},
+"c3":{"room": "Living / dining", "name": "Dining sideboard", "size": "1,600 × 400 × 850", "inside": "Tableware, hotpot, board games", "note": "Loose furniture works here too", "status": "idea", "order": 2},
+"c4":{"room": "Kitchen", "name": "Base cabinets, drawers first", "size": "600 deep × 850 to 900 high", "inside": "Pots, pans, oils, rice", "note": "Set the height just below the main cook’s elbow. Deep drawers near the hob beat low shelves", "status": "idea", "order": 3},
+"c5":{"room": "Kitchen", "name": "Wall cabinets to the ceiling", "size": "350 deep × 700 plus top boxes", "inside": "Dry goods and tableware", "note": "No dust ledge for grease to settle on", "status": "idea", "order": 4},
+"c6":{"room": "Kitchen", "name": "Tall unit", "size": "600 × 600 × 2,400", "inside": "Oven, microwave and pantry", "note": "Keep the oven at waist height", "status": "idea", "order": 5},
+"c7":{"room": "Kitchen", "name": "Appliance shelf", "size": "600 × 450", "inside": "Rice cooker and kettle", "note": "Pull-out, so steam clears the cabinet above", "status": "idea", "order": 6},
+"c8":{"room": "Kitchen", "name": "Closed kitchen sliding door", "size": "To the opening", "inside": "Keeps fumes out of the living room", "note": "Fluted glass or solid is still open", "status": "idea", "order": 7},
+"c9":{"room": "Service yard", "name": "Laundry shelf", "size": "700 × 400, above the washer", "inside": "Detergent and hangers", "note": "Use aluminium or compact laminate, as rain can reach it", "status": "idea", "order": 8},
+"c10":{"room": "Main bathroom", "name": "Mirror cabinet", "size": "700 × 150 × 700", "inside": "Daily items", "note": "Moisture-resistant board", "status": "idea", "order": 9},
+"c11":{"room": "Main bathroom", "name": "Floating vanity", "size": "700 × 450 × 450", "inside": "Toiletries and spares", "note": "Off the floor for easy mopping", "status": "idea", "order": 10},
+"c12":{"room": "Common bathroom", "name": "Mirror cabinet", "size": "600 × 150 × 700", "inside": "Guest and daily items", "note": "Moisture-resistant board", "status": "idea", "order": 11},
+"c13":{"room": "Main bedroom", "name": "Full-height wardrobe", "size": "2,400 × 600 × 2,400", "inside": "Hanging, drawers, luggage on top", "note": "Sliding doors if the bed leaves less than about 900 mm", "status": "idea", "order": 12},
+"c14":{"room": "Main bedroom", "name": "Slim bedside ledges", "size": "450 × 350", "inside": "Phones, books, lamp", "note": "", "status": "idea", "order": 13},
+"c15":{"room": "Bedroom 2", "name": "Two-person desk", "size": "2,400 × 700 × 740", "inside": "Two workstations", "note": "Side-on to the window. Cable tray underneath; check a loose sit-stand desk first", "status": "idea", "order": 14},
+"c16":{"room": "Bedroom 2", "name": "Bookcase with closed base", "size": "1,800 × 300 × 2,400", "inside": "Books, files, printer", "note": "", "status": "idea", "order": 15},
+"c17":{"room": "Bedroom 3", "name": "Server cabinet, vented", "size": "600 × 800 × 1,000", "inside": "GPU server, UPS, switch", "note": "Mesh front and rear, and at least 100 mm behind. Not in the shelter", "status": "idea", "order": 16},
+"c18":{"room": "Bedroom 3", "name": "Media and games wall", "size": "1,800 × 400 × 2,100", "inside": "Games, controllers, books", "note": "Part open, part closed", "status": "idea", "order": 17},
+"c19":{"room": "Household shelter", "name": "Free-standing racks", "size": "To fit, not fixed", "inside": "Luggage, tools, bulk food", "note": "No drilling into shelter walls", "status": "idea", "order": 18}},
+"ideas":{
+"i1":{"cat": "Appliances", "name": "Strong ducted hood", "spec": "900 mm wide, ducted outside if a route exists, washable filters", "why": "Heavy cooking in a closed kitchen needs real extraction. Recirculating hoods return the moisture", "model": "", "photos": [], "status": "idea", "order": 0},
+"i2":{"cat": "Appliances", "name": "Hob for wok cooking", "spec": "Gas with a strong centre burner, or induction with a high-power zone and flat-base wok", "why": "Agree this first, because it changes the wiring", "model": "", "photos": [], "status": "idea", "order": 1},
+"i3":{"cat": "Appliances", "name": "Built-in oven at waist height", "spec": "600 mm, 60 to 70 L", "why": "No bending with heavy trays", "model": "", "photos": [], "status": "idea", "order": 2},
+"i4":{"cat": "Appliances", "name": "Counter-depth fridge", "spec": "About 600 mm body depth, 400 to 550 L", "why": "Sits flush, so the kitchen walkway stays clear", "model": "", "photos": [], "status": "idea", "order": 3},
+"i5":{"cat": "Appliances", "name": "Slim dishwasher", "spec": "450 mm, or 600 mm if the cabinets allow", "why": "Worth planning the water point now, even if you buy later", "model": "", "photos": [], "status": "idea", "order": 4},
+"i6":{"cat": "Appliances", "name": "Heat pump dryer over a front-load washer", "spec": "600 × 600 mm each, with a stacking kit", "why": "Frees the yard and runs cooler than a vented dryer", "model": "", "photos": [], "status": "idea", "order": 5},
+"i7":{"cat": "Appliances", "name": "Aircon, one unit per bedroom plus living", "spec": "Multi-split, highest NEA ticks you can afford, quiet indoor units", "why": "Allow for heat from desktop computers", "model": "", "photos": [], "status": "idea", "order": 6},
+"i8":{"cat": "Appliances", "name": "Dehumidifier", "spec": "10 to 20 L a day", "why": "Protects wardrobes and books from mould", "model": "", "photos": [], "status": "idea", "order": 7},
+"i9":{"cat": "Furniture", "name": "Compact three-seat sofa", "spec": "2,000 to 2,200 mm wide, raised legs, washable covers", "why": "Light look, and a robot vacuum fits below", "model": "", "photos": [], "status": "idea", "order": 8},
+"i10":{"cat": "Furniture", "name": "Extending dining table", "spec": "1,400 mm, extending to about 1,800 mm, solid or veneer oak", "why": "Everyday for two, still seats six", "model": "", "photos": [], "status": "idea", "order": 9},
+"i11":{"cat": "Furniture", "name": "Low platform bed in oak or ash", "spec": "Queen or king, 300 to 350 mm high", "why": "A calm Japandi line that keeps the room feeling tall", "model": "", "photos": [], "status": "idea", "order": 10},
+"i12":{"cat": "Furniture", "name": "Sit-stand desks", "spec": "1,200 to 1,400 × 700 mm each", "why": "More flexible than a built-in desk for daily work from home", "model": "", "photos": [], "status": "idea", "order": 11},
+"i13":{"cat": "Furniture", "name": "Ergonomic chairs in a fabric tone", "spec": "Adjustable lumbar and arms", "why": "Spend here before decor", "model": "", "photos": [], "status": "idea", "order": 12},
+"i14":{"cat": "Furniture", "name": "Washable low-pile rug", "spec": "About 1,600 × 2,300 mm", "why": "Softens echo without trapping dust", "model": "", "photos": [], "status": "idea", "order": 13},
+"i15":{"cat": "Furniture", "name": "Day curtain with blackout behind", "spec": "Double track, ceiling mounted", "why": "Soft light by day, dark bedrooms at night", "model": "", "photos": [], "status": "idea", "order": 14},
+"i16":{"cat": "Lighting", "name": "Warm layered light", "spec": "2700 to 3000K, high colour rendering (CRI 90+)", "why": "Makes wood look right. Use lamps and coves more than downlights", "model": "", "photos": [], "status": "idea", "order": 15},
+"i17":{"cat": "Lighting", "name": "Neutral light for kitchen and study", "spec": "4000K under the cabinets and at the desk", "why": "Clearer for knives and screens", "model": "", "photos": [], "status": "idea", "order": 16},
+"i18":{"cat": "Lighting", "name": "DC ceiling fans", "spec": "1,100 to 1,300 mm in living and bedrooms", "why": "Lets you run less aircon. Check ceiling height first", "model": "", "photos": [], "status": "idea", "order": 17},
+"i19":{"cat": "Lighting", "name": "Night path light", "spec": "Low motion strip by the bed and bathroom", "why": "No bright lights at 3am", "model": "", "photos": [], "status": "idea", "order": 18},
+"i20":{"cat": "Smart home and network", "name": "Home Assistant as the hub", "spec": "Runs on a small always-on box", "why": "Works locally, even when the internet is down", "model": "", "photos": [], "status": "idea", "order": 19},
+"i21":{"cat": "Smart home and network", "name": "Smart switches with neutral", "spec": "Zigbee, Matter or Thread, behind normal wall plates", "why": "Guests still get ordinary switches", "model": "", "photos": [], "status": "idea", "order": 20},
+"i22":{"cat": "Smart home and network", "name": "Wired backbone", "spec": "Cat 6A to TV, study, den and foyer", "why": "Keeps large model files and backups off Wi-Fi", "model": "", "photos": [], "status": "idea", "order": 21},
+"i23":{"cat": "Smart home and network", "name": "Ceiling Wi-Fi access point", "spec": "One in the living room, one by the bedrooms, powered by PoE", "why": "Better than a router shut in a cabinet", "model": "", "photos": [], "status": "idea", "order": 22},
+"i24":{"cat": "Smart home and network", "name": "GPU server with a power cap", "spec": "Quiet case, large slow fans, UPS", "why": "Steady heat and noise matter more than peak speed at home", "model": "", "photos": [], "status": "idea", "order": 23},
+"i25":{"cat": "Smart home and network", "name": "Presence and humidity sensors", "spec": "Bedrooms, bathrooms and wardrobe", "why": "Automate fans, lights and the dehumidifier", "model": "", "photos": [], "status": "idea", "order": 24}},
+"decisions":{
+"d1":{"q": "Kitchen sliding door: fluted glass or solid?", "options": "Fluted glass lets light through; solid hides everything", "choice": "", "why": "", "order": 0},
+"d2":{"only": 4, "q": "Den wall next to the living room: keep it, or hack it for glass sliders?", "options": "Hacking opens the den for hosting and needs a permit", "choice": "", "why": "", "order": 1},
+"d3":{"q": "Floor: keep what HDB supplies, vinyl or tiles?", "options": "Check what the flat comes with first", "choice": "", "why": "", "order": 2},
+"d4":{"q": "Hob: gas or induction?", "options": "Induction may need its own circuit; gas needs a piped supply", "choice": "", "why": "", "order": 3},
+"d5":{"q": "Where does the homelab live?", "options": "Small server in the foyer cabinet, GPU server in the den", "choice": "", "why": "", "order": 4},
+"d6":{"q": "Smart home system?", "options": "Home Assistant with neutral-wire switches is the suggestion", "choice": "", "why": "", "order": 5},
+"d7":{"q": "Aircon: which rooms, and where do the pipes run?", "options": "Living, main bedroom, study, den", "choice": "", "why": "", "order": 6},
+"d8":{"q": "Study: one long built-in desk or two loose sit-stand desks?", "options": "Built-in looks calmer; loose adjusts and moves with you", "choice": "", "why": "", "order": 7},
+"d9":{"q": "False ceiling: none, partial or full?", "options": "Partial hides aircon pipes and lights while keeping height", "choice": "", "why": "", "order": 8}}};
+
+/* ---------- state ---------- */
+const COL=['profile','tasks','points','carpentry','ideas','defects','measures','decisions'],D=(window.claude&&ls.get('planner.cache'))||{},live={};COL.forEach(c=>D[c]={...SEED[c],...D[c]});
+const HOSTED=!window.claude&&!/claude/.test(location.hostname),PIC=HOSTED?'/photo/':'/_blob/';
+let db,assets,tab='rooms',room='',seg='points',cat=CATS[0],sheet=null,showDone=false,undo,tm;
+const LAB=/homelab|server|10 Gb/i;
+function fits(c,id,v){const own=v!==SEED[c]?.[id],lost=v.room&&!ROOMS.some(r=>r[0]===v.room);
+ if(!own&&(!me.lab&&LAB.test([v.kind,v.name,v.where,v.q,v.note].join(' '))||v.only&&v.only!==me.type||lost&&v.room!=='Service yard'))return null;
+ return lost?{...v,room:v.room==='Service yard'?'Kitchen':'Bedroom 2'}:v}
+const list=c=>Object.entries(D[c]).map(([id,v])=>[id,v.gone?null:fits(c,id,v)]).filter(e=>e[1]).map(([id,v])=>({id,...v})).sort((a,b)=>(a.order??1e15)-(b.order??1e15)||(a.at||0)-(b.at||0));
+const TABS={rooms:['Rooms','<path d="M3 4h18v16H3zM12 4v7M3 13h6M13 20v-6h8"/>'],ideas:['Ideas','<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v1h6v-1a6 6 0 0 0-3-11z"/>'],sun:['Sun','<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'],plan:['Must-dos','<path d="M4 6l2 2 3-4M4 13l2 2 3-4M4 20l2 2 3-4M12 6h8M12 13h8M12 20h8"/>'],more:['More','<path d="M5 7h14M5 12h14M5 17h14"/>']};
+
+/* ---------- forms ---------- */
+const ST=[['idea','Suggested'],['yes','Agreed'],['no','Dropped']],RF=['room','Room','sel',()=>RS];
+const FORMS={
+profile:{t:'Your home',f:[['unit','Unit in block 126A','sel',()=>Object.entries(UNITS).map(([u,x])=>[u,`Unit ${u}, ${x[0]}-room`])],['floor','Storey (2 to 28)','num',1],['lab','Include homelab and server ideas','chk']]},
+tasks:{t:'Task',f:[['text','Task','text',1],['phase','Stage','sel',PH]]},
+points:{t:'Electrical point',f:[RF,['kind','Point','text',1,'e.g. Double socket'],['qty','How many','num'],['where','Where','text'],['h','Height from floor','text',0,'e.g. 300 mm'],['note','Notes','area'],['status','Status','sel',ST]]},
+carpentry:{t:'Carpentry piece',f:[RF,['name','Piece','text',1],['size','Size, W × D × H (mm)','text'],['inside','What it holds','area'],['note','Notes','area'],['status','Status','sel',ST]]},
+ideas:{t:'Idea',f:[['cat','Group','sel',CATS.map(c=>[c,c])],['name','Item','text',1],['spec','Size or spec to look for','area'],['why','Why it suits you','area'],['model','Model you like','text'],['photos','Photos','photo'],['status','Status','sel',ST]]},
+defects:{t:'Defect',f:[RF,['what','What is wrong, and where','area',1],['photos','Photos','photo'],['status','Status','sel',[['open','To report'],['sent','Reported'],['fixed','Fixed']]]]},
+measures:{t:'Size',f:[RF,['what','What you measured','text',1,'e.g. North wall, window sill height'],['mm','Length (mm)','num',1],['note','Notes','area']]},
+decisions:{t:'Decision',f:[['q','Question','text',1],['options','Options','area'],['choice','What you decided','text'],['why','Why','area']]}};
+function open(c,id,seed){const k='planner.draft.'+c+'.'+(id||'new'),v=ls.get(k);
+ sheet={c,id:id||v?.id||uid(),isNew:!id,k,v:v?.v||{...(id?D[c][id]||(c==='profile'?{unit:me.unit,floor:me.floor,lab:me.lab}:seed):seed)}};drawSheet();if(!$('dlg').open)$('dlg').showModal()}
+function field([k,l,t,req,x],v){const id='f_'+k,val=esc(v[k]);
+ if(t==='chk')return `<label class="ck"><input type="checkbox" id="${id}" ${v[k]?'checked':''}>${l}</label>`;
+ if(t==='multi')return `<fieldset style="border:0;padding:0;margin:14px 0 0"><legend class="s">${l}</legend>${req.map((o,i)=>`<label class="ck"><input type="checkbox" id="${id}_${i}" ${(v[k]||[]).includes(o)?'checked':''}>${o}</label>`).join('')}</fieldset>`;
+ if(t==='sel')return `<label class="f">${l}<select id="${id}">${(req.call?req():req).map(o=>`<option value="${esc(o[0])}" ${o[0]===v[k]?'selected':''}>${o[1]}</option>`).join('')}</select></label>`;
+ if(t==='photo')return `<div class="f">${l}<div class="th">${(v[k]||[]).map((p,i)=>`<button type="button" data-rm="${i}" aria-label="Remove photo ${i+1}" style="padding:0;position:relative"><img src="${PIC}${esc(p)}" alt="Photo ${i+1}"><span style="position:absolute;right:2px;top:2px;background:var(--bg);border-radius:50%;width:22px;line-height:22px">×</span></button>`).join('')}</div>${assets?`<input type="file" id="${id}" accept="image/*" multiple>`:`<p class="s">${HOSTED?'To add photos, first sync your plan under More.':'Photos need a connection and edit access.'}</p>`}<span id="up" class="s" role="status"></span></div>`;
+ if(t==='area')return `<label class="f">${l}<textarea id="${id}" rows="3">${val}</textarea></label>`;
+ return `<label class="f">${l}<input id="${id}" ${t==='num'?'type="number" inputmode="decimal" min="0" step="any"':`type="${t}"`} value="${val}" placeholder="${esc(x||'')}" autocomplete="off"></label>`}
+function drawSheet(){const F=FORMS[sheet.c];$('fm').innerHTML=`<div class="row"><h2 style="margin:0" id="sht">${sheet.isNew&&sheet.c!=='profile'?'New '+F.t.toLowerCase():F.t}</h2><button type="button" id="cx">Close</button></div>${F.f.map(f=>field(f,sheet.v)).join('')}<p id="er" class="bad" role="alert"></p><div class="act">${sheet.isNew||sheet.c==='profile'?'':'<button type="button" id="del" class="bad">Delete</button>'}<button class="p" id="sv">Save</button></div>`;$('dlg').setAttribute('aria-labelledby','sht')}
+function pull(){if(!sheet)return;for(const[k,,t,o]of FORMS[sheet.c].f){const e=$('f_'+k);if(t==='chk')sheet.v[k]=e.checked;else if(t==='multi')sheet.v[k]=o.filter((_,i)=>$('f_'+k+'_'+i).checked);else if(t==='num')sheet.v[k]=e.value===''?null:Math.max(0,+e.value);else if(t!=='photo')sheet.v[k]=e.value}
+ ls.set(sheet.k,{id:sheet.id,v:sheet.v})}
+function close(drop){if(sheet&&drop)ls.set(sheet.k,null);sheet=null;if($('dlg').open)$('dlg').close()}
+const timed=p=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(Error('No answer from the server')),12000))]);
+const ready=c=>db&&live[c];
+async function put(c,id,v){if(!ready(c))throw Error('Not connected yet');const data=Object.fromEntries(Object.entries(v).filter(([k,x])=>k!=='id'&&x!==undefined));await timed(db.doc(c+'/'+id).set(data));D[c]={...D[c],[id]:data};draw()}
+async function drop(c,id){if(!ready(c))throw Error('Not connected yet');const g=SEED[c]?.[id]&&{gone:true},r=db.doc(c+'/'+id);await timed(g?r.set(g):r.delete());const x={...D[c]};if(g)x[id]=g;else delete x[id];D[c]=x;draw()}
+function toast(t,u){$('tt').textContent=t;undo=u;$('tb').hidden=!u;$('toast').className='on';clearTimeout(tm);tm=setTimeout(()=>$('toast').className='',u?7000:3000)}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch(e){toast('Copying was blocked by the browser')}}
+
+/* ---------- sun ---------- */
+// metres in the flat's own frame: x along the block, z towards the bedrooms. The block sits 5 degrees off north on the site plan.
+const RAD=Math.PI/180,mx=p=>(p-120)*.0125,mz=p=>(p-100)*.0125;
+// neighbouring blocks: site plan position, width, depth, total height, turn from the picture's axes, unit number if in block 126A
+const SITE=[[335,540,13,11,112,-30],[372,560,13,11,112,-30],[290,568,13,11,112,-30],[328,590,13,11,112,-30],[385,615,13,11,112,-30],[437,592,9,11,112,-30],[462,637,13,11,112,-30],[492,605,13,11,112,-30],[527,457,13,9,112,-39,148],[605,474,12,5.5,112,51,144],[575,509,12,5.5,112,51,146],[459,385,10,8,112,-5,154],[512,389,13,9,112,-5,156],[416,424,12,5.5,112,-5,152],[458,428,9.5,5.5,112,-5,150],[300,240,24,12,36,-40],[262,282,24,12,36,-40],[224,324,24,12,36,-40],[186,366,24,12,36,-40],[148,408,24,12,36,-40],[110,450,24,12,36,-40],[900,585,40,36,36,5]];
+// work out everything that depends on the chosen unit and storey
+function setHome(){const p=D.profile.main||{},u=UNITS[p.unit]?p.unit:'152',[type,tilt,ux,uy,mir]=UNITS[u],floor=Math.min(28,Math.max(2,Math.round(+p.floor)||10)),k=u+'/'+floor+'/'+!!p.lab;if(k===home)return;home=k;
+ me={unit:u,type,floor,lab:!!p.lab,mir};const F=FLAT[type],W=1245,label=n=>n==='Bedroom 2'?(me.lab&&type===4?'Study':'Bed 2'):n==='Bedroom 3'?(me.lab?'Den':'Bed 3'):SHORT[n]||n;
+ ROOMS=F.rooms.map(([n,r,x,y])=>[n,r.map(b=>mir?[W-b[0]-b[2],b[1],b[2],b[3]]:b),mir?W-x:x,y,label(n)]);WIN=F.win.map(w=>mir?[w[0],W-w[3],w[4],W-w[1],w[2],-w[5],...w.slice(6)]:w);
+ RS=ROOMS.map(r=>[r[0],RN(r[0])]);SROOM=ROOMS.map(r=>r[0]).filter(n=>!/bathroom|shelter/i.test(n));TILT=tilt;const c=Math.cos(tilt*RAD),s=Math.sin(tilt*RAD),[cx,cz]=[mir?mx(W-120-F.mid[0]/.0125):F.mid[0],F.mid[1]],up=(floor-1)*2.8;
+ SP=(px,py)=>{const x=(px-ux)*.25,y=(py-uy)*.25;return[cx+x*c+y*s,cz-x*s+y*c]};
+ BLK=SITE.filter(b=>String(b[6])!==u&&b[4]>up).map(([a,b,w,d,h,r])=>{const[x,z]=SP(a,b),t=(r+tilt)*RAD;return{x,z,w:w/2,d:d/2,h:h-up,c:Math.cos(t),s:-Math.sin(t)}});
+ year={};if(room&&!ROOMS.some(r=>r[0]===room))room=''}
+const DIR=['north','north-east','east','south-east','south','south-west','west','north-west'],dir=d=>DIR[Math.round(((d%360)+360)%360/45)%8];
+function solar(date,min){const n=Math.round((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(date.getFullYear(),0,1))/DAY)+1,g=2*Math.PI/365*(n-1+(min/60-20)/24),
+ eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),
+ de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),
+ ha=((min+eq+4*103.85-480)/4-180)*RAD,la=1.32*RAD,al=Math.asin(Math.sin(la)*Math.sin(de)+Math.cos(la)*Math.cos(de)*Math.cos(ha)),
+ az=Math.atan2(-Math.cos(de)*Math.sin(ha),Math.sin(de)*Math.cos(la)-Math.cos(de)*Math.sin(la)*Math.cos(ha));return{al,az:(az+2*Math.PI)%(2*Math.PI)}}
+function hides(x,z,dx,dz,t){for(const b of BLK){const px=x-b.x,pz=z-b.z,ox=px*b.c+pz*b.s,oz=-px*b.s+pz*b.c,vx=dx*b.c+dz*b.s,vz=-dx*b.s+dz*b.c;let lo=0,hi=1e9;for(const[o,v,h]of[[ox,vx,b.w],[oz,vz,b.d]]){if(Math.abs(v)<1e-9){if(Math.abs(o)>h)hi=-1}else{const p=(-h-o)/v,q=(h-o)/v;lo=Math.max(lo,Math.min(p,q));hi=Math.min(hi,Math.max(p,q))}}if(hi>lo&&lo>0&&lo*t<b.h-1.5)return true}return false}
+// lit floor pieces for each window at one moment
+function rays(date,min){const{al,az}=solar(date,min);if(al<1*RAD)return{al,az,p:[]};const a=az-TILT*RAD,dx=Math.sin(a),dz=-Math.cos(a),t=Math.tan(al),p=[];
+ for(const[r,x1,y1,x2,y2,nx,nz,sill,head,hood]of WIN){const f=dx*nx+dz*nz;if(f<.02)continue;const top=head-Math.max(0,hood*t/f-.2);if(top<=sill+.03)continue;
+  for(let i=0;i<4;i++){const q=k=>[x1+(x2-x1)*k/4,y1+(y2-y1)*k/4],m=q(i+.5);if(hides(mx(m[0]),mz(m[1]),dx,dz,t))continue;const s=h=>h/t/.0125,A=q(i),B=q(i+1);p.push({r,d:[[A,sill],[B,sill],[B,top],[A,top]].map(([c,h])=>(c[0]-dx*s(h)).toFixed(1)+','+(c[1]-dz*s(h)).toFixed(1)).join(' '),deep:top/t*f})}}
+ return{al,az,p}}
+const hm=m=>`${(Math.floor(m/60)+11)%12+1}:${String(m%60).padStart(2,'0')}${m<720?'am':'pm'}`;
+function sunDay(date){const o={};for(let m=420;m<1170;m+=10)for(const r of new Set(rays(date,m).p.map(x=>x.r))){const a=o[r]??=[];const l=a.at(-1);if(l&&l[1]===m)l[1]=m+10;else a.push([m,m+10])}return o}
+let sd=today(),sm=600,play=0,year={};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function sunDraw(){if(tab!=='sun'||!$('ray'))return;const s=rays(sd,sm),up=s.al>0,rs=[...new Set(s.p.map(p=>p.r))];
+ $('ray').innerHTML=s.p.map(p=>`<polygon points="${p.d}" clip-path="url(#c${ROOMS.findIndex(r=>r[0]===p.r)})"/>`).join('');
+ $('stm').textContent=hm(sm);$('sin').textContent=!up?'The sun is down.':rs.length?'Direct sun in: '+rs.map(r=>RN(r)).join(', ')+'.':'No direct sun inside, only sky light.';
+ $('sal').textContent=up?`Sun ${Math.round(s.al/RAD)}° above the horizon, from ${dir(s.az/RAD)} (${Math.round(s.az/RAD)}°)`:'';
+ const a=s.az-TILT*RAD;$('sar').setAttribute('transform',`translate(${me.mir?205:1040} 155) rotate(${a/RAD+180})`);$('sar').style.opacity=up?1:0;if($('sm').value!=sm)$('sm').value=sm}
+function sunInfo(){const o=sunDay(sd);$('sdy').innerHTML=SROOM.map(r=>`<div class="li row"><b>${RN(r)}</b><span style="text-align:right">${(o[r]||[]).map(([a,b])=>hm(a)+' to '+hm(b)).join('<br>')||'<small>No direct sun</small>'}</span></div>`).join('')}
+function sunYear(){const y=sd.getFullYear();year[y]??=[...Array(12)].map((_,m)=>{const o=sunDay(new Date(y,m,21));return SROOM.map(r=>(o[r]||[]).reduce((a,[b,c])=>a+c-b,0)/60)});
+ const i=Math.max(0,SROOM.indexOf(room)),mx=Math.max(1,...year[y].flat());{const b=year[y].map(v=>v[SROOM.indexOf('Main bedroom')]),on=b.map((h,m)=>h>=1?new Date(y,m,1).toLocaleDateString('en-SG',{month:'long'}):'').filter(Boolean),t=`Your bedroom windows face ${dir(180+TILT)}. `;
+ $('sfx').textContent=t+(on.length===12?'The main bedroom gets direct sun all year.':on.length?`The main bedroom gets an hour or more of direct sun in ${on.join(', ').replace(/, ([^,]*)$/,' and $1')}.`:'Nearby blocks keep direct sun out of the main bedroom almost all year.')}
+ $('syr').innerHTML=`<label class="f">Room<select id="syroom">${SROOM.map((r,k)=>`<option value="${k}" ${k===i?'selected':''}>${RN(r)}</option>`).join('')}</select></label><div style="margin-top:12px">${year[y].map((v,m)=>`<div style="display:grid;grid-template-columns:40px 1fr 52px;gap:8px;align-items:center;min-height:26px;font-size:14px"><span>${new Date(y,m,1).toLocaleDateString('en-SG',{month:'short'})}</span><span class="bar" style="margin:0;background:var(--oak2)"><b style="width:${v[i]/mx*100}%;background:var(--sun)"></b></span><span class="num">${v[i]?v[i].toFixed(1)+' h':'none'}</span></div>`).join('')}</div>`}
+
+/* ---------- views ---------- */
+const tasks=()=>[...TASKS.map(([id,phase,text,note])=>({id,phase,text,note,done:!!D.tasks[id]?.done})),...list('tasks').filter(t=>t.text).map(t=>({...t,mine:1}))];
+const tk=t=>`<div class="tk ${t.done?'d':''}"><input type="checkbox" id="t_${esc(t.id)}" data-t="${esc(t.id)}" ${t.done?'checked':''}><label for="t_${esc(t.id)}">${esc(t.text)}${t.note?`<small>${esc(t.note)}</small>`:''}${t.mine?` <button data-o="tasks" data-id="${esc(t.id)}">Edit</button>`:''}</label></div>`;
+const rank={idea:0,yes:1,no:2},pick=(c,x,title,sub,extra='')=>`<div class="pk ${x.status==='no'?'no':''}"><button class="li" data-o="${c}" data-id="${esc(x.id)}"><b>${title}</b><br><small>${sub}</small>${extra}</button><button class="ag ${x.status==='yes'?'on':''}" id="g_${esc(x.id)}" data-g="${c}" data-id="${esc(x.id)}" aria-pressed="${x.status==='yes'}">${x.status==='yes'?'Agreed':'Agree'}</button></div>`;
+const pics=x=>x.photos?.length?`<span class="th">${x.photos.map(p=>`<img loading="lazy" src="${PIC}${esc(p)}" alt="">`).join('')}</span>`:'',dots=a=>a.filter(Boolean).map(esc).join('. ');
+const plan=(on,label,over='')=>`<svg class="map" viewBox="140 105 965 705" role="group" aria-label="Floor plan"><defs>${ROOMS.map((r,i)=>`<clipPath id="c${i}">${r[1].map(b=>`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}"/>`).join('')}</clipPath>`).join('')}</defs>${ROOMS.map(r=>`<g ${on?`data-r="${r[0]}" tabindex="0" role="button" aria-pressed="${room===r[0]}" aria-label="${RN(r[0])}, ${label(r[0])||0} ${SEG[seg][1]}s"`:''} class="${on&&room===r[0]?'on':''}">${r[1].map(b=>`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}"/>`).join('')}</g>`).join('')}${over}<g transform="translate(${me.mir?205:1040} 762) rotate(${-TILT})" aria-hidden="true"><path d="M0 -36L14 6L0 -3L-14 6Z" fill="currentColor"/></g><text x="${me.mir?205:1040}" y="762" dx="0" dy="42" style="font-size:26px">North</text><g style="pointer-events:none">${ROOMS.map(([n,,x,y,l])=>{const c=label(n);return `<text class="${on&&room===n?'w':''}" x="${x}" y="${y}">${l||n}</text>${c?`<text class="n ${on&&room===n?'w':''}" x="${x}" y="${y+44}">${c}</text>`:''}`}).join('')}</g></svg>`;
+const V={
+rooms(){const A=list(seg).filter(x=>seg!=='defects'||x.status!=='fixed'),cnt=n=>A.filter(x=>x.room===n&&x.status!=='no').reduce((a,x)=>a+(seg==='points'?+x.qty||1:1),0),F=list(seg).filter(x=>!room||x.room===room).sort((a,b)=>(rank[a.status]===2)-(rank[b.status]===2)),tot=A.filter(x=>x.status!=='no'),w=tot.filter(x=>x.status!=='yes').length;
+ const rows=x=>seg==='points'?pick(seg,x,`${+x.qty>1?+x.qty+' × ':''}${esc(x.kind)}`,dots([x.where,x.h&&'Height '+x.h,x.note])):seg==='carpentry'?pick(seg,x,esc(x.name),dots([x.size,x.inside,x.note])):seg==='measures'?`<button class="li" data-o="measures" data-id="${esc(x.id)}"><span class="row"><b>${esc(x.what)}</b><span class="num">${(+x.mm||0).toLocaleString('en-SG')} mm</span></span><small>${esc(x.note)}</small></button>`:`<button class="li" data-o="defects" data-id="${esc(x.id)}"><span class="row"><b>${esc(x.what)}</b><span class="tag">${{sent:'Reported',fixed:'Fixed'}[x.status]||'To report'}</span></span>${pics(x)}</button>`;
+ const empty={points:'No points here yet.',carpentry:'No carpentry here yet.',measures:'No sizes yet. Take three readings per wall, at the floor, middle and top, and keep the smallest for carpentry.',defects:'No defects logged here.'}[seg];
+ return[`<div class="row"><h1>${room?RN(room):me.type+'-room flat'}</h1>${room?'<button id="all">All rooms</button>':HOSTED?`<button data-o="profile" data-id="main">Unit ${me.unit}, #${String(me.floor).padStart(2,'0')}</button>`:''}</div><div class="sg" role="group" aria-label="Show">${Object.entries(SEG).map(([k,v])=>`<button data-s="${k}" id="s_${k}" aria-pressed="${seg===k}">${v[0]}</button>`).join('')}</div>${plan(1,cnt)}`,
+ `<div class="row" style="margin-top:16px"><p class="s">${seg==='points'||seg==='carpentry'?`${w} suggested, ${tot.length-w} agreed. Tap an item to change it.`:`${tot.length} in the flat.`}</p><button class="p" data-o="${seg}" data-seed="room">Add</button></div>
+ ${ROOMS.filter(r=>!room||r[0]===room).map(r=>{const a=F.filter(x=>x.room===r[0]);return a.length?(room?'':`<h2>${RN(r[0])}</h2>`)+a.map(rows).join(''):''}).join('')||`<p class="s" style="margin-top:12px">${empty}</p>`}${seg==='defects'&&A.length?'<div class="wrap"><button id="cd">Copy defect list</button></div>':''}`]},
+ideas(){const A=list('ideas'),F=A.filter(x=>x.cat===cat).sort((a,b)=>(a.status==='no')-(b.status==='no'));
+ return[`<h1>Ideas for your home</h1><p style="margin-top:8px">Agree what you both like. Sizes are typical, so check the product sheet before fixing carpentry.</p><div class="sg" role="group" aria-label="Group">${CATS.map((c,i)=>`<button data-c="${c}" id="cc${i}" aria-pressed="${c===cat}">${c.replace(' and network','')}</button>`).join('')}</div>`,
+ `<div class="row" style="margin-top:16px"><p class="s">${F.filter(x=>x.status==='yes').length} of ${F.length} agreed</p><button class="p" data-o="ideas" data-seed="cat">Add</button></div>${F.map(x=>pick('ideas',x,esc(x.name),dots([x.model&&'Model: '+x.model,x.spec,x.why]),pics(x))).join('')||'<p class="s">Nothing here yet.</p>'}`]},
+sun(){return[`<div class="row"><h1 id="stm"></h1><button id="spl">Play the day</button></div><p id="sin" style="margin-top:6px;min-height:3em"></p>
+ ${plan(0,()=>0,'<g id="ray"></g><g id="sar"><circle r="46"/><path d="M0 34V-26M-14 -12L0 -30L14 -12"/></g>')}
+ <input type="range" id="sm" min="420" max="1160" step="10" value="${sm}" aria-label="Time of day"><p class="s" id="sal" style="min-height:1.5em"></p>
+ <div class="sg" role="group" aria-label="Date">${[['Today',iso(today())],['March','03-20'],['June','06-21'],['Sept','09-22'],['Dec','12-21']].map(([n,d])=>`<button data-d="${d.length>5?d:today().getFullYear()+'-'+d}">${n}</button>`).join('')}</div><label class="f">Date<input type="date" id="sdt" value="${iso(sd)}"></label>`,
+ `<h2>Direct sun on this day</h2><div id="sdy"></div><h2>Hours of direct sun through the year</h2><div id="syr"></div>
+ <h2>What this means for you</h2><ul style="padding-left:20px;margin:0"><li id="sfx"></li><li>Put desk screens side-on to the window, not facing or backing it.</li><li>Wood and fabric fade unevenly in the lit patches, so plan curtains or solar film there.</li></ul>
+ <p class="s" style="margin-top:12px">Approximate. Block positions come from the site plan and heights are estimates, with block 126A taken as 40 storeys like 125A. Window sizes and shades are estimated from unit 152. It leaves out clouds, trees, reflected light, and a second main bedroom window that the storey plan shows but unit 152 does not have.</p>`]},
+plan(){const T=tasks(),op=T.filter(t=>!t.done);
+ return[`<h1>${op.length} must-dos left</h1><p style="margin-top:8px">In the order the works happen.</p><div class="ph">${PH.map(([k,n])=>{const a=T.filter(t=>t.phase===k),d=a.filter(t=>t.done).length;return `<a href="#plan" data-ph="${k}"><i><b style="width:${d/a.length*100}%"></b></i>${n}<br>${d}/${a.length}</a>`}).join('')}</div>`,
+ `<div class="wrap"><button id="sd">${showDone?'Hide done':'Show done'}</button><button data-o="tasks" data-seed='{"phase":"design"}'>Add a task</button></div>
+ ${PH.map(([k,n])=>{const a=T.filter(t=>t.phase===k&&(showDone||!t.done));return a.length?`<h2 id="ph_${k}">${n}</h2>${a.map(tk).join('')}`:''}).join('')}
+ <h2>HDB rules</h2>${RULES.map(([t,a])=>`<details><summary>${t}</summary><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')}<p class="s" style="margin-top:8px">Checked 23 Dec 2026: <a href="https://www.mynicehome.gov.sg/hdb-how-to/renovate-your-flat/">renovating</a>, <a href="https://www.mynicehome.gov.sg/hdb-how-to/move-into-your-flat">moving in</a>, <a href="https://www.hdb.gov.sg/residential/living-in-an-hdb-flat/renovation/guidelines/electrical-works">electrical</a>. Your permit letter has the final say.</p>`]},
+more(){const Q=list('decisions'),o=Q.filter(d=>!d.choice),L=ls.get('planner.load')||LOADS.map(l=>l[2]),amp=LOADS.reduce((a,l,i)=>a+(L[i]?l[1]:0),0)/230;
+ return[`<h1>${o.length} open ${o.length===1?'decision':'decisions'}</h1><p style="margin-top:8px">Settle these before the wiring and carpentry are drawn.</p><div class="wrap"><button class="p" id="brief">Copy the full plan</button><button data-o="decisions">Add a decision</button></div>`,
+ `<div style="height:8px"></div>${[...o,...Q.filter(d=>d.choice)].map(d=>`<button class="li" data-o="decisions" data-id="${esc(d.id)}"><b>${esc(d.q)}</b><br><small>${d.choice?'Decided: '+esc(d.choice):esc(d.options||'No options noted')}</small></button>`).join('')}
+ <h2>Electrical load check</h2><p>Tick what could run at the same moment on a busy evening.</p><div class="big num ${amp>40?'bad':''}">${Math.round(amp)} A</div><p>${amp>40?'Over a 40 A main switch. Stagger these, or choose lower-power models.':amp>32?'Close to a 40 A main switch, with little to spare.':'Within a 40 A main switch.'}</p><div class="bar" style="background:var(--oak2);margin:10px 0"><b style="width:${Math.min(100,amp/40*100)}%"></b></div>${LOADS.map((l,i)=>`<label class="ck"><input type="checkbox" id="l_${i}" data-l="${i}" ${L[i]?'checked':''}><span style="flex:1">${l[0]}</span><span class="num s">${(l[1]/1000).toFixed(1)} kW</span></label>`).join('')}<p class="s">Typical wattages at 230 V. Ask your licensed electrical worker to check the real figures and your main switch rating.</p>
+ ${HOSTED?shareBox():''}<h2>See it in 3D</h2><p><a href="${HOSTED?'/walkthrough/':'https://tsngbryan.github.io/unit152-walkthrough/'}">3D walkthrough</a>${me.unit!=='152'?', modelled on unit 152':''}</p>${HOSTED?'':'<p style="margin-top:8px"><a href="https://claude.ai/artifact/7h25FnEX9G94wemXHJQf3g">Layout plan</a></p>'}
+ <h2>Roadmap for this planner</h2>${ROAD.map(([t,a],i)=>`<details ${i===1?'open':''}><summary>${t}</summary><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')}`]}};
+let last='';
+function draw(){setHome();const[h,m]=V[tab]();if(last!==tab+h+m){last=tab+h+m;if(tab!=='sun')stop();const a=document.activeElement?.id;$('hd').innerHTML=h;$('mn').innerHTML=m;if(a&&!sheet)$(a)?.focus({preventScroll:true});if(tab==='sun'){sunDraw();sunInfo();setTimeout(()=>$('syr')&&sunYear(),60)}}
+ for(const e of $('nv').children)e.dataset.k===tab?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')}
+function go(){const k=location.hash.slice(1);if(V[k]&&k!==tab){tab=k;draw();scrollTo(0,0)}}
+
+/* ---------- copy text ---------- */
+function brief(){const by=(c,f)=>ROOMS.map(r=>{const a=list(c).filter(x=>x.room===r[0]&&x.status!=='no');return a.length?`${RN(r[0])}\n`+a.map(x=>'- '+f(x)+(x.status==='idea'?' [suggested]':'')).join('\n'):''}).filter(Boolean).join('\n'),Q=list('decisions'),I=list('ideas').filter(x=>x.status==='yes'),m=by('measures',x=>`${x.what}: ${x.mm} mm`);
+ return ['RENOVATION PLAN',`New ${me.type}-room HDB flat, block 126A unit ${me.unit}, storey ${me.floor}. Bedroom windows face ${dir(180+TILT)}.`+(me.lab?' Work from home, homelab and smart home.':''),'DECISIONS\n'+Q.map(d=>`- ${d.q} ${d.choice||'Not decided'}`).join('\n'),'ELECTRICAL POINTS\n'+by('points',x=>`${+x.qty||1} × ${x.kind}, ${[x.where,x.h,x.note].filter(Boolean).join('; ')}`),'CARPENTRY\n'+by('carpentry',x=>`${x.name}, ${[x.size,x.inside,x.note].filter(Boolean).join('; ')}`),I.length?'AGREED ITEMS\n'+I.map(x=>`- ${x.name}${x.model?' ('+x.model+')':''}: ${x.spec}`).join('\n'):'',m&&'SIZES\n'+m].filter(Boolean).join('\n\n')}
+const defectText=()=>'DEFECT LIST\n'+ROOMS.map(r=>{const a=list('defects').filter(d=>d.room===r[0]&&d.status!=='fixed');return a.length?`\n${r[0]}\n`+a.map((d,i)=>`${i+1}. ${d.what}${d.photos?.length?` (${d.photos.length} photo${d.photos.length>1?'s':''})`:''}${d.status==='sent'?' [already reported]':''}`).join('\n'):''}).filter(Boolean).join('\n');
+
+/* ---------- events ---------- */
+$('nv').innerHTML=Object.entries(TABS).map(([k,[n,p]])=>`<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${n}</a>`).join('');
+addEventListener('hashchange',go);
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
+ if(b=q('nav a')){e.preventDefault();tab=b.dataset.k;try{history.replaceState(null,'','#'+tab)}catch(_){location.hash=tab}draw();scrollTo(0,0)}
+ else if(b=q('[data-ph]')){e.preventDefault();$('ph_'+b.dataset.ph)?.scrollIntoView({block:'start'})}
+ else if(b=q('[data-o]')){e.preventDefault();const c=b.dataset.o,sd=b.dataset.seed;open(c,b.dataset.id,sd==='cat'?{cat,status:'yes',at:Date.now()}:sd==='room'?{room:room||ROOMS[0][0],status:c==='defects'?'open':c==='measures'?undefined:'yes',at:Date.now()}:{at:Date.now(),...(sd?JSON.parse(sd):{})})}
+ else if(b=q('[data-r]')){room=room===b.dataset.r?'':b.dataset.r;draw()}
+ else if(b=q('#sd')){showDone=!showDone;draw()}
+ else if(b=q('[data-s]')){seg=b.dataset.s;draw()}
+ else if(q('#all')){room='';draw()}
+ else if(b=q('[data-c]')){cat=b.dataset.c;draw()}
+ else if(b=q('[data-g]'))agree(b);
+ else if(b=q('[data-d]')){sd=pd(b.dataset.d);$('sdt').value=iso(sd);sunDraw();sunInfo();sunYear()}
+ else if(q('#spl')){if(play)stop();else{if(sm>=1160)sm=420;$('spl').textContent='Pause';play=setInterval(()=>{sm+=10;if(sm>=1160)stop();sunDraw()},130)}}
+ else if(q('#brief'))copy(brief(),'Plan copied. Paste it into WhatsApp or email.');
+ else if(q('#cd'))copy(defectText(),'Defect list copied.')});
+function stop(){clearInterval(play);play=0;if($('spl'))$('spl').textContent='Play the day'}
+async function agree(b){const c=b.dataset.g,id=b.dataset.id,old=D[c][id];b.disabled=true;try{await put(c,id,{...old,status:old.status==='yes'?'idea':'yes'})}catch(x){toast('Not saved: '+x.message)}if($(b.id))$(b.id).disabled=false}
+document.addEventListener('input',e=>{if(e.target.id==='sm'){stop();sm=+e.target.value;sunDraw()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='sdt'&&t.value){sd=pd(t.value);sunDraw();sunInfo();sunYear()}else if(t.id==='syroom'){room=SROOM[t.value];sunYear()}else if(t.dataset?.l){const L=ls.get('planner.load')||LOADS.map(l=>l[2]);L[t.dataset.l]=+t.checked;ls.set('planner.load',L);draw()}});
+document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-r]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const r=b.dataset.r;room=room===r?'':r;draw();document.querySelector(`[data-r="${r}"]`).focus()}});
+document.addEventListener('change',async e=>{const id=e.target.dataset?.t;if(!id)return;const on=e.target.checked,old=D.tasks[id];e.target.disabled=true;
+ try{await put('tasks',id,{...old,done:on});if(on)toast('Done',()=>put('tasks',id,{...D.tasks[id],done:false}))}catch(x){e.target.checked=!on;toast('Not saved: '+x.message)}e.target.disabled=false});
+$('tb').onclick=async()=>{$('toast').className='';try{await undo?.()}catch(e){toast('Could not undo: '+e.message)}};
+$('fm').addEventListener('input',e=>{if(e.target.type!=='file')pull()});
+$('fm').addEventListener('click',async e=>{const r=e.target.closest('[data-rm]');
+ if(r){pull();sheet.v.photos=sheet.v.photos.filter((_,i)=>i!=r.dataset.rm);pull();drawSheet()}
+ else if(e.target.id==='cx')close();
+ else if(e.target.id==='del'){const{c,id}=sheet,v=D[c][id];e.target.disabled=true;try{await drop(c,id);close(1);toast('Deleted',()=>put(c,id,v))}catch(x){$('er').textContent='Not deleted: '+x.message;e.target.disabled=false}}});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))close()});$('dlg').addEventListener('close',()=>{sheet=null});
+$('fm').addEventListener('change',async e=>{if(e.target.id!=='f_photos')return;const sh=sheet,fs=[...e.target.files];$('sv').disabled=true;let n=0,bad='';
+ for(const f of fs){$('up').textContent=`Uploading ${++n} of ${fs.length}`;try{const im=await createImageBitmap(f),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));const a=await assets.upload(bl);sh.v.photos=[...(sh.v.photos||[]),a.id]}catch(x){bad=x.message||'the photo could not be read'}}
+ if(sheet===sh){pull();drawSheet();if(bad)$('er').textContent='A photo was not added: '+bad}else ls.set(sh.k,{id:sh.id,v:sh.v})});
+$('fm').addEventListener('submit',async e=>{e.preventDefault();pull();const s=sheet,m=FORMS[s.c].f.find(f=>f[3]===1&&!String(s.v[f[0]]??'').trim());if(m){$('er').textContent='Please fill in: '+m[1];$('f_'+m[0]).focus();return}
+ $('sv').disabled=true;$('sv').textContent='Saving';try{await put(s.c,s.id,s.v);ls.set(s.k,null);if(sheet===s)close();toast('Saved')}catch(x){if(sheet===s){$('er').textContent='Not saved yet: '+x.message+'. What you typed is kept on this phone, so try again when you have signal.';$('sv').disabled=false;$('sv').textContent='Save'}}});
+
+/* ---------- storage on our own server: this phone first, a shared plan when synced ---------- */
+const net=async(m,u,b,raw)=>{const x=await fetch(u,{method:m,headers:{'x-plan':KEY||'',...(raw?{'Content-Type':'image/jpeg'}:b?{'Content-Type':'application/json'}:{})},body:raw?b:b&&JSON.stringify(b)}).catch(()=>{throw Error('No connection')}),j=await x.json().catch(()=>({}));if(!x.ok)throw Object.assign(Error(j.error||'The server did not answer'),{code:x.status});return j};
+let KEY=ls.get('planner.key'),REV=0,poll;
+const own={};// saved rows only, without the starting suggestions
+function group(docs){for(const c of COL)own[c]={};for(const p in docs){const[c,i]=p.split('/');if(own[c])own[c][i]=docs[p]}}
+const flat=()=>Object.fromEntries(COL.flatMap(c=>Object.entries(own[c]).map(([i,v])=>[c+'/'+i,v])));
+function show(){for(const c of COL){live[c]=1;D[c]={...SEED[c],...own[c]}}ls.set('planner.mine',flat());draw()}
+const local={doc:p=>{const[c,i]=p.split('/'),w=async v=>{if(KEY)await net('POST','/api/doc',{path:p,data:v});if(v)own[c][i]=v;else delete own[c][i];ls.set('planner.mine',flat())};return{set:w,delete:()=>w(null)}}};
+async function pullPlan(){if(!KEY||document.hidden)return;try{const j=await net('GET','/api/plan?rev='+REV);$('net').textContent='';if(j.docs){REV=j.rev;group(j.docs);show()}}catch(e){if(e.code===404){ls.set('planner.key',null);KEY=null;assets=null;draw();$('net').textContent='The shared plan was deleted. Your copy is still on this phone.'}else $('net').textContent=e.message+'. You can read your plan, but not save until it is back.'}}
+const photos={upload:b=>net('POST','/api/photo',b,true)};
+const shareBox=()=>`<h2>Use it on two phones</h2>${KEY?`<p>This plan is synced. Anyone with its private link can see and edit it, so send it only to people you live with.</p><div class="wrap"><button class="p" id="lnk">Copy private link</button><button id="uns" class="bad">Stop syncing</button></div>`:`<p>Your plan is only on this phone. Sync it to edit together with your partner and to add photos.</p><div class="wrap"><button class="p" id="syn">Sync this plan</button></div>`}`;
+document.addEventListener('click',async e=>{const b=e.target.closest('#lnk,#uns,#syn');if(!b)return;
+ if(b.id==='lnk')return copy(location.origin+'/#p='+KEY,'Private link copied.');
+ if(b.id==='uns'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Delete the online copy and its photos?';return}
+ b.disabled=true;try{if(b.id==='syn'){const{key}=await net('POST','/api/plans',{docs:flat()});KEY=key;ls.set('planner.key',key);REV=0;assets=photos;toast('Synced. Copy the private link for your partner.')}
+ else{await net('DELETE','/api/plan');KEY=null;ls.set('planner.key',null);assets=null;toast('Syncing stopped. Your plan stays on this phone.')}draw()}catch(x){toast('Not done: '+x.message);b.disabled=false}});
+function startHosted(){const m=location.hash.match(/^#p=([\w-]{32})$/);if(m){try{history.replaceState(null,'','#rooms')}catch(_){}if(m[1]!==KEY){const old=ls.get('planner.mine');if(!KEY&&old&&Object.keys(old).length)ls.set('planner.before',old);KEY=m[1];ls.set('planner.key',KEY)}}
+ group(ls.get('planner.mine')||{});db=local;if(KEY)assets=photos;show();if(!m&&!own.profile.main)open('profile','',{unit:'144'});if(sheet)sheet.id='main';
+ pullPlan();setInterval(pullPlan,10000);document.addEventListener('visibilitychange',pullPlan)}
+
+/* ---------- boot ---------- */
+async function start(d){if(HOSTED)return startHosted();D.profile.main??={unit:'152',floor:10,lab:true};
+ if(d?.tab&&V[d.tab]){tab=d.tab;room=d.room||'';seg=SEG[d.seg]?d.seg:seg}else if(V[location.hash.slice(1)])tab=location.hash.slice(1);
+ draw();if(d?.sheet){open(d.sheet.c,d.sheet.isNew?'':d.sheet.id,d.sheet.v);Object.assign(sheet,d.sheet);drawSheet()}
+ const slow=setTimeout(()=>$('net').textContent='Still connecting. You can read, but not save yet.',6000);
+ db=await window.claude?.use?.('db');if(!db){clearTimeout(slow);$('net').textContent='Open this page in Claude, signed in, to save changes.';return}
+ const chk=()=>{if(COL.every(c=>live[c])){clearTimeout(slow);$('net').textContent=''}};
+ for(const c of COL)db.collection(c).onSnapshot(s=>{if(!s.metadata?.fromCache)live[c]=1;else if(!s.docs.length)return;D[c]={...SEED[c],...Object.fromEntries(s.docs.map(x=>[x.id,x.data()]))};if(c==='profile')D.profile.main??={unit:'152',floor:10,lab:true};ls.set('planner.cache',D);draw();chk()},()=>{live[c]=0;$('net').textContent='Connection lost. Reload the page to save changes.'});
+ assets=await window.claude.use('assets')}
+window.claude?.hot?.snapshot?.(()=>({tab,room,seg,sheet}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}</script></body></html>

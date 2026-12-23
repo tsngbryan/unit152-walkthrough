@@ -1,0 +1,38 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const server = path.join(import.meta.dirname, '../server.js');
+async function boot(port, env) {
+  const p = spawn(process.execPath, [server], { env: { ...process.env, PORT: port, ...env } }), u = 'http://127.0.0.1:' + port;
+  for (let i = 0; i < 50; i++) { try { await fetch(u + '/health'); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
+  return { p, u, call: async (m, q, body, key, raw) => { const r = await fetch(u + q, { method: m, headers: { 'x-plan': key || '' }, body: raw ? body : body && JSON.stringify(body) }); return { s: r.status, j: await r.json().catch(() => null) }; } };
+}
+test('plans, isolation, photos, deletion and restart', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-'));
+  let a = await boot(4101, { DATA_DIR: dir }); t.after(() => a.p.kill());
+  const one = (await a.call('POST', '/api/plans', { docs: { 'tasks/a1': { done: true } } })).j.key, two = (await a.call('POST', '/api/plans', { docs: {} })).j.key;
+  assert.equal((await a.call('POST', '/api/doc', { path: 'points/x1', data: { kind: 'Socket' } }, one)).j.rev, 2);
+  let g = (await a.call('GET', '/api/plan?rev=1', null, one)).j; assert.deepEqual(Object.keys(g.docs).sort(), ['points/x1', 'tasks/a1']);
+  assert.equal((await a.call('GET', '/api/plan?rev=2', null, one)).j.docs, undefined);
+  assert.deepEqual((await a.call('GET', '/api/plan?rev=0', null, two)).j.docs, {});
+  assert.equal((await a.call('GET', '/api/plan', null, 'x'.repeat(32))).s, 404);
+  assert.equal((await a.call('POST', '/api/doc', { path: 'other/x', data: {} }, one)).s, 400);
+  assert.equal((await a.call('POST', '/api/doc', { path: 'points/x', data: { a: 'x'.repeat(9000) } }, one)).s, 413);
+  assert.equal((await a.call('POST', '/api/photo', Buffer.from('<svg>'), one, true)).s, 415);
+  const ph = (await a.call('POST', '/api/photo', Buffer.from([255, 216, 255, 1]), one, true)).j.id;
+  assert.equal((await fetch(a.u + '/photo/' + ph)).headers.get('content-type'), 'image/jpeg');
+  for (const q of ['/../package.json', '/photo/..%2fplans.db', '/app/server.js']) assert.equal((await fetch(a.u + q)).status, 404);
+  a.p.kill(); await new Promise(r => a.p.on('exit', r)); a = await boot(4101, { DATA_DIR: dir });
+  assert.equal(Object.keys((await a.call('GET', '/api/plan', null, one)).j.docs).length, 2);
+  await a.call('DELETE', '/api/plan', null, one);
+  assert.equal((await a.call('GET', '/api/plan', null, one)).s, 404); assert.equal((await fetch(a.u + '/photo/' + ph)).status, 404);
+  assert.equal(fs.readdirSync(path.join(dir, 'photos')).length, 0);
+});
+test('sharing stays off on Railway without a volume', async t => {
+  const a = await boot(4102, { RAILWAY_ENVIRONMENT_ID: 'x', DATA_DIR: '', RAILWAY_VOLUME_MOUNT_PATH: '' }); t.after(() => a.p.kill());
+  assert.equal((await a.call('POST', '/api/plans', { docs: {} })).s, 503); assert.equal((await fetch(a.u + '/')).status, 200);
+});

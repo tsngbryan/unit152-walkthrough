@@ -1,0 +1,137 @@
+// Small web server for the renovation planner. No dependencies: Node's own http and sqlite.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import zlib from 'node:zlib';
+import { DatabaseSync } from 'node:sqlite';
+
+const here = import.meta.dirname, root = path.join(here, '..');
+const onRailway = !!process.env.RAILWAY_ENVIRONMENT_ID || !!process.env.RAILWAY_ENVIRONMENT;
+// On Railway, only a volume survives a redeploy. Without one, sharing stays off so nobody's plan is lost.
+const dir = process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || (onRailway ? '' : path.join(root, '.data'));
+let db;
+if (dir) {
+  fs.mkdirSync(path.join(dir, 'photos'), { recursive: true });
+  db = new DatabaseSync(path.join(dir, 'plans.db'));
+  db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;
+    CREATE TABLE IF NOT EXISTS plans(id TEXT PRIMARY KEY, rev INTEGER NOT NULL, at INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS docs(plan TEXT NOT NULL REFERENCES plans(id) ON DELETE CASCADE, path TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(plan, path));
+    CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY, plan TEXT NOT NULL REFERENCES plans(id) ON DELETE CASCADE);`);
+}
+const COLLECTIONS = 'profile|tasks|points|carpentry|ideas|defects|measures|decisions';
+const PATH = new RegExp(`^(${COLLECTIONS})/[a-z0-9]{1,24}$`), ID = /^[A-Za-z0-9_-]{32}$/;
+const MAX = { doc: 8000, docs: 1000, photo: 1_500_000, photos: 80 };
+const newId = () => crypto.randomBytes(24).toString('base64url');
+// the database holds a hash of the plan key, so a leaked backup does not open anyone's plan
+const hash = s => crypto.createHash('sha256').update(s).digest('hex');
+
+class Refuse extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+const hits = new Map();
+setInterval(() => { const t = Date.now(); for (const [k, v] of hits) if (v.until < t) hits.delete(k); }, 60_000).unref();
+function limit(req, kind, max, minutes) {
+  const k = kind + (req.headers['x-real-ip'] || req.socket.remoteAddress), t = Date.now();
+  let h = hits.get(k); if (!h || h.until < t) hits.set(k, h = { n: 0, until: t + minutes * 60_000 });
+  if (++h.n > max) throw new Refuse(429, 'Too many requests. Try again in a few minutes.');
+}
+async function body(req, max) {
+  const parts = []; let n = 0;
+  for await (const c of req) { n += c.length; if (n > max) throw new Refuse(413, 'That is too large to save.'); parts.push(c); }
+  return Buffer.concat(parts);
+}
+async function json(req, max) { try { return JSON.parse(await body(req, max)); } catch (e) { if (e instanceof Refuse) throw e; throw new Refuse(400, 'The request could not be read.'); } }
+function plan(req) {
+  const key = String(req.headers['x-plan'] || '');
+  const p = ID.test(key) && db.prepare('SELECT id, rev FROM plans WHERE id=?').get(hash(key));
+  if (!p) throw new Refuse(404, 'This shared plan no longer exists.');
+  return p;
+}
+function check(p, data) {
+  if (!PATH.test(p) || !data || typeof data !== 'object' || Array.isArray(data)) throw new Refuse(400, 'That item could not be saved.');
+  const s = JSON.stringify(data); if (s.length > MAX.doc) throw new Refuse(413, 'That item is too long to save.'); return s;
+}
+function tx(f) { db.exec('BEGIN IMMEDIATE'); try { const r = f(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } }
+const put = (id, p, s) => db.prepare('INSERT INTO docs VALUES(?,?,?) ON CONFLICT(plan,path) DO UPDATE SET data=excluded.data').run(id, p, s);
+const photoFile = id => path.join(dir, 'photos', id + '.jpg');
+
+const api = {
+  async 'POST /api/plans'(req) {
+    limit(req, 'new', 10, 60);
+    const docs = Object.entries((await json(req, 2_000_000)).docs || {});
+    if (docs.length > MAX.docs) throw new Refuse(413, 'This plan has too many items.');
+    const rows = docs.map(([p, d]) => [p, check(p, d)]), key = newId(), id = hash(key);
+    tx(() => { db.prepare('INSERT INTO plans VALUES(?,1,?)').run(id, Date.now()); for (const [p, s] of rows) put(id, p, s); });
+    return { key };
+  },
+  async 'GET /api/plan'(req, url) {
+    limit(req, 'read', 1200, 10);
+    const p = plan(req); if (url.searchParams.get('rev') === String(p.rev)) return { rev: p.rev };
+    const docs = {}; for (const r of db.prepare('SELECT path, data FROM docs WHERE plan=?').all(p.id)) docs[r.path] = JSON.parse(r.data);
+    return { rev: p.rev, docs };
+  },
+  async 'POST /api/doc'(req) {
+    limit(req, 'write', 600, 10);
+    const { path: q, data } = await json(req, 20_000), p = plan(req);
+    const s = data === null ? (PATH.test(q) ? null : check(q, null)) : check(q, data);
+    return tx(() => {
+      if (s === null) db.prepare('DELETE FROM docs WHERE plan=? AND path=?').run(p.id, q);
+      else {
+        if (!db.prepare('SELECT 1 FROM docs WHERE plan=? AND path=?').get(p.id, q) && db.prepare('SELECT count(*) n FROM docs WHERE plan=?').get(p.id).n >= MAX.docs) throw new Refuse(413, 'This plan has too many items.');
+        put(p.id, q, s);
+      }
+      return { rev: db.prepare('UPDATE plans SET rev=rev+1, at=? WHERE id=? RETURNING rev').get(Date.now(), p.id).rev };
+    });
+  },
+  async 'POST /api/photo'(req) {
+    limit(req, 'photo', 60, 10);
+    const p = plan(req), b = await body(req, MAX.photo);
+    if (b[0] !== 0xff || b[1] !== 0xd8 || b[2] !== 0xff) throw new Refuse(415, 'Only photos can be added.');
+    if (db.prepare('SELECT count(*) n FROM photos WHERE plan=?').get(p.id).n >= MAX.photos) throw new Refuse(413, `A plan can hold ${MAX.photos} photos.`);
+    const id = newId(); fs.writeFileSync(photoFile(id), b); db.prepare('INSERT INTO photos VALUES(?,?)').run(id, p.id); return { id };
+  },
+  async 'DELETE /api/plan'(req) {
+    const p = plan(req), ph = db.prepare('SELECT id FROM photos WHERE plan=?').all(p.id);
+    db.prepare('DELETE FROM plans WHERE id=?').run(p.id);
+    for (const x of ph) fs.rmSync(photoFile(x.id), { force: true });
+    return { ok: true };
+  },
+};
+
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png' };
+const files = new Map();
+const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext === 'png' ? null : zlib.gzipSync(b), type: TYPES[ext], tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
+add('/', 'app/public/index.html'); add('/app.webmanifest', 'app/public/app.webmanifest');
+for (const f of ['icon-192.png', 'icon-512.png']) add('/' + f, f);
+for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png']) add('/walkthrough/' + f, f);
+add('/walkthrough/', 'index.html');
+const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000' };
+
+http.createServer(async (req, res) => {
+  const send = (code, b, h = {}) => { res.writeHead(code, { ...SAFE, ...h }); res.end(req.method === 'HEAD' ? undefined : b); };
+  const sendJson = (code, o) => send(code, JSON.stringify(o), { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+  try {
+    const url = new URL(req.url, 'http://x'), p = url.pathname;
+    if (p === '/health') return sendJson(200, { ok: true, sharing: !!db });
+    if (p.startsWith('/api/')) {
+      const f = api[req.method + ' ' + p]; if (!f) throw new Refuse(404, 'Not found.');
+      if (!db) throw new Refuse(503, 'Sharing is not set up on this site yet.');
+      return sendJson(200, await f(req, url));
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') throw new Refuse(405, 'Not allowed.');
+    if (p.startsWith('/photo/')) {
+      const id = p.slice(7); if (!db || !ID.test(id) || !fs.existsSync(photoFile(id))) throw new Refuse(404, 'Not found.');
+      return send(200, fs.readFileSync(photoFile(id)), { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=31536000, immutable' });
+    }
+    if (p === '/walkthrough') return send(301, '', { Location: '/walkthrough/' });
+    const f = files.get(p); if (!f) throw new Refuse(404, 'Not found.');
+    const h = { 'Content-Type': f.type, ETag: f.tag, Vary: 'Accept-Encoding', 'Cache-Control': f.type === 'image/png' ? 'public, max-age=86400' : 'no-cache' };
+    if (p === '/') h['Content-Security-Policy'] = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+    if (req.headers['if-none-match'] === f.tag) return send(304, undefined, h);
+    if (f.z && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { h['Content-Encoding'] = 'gzip'; return send(200, f.z, h); }
+    send(200, f.b, h);
+  } catch (e) {
+    if (!(e instanceof Refuse)) console.error(e);
+    if (!res.headersSent) sendJson(e.code >= 400 && e.code < 600 ? e.code : 500, { error: e instanceof Refuse ? e.message : 'Something went wrong. Try again.' }); else res.end();
+  }
+}).listen(process.env.PORT || 3000, () => console.log('Planner running, sharing ' + (db ? 'on' : 'off: attach a volume')));
+process.on('SIGTERM', () => { db?.close(); process.exit(0); });

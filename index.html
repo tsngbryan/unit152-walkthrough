@@ -88,6 +88,10 @@ body.nomini #mini{display:none}
 #labels div{position:fixed;z-index:1;transform:translate(-50%,-50%);font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--panel);pointer-events:none;white-space:nowrap;text-align:center;line-height:1.2}
 #labels div small{display:block;font-weight:400;color:var(--soft)}
 #labels div.ctx{background:rgba(34,32,29,.78);color:#f6f2ec}
+#labels div.cm{white-space:pre;background:var(--acc);color:#fff;font-size:13px;font-variant-numeric:tabular-nums;z-index:2}
+#rule{left:12px;top:72px;width:44px;height:44px;min-height:0;padding:9px;border-radius:12px}#rule svg{display:block;width:100%;height:100%}#rule.on{background:var(--acc);color:#fff}
+body.drawer #rule{left:354px}body.drawer.narrow #rule,body.present #rule{display:none}
+#aim{position:fixed;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;border:2px solid #fff;background:var(--acc);display:none;pointer-events:none}#aim.on{display:block}
 #joy{position:fixed;z-index:2;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;background:rgba(0,0,0,.12);border:2px solid rgba(255,255,255,.4);display:none;touch-action:none}
 #joy b{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.75)}
 body.touch #joy{display:block}
@@ -171,6 +175,7 @@ body.present #side,body.present #build,body.present #sel,body.present .edonly,bo
   </section>
 </div>
 
+<button id="rule" class="ui" aria-label="Measure" aria-pressed="false" title="Measure (4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 16.5 16.5 2.5l5 5-14 14z"/><path d="m6.5 12.5 2 2M9.5 9.5l3 3M12.5 6.5l2 2"/></svg></button><div id="aim"></div>
 <div id="sel" class="ui" aria-live="polite">
   <div class="row"><h3 id="selname"></h3><b id="dimt"></b><button id="seldone" aria-label="Done">✓</button></div>
   <div class="tools">
@@ -758,7 +763,7 @@ function update(dt){
  furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!low(b,g.userData.cw)}else if(d.ceil)g.visible=fp||mode==='up'||d.e&&wire;if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
  ceiling.visible=fp;
  if(selBox){selBox.update()}
- drawLabels();drawMini();
+ drawLabels();drawMini();drawMeasure();
 }
 let running=true;
 function draw(){renderer.render(scene,camera)}
@@ -769,7 +774,7 @@ function resize(){const w=innerWidth,h=innerHeight,k=w+'x'+h;if(k!==lastSize){la
 /* ---------- labels and minimap ---------- */
 const labEls=ROOMS.map(r=>{const d=document.createElement('div');d.textContent=r.n;if(r.sz){const s=document.createElement('small');s.textContent=r.sz;d.append(s)}$('labels').append(d);return d});
 const v3=new THREE.Vector3();
-function drawLabels(){const on=showLabels&&view!=='first'&&!editing;ROOMS.forEach((r,i)=>{const d=labEls[i];if(!on||(view==='third'&&!r.sz)){d.style.display='none';return}v3.set(X(r.lab[0]),view==='top'?.1:2.0,Z(r.lab[1])).project(camera);if(v3.z>1){d.style.display='none';return}d.style.display='block';d.style.left=((v3.x+1)/2*innerWidth)+'px';d.style.top=((1-v3.y)/2*innerHeight)+'px'});
+function drawLabels(){const on=showLabels&&view!=='first'&&!editing&&!measuring;ROOMS.forEach((r,i)=>{const d=labEls[i];if(!on||(view==='third'&&!r.sz)){d.style.display='none';return}v3.set(X(r.lab[0]),view==='top'?.1:2.0,Z(r.lab[1])).project(camera);if(v3.z>1){d.style.display='none';return}d.style.display='block';d.style.left=((v3.x+1)/2*innerWidth)+'px';d.style.top=((1-v3.y)/2*innerHeight)+'px'});
  ctxLabEls.forEach((d,i)=>{const l=CTX_LABELS[i];const far=Math.hypot(l.x-player.x,l.z-player.z);if(!on||!showCtx||l.u===unit||!(l.site?siteBuilt:ctxBuilt)||(view==='third'&&(l.site||far>22))||(view==='top'&&l.site&&topCam.dist<35)){d.style.display='none';return}v3.set(l.x,l.y??(view==='top'?3.2:2.6),l.z).project(camera);if(v3.z>1||Math.abs(v3.x)>1.1||Math.abs(v3.y)>1.1){d.style.display='none';return}d.style.display='block';d.style.left=((v3.x+1)/2*innerWidth)+'px';d.style.top=((1-v3.y)/2*innerHeight)+'px'})}
 const CTX_LABELS=[{n:'Common corridor',x:17,z:-1},{n:'Unit 150',x:17.5,z:4.2},{n:'Unit 154',x:15.7,z:-7.3},{n:'Unit 156',u:156},{n:'Unit 152',u:152},{n:'Staircase',x:21.95,z:-7.3},{n:'Unit 148',u:148},{n:'Refuse chutes',x:40.9,z:5.9},{n:'Lift lobby',x:47.52,z:6.05},{n:'Unit 146',u:146},{n:'Unit 144',u:144},
  {n:'Block 125A',site:1,x:0,z:0,sp:[390,590],y:GY+118},{n:'Multi-storey carpark',site:1,x:0,z:0,sp:[640,300],y:GY+24},{n:'Canal',site:1,x:0,z:0,sp:[420,120],y:GY},{n:'Expressway',site:1,x:0,z:0,sp:[700,30],y:GY+1},{n:'Playground',site:1,x:0,z:0,sp:[400,490],y:GY+2},{n:'Jalan Rajah',site:1,x:0,z:0,sp:[800,420],y:GY+1}];
@@ -789,6 +794,38 @@ const setRay=e=>{const r=canvas.getBoundingClientRect();ndc.set((e.clientX-r.lef
 const floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 function pickItem(e){setRay(e);const hs=ray.intersectObjects(furn.children,true).filter(h=>h.object.visible&&h.object.parent.visible);for(const h of hs){let g=h.object;while(g&&!g.userData.item)g=g.parent;if(g&&g.visible)return g}return null}
 function pickWall(e){setRay(e);const hs=ray.intersectObjects(wallMeshes.filter(m=>m.visible&&m.userData.wall.a<.5&&m.userData.cur>2),false);return hs[0]||null}
+/* ---------- measuring: one thing at a time, sizes drawn along its edges. Traced parts of the flat are marked as about ---------- */
+let measuring=false,held=null,looked=0;
+const mMat=new THREE.MeshBasicMaterial({color:'#c0532b',depthTest:false,transparent:true}),mBars=[0,1,2,3].map(()=>{const m=new THREE.Mesh(BOX,mMat);m.renderOrder=9;m.visible=false;scene.add(m);return m}),mDir=new THREE.Vector3();
+const mEls=[0,1,2,3].map(()=>{const d=document.createElement('div');d.className='cm';d.style.display='none';$('labels').append(d);return d});
+// the thing's own box: where it stands, how it is turned, and its size in that turn
+function boxOf(g,o,only){const q=g.rotation.y,b=new THREE.Box3();g.rotation.y=0;g.updateMatrixWorld(true);const all=[];g.traverse(m=>{if(m.isMesh)all.push(new THREE.Box3().setFromObject(m))});all.forEach(k=>b.union(k));
+ // a vase on a table does not make the table taller
+ if(!only){const area=k=>(k.max.x-k.min.x)*(k.max.z-k.min.z),big=all.filter(k=>area(k)>area(b)*.09);if(big.length){const low=b.min.y;b.makeEmpty();big.forEach(k=>b.union(k));b.min.y=low}}
+ else{const w=new THREE.Box3().setFromObject(only),near=k=>['x','z'].every(v=>Math.abs(k.max[v]-w.max[v])<.1&&Math.abs(k.min[v]-w.min[v])<.1)&&k.min.y<w.max.y+.03&&k.max.y>w.min.y-.03;b.makeEmpty();all.filter(near).forEach(k=>b.union(k))}
+g.rotation.y=q;g.updateMatrixWorld(true);if(b.isEmpty())return null;
+ const c=g.position,t={x:c.x,z:c.z,q,a:[b.min.x-c.x,b.min.y,b.min.z-c.z],b:[b.max.x-c.x,b.max.y,b.max.z-c.z]};if(o&&CAT[o.t].bi){const z=size(o);t.real=[z.w,z.h,z.d]}return t}
+const flatBox=([x1,z1,x2,z2],y1,y2,skip)=>({x:0,z:0,q:0,a:[x1,y1,z1],b:[x2,y2,z2],about:1,skip});
+function lookAt(e){setRay(e);const seen=o=>{for(;o&&o!==scene;o=o.parent)if(!o.visible)return false;return true},all=ray.intersectObjects([furn,fixtures,...doorFrames,...glassMeshes,...wallMeshes,...floorMeshes],true).filter(h=>seen(h.object)),of=h=>{let o=h.object;while(o&&!o.userData.item&&!o.userData.glass)o=o.parent;return o?.userData},
+  // a window behind its curtain is what people mean
+  hit=of(all[0]||{})?.item?.t==='curtain'&&all.find(h=>of(h)?.glass&&h.distance<all[0].distance+1)||all[0];if(!hit)return null;
+ for(let o=hit.object;o;o=o.parent){const u=o.userData;if(u.item)return()=>objById.has(u.item.id)&&boxOf(objById.get(u.item.id),u.item);if(o.parent===fixtures)return()=>o.parent===fixtures&&Object.assign(boxOf(o,null,hit.object)||{},{about:1});
+  const thin=b=>b[2]-b[0]>b[3]-b[1]?2:0;if(u.glass)return()=>flatBox(u.box,u.glass.a,u.glass.b,thin(u.box));if(u.wall)return()=>flatBox(u.box,u.wall.a,u.wall.b,-1);if(doorFrames.includes(o))return()=>flatBox(u.box,0,2.1,thin(u.box));
+  if(u.floor){const r=ROOMS.flatMap(q=>q.r).map(([a,b,c,d])=>[X(a),Z(b),X(c),Z(d)]).find(([a,b,c,d])=>hit.point.x>a&&hit.point.x<c&&hit.point.z>b&&hit.point.z<d);return r?()=>flatBox(r,.01,.01,1):null}}return null}
+function setMeasure(on){measuring=on;held=null;$('rule').classList.toggle('on',on);$('rule').setAttribute('aria-pressed',on);if(on)toast(view==='first'?'Look at anything, or tap it':'Tap anything')}
+$('rule').onclick=()=>setMeasure(!measuring);
+function drawMeasure(){const hide=()=>{mBars.forEach(m=>m.visible=false);mEls.forEach(d=>d.style.display='none')};$('aim').classList.toggle('on',measuring&&view==='first');if(!measuring){if(mBars.some(m=>m.visible))hide();return}
+ const now=performance.now();if(editing&&selected){const id=selected;held=()=>objById.has(id)&&boxOf(objById.get(id),findItem(id))}else if(view==='first'&&now-looked>300){looked=now;const r=canvas.getBoundingClientRect();held=lookAt({clientX:r.left+r.width/2,clientY:r.top+r.height/2})}
+ const t=held&&held();if(!t||!t.a){hide();return}
+ const c=Math.cos(t.q),s=Math.sin(t.q),wx=camera.position.x-t.x,wz=camera.position.z-t.z,lx=wx*c-wz*s,lz=wx*s+wz*c,[x1,y1,z1]=t.a,[x2,y2,z2]=t.b,fx=lx>(x1+x2)/2?x2:x1,fz=lz>(z1+z2)/2?z2:z1,y=camera.position.y>y2?y2:y1,P=(a,b,d)=>[t.x+a*c+d*s,b,t.z-a*s+d*c],
+  L=[[P(x1,y,fz),P(x2,y,fz),t.real?.[0]??x2-x1,0],[P(fx,y,z1),P(fx,y,z2),t.real?.[2]??z2-z1,2],[P(fx===x1?x2:x1,y1,fz),P(fx===x1?x2:x1,y2,fz),t.real?.[1]??y2-y1,1],[P(fx,0,fz),P(fx,y1,fz),y1,3]],thin=t.skip===-1?(x2-x1>z2-z1?2:0):t.skip;
+ const said=[];L.forEach(([a,b,m,k],i)=>{const ok=k===3?m>.12&&t.skip!==1:k!==thin&&m>.015,d=mEls[i],bar=mBars[i];bar.visible=ok;if(!ok){d.style.display='none';return}
+  mDir.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const len=mDir.length();bar.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);const th=.0035*Math.max(.8,Math.min(camera.position.distanceTo(bar.position),30));bar.scale.set(len,th,th);bar.quaternion.setFromUnitVectors(AX,mDir.normalize());
+  if(view==='first'){d.style.display='none';said.push('↔↕⤢↥'[thin===0&&k===2?0:k]+' '+Math.round(m*100));return}
+  // the label sits in the middle of the part of the line that is on screen
+  let n=0,px=0,py=0;for(let f=0;f<=16;f++){v3.set(...a).addScaledVector(mDir,len*f/16).project(camera);if(v3.z<1&&Math.abs(v3.x)<.95&&Math.abs(v3.y)<.85){n++;px+=v3.x;py+=v3.y}}if(!n){d.style.display='none';return}v3.set(px/n,py/n,0);
+  d.style.display='block';d.textContent=(k===3?'↥ ':'')+(t.about||k===3?'≈ ':'')+Math.round(m*100)+' cm';d.style.left=Math.max(40,Math.min(innerWidth-40,(v3.x+1)/2*innerWidth))+'px';d.style.top=Math.max(76,Math.min(innerHeight-20,(1-v3.y)/2*innerHeight+(k===3?0:k===1?0:k===2?-12:12)))+'px'});
+ if(view==='first'&&said.length){const d=mEls[0];d.style.display='block';d.textContent=(t.about?'≈ ':'')+said.join('   ')+' cm';d.style.left='50%';d.style.top=innerHeight/2+30+'px'}}
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 // two fingers zoom, turn and pan; holding a finger on furniture picks it up for editing
 const fingers=new Map();let two=null,hold=0;
@@ -814,6 +851,7 @@ canvas.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);clearTimeout
  if(placing){if(!d.moved)finishPlace(e);return}
  if(d.item){endDrag(d);return}
  if(d.moved)return;
+ if(measuring&&!editing){held=lookAt(e);looked=view==='first'?performance.now()+4000:0;return}
  if(editing){select(null);return}
  if(view!=='first'){setRay(e);const p=new THREE.Vector3();const fh=ray.intersectObjects(floorMeshes,false)[0];if(fh){p.copy(fh.point);if(inWalk(p.x,p.z)){player.target={x:p.x,z:p.z};marker.position.set(p.x,.02,p.z);marker.visible=true}}}});
 canvas.addEventListener('wheel',e=>{e.preventDefault();const c=view==='top'?topCam:player;if(view==='first')return;c.dist=Math.max(view==='top'?4:1.6,Math.min(view==='top'?90:14,c.dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
@@ -868,7 +906,8 @@ function undo(){if(!undoS.length)return;redoS.push(snapshot());state.items=JSON.
 function redo(){if(!redoS.length)return;undoS.push(snapshot());state.items=JSON.parse(redoS.pop());rebuildAll();persist();drawUndo()}
 
 /* ---------- keys ---------- */
-function handleKey(e){const k=e.code;
+function handleKey(e){const k=e.code;if(k==='Digit4'){setMeasure(!measuring);return}
+
  if((e.ctrlKey||e.metaKey)&&k==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo();return}
  if((e.ctrlKey||e.metaKey)&&k==='KeyY'){e.preventDefault();redo();return}
  if(k==='Digit1')setView('third');if(k==='Digit2')setView('first');if(k==='Digit3')setView('top');

@@ -1322,17 +1322,23 @@ function standClear(){const s=.12,x0=X(OX),z0=Z(OY),nx=Math.ceil(1010*S/s),nz=Ma
  // already there, or out in the corridor
  if(d<s||free(player.x,player.z)&&(player.x<x0||player.z<z0+.5||player.x>x0+nx*s||player.z>z0+nz*s||!WALK.some(q=>inBox(player.x,player.z,q))))return;[player.x,player.z]=to;player.target=null;marker.visible=false}
 function tryMove(dx,dz){const lost=!inWalk(player.x,player.z),can=(x,z)=>!hits(x,z)&&(inWalk(x,z)||lost&&onFloor(x,z)),x=player.x,z=player.z;if(can(x+dx,z))player.x+=dx;if(can(player.x,z+dz))player.z+=dz;return Math.hypot(player.x-x,player.z-z)/(Math.hypot(dx,dz)||1)}
-const keys={};
-addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;keys[e.code]=true;handleKey(e)});
-addEventListener('keyup',e=>{keys[e.code]=false});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+// Keys being held. A release can go missing (the window menu, an input method, a shortcut that ends in a letter), so nothing here relies on it alone:
+// a key that was repeating and has gone quiet counts as lifted, and any loss of focus lets go of everything.
+const keys={},press={k:'',rep:false,quiet:0,walked:0},isText=el=>!!el?.matches('textarea,input:not([type=range])');
+const letGo=()=>{for(const k in keys)keys[k]=false;press.k=''};
+addEventListener('keydown',e=>{if(isText(e.target)||e.target.matches('input')&&e.code.startsWith('Arrow'))return;
+ if(e.ctrlKey||e.metaKey||e.altKey)letGo();else{keys[e.code]=true;if(press.k!==e.code){press.k=e.code;press.rep=false}if(e.repeat)press.rep=true;press.quiet=0}
+ handleKey(e)});
+addEventListener('keyup',e=>{keys[e.code]=false;press.k='';if(/^(Control|Meta|Alt|OS)/.test(e.key))letGo()},true);
+addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);addEventListener('contextmenu',letGo);document.addEventListener('focusin',e=>{if(isText(e.target))letGo()});
+function keyWatch(dt){if(press.k&&press.rep&&(press.quiet+=dt)>.7){keys[press.k]=false;press.k=''}}
 const joy={x:0,y:0};
 
 /* ---------- camera and render loop ---------- */
 let last=performance.now(),stuck=0;
-function update(dt){
+function update(dt){keyWatch(dt);
  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
- const typing=document.activeElement&&document.activeElement.matches('input,textarea');if(typing)ix=iz=0;ix*=mir;
+ if(isText(document.activeElement))ix=iz=0;press.walked=ix||iz?.35:Math.max(0,press.walked-dt);ix*=mir;
  const yaw=view==='first'?player.face:view==='top'?topCam.yaw:player.yaw;
  const run=(keys.ShiftLeft||keys.ShiftRight?2:1)*(WHO[who].v||1);let speed=0;
  if(view==='top'&&(ix||iz)){const sp=6*dt;topCam.x+=(Math.cos(yaw)*ix+Math.sin(yaw)*iz)*sp;topCam.z+=(-Math.sin(yaw)*ix+Math.cos(yaw)*iz)*sp}
@@ -1470,12 +1476,12 @@ canvas.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);clearTimeout
  if(d.moved)return;
  if(measuring&&!editing){held=lookAt(e);looked=view==='first'?performance.now()+4000:0;return}
  if(editing){select(null);return}
- if(view!=='first'){setRay(e);const p=new THREE.Vector3();const fh=ray.intersectObjects(floorMeshes,false)[0];if(fh||ray.ray.intersectPlane(floorPlane,p)&&onFloor(p.x,p.z)){if(fh)p.copy(fh.point);if(onFloor(p.x,p.z)){player.target={x:p.x,z:p.z};marker.position.set(p.x,.02,p.z);marker.visible=true}}}});
+ if(view!=='first'){setRay(e);const p=new THREE.Vector3();const fh=ray.intersectObjects(floorMeshes,false)[0];if(fh||ray.ray.intersectPlane(floorPlane,p)&&onFloor(p.x,p.z)){if(fh)p.copy(fh.point);if(!press.walked&&onFloor(p.x,p.z)){player.target={x:p.x,z:p.z};marker.position.set(p.x,.02,p.z);marker.visible=true}}}});
 canvas.addEventListener('wheel',e=>{e.preventDefault();const c=view==='top'?topCam:player;if(view==='first')return;c.dist=Math.max(view==='top'?4:1.6,Math.min(view==='top'?90:14,c.dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
 // joystick
 {const j=$('joy'),k=j.querySelector('b');let id=null;const mv=e=>{const r=j.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;k.style.transform=`translate(${x*35}px,${y*35}px)`};
  j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)});j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});
- const up=()=>{id=null;joy.x=joy.y=0;k.style.transform=''};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up)}
+ const up=()=>{id=null;joy.x=joy.y=0;k.style.transform=''};for(const n of['pointerup','pointercancel','lostpointercapture'])j.addEventListener(n,up);addEventListener('blur',up)}
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 
 /* ---------- placing wall items ---------- */

@@ -319,9 +319,8 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(55,1,.05,400);
-const PROXY=1;
 const hemi=new THREE.HemisphereLight('#e8f0ff','#a08c74',.35);scene.add(hemi);
-const sun=new THREE.DirectionalLight('#fff0d8',3.2);sun.position.set(CEN.x-11,12.5,CEN.z+11);sun.target.position.copy(CEN);sun.shadow.camera.layers.enable(PROXY);
+const sun=new THREE.DirectionalLight('#fff0d8',3.2);sun.position.set(CEN.x-11,12.5,CEN.z+11);sun.target.position.copy(CEN);
 const pmrem=new THREE.PMREMGenerator(renderer);const envTex=pmrem.fromScene(new RoomEnvironment(),.04).texture;
 const coarse=matchMedia('(pointer:coarse)').matches;
 let sky;{const mk=(top,mid,bot)=>texCanvasRaw(4,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,top);g.addColorStop(.48,mid);g.addColorStop(.52,mid);g.addColorStop(1,bot);x.fillStyle=g;x.fillRect(0,0,w,h)});
@@ -384,9 +383,10 @@ function buildShell(){
  const base=new THREE.Mesh(new THREE.BoxGeometry(14,.3,10.6),M('#8d877f'));base.position.set(X(620),-.16,Z(470));base.receiveShadow=true;shell.add(base);
  plaster=plaster||plasterTex();
  const wm=new THREE.MeshStandardMaterial({color:p.wall,map:plaster,roughness:.92,envMapIntensity:.25}),sm=M('#c46a3c',{roughness:.9}),sk=M(shade(p.wall,1.08),{roughness:.5});
- const pm=new THREE.MeshBasicMaterial();
+ // drawn into the shadow map only: it writes no colour or depth. A separate layer would not work, because three.js picks shadow casters by the viewer's layers
+ const pm=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
  // shadow-only copies of every wall and the slab above: they keep daylight to the windows and doors, whatever the view shows
- const proxy=(sx,sy,sz,x,y,z)=>{const m=new THREE.Mesh(BOX,pm);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=true;m.layers.set(PROXY);shell.add(m)};
+ const proxy=(sx,sy,sz,x,y,z)=>{const m=new THREE.Mesh(BOX,pm);m.scale.set(sx+.03,sy+.02,sz+.03);m.position.set(x,y,z);m.castShadow=true;shell.add(m)};
  WALLS.forEach(w=>{const[a,b,c,d]=w.r;const m=new THREE.Mesh(BOX,showStruct&&w.k==='s'?sm:wm);const sx=(c-a)*S,sz=(d-b)*S;
   m.scale.set(sx,w.b-w.a,sz);m.position.set(X(a)+sx/2,(w.a+w.b)/2,Z(b)+sz/2);m.castShadow=false;m.receiveShadow=true;
   m.userData={wall:w,cur:w.b,box:[X(a),Z(b),X(c),Z(d)]};shell.add(m);wallMeshes.push(m);proxy(sx,w.b-w.a,sz,m.position.x,m.position.y,m.position.z);
@@ -848,18 +848,18 @@ function hides(x,z,dx,dz,t){for(const b of SUNBLK){const px=x-b.x,pz=z-b.z,ox=px
 let real=false,rsDate=new Date(),rsMin=600;
 const dayStr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),clock=m=>((Math.floor(m/60)+11)%12+1)+':'+String(m%60).padStart(2,'0')+(m<720?'am':'pm');
 function placeSun(){
- if(!real){sun.position.set(CEN.x-11,12.5,CEN.z+11);sun.color.set('#fff0d8');if(!evening)sun.intensity=3;return}
+ if(!real){sun.position.set(CEN.x-11,12.5,CEN.z+11);sun.color.set('#fff0d8');if(!evening)sun.intensity=4.2;return}
  const{al,az}=solar(rsDate,rsMin),up=al>.01,a=az-5*D2R,dx=Math.sin(a),dz=-Math.cos(a),t=Math.tan(Math.max(al,.01));
  // share of the south windows the sun can reach past the neighbouring blocks
  const pts=[[930,690],[1030,690],[690,800],[740,800],[450,800],[540,800],[220,800],[310,800]],open=pts.filter(p=>!hides(X(p[0]),Z(p[1]),dx,dz,t)).length/pts.length,c=Math.cos(al)*25;
- sun.position.set(CEN.x+dx*c,Math.sin(al)*25,CEN.z+dz*c);sun.intensity=up?3.4*open*Math.min(1,.35+al*1.6):0;sun.color.set(al<.35?'#ffd2a0':'#fff0d8');hemi.intensity=up?.42+.15*Math.min(1,al):.2;
+ sun.position.set(CEN.x+dx*c,Math.sin(al)*25,CEN.z+dz*c);sun.intensity=up?5*open*Math.min(1,.35+al*1.6):0;sun.color.set(al<.35?'#ffd2a0':'#fff0d8');hemi.intensity=up?.7+.45*Math.min(1,al):.2;
  const wins=up&&dz>.02&&open>0;$('rsn').textContent=clock(rsMin)+'. '+(!up?'The sun is down.':wins?(open<1?'Sun reaches some of the south windows, and other blocks hide it from the rest.':'Sun reaches the south windows.'):dz>.02?'Other blocks hide the sun from the south windows.':'The sun is on the corridor side, so only sky light comes in.')}
 function drawTod(){$('todg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===(evening?'eve':real?'real':'day')));$('realsun').hidden=!real;$('rst').value=rsMin;$('rsd').value=dayStr(rsDate)}
 function setReal(on){real=on;if(evening)setEvening(false);else{drawTod();applyLighting();persistUI()}}
 function setEvening(on){evening=on;if(on)real=false;drawTod();applyLighting();refreshLights();persistUI()}
 function toggleEvening(){setEvening(!evening)}
 function applyLighting(){
- hemi.intensity=evening?.12:.55;hemi.color.set(evening?'#6878a0':'#e8f0ff');sun.intensity=evening?0:3.0;sun.visible=!evening;placeSun();
+ hemi.intensity=evening?.12:1.05;hemi.color.set(evening?'#6878a0':'#e8f0ff');sun.intensity=evening?0:4.2;sun.visible=!evening;placeSun();
  roomLights.forEach(l=>l.visible=evening);if(dlM)dlM.emissiveIntensity=evening?3:0;scene.environment=evening?null:envTex;
  renderer.toneMappingExposure=evening?1.15:.85;sky.material.map=evening?sky.userData.night:sky.userData.day;sky.material.needsUpdate=true;scene.background=new THREE.Color(evening?'#0f1424':'#cfdde6');
  facMats.forEach(m=>{m.emissive.set(evening?'#ffffff':'#000000');m.emissiveIntensity=.6;m.color.set(evening?'#8890a0':'#ffffff')});if(scene.fog)scene.fog.color.set(evening?'#141a2a':'#dfe7ec')}

@@ -388,7 +388,7 @@ minimal:{n:'Minimal',items:[
  minimal:{n:'Minimal',items:[
   P('rug',955,605,90,{w:2.4,d:1.7}),P('sofa',1053,600,-90),P('coffee',950,605,90),P('tv',841,607,90),P('lamp',1072,498),P('plant',846,515),
   A('slats',822,607,'e',{y:1.3}),A('artL',1090,600,'w',{y:1.65,s:11,st:'arch'}),
-  P('dining',702,410,0,{n:4}),P('pendant',702,410),P('sideboard',606,395,90),
+  P('dining',684,416,0,{n:4}),P('pendant',684,416),P('sideboard',606,395,90),
   P('bed',236,684,90,{w:1.8}),P('night',168,589,90),P('wardrobe',176,515,90,{w:1.5}),P('rug',260,684,90,{w:2.2,d:2.6}),A('artW',152,684,'e',{y:1.55,s:4,st:'waves'}),P('plant',342,768),
   P('desk',480,759,180),P('chair',480,711,0),P('shelf',391,640,90),P('lounge',545,680,-100),A('artS',585,700,'w',{y:1.5,s:7,st:'circles'}),
   P('bed',733,711,-90,{w:1.6}),P('wardrobe',757,572,0,{w:1.4}),P('night',796,624,-90),A('artS',600,705,'e',{y:1.5,s:3,st:'hills'}),
@@ -399,7 +399,7 @@ minimal:{n:'Minimal',items:[
   P('arm',955,504,-20),P('pouf',980,665),P('tv',841,607,90),P('shelf',1082,456,-90),P('lamp',888,662),P('plant',846,515),P('plant',995,445),
   A('artL',1090,600,'w',{y:1.75,s:21,st:'blocks'}),A('artS',1090,520,'w',{y:1.55,s:22,st:'circles'}),A('artS',1090,680,'w',{y:1.55,s:23,st:'arch'}),A('artSq',822,607,'e',{y:1.75,s:24,st:'hills'}),
   A('paint',1090,600,'w',{y:1.3,w:3.2,h:2.6}),
-  P('dining',702,410,0,{n:4}),P('pendant',675,410),P('pendant',729,410),P('sideboard',606,395,90),A('artL',690,334,'s',{y:1.65,s:25,st:'waves'}),A('artS',588,395,'e',{y:1.65,s:26,st:'arch'}),
+  P('dining',684,416,0,{n:4}),P('pendant',675,410),P('pendant',729,410),P('sideboard',606,395,90),A('artL',690,334,'s',{y:1.65,s:25,st:'waves'}),A('artS',588,395,'e',{y:1.65,s:26,st:'arch'}),
   P('bed',236,684,90,{w:1.8}),P('night',168,589,90),P('night',168,779,90),P('wardrobe',176,515,90,{w:1.5}),P('rug',255,684,90,{w:2.4,d:2.7}),
   A('artSq',152,630,'e',{y:1.6,s:31,st:'circles'}),A('artSq',152,738,'e',{y:1.6,s:32,st:'blocks'}),A('artS',365,690,'w',{y:1.55,s:33,st:'lines'}),P('plant',342,768),
   P('gdesk',480,759,180),P('gchair',480,709,0),P('bean',545,675,-90),P('shelf',391,610,90),P('shelf',391,690,90),P('rugR',480,660,0,{w:1.6}),A('artW',585,675,'w',{y:1.6,s:41,st:'lines'}),P('plant',397,768),
@@ -409,7 +409,7 @@ minimal:{n:'Minimal',items:[
  wfh:{n:'Work from home',items:[
   P('rug',955,605,90,{w:2.4,d:1.7}),P('sofa',1053,600,-90),P('coffee',950,605,90),P('arm',955,504,-20),P('tv',841,607,90),P('lamp',1072,498),P('plant',995,445),
   A('artL',1090,600,'w',{y:1.65,s:61,st:'hills'}),
-  P('dining',702,410,0,{n:4}),P('pendant',702,410),P('sideboard',606,395,90),
+  P('dining',684,416,0,{n:4}),P('pendant',684,416),P('sideboard',606,395,90),
   P('bed',236,684,90,{w:1.8}),P('night',168,589,90),P('night',168,779,90),P('wardrobe',176,515,90,{w:1.5}),A('artW',152,684,'e',{y:1.55,s:62,st:'waves'}),
   P('desk',480,759,180,{w:2.4}),P('chair',434,711,0),P('chair',526,711,0),P('shelf',391,610,90),P('shelf',391,681,90),P('plant',560,660),A('artS',585,680,'w',{y:1.55,s:63,st:'circles'}),
   P('gdesk',783,715,-90),P('gchair',733,715,90),P('rack',635,762,90),P('bean',645,685,90),P('wardrobe',757,572,0,{w:1.4}),A('artS',600,680,'e',{y:1.6,s:64,st:'lines'}),
@@ -587,16 +587,16 @@ function buildFixtures(){
  const shw=()=>{const t=new THREE.Group();box(t,.02,2,.9,new THREE.MeshPhysicalMaterial({color:'#cfe3ea',transparent:true,opacity:.25,roughness:.05}),0,1,0);cyl(t,.12,.12,.02,steel,-.5,2,0);return t};
  const shelves=()=>{g=new THREE.Group();for(let i=0;i<4;i++)box(g,1.0,.03,.4,M('#888'),0,.3+i*.5,0);box(g,.03,1.9,.4,M('#888'),-.5,.95,0);box(g,.03,1.9,.4,M('#888'),.5,.95,0);return g},fan=()=>{g=new THREE.Group();box(g,.8,.7,.32,white,0,.2,0);cyl(g,.25,.25,.02,M('#555'),-.1,.2,.17).rotation.x=Math.PI/2;return g};
  if(R3){const a3=(g,x,y,r)=>at(g,x+120,y+113,r);
-  // sink run on the north wall, hob on the east wall, washer in the corner, fridge by the opening
+  // sink run on the north wall, hob on the east wall, washer in the corner, fridge on the south wall clear of the doorway
   g=new THREE.Group();box(g,1.45,.86,.58,cab,0,.43,0);box(g,1.47,.04,.6,top,0,.88,0);box(g,.55,.02,.4,steel,-.2,.905,0);cyl(g,.015,.015,.28,steel,-.2,1.04,-.2);box(g,1.45,.7,.35,cab,0,1.85,-.11);a3(g,434,45,0);
   g=new THREE.Group();box(g,1.17,.86,.58,cab,0,.43,0);box(g,1.17,.04,.6,top,0,.88,0);box(g,.6,.02,.5,blk,0,.905,0);for(let i=0;i<4;i++)cyl(g,.08,.08,.01,M('#444'),i%2?.15:-.15,.92,i<2?-.12:.12);box(g,.6,.08,.4,steel,0,1.45,-.08);a3(g,467,112.5,-90);
-  g=new THREE.Group();box(g,.68,1.95,.66,steel,0,.975,0);box(g,.02,.6,.02,blk,-.29,1.2,.34);a3(g,484,190,-90);
+  g=new THREE.Group();box(g,.68,1.95,.66,steel,0,.975,0);box(g,.02,.6,.02,blk,-.29,1.2,.34);a3(g,350,188,180);
   g=new THREE.Group();box(g,.6,.85,.6,white,0,.425,0);cyl(g,.2,.2,.02,M('#9aa4aa',{metalness:.3,roughness:.2}),0,.45,.3).rotation.x=Math.PI/2;box(g,.6,.6,.6,white,0,1.2,0);a3(g,350,46,0);
   g=new THREE.Group();for(const x of[0,.2])box(g,.04,.04,1.5,steel,x,2.1,0);a3(g,250,139,0);
   a3(bs(),47,258,90);a3(tl(),53,336,90);a3(shw(),127,254,180);a3(bs(),298,239,0);a3(tl(),219,338,90);a3(shw(),258,254,0);
   a3(shelves(),714,119,0);a3(fan(),60,183,0);a3(fan(),140,183,0)}
  else{
- at(tl(),360,342,-90);at(bs(),362,410,-90);at(shw(),285,378,0);
+ at(tl(),360,342,-90);at(bs(),362,400,-90);at(shw(),285,371,0);
  at(tl(),420,418,90);at(bs(),510,330,0);at(shw(),447,349,0);
  // shelter shelves
  g=new THREE.Group();for(let i=0;i<4;i++)box(g,1.0,.03,.4,M('#888'),0,.3+i*.5,0);box(g,.03,1.9,.4,M('#888'),-.5,.95,0);box(g,.03,1.9,.4,M('#888'),.5,.95,0);at(g,1043,232,0);

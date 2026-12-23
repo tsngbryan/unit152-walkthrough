@@ -128,10 +128,10 @@ const csp = html => {
 };
 const files = new Map();
 const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext === 'png' ? null : zlib.gzipSync(b), type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
-add('/', 'app/public/index.html'); add('/app.webmanifest', 'app/public/app.webmanifest');
-for (const f of ['icon-192.png', 'icon-512.png']) add('/' + f, f);
-for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js']) add('/walkthrough/' + f, f);
-add('/walkthrough/', 'index.html');
+// the 3D walkthrough is the site; /planner/ stays only so earlier plans and private links still open
+add('/planner/', 'app/public/index.html');
+for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js']) add('/' + f, f);
+add('/', 'index.html');
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
 
 http.createServer(async (req, res) => {
@@ -142,9 +142,7 @@ http.createServer(async (req, res) => {
     if (p === '/health') return sendJson(200, { ok: true, sharing: !!db });
     if (p === '/site') return sendJson(200, { host: SITE, old: OLD });
     const host = String(req.headers.host || '').toLowerCase();
-    if (SITE && host === 'www.' + SITE) return send(301, '', { Location: 'https://' + SITE + (p.startsWith('/walkthrough') ? '/walkthrough/' : '/') });
-    // old address: the planner page does the moving, so send 3D visitors there first
-    if (SITE && host === OLD && p.startsWith('/walkthrough')) return send(302, '', { Location: '/', 'Cache-Control': 'no-store' });
+    if (SITE && host === 'www.' + SITE) return send(301, '', { Location: 'https://' + SITE + '/' });
     if (p.startsWith('/api/')) {
       const f = api[req.method + ' ' + p]; if (!f) throw new Refuse(404, 'Not found.');
       if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin') throw new Refuse(403, 'Not allowed.');
@@ -156,8 +154,9 @@ http.createServer(async (req, res) => {
       const id = p.slice(7); if (!db || !ID.test(id) || !fs.existsSync(photoFile(id))) throw new Refuse(404, 'Not found.');
       return send(200, fs.readFileSync(photoFile(id)), { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=31536000, immutable' });
     }
-    if (p === '/walkthrough') return send(301, '', { Location: '/walkthrough/' });
-    const f = files.get(p); if (!f) throw new Refuse(404, 'Not found.');
+    if (p === '/walkthrough' || p === '/walkthrough/') return send(302, '', { Location: '/' });
+    // old address: the planner page hands saved plans and designs over to the new one
+    const f = files.get(SITE && host === OLD && p === '/' ? '/planner/' : p); if (!f) throw new Refuse(404, 'Not found.');
     const h = { 'Content-Type': f.type, ETag: f.tag, Vary: 'Accept-Encoding', 'Cache-Control': f.long || f.type === 'image/png' ? 'public, max-age=86400' : 'no-cache' };
     if (f.csp) h['Content-Security-Policy'] = f.csp;
     if (req.headers['if-none-match'] === f.tag) return send(304, undefined, h);

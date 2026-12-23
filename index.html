@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Unit 152 3D walkthrough</title>
 <meta name="claude:search" content="A 3D walkthrough of a four-room flat built from its floor plan. Walk through it in third person like a life-simulation game or in first person, and switch between furnished designs, layouts and colour palettes. Edit mode adds, moves, rotates, recolours and removes furniture and wall art, and designs can be saved and compared for showing to buyers.">
+<script>/* private links to earlier plans */if(/^#p=[\w-]{32}$/.test(location.hash))location.replace("/planner/"+location.hash)</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#22201d">
 <link rel="icon" href="icon-192.png">
@@ -148,7 +149,8 @@ body.present #side,body.present #build,body.present #sel,body.present .edonly,bo
     <div class="grp"><button id="copy">Copy seed</button></div>
     <textarea id="paste" aria-label="Paste a seed" placeholder="Paste a seed here, then Load"></textarea>
     <div class="grp" style="margin-top:6px"><button id="import">Load seed</button></div>
-    <p class="note">Saved designs live in this browser. A design code moves one to another phone or computer.</p>
+    <p class="note">Saved designs live in this browser. A seed moves one to another phone or computer.</p>
+    <p class="note" id="oldplan" hidden><a href="/planner/" style="color:inherit">Open my earlier renovation plan</a></p>
   </section>
 </div>
 
@@ -854,6 +856,7 @@ $('import').onclick=async()=>{const t=$('paste').value.trim();try{const d=cleanD
 const fresh=items=>items.map(o=>({...o,id:uid()}));
 function loadDesign(d,src){undoS=[];redoS=[];select(null);state.name=d.name;state.pal=d.pal;state.lay=d.lay||'';state.kitchen=d.kitchen||'slide';state.items=d.items.map(o=>({...o,id:o.id||uid()}));state.src=src;setKitchen(state.kitchen);applyPalette();drawSide();saveCurrent()}
 function applyPalette(){matCache.clear();artCache.forEach(t=>t.dispose());artCache.clear();buildShell();buildFixtures();rebuildAll();applyLighting();miniBase=null;drawCats()}
+try{if((localStorage.getItem('planner.mine')||'').length>2||localStorage.getItem('planner.key'))$('oldplan').hidden=false}catch(e){}
 function saveStore(){try{localStorage.setItem('unit152.designs',JSON.stringify(saved))}catch(e){}}
 let work={};try{work=JSON.parse(localStorage.getItem('unit152.work')||'{}')||{}}catch(e){}
 const curDesign=()=>({name:state.name,pal:state.pal,lay:state.lay,kitchen:state.kitchen,items:JSON.parse(JSON.stringify(state.items))});

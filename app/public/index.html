@@ -3,7 +3,7 @@
 <title>Renovation planner</title>
 <meta name="claude:search" content="A phone-first renovation planner for a new HDB flat. Tap rooms on a floor plan to plan electrical points, carpentry, sizes and defects, agree appliance and furniture ideas together, see where sunlight falls inside by date and time, and tick off HDB must-dos in order. Oak and indigo look with bottom tabs. Also called a reno planner, BTO checklist or sun path viewer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="/app.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#e0b27a">
+<link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#e0b27a">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#181512);--ink:light-dark(#211a14,#f4ece2);--soft:light-dark(#6a5d51,#b9aa9a);--oak:light-dark(#e0b27a,#5b4026);--oak2:light-dark(#f7ead9,#2a221b);--line:light-dark(#e6d8c7,#3d3228);--blue:light-dark(#2b3f9e,#a9b7ff);--onblue:light-dark(#fff,#141a3c);--sun:light-dark(#f2a900,#ffc83d);--bad:light-dark(#b3261e,#ff9d92)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -295,7 +295,7 @@ function sunDraw(){if(tab!=='sun'||!$('ray'))return;const s=rays(sd,sm),up=s.al>
  $('ray').innerHTML=s.p.map(p=>`<polygon points="${p.d}" clip-path="url(#c${ROOMS.findIndex(r=>r[0]===p.r)})"/>`).join('');
  $('stm').textContent=hm(sm);$('sin').textContent=!up?'The sun is down.':rs.length?'Direct sun in: '+rs.map(r=>RN(r)).join(', ')+'.':'No direct sun inside, only sky light.';
  $('sal').textContent=up?`Sun ${Math.round(s.al/RAD)}° above the horizon, from ${dir(s.az/RAD)} (${Math.round(s.az/RAD)}°)`:'';
- const a=s.az-TILT*RAD;$('sar').setAttribute('transform',`translate(${me.mir?205:1040} 155) rotate(${a/RAD+180})`);$('sar').style.opacity=up?1:0;if($('sm').value!=sm)$('sm').value=sm;if($('s3d'))$('s3d').href=(HOSTED?'/walkthrough/':'https://tsngbryan.github.io/unit152-walkthrough/')+`#sun-${iso(sd)}-${sm}`}
+ const a=s.az-TILT*RAD;$('sar').setAttribute('transform',`translate(${me.mir?205:1040} 155) rotate(${a/RAD+180})`);$('sar').style.opacity=up?1:0;if($('sm').value!=sm)$('sm').value=sm;if($('s3d'))$('s3d').href=(HOSTED?'/':'https://tsngbryan.github.io/unit152-walkthrough/')+`#sun-${iso(sd)}-${sm}`}
 function sunInfo(){const o=sunDay(sd);$('sdy').innerHTML=SROOM.map(r=>`<div class="li row"><b>${RN(r)}</b><span style="text-align:right">${(o[r]||[]).map(([a,b])=>hm(a)+' to '+hm(b)).join('<br>')||'<small>No direct sun</small>'}</span></div>`).join('')}
 function sunYear(){const y=sd.getFullYear();year[y]??=[...Array(12)].map((_,m)=>{const o=sunDay(new Date(y,m,21));return SROOM.map(r=>(o[r]||[]).reduce((a,[b,c])=>a+c-b,0)/60)});
  const i=Math.max(0,SROOM.indexOf(room)),mx=Math.max(1,...year[y].flat());{const b=year[y].map(v=>v[SROOM.indexOf('Main bedroom')]),on=b.map((h,m)=>h>=1?new Date(y,m,1).toLocaleDateString('en-SG',{month:'long'}):'').filter(Boolean),t=`Your bedroom windows face ${dir(180+TILT)}. `;
@@ -344,7 +344,7 @@ more(){const Q=list('decisions'),o=Q.filter(d=>!d.choice),L=ls.get('planner.load
  return[`<h1>${o.length} open ${o.length===1?'decision':'decisions'}</h1><p style="margin-top:8px">Settle these before the wiring and carpentry are drawn.</p><div class="wrap"><button class="p" id="brief">Copy the full plan</button><button data-o="decisions">Add a decision</button></div>`,
  `<div style="height:8px"></div>${[...o,...Q.filter(d=>d.choice)].map(d=>`<button class="li" data-o="decisions" data-id="${esc(d.id)}"><b>${esc(d.q)}</b><br><small>${d.choice?'Decided: '+esc(d.choice):esc(d.options||'No options noted')}</small></button>`).join('')}
  <h2>Electrical load check</h2><p>Tick what could run at the same moment on a busy evening.</p><div class="big num ${amp>40?'bad':''}">${Math.round(amp)} A</div><p>${amp>40?'Over a 40 A main switch. Stagger these, or choose lower-power models.':amp>32?'Close to a 40 A main switch, with little to spare.':'Within a 40 A main switch.'}</p><div class="bar" style="background:var(--oak2);margin:10px 0"><b style="width:${Math.min(100,amp/40*100)}%"></b></div>${LOADS.map((l,i)=>[l,i,...watts(l,i)]).map(([l,i,w,n])=>`<label class="ck"><input type="checkbox" id="l_${i}" data-l="${i}" ${L[i]?'checked':''}><span style="flex:1">${l[0]}${n?`<br><small>${n}</small>`:''}</span><span class="num s">${(w/1000).toFixed(1)} kW</span></label>`).join('')}<p class="s">Typical wattages at 230 V, or the real figure where you chose a model in Ideas. Ask your licensed electrical worker to check the real figures and your main switch rating.</p>
- ${HOSTED?shareBox()+seedBox():''}<h2>See it in 3D</h2><p><a href="${HOSTED?'/walkthrough/':'https://tsngbryan.github.io/unit152-walkthrough/'}">3D walkthrough</a>${me.unit!=='152'?', modelled on unit 152':''}</p>${HOSTED?'':'<p style="margin-top:8px"><a href="https://claude.ai/artifact/7h25FnEX9G94wemXHJQf3g">Layout plan</a></p>'}
+ ${HOSTED?shareBox()+seedBox():''}<h2>See it in 3D</h2><p><a href="${HOSTED?'/':'https://tsngbryan.github.io/unit152-walkthrough/'}">3D walkthrough</a>${me.unit!=='152'?', modelled on unit 152':''}</p>${HOSTED?'':'<p style="margin-top:8px"><a href="https://claude.ai/artifact/7h25FnEX9G94wemXHJQf3g">Layout plan</a></p>'}
  <h2>Roadmap for this planner</h2>${ROAD.map(([t,a],i)=>`<details ${i===1?'open':''}><summary>${t}</summary><ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')}`]}};
 let last='';
 function draw(){setHome();const[h,m]=V[tab]();if(last!==tab+h+m){last=tab+h+m;if(tab!=='sun')stop();const a=document.activeElement?.id;$('hd').innerHTML=h;$('mn').innerHTML=m;if(a&&!sheet)$(a)?.focus({preventScroll:true});if(tab==='sun'){sunDraw();sunInfo();setTimeout(()=>$('syr')&&sunYear(),60)}}
@@ -414,29 +414,30 @@ async function pullPlan(){if(!KEY||document.hidden)return;try{const j=await net(
 const photos={upload:b=>net('POST','/api/photo',b,true)};
 const shareBox=()=>`<h2>Use it on two phones</h2>${KEY?`<p>This plan is synced. Anyone with its private link can see and edit it, so send it only to people you live with.</p><div class="wrap"><button class="p" id="lnk">Copy private link</button><button id="uns" class="bad">Stop syncing</button></div>`:`<p>Your plan is only on this phone. Sync it to edit together with your partner and to add photos. To show others your ideas, use a seed instead.</p><div class="wrap"><button class="p" id="syn">Sync this plan</button></div>`}`;
 document.addEventListener('click',async e=>{const b=e.target.closest('#lnk,#uns,#syn');if(!b)return;
- if(b.id==='lnk')return copy(location.origin+'/#p='+KEY,'Private link copied.');
+ if(b.id==='lnk')return copy(location.origin+'/planner/#p='+KEY,'Private link copied.');
  if(b.id==='uns'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Delete the online copy and its photos?';return}
  b.disabled=true;try{if(b.id==='syn'){const{key}=await net('POST','/api/plans',{docs:flat()});KEY=key;ls.set('planner.key',key);REV=0;assets=photos;toast('Synced. Copy the private link for your partner.')}
  else{await net('DELETE','/api/plan');KEY=null;ls.set('planner.key',null);assets=null;toast('Syncing stopped. Your plan stays on this phone.')}draw()}catch(x){toast('Not done: '+x.message);b.disabled=false}});
 /* ---------- moving from the old address: browsers keep saved plans per address, so the old page hands them over in the link's # part, which is never sent to a server ---------- */
 const MOVE=['planner.mine','planner.key','planner.load','planner.undo','planner.before','unit152.designs','unit152.work','unit152.current.v2','unit152.ui'],bar=(t,label,f)=>{const n=$('mv');n.textContent=t+' ';const b=document.createElement(typeof f==='string'?'a':'button');b.textContent=label;if(typeof f==='string'){b.href=f;b.id='mvl';b.referrerPolicy='origin'}else b.onclick=f;n.append(b);n.hidden=false};
 let cameByLink=false;
-async function checkSite(){let j;try{j=await net('GET','/site')}catch(e){return}if(!j.host||location.host!==j.old)return;const to='https://'+j.host+'/';
- const go=async()=>{const o={};for(const k of MOVE){const v=ls.get(k);if(v!=null)o[k]=v}return to+(Object.keys(o).length?'#move='+await pack('MOVE1-',o):'')};
- if(cameByLink)return location.replace(to+'#p='+KEY);
- bar('This planner has moved to '+j.host+'.','Move my plan there',await go());
- // the plan may change while this page is open, so pack it again at the moment of the tap
- $('mvl').addEventListener('click',async e=>{e.preventDefault();const a=document.createElement('a');a.href=await go();a.referrerPolicy='origin';document.body.append(a);a.click()})}
-async function receive(code){let j;try{j=await net('GET','/site')}catch(e){return toast('The plan was not moved: no connection. Go back and try again.')}
+async function checkSite(){let j;try{j=await net('GET','/site')}catch(e){j={}}
+ if(!j.host||location.host!==j.old){if(!own.profile.main&&!KEY)return location.replace('/');return bar('This is your earlier plan.','Back to the 3D flat','/')}
+ const to='https://'+j.host+'/';if(cameByLink)return location.replace(to+'planner/#p='+KEY);
+ const o={};for(const k of MOVE){const v=ls.get(k);if(v!=null)o[k]=v}if(ls.get('moved')||!Object.keys(o).length)return location.replace(to);
+ // hand everything over once; the copy here stays as it is
+ const a=document.createElement('a');a.href=to+'planner/#move='+await pack('MOVE1-',o);a.referrerPolicy='origin';document.body.append(a);ls.set('moved',1);a.click()}
+async function receive(code){let j;try{j=await net('GET','/site')}catch(e){return toast('Your plan was not moved: no connection. Reload this page to try again.')}
  // only the old address may hand a plan over, so nobody else can swap yours with a crafted link
  if(j.host!==location.host||document.referrer!=='https://'+j.old+'/')return toast('That link cannot be used to move a plan.');
  let o;try{o=await unpack('MOVE1-',code)}catch(e){return toast(e.message)}
- const save=()=>{for(const k of MOVE)if(o[k]!=null)ls.set(k,o[k]);location.reload()};
- if(own.profile.main||KEY)bar('This phone already has a plan here.','Replace it with the one from the old address',save);else save()}
+ // never overwrite what is already here: add missing designs, and keep the rest beside it
+ for(const k of MOVE){if(o[k]==null)continue;const v=ls.get(k),j=JSON.stringify(v);if(v==null||j==='{}'||j==='[]')ls.set(k,o[k]);else if(j===JSON.stringify(o[k]))continue;else if(k==='unit152.designs'&&Array.isArray(v)&&Array.isArray(o[k]))ls.set(k,[...v,...o[k].filter(d=>!v.some(x=>x.name===d.name))]);else ls.set('moved.'+k,o[k])}
+ location.replace('/')}
 function startHosted(){const mv=location.hash.match(/^#move=([\w-]+)$/);if(mv)try{history.replaceState(null,'','#rooms')}catch(_){}
  const m=location.hash.match(/^#p=([\w-]{32})$/);if(m){cameByLink=true;try{history.replaceState(null,'','#rooms')}catch(_){}if(m[1]!==KEY){const old=ls.get('planner.mine');if(!KEY&&old&&Object.keys(old).length)ls.set('planner.before',old);KEY=m[1];ls.set('planner.key',KEY)}}
  group(ls.get('planner.mine')||{});db=local;if(KEY)assets=photos;show();if(mv)receive(mv[1]);else checkSite();
- if(!m&&!mv&&!own.profile.main)open('profile','',{unit:'144'});if(sheet)sheet.id='main';
+ 
  pullPlan();setInterval(pullPlan,10000);document.addEventListener('visibilitychange',pullPlan)}
 
 /* ---------- seeds: a design packed into text. Reading one never trusts it: size is capped and every field is checked ---------- */

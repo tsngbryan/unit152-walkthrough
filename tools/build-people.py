@@ -49,11 +49,17 @@ def bone_weights():
 
 WB = bone_weights()
 
+SHAPES = np.load(DATA / 'targets.npz')
+SOFT = {'expression/units/asian/mouth-corner-puller': .42, 'mouth/mouth-angles-up': .2, 'cheek/l-cheek-volume-incr': .25, 'cheek/r-cheek-volume-incr': .25, 'head/head-round': .3, 'eyebrows/eyebrows-angle-up': .7, 'eyebrows/eyebrows-trans-up': .35}
+
 def body(sex):
     v = BV.copy()
     for line in open(REPO / f'asian-{sex}-young.target'):
         if line[0] == '#' or not line.strip(): continue
         i, x, y, z = line.split(); v[int(i)] += [float(x), float(y), float(z)]
+    # a gentle smile and softer features, the same for both and modelled on nobody
+    for name, k in SOFT.items():
+        v[SHAPES[f'targets/{name}.index']] += SHAPES[f'targets/{name}.vector'] * (k / 1000)
     return v
 
 def fitted(folder, v):

@@ -1,7 +1,7 @@
-# Renovation planner and 3D walkthrough
+# Unit 152 in 3D
 
-- `app/`: phone-first renovation planner for the flats in block 126A. Pick a unit and storey, then plan electrical points, carpentry and ideas, and see where the sun falls.
-- `index.html`: 3D walkthrough of a 4-room flat, also served at `/walkthrough/`.
+- `index.html`: the site. Walk through a 4-room flat, furnish it, add built-ins and wiring points, and see the real sun.
+- `app/server.js`: serves the site. `/planner/` keeps an earlier planning page reachable for people with a saved plan or private link.
 
 ## Run it
 
@@ -12,11 +12,11 @@ Needs Node 24 or later, with no packages to install.
 
 ## Host it on Railway
 
-Deploy this repository, attach a volume at `/data`, then generate a domain. The `Dockerfile` does the rest. Without a volume the planner still works on each phone, but syncing between phones stays off.
+Deploy this repository, attach a volume at `/data`, then generate a domain. The `Dockerfile` does the rest. Without a volume the 3D page still works, but earlier synced plans cannot be opened.
 
 ## Where plans are kept
 
-Each plan stays on the visitor's own phone. Syncing creates a copy on the server that only people with its private link can open. The server stores a hash of that link, never the link itself.
+Designs stay in the visitor's own browser. Plans synced from the earlier page are on the server, and only people with the private link can open them. The server stores a hash of that link, never the link itself.
 
 Seeds are for sharing a build with anyone else. A seed is text that recreates the design in another browser as a separate copy. It never gives access to the original.
 
@@ -29,4 +29,4 @@ Seeds are for sharing a build with anyone else. A seed is text that recreates th
 
 ## Using a custom domain
 
-Once the domain works in Railway, set `SITE_HOST` to it (for example `example.com`). The old Railway address, set by `OLD_HOST`, then offers each visitor to carry their saved plan and 3D designs over, and sends old private links on to the new address.
+Once the domain works in Railway, set `SITE_HOST` to it (for example `example.com`). The old Railway address, set by `OLD_HOST`, then carries each visitor's saved plan and designs over once, and sends old private links on to the new address.

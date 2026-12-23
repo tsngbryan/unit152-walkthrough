@@ -1416,7 +1416,7 @@ let lampLights=[];
 function refreshLights(){lampOn.value=dark()?1:0;buildLit();lampLights.forEach(l=>scene.remove(l));lampLights=[];
  furn.children.forEach(g=>{g.traverse(m=>{if(m.userData.shade){m.material=m.material.clone();m.material.emissive=new THREE.Color(dark()?'#ffcf8a':'#000');m.material.emissiveIntensity=dark()?.9:0}})});
  if(!dark())return;const lamps=furn.children.filter(g=>CAT[g.userData.item.t].light||g.userData.item.t==='night').slice(0,6);
- lamps.forEach(g=>{const d=CAT[g.userData.item.t];const l=new THREE.PointLight('#ffc98a',d.ceil?4:2.5,5,2);l.position.set(g.position.x,d.light||.85,g.position.z);scene.add(l);lampLights.push(l)})}
+ lamps.forEach(g=>{const d=CAT[g.userData.item.t];const l=new THREE.PointLight('#ffb765',d.ceil?4:6,5,2);l.position.set(g.position.x,d.light||.85,g.position.z);scene.add(l);lampLights.push(l)})}
 
 /* ---------- avatar ---------- */
 // a rigged person from MakeHuman's CC0 assets (see tools/build-people.py), fetched once the flat is on screen

@@ -21,6 +21,7 @@ if (dir) {
 }
 const COLLECTIONS = 'profile|tasks|points|carpentry|ideas|defects|measures|decisions';
 const PATH = new RegExp(`^(${COLLECTIONS})/[a-z0-9]{1,24}$`), ID = /^[A-Za-z0-9_-]{32}$/;
+const SHARED = /^(points|carpentry|ideas|decisions)\//;
 const MAX = { doc: 8000, docs: 1000, photo: 1_500_000, photos: 80 };
 const newId = () => crypto.randomBytes(24).toString('base64url');
 // the database holds a hash of the plan key, so a leaked backup does not open anyone's plan
@@ -34,6 +35,13 @@ function limit(req, kind, max, minutes) {
   let h = hits.get(k); if (!h || h.until < t) hits.set(k, h = { n: 0, until: t + minutes * 60_000 });
   if (++h.n > max) throw new Refuse(429, 'Too many requests. Try again in a few minutes.');
 }
+// a ceiling for the whole site, so nobody can fill the disk or run up the bill from many addresses
+function siteLimit(kind, max) {
+  const k = 'site-' + kind, t = Date.now(); let h = hits.get(k);
+  if (!h || h.until < t) hits.set(k, h = { n: 0, until: t + 3_600_000 });
+  if (++h.n > max) throw new Refuse(429, 'The site is busy. Try again in an hour.');
+}
+const room = () => { const s = fs.statfsSync(dir); if (s.bavail * s.bsize < 300_000_000) throw new Refuse(507, 'The site is out of storage. Nothing was saved.'); };
 async function body(req, max) {
   const parts = []; let n = 0;
   for await (const c of req) { n += c.length; if (n > max) throw new Refuse(413, 'That is too large to save.'); parts.push(c); }
@@ -56,7 +64,7 @@ const photoFile = id => path.join(dir, 'photos', id + '.jpg');
 
 const api = {
   async 'POST /api/plans'(req) {
-    limit(req, 'new', 10, 60);
+    limit(req, 'new', 10, 60); siteLimit('new', 200); room();
     const docs = Object.entries((await json(req, 2_000_000)).docs || {});
     if (docs.length > MAX.docs) throw new Refuse(413, 'This plan has too many items.');
     const rows = docs.map(([p, d]) => [p, check(p, d)]), key = newId(), id = hash(key);
@@ -82,8 +90,20 @@ const api = {
       return { rev: db.prepare('UPDATE plans SET rev=rev+1, at=? WHERE id=? RETURNING rev').get(Date.now(), p.id).rev };
     });
   },
+  // loading a seed swaps these parts of a plan in one step
+  async 'POST /api/replace'(req) {
+    limit(req, 'write', 600, 10);
+    const docs = Object.entries((await json(req, 2_000_000)).docs || {}), p = plan(req);
+    if (docs.length > MAX.docs) throw new Refuse(413, 'This plan has too many items.');
+    const rows = docs.map(([q, d]) => { if (!SHARED.test(q)) throw new Refuse(400, 'That item could not be saved.'); return [q, check(q, d)]; });
+    return tx(() => {
+      for (const c of ['points', 'carpentry', 'ideas', 'decisions']) db.prepare("DELETE FROM docs WHERE plan=? AND path LIKE ? || '/%'").run(p.id, c);
+      for (const [q, s] of rows) put(p.id, q, s);
+      return { rev: db.prepare('UPDATE plans SET rev=rev+1, at=? WHERE id=? RETURNING rev').get(Date.now(), p.id).rev };
+    });
+  },
   async 'POST /api/photo'(req) {
-    limit(req, 'photo', 60, 10);
+    limit(req, 'photo', 60, 10); siteLimit('photo', 600); room();
     const p = plan(req), b = await body(req, MAX.photo);
     if (b[0] !== 0xff || b[1] !== 0xd8 || b[2] !== 0xff) throw new Refuse(415, 'Only photos can be added.');
     if (db.prepare('SELECT count(*) n FROM photos WHERE plan=?').get(p.id).n >= MAX.photos) throw new Refuse(413, `A plan can hold ${MAX.photos} photos.`);
@@ -98,13 +118,18 @@ const api = {
 };
 
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png' };
+// only scripts written in our own pages may run: each inline one is allowed by its hash
+const csp = html => {
+  const hashes = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].filter(m => m[1].trim()).map(m => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
+  return `default-src 'none'; script-src 'self' ${hashes.join(' ')}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+};
 const files = new Map();
-const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext === 'png' ? null : zlib.gzipSync(b), type: TYPES[ext], tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
+const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext === 'png' ? null : zlib.gzipSync(b), type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
 add('/', 'app/public/index.html'); add('/app.webmanifest', 'app/public/app.webmanifest');
 for (const f of ['icon-192.png', 'icon-512.png']) add('/' + f, f);
-for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png']) add('/walkthrough/' + f, f);
+for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js']) add('/walkthrough/' + f, f);
 add('/walkthrough/', 'index.html');
-const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000' };
+const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
 
 http.createServer(async (req, res) => {
   const send = (code, b, h = {}) => { res.writeHead(code, { ...SAFE, ...h }); res.end(req.method === 'HEAD' ? undefined : b); };
@@ -114,6 +139,7 @@ http.createServer(async (req, res) => {
     if (p === '/health') return sendJson(200, { ok: true, sharing: !!db });
     if (p.startsWith('/api/')) {
       const f = api[req.method + ' ' + p]; if (!f) throw new Refuse(404, 'Not found.');
+      if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin') throw new Refuse(403, 'Not allowed.');
       if (!db) throw new Refuse(503, 'Sharing is not set up on this site yet.');
       return sendJson(200, await f(req, url));
     }
@@ -124,8 +150,8 @@ http.createServer(async (req, res) => {
     }
     if (p === '/walkthrough') return send(301, '', { Location: '/walkthrough/' });
     const f = files.get(p); if (!f) throw new Refuse(404, 'Not found.');
-    const h = { 'Content-Type': f.type, ETag: f.tag, Vary: 'Accept-Encoding', 'Cache-Control': f.type === 'image/png' ? 'public, max-age=86400' : 'no-cache' };
-    if (p === '/') h['Content-Security-Policy'] = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+    const h = { 'Content-Type': f.type, ETag: f.tag, Vary: 'Accept-Encoding', 'Cache-Control': f.long || f.type === 'image/png' ? 'public, max-age=86400' : 'no-cache' };
+    if (f.csp) h['Content-Security-Policy'] = f.csp;
     if (req.headers['if-none-match'] === f.tag) return send(304, undefined, h);
     if (f.z && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { h['Content-Encoding'] = 'gzip'; return send(200, f.z, h); }
     send(200, f.b, h);

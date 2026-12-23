@@ -94,7 +94,7 @@ body.present #side,body.present #build,body.present #sel,body.present .edonly,bo
 @media(max-width:760px),(max-height:500px){.lg{display:none}.sm{display:inline}#curd{max-width:150px}#side{left:6px;right:6px;width:auto;top:64px;max-height:calc(100% - 70px)}#hint,#mini{display:none}#sel{left:auto;right:6px;top:56px;width:230px;max-height:calc(100% - 64px);overflow:auto}#top{top:6px;left:6px;max-width:calc(100% - 12px);overflow-x:auto}button{min-height:36px;padding:6px 10px}#build{left:6px;right:6px;bottom:6px;padding:6px;gap:6px}#cat button{min-width:72px;padding:4px 6px}#cat button svg{display:none}#joy{left:16px;bottom:16px}#toast{top:56px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
+<link rel="modulepreload" href="./vendor/three/three.module.min.js">
 </head>
 <body>
 <div id="load"><div><span id="loadmsg">Loading the 3D engine…</span><small>About 600 KB, only the first time</small></div></div>
@@ -135,7 +135,8 @@ body.present #side,body.present #build,body.present #sel,body.present .edonly,bo
     <h2>Walls</h2>
     <div class="grp" id="wallsg"><button data-w="cut">Cutaway</button><button data-w="down">Down</button><button data-w="up">Up</button></div>
     <h2>Time of day</h2>
-    <div class="grp" id="todg"><button data-t="day">Day</button><button data-t="eve">Evening</button></div>
+    <div class="grp" id="todg"><button data-t="day">Day</button><button data-t="real">Real sun</button><button data-t="eve">Evening</button></div>
+    <div id="realsun" hidden><p class="note" id="rsn"></p><input type="range" id="rst" min="420" max="1160" step="10" aria-label="Time of day" style="width:100%;height:40px;accent-color:var(--acc)"><input type="date" id="rsd" aria-label="Date" style="font-size:16px;padding:8px 10px;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px"></div>
     <h2>Show</h2>
     <div class="grp"><button id="lbl">Labels</button><button id="minib">Minimap</button><button id="ctxb">Surroundings</button><button id="struct">Structural walls</button></div>
     <p class="note">Keys: 1, 2, 3 switch views. [ and ] switch designs. B edits, P presents.</p>
@@ -144,9 +145,9 @@ body.present #side,body.present #build,body.present #sel,body.present .edonly,bo
     <h2>Save as a new design</h2>
     <div class="row"><input type="text" id="dname" aria-label="Design name" placeholder="Name this design"><button id="save">Save</button></div>
     <h2>Send to someone</h2>
-    <div class="grp"><button id="copy">Copy design code</button></div>
-    <textarea id="paste" aria-label="Paste design code" placeholder="Paste a design code here, then Load"></textarea>
-    <div class="grp" style="margin-top:6px"><button id="import">Load pasted design</button></div>
+    <div class="grp"><button id="copy">Copy seed</button></div>
+    <textarea id="paste" aria-label="Paste a seed" placeholder="Paste a seed here, then Load"></textarea>
+    <div class="grp" style="margin-top:6px"><button id="import">Load seed</button></div>
     <p class="note">Saved designs live in this browser. A design code moves one to another phone or computer.</p>
   </section>
 </div>
@@ -169,11 +170,11 @@ body.present #side,body.present #build,body.present #sel,body.present .edonly,bo
 <div id="joy"><b></b></div>
 <div id="toast" class="ui"></div>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from './vendor/three/RoundedBoxGeometry.js';
+import {RoomEnvironment} from './vendor/three/RoomEnvironment.js';
 {
 const $=id=>document.getElementById(id);
 const S=0.0125,OX=120,OY=100,H=2.6;
@@ -761,10 +762,30 @@ function hint(t){$('hint').textContent=t||(view==='first'?'WASD or arrows to wal
 function setView(v){const view0=view;view=v;['third','first','top'].forEach(n=>$('v-'+n).classList.toggle('on',n===v));if(v==='top'){topCam.x=CEN.x;topCam.z=CEN.z}if(v==='first'){player.fpPitch=-.05}if(v==='third'&&view0==='first'){player.yaw=player.face}camera.position.set(player.x+3,5,player.z+3);hint();persistUI()}
 function setWalls(m){wallMode=m;$('wallsg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===m));persistUI()}
 function cycleWalls(){setWalls({cut:'down',down:'up',up:'cut'}[wallMode]);toast('Walls: '+{cut:'cutaway',down:'down',up:'up'}[wallMode])}
-function setEvening(on){evening=on;$('todg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.t==='eve')===on));applyLighting();refreshLights();persistUI()}
+/* real sun: position for Singapore, in the flat's frame (its bedroom side is turned 5 degrees from due south) */
+function solar(date,min){const n=Math.round((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(date.getFullYear(),0,1))/864e5)+1,g=2*Math.PI/365*(n-1+(min/60-20)/24),
+ eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),
+ de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),
+ ha=((min+eq+4*103.85-480)/4-180)*D2R,la=1.32*D2R,al=Math.asin(Math.sin(la)*Math.sin(de)+Math.cos(la)*Math.cos(de)*Math.cos(ha)),
+ az=Math.atan2(-Math.cos(de)*Math.sin(ha),Math.sin(de)*Math.cos(la)-Math.cos(de)*Math.sin(la)*Math.cos(ha));return{al,az:(az+2*Math.PI)%(2*Math.PI)}}
+// blocks that can stand between the sun and the south windows: site plan position, width, depth, height above our floor, turn
+const SUNBLK=[[335,540,13,11,95,-30],[372,560,13,11,95,-30],[290,568,13,11,95,-30],[328,590,13,11,95,-30],[385,615,13,11,95,-30],[437,592,9,11,95,-30],[462,637,13,11,95,-30],[492,605,13,11,95,-30],[527,457,13,9,95,-39],[605,474,12,5.5,95,51],[575,509,12,5.5,95,51],[458,428,9.5,5.5,95,-5],[300,240,24,12,19,-40],[262,282,24,12,19,-40],[224,324,24,12,19,-40],[186,366,24,12,19,-40],[148,408,24,12,19,-40],[110,450,24,12,19,-40]].map(([a,b,w,d,h,r])=>{const[x,z]=SP(a,b),t=(r+5)*D2R;return{x,z,w:w/2,d:d/2,h,c:Math.cos(t),s:-Math.sin(t)}});
+function hides(x,z,dx,dz,t){for(const b of SUNBLK){const px=x-b.x,pz=z-b.z,ox=px*b.c+pz*b.s,oz=-px*b.s+pz*b.c,vx=dx*b.c+dz*b.s,vz=-dx*b.s+dz*b.c;let lo=0,hi=1e9;for(const[o,v,h]of[[ox,vx,b.w],[oz,vz,b.d]]){if(Math.abs(v)<1e-9){if(Math.abs(o)>h)hi=-1}else{const p=(-h-o)/v,q=(h-o)/v;lo=Math.max(lo,Math.min(p,q));hi=Math.min(hi,Math.max(p,q))}}if(hi>lo&&lo>0&&lo*t<b.h-1.5)return true}return false}
+let real=false,rsDate=new Date(),rsMin=600;
+const dayStr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),clock=m=>((Math.floor(m/60)+11)%12+1)+':'+String(m%60).padStart(2,'0')+(m<720?'am':'pm');
+function placeSun(){
+ if(!real){sun.position.set(CEN.x-11,12.5,CEN.z+11);sun.color.set('#fff0d8');if(!evening)sun.intensity=3;return}
+ const{al,az}=solar(rsDate,rsMin),up=al>.01,a=az-5*D2R,dx=Math.sin(a),dz=-Math.cos(a),t=Math.tan(Math.max(al,.01));
+ // share of the south windows the sun can reach past the neighbouring blocks
+ const pts=[[930,690],[1030,690],[690,800],[740,800],[450,800],[540,800],[220,800],[310,800]],open=pts.filter(p=>!hides(X(p[0]),Z(p[1]),dx,dz,t)).length/pts.length,c=Math.cos(al)*25;
+ sun.position.set(CEN.x+dx*c,Math.sin(al)*25,CEN.z+dz*c);sun.intensity=up?3.4*open*Math.min(1,.35+al*1.6):0;sun.color.set(al<.35?'#ffd2a0':'#fff0d8');hemi.intensity=up?.42+.15*Math.min(1,al):.2;
+ const wins=up&&dz>.02&&open>0;$('rsn').textContent=clock(rsMin)+'. '+(!up?'The sun is down.':wins?(open<1?'Sun reaches some of the south windows, and other blocks hide it from the rest.':'Sun reaches the south windows.'):dz>.02?'Other blocks hide the sun from the south windows.':'The sun is on the corridor side, so only sky light comes in.')}
+function drawTod(){$('todg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===(evening?'eve':real?'real':'day')));$('realsun').hidden=!real;$('rst').value=rsMin;$('rsd').value=dayStr(rsDate)}
+function setReal(on){real=on;if(evening)setEvening(false);else{drawTod();applyLighting();persistUI()}}
+function setEvening(on){evening=on;if(on)real=false;drawTod();applyLighting();refreshLights();persistUI()}
 function toggleEvening(){setEvening(!evening)}
 function applyLighting(){
- hemi.intensity=evening?.12:.55;hemi.color.set(evening?'#6878a0':'#e8f0ff');sun.intensity=evening?0:3.0;sun.visible=!evening;
+ hemi.intensity=evening?.12:.55;hemi.color.set(evening?'#6878a0':'#e8f0ff');sun.intensity=evening?0:3.0;sun.visible=!evening;placeSun();
  roomLights.forEach(l=>l.visible=evening);if(dlM)dlM.emissiveIntensity=evening?3:0;scene.environment=evening?null:envTex;
  renderer.toneMappingExposure=evening?1.15:.85;sky.material.map=evening?sky.userData.night:sky.userData.day;sky.material.needsUpdate=true;scene.background=new THREE.Color(evening?'#0f1424':'#cfdde6');
  facMats.forEach(m=>{m.emissive.set(evening?'#ffffff':'#000000');m.emissiveIntensity=.6;m.color.set(evening?'#8890a0':'#ffffff')});if(scene.fog)scene.fog.color.set(evening?'#141a2a':'#dfe7ec')}
@@ -779,7 +800,8 @@ $('curd').onclick=()=>{const open=document.body.classList.contains('drawer');set
 document.querySelector('.tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(t)setDrawer(true,t)};
 $('v-third').onclick=()=>setView('third');$('v-first').onclick=()=>setView('first');$('v-top').onclick=()=>setView('top');
 $('wallsg').onclick=e=>{const w=e.target.closest('button')?.dataset.w;if(w)setWalls(w)};
-$('todg').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t)setEvening(t==='eve')};
+$('todg').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t==='real')setReal(true);else if(t){real=false;setEvening(t==='eve')}};
+$('rst').oninput=e=>{rsMin=+e.target.value;placeSun()};$('rst').onchange=persistUI;$('rsd').onchange=e=>{if(e.target.value){const[y,m,d]=e.target.value.split('-').map(Number);rsDate=new Date(y,m-1,d);placeSun();persistUI()}};
 $('editbtn').onclick=()=>setEdit(!editing);$('present').onclick=()=>setPresent(!present);$('pexit').onclick=()=>setPresent(false);
 $('pprev').onclick=()=>stepDesign(-1);$('pnext').onclick=()=>stepDesign(1);
 $('struct').onclick=()=>{showStruct=!showStruct;$('struct').classList.toggle('on',showStruct);buildShell();refreshColliders();toast(showStruct?'Structural walls in orange: these cannot be hacked':'Structural walls hidden')};
@@ -803,7 +825,7 @@ function drawSide(){$('pals').innerHTML=Object.entries(PALS).map(([k,p])=>`<butt
  $('dname').value='';$('dname').placeholder=state.name+' (my version)';
  $('kitchen').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===state.kitchen));
  $('wallsg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===wallMode));
- $('todg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.t==='eve')===evening));
+ drawTod();
  $('reset').disabled=!(state.src?.[0]==='p'&&work[state.src]);drawDesignTabs()}
 function drawDesignTabs(){const card=(src,name,pal,sub,ed)=>`<button class="card ${state.src===src?'on':''}" data-src="${src}">${sw4(PALS[pal]||PALS.japandi)}<span><strong>${esc(name)}</strong><small>${esc(sub)}</small></span><em>${ed?'Edited':''}</em></button>`;
  let h=GROUPS.map(([g,ids])=>`<h2>${g}</h2><div class="cards">${ids.map(i=>{const d=PRESETS[i],w=work['p'+i];return card('p'+i,d.name,(w||d).pal,LAYOUTS[d.lay].n+' layout, '+PALS[(w||d).pal].n+' colours',!!w)}).join('')}</div>`).join('');
@@ -818,8 +840,17 @@ const presetDesign=(i,orig)=>{const w=work['p'+i];const d=PRESETS[i];if(w&&!orig
 $('save').onclick=()=>{const name=$('dname').value.trim()||state.name+' (my version)';saved.push({name,pal:state.pal,kitchen:state.kitchen,items:JSON.parse(snapshot())});saveStore();state.name=name;state.src='s'+(saved.length-1);saveCurrent();drawSide();toast('Saved “'+name+'” under My designs')};
 $('reset').onclick=e=>{const b=e.currentTarget;if(!state.src?.startsWith('p'))return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to reset';setTimeout(()=>{delete b.dataset.sure;b.textContent='Reset to original'},3000);return}delete b.dataset.sure;b.textContent='Reset to original';const i=+state.src.slice(1);delete work['p'+i];saveWork();loadDesign(presetDesign(i,true),'p'+i);toast('Back to the original '+PRESETS[i].name)};
 $('kitchen').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;state.kitchen=k;setKitchen(k);buildShell();refreshColliders();applyLighting();miniBase=null;drawSide();persist()};
-$('copy').onclick=async()=>{const code=JSON.stringify({name:state.name,pal:state.pal,kitchen:state.kitchen,items:state.items});try{await navigator.clipboard.writeText(code);toast('Design code copied')}catch(e){$('paste').value=code;$('paste').select();toast('Copy the code from the box below')}};
-$('import').onclick=()=>{try{const d=JSON.parse($('paste').value);if(!Array.isArray(d.items))throw 0;d.items=d.items.filter(o=>o&&CAT[o.t]&&isFinite(o.x)&&isFinite(o.z));if(!PALS[d.pal])d.pal='japandi';loadDesign({name:String(d.name||'Imported design').slice(0,60),pal:d.pal,kitchen:['slide','solid','open'].includes(d.kitchen)?d.kitchen:'slide',items:d.items},'');$('paste').value='';toast('Design loaded. Save it to keep it.')}catch(e){toast('That code could not be read')}};
+/* ---------- seeds: a design packed into text. Reading one never trusts it: size is capped and every field is checked ---------- */
+const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+async function pack(tag,o){const z=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return tag+b64(new Uint8Array(await new Response(z).arrayBuffer()))}
+async function unpack(tag,t){t=t.replace(/\s+/g,'');if(!t.startsWith(tag)||t.length>120000||!/^[\w-]+$/.test(t))throw Error('That is not a seed for this page');
+ const b=Uint8Array.from(atob(t.slice(tag.length).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),r=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),p=[];let n=0;
+ try{for(;;){const{done,value}=await r.read();if(done)break;n+=value.length;if(n>400000){r.cancel();throw 0}p.push(value)}return JSON.parse(await new Blob(p).text())}catch(e){throw Error('That seed is damaged or cut short')}}
+const own=(o,k)=>typeof k==='string'&&Object.hasOwn(o,k),NUM={x:[-60,60],y:[-1,4],z:[-60,60],r:[-1e4,1e4],w:[.1,8],h:[.1,4],d:[.1,8],n:[1,12],s:[0,1e6]};
+function cleanItem(o){if(!o||typeof o!=='object'||!own(CAT,o.t))return null;const v={t:o.t,id:uid()};for(const k in NUM)if(typeof o[k]==='number'&&isFinite(o[k]))v[k]=Math.min(NUM[k][1],Math.max(NUM[k][0],o[k]));for(const k of['c','st'])if(typeof o[k]==='string'&&/^(#[0-9a-f]{3,8}|[a-z0-9]{1,12})$/i.test(o[k]))v[k]=o[k];return 'x'in v&&'z'in v?v:null}
+function cleanDesign(d){if(!d||!Array.isArray(d.items))throw Error('That is not a design');return{name:String(d.name||'Shared design').slice(0,60),pal:own(PALS,d.pal)?d.pal:'japandi',kitchen:['slide','solid','open'].includes(d.kitchen)?d.kitchen:'slide',items:d.items.slice(0,300).map(cleanItem).filter(Boolean)}}
+$('copy').onclick=async()=>{const code=await pack('HOME1-',{name:state.name,pal:state.pal,kitchen:state.kitchen,items:state.items.map(({id,...o})=>o)});try{await navigator.clipboard.writeText(code);toast('Seed copied. Anyone who loads it gets their own copy.')}catch(e){$('paste').value=code;$('paste').select();toast('Copy the seed from the box below')}};
+$('import').onclick=async()=>{const t=$('paste').value.trim();try{const d=cleanDesign(t[0]==='{'&&t.length<4e5?JSON.parse(t):await unpack('HOME1-',t));loadDesign(d,'');$('paste').value='';toast('Your own copy is loaded. Save it to keep it.')}catch(e){toast(e instanceof SyntaxError?'That seed could not be read':e.message)}};
 const fresh=items=>items.map(o=>({...o,id:uid()}));
 function loadDesign(d,src){undoS=[];redoS=[];select(null);state.name=d.name;state.pal=d.pal;state.lay=d.lay||'';state.kitchen=d.kitchen||'slide';state.items=d.items.map(o=>({...o,id:o.id||uid()}));state.src=src;setKitchen(state.kitchen);applyPalette();drawSide();saveCurrent()}
 function applyPalette(){matCache.clear();artCache.forEach(t=>t.dispose());artCache.clear();buildShell();buildFixtures();rebuildAll();applyLighting();miniBase=null;drawCats()}
@@ -830,8 +861,8 @@ function saveCurrent(){try{localStorage.setItem('unit152.current.v2',JSON.string
 function saveWork(){try{localStorage.setItem('unit152.work',JSON.stringify(work))}catch(e){}}
 // every change is kept with the design it was made in, so switching designs and coming back keeps it
 function persist(){const d=curDesign();if(state.src?.[0]==='s'){const i=+state.src.slice(1);if(saved[i]){saved[i]={...d,name:saved[i].name};saveStore()}}else if(state.src?.[0]==='p'){work[state.src]=d;saveWork();drawDesignTabs()}saveCurrent()}
-function persistUI(){try{localStorage.setItem('unit152.ui',JSON.stringify({view,wallMode,evening,nomini:document.body.classList.contains('nomini')}))}catch(e){}}
-window.claude?.hot?.snapshot?.(()=>({cur:{name:state.name,pal:state.pal,kitchen:state.kitchen,items:state.items,src:state.src},player:{x:player.x,z:player.z,face:player.face},view,wallMode,evening,editing}));
+function persistUI(){try{localStorage.setItem('unit152.ui',JSON.stringify({view,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),nomini:document.body.classList.contains('nomini')}))}catch(e){}}
+window.claude?.hot?.snapshot?.(()=>({cur:{name:state.name,pal:state.pal,kitchen:state.kitchen,items:state.items,src:state.src},player:{x:player.x,z:player.z,face:player.face},view,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),editing}));
 
 /* ---------- start ---------- */
 async function start(data){
@@ -841,7 +872,8 @@ async function start(data){
  else{const d=presetDesign(0);Object.assign(state,{name:d.name,pal:d.pal,lay:d.lay,kitchen:d.kitchen,items:d.items,src:'p0'})}
  setKitchen(state.kitchen);
  let ui=data;if(!ui?.view)try{ui=JSON.parse(localStorage.getItem('unit152.ui')||'null')}catch(e){}
- if(ui){if(ui.wallMode)wallMode=ui.wallMode;evening=!!ui.evening;if(ui.nomini)document.body.classList.add('nomini')}
+ if(ui){if(ui.wallMode)wallMode=ui.wallMode;evening=!!ui.evening;real=!!ui.real&&!evening;if(ui.rsMin)rsMin=ui.rsMin;if(ui.rsd){const[y,m,d]=ui.rsd.split('-').map(Number);rsDate=new Date(y,m-1,d)}if(ui.nomini)document.body.classList.add('nomini')}
+ {const h=location.hash.match(/^#sun-(\d{4})-(\d\d)-(\d\d)-(\d{3,4})$/);if(h){rsDate=new Date(+h[1],h[2]-1,+h[3]);rsMin=Math.min(1160,Math.max(420,+h[4]));real=true;evening=false}}
  if(coarse&&!ui)document.body.classList.add('nomini');
  if(data?.player)Object.assign(player,data.player);
  $('lbl').classList.toggle('on',showLabels);$('ctxb').classList.add('on');$('minib').classList.toggle('on',!document.body.classList.contains('nomini'));
@@ -852,7 +884,6 @@ async function start(data){
 }
 // the corridor, lifts and neighbours come in after the flat shows, then the estate
 function buildSurroundings(){if(!showCtx)return;if(!ctxBuilt)buildStorey();if(!siteBuilt)setTimeout(()=>{if(showCtx)buildSite()},400)}
-window.__dbg={get placing(){return placing},pw:(x,y)=>{const h=pickWall({clientX:x,clientY:y});return h&&[h.point.x,h.point.y,h.point.z]},get sel(){return selected},items:()=>state.items,proj:(x,y,z)=>{const v=new THREE.Vector3(x,y,z).project(camera);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},player,setView,setEdit,toggleEvening,cycleWalls,buildStorey,buildSite,get topCam(){return topCam},render:()=>{resize();update(.016);draw()},stop:()=>{running=false},get colliders(){return colliders}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

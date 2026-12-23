@@ -26,6 +26,12 @@ test('plans, isolation, photos, deletion and restart', async t => {
   const ph = (await a.call('POST', '/api/photo', Buffer.from([255, 216, 255, 1]), one, true)).j.id;
   assert.equal((await fetch(a.u + '/photo/' + ph)).headers.get('content-type'), 'image/jpeg');
   for (const q of ['/../package.json', '/photo/..%2fplans.db', '/app/server.js']) assert.equal((await fetch(a.u + q)).status, 404);
+  assert.equal((await a.call('POST', '/api/replace', { docs: { 'points/n1': { kind: 'New' } } }, one)).s, 200);
+  assert.deepEqual(Object.keys((await a.call('GET', '/api/plan', null, one)).j.docs).sort(), ['points/n1', 'tasks/a1']);
+  assert.equal((await a.call('POST', '/api/replace', { docs: { 'tasks/a1': {} } }, one)).s, 400);
+  assert.equal((await fetch(a.u + '/api/plans', { method: 'POST', headers: { 'sec-fetch-site': 'cross-site' }, body: '{}' })).status, 403);
+  for (const q of ['/', '/walkthrough/']) { const c = (await fetch(a.u + q)).headers.get('content-security-policy'); assert.match(c, /sha256-/); assert.doesNotMatch(c.split(';')[1], /unsafe|https:/); }
+  assert.equal((await fetch(a.u + '/walkthrough/vendor/three/three.module.min.js')).status, 200);
   a.p.kill(); await new Promise(r => a.p.on('exit', r)); a = await boot(4101, { DATA_DIR: dir });
   assert.equal(Object.keys((await a.call('GET', '/api/plan', null, one)).j.docs).length, 2);
   await a.call('DELETE', '/api/plan', null, one);

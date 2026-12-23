@@ -166,6 +166,8 @@ body.present #side,body.present #build,body.present #sel,body.present .edonly,bo
   <section data-pane="custom">
     <h2>Colour palette</h2>
     <div class="pals" id="pals"></div>
+    <h2>Sanzo Wada’s colour sets</h2>
+    <div class="pals" id="wada"></div>
     <h2>Furniture layout</h2>
     <div class="grp" id="layouts"></div>
     <h2>Bedrooms</h2>
@@ -370,6 +372,9 @@ const PALS={
  jewel:{n:'Jewel',wall:'#efe6d6',floor:'#96683f',tile:'#e9e2d3',tile2:'#3f6353',wood:'#6e4527',wood2:'#3b2213',fab1:'#2f5d4d',fab2:'#a5622f',fab3:'#ddcfb4',acc:'#c79a3c',metal:'#b8944a',cab:'#35594b',top:'#f2ece0',feat:'#2b4d41',frame:'#b8944a',leaf:'#3f8a4a',sky:'#e9dcc7',art:['#c79a3c','#8a3b2c','#2f5d4d','#f2e9d8','#24404f','#d9a07c']},
  coastal:{n:'Coastal',wall:'#eef2f0',floor:'#d6c09c',tile:'#e7eeee',tile2:'#cfe0e3',wood:'#c9ae86',wood2:'#8f7556',fab1:'#f3efe6',fab2:'#3f6f8c',fab3:'#a9cbd3',acc:'#e0b36a',metal:'#bcc2c4',cab:'#dfe9ea',top:'#fafafa',feat:'#8db0bc',frame:'#8f7556',leaf:'#5a8a6a',sky:'#e2eef3',art:['#3f6f8c','#a9cbd3','#e0b36a','#f3efe6','#1f3d52','#c9ae86']},
 };
+// four-colour sets from Sanzo Wada's Dictionary of Colour Combinations, by their number in the book: sofa, second cloth, light, accent. look is the theme whose furniture styles they borrow
+const mixHex=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join(''),WADA={321:['japandi','#97acc8','#b59392','#f5ecc2','#253122'],268:['scandi','#b59392','#bb7125','#bce4e5','#253122'],330:['coastal','#c1c494','#97acc8','#bce4e5','#099197'],243:['terracotta','#6b7140','#bb7125','#ebd3a2','#34454c'],296:['japandi','#d8a37b','#34454c','#f5ecc2','#71502f'],273:['scandi','#a36752','#b6bfc1','#f9c1ce','#7d133a'],343:['jewel','#064f6e','#ae5224','#ebd3a2','#635a3a'],263:['terracotta','#ae5224','#eeb480','#b5decc','#34454c'],310:['jewel','#837e31','#eeb480','#f5ecc2','#253122']};
+for(const k of Object.keys(WADA)){const[look,a,b,c,d]=WADA[k],p=PALS[look],W=(q,t)=>mixHex(q,'#ffffff',t);PALS['w'+k]={...p,n:'No. '+k,look,set:[a,b,c,d],wall:W(c,.55),fab1:a,fab2:b,fab3:W(c,.2),acc:d,tile:mixHex(W(c,.5),'#dcd8d0',.55),tile2:W(b,.55),cab:mixHex(W(c,.45),'#e6dfd2',.35),feat:b,top:'#f4f0e8',art:[a,b,c,d,W(c,.5),mixHex(a,d,.45)]}}
 
 /* ---------- furniture layouts, in plan pixels; r is the way the front faces: 0 south, 90 east, 180 north, -90 west ---------- */
 const P=(t,x,y,r=0,o={})=>({t,x:+X(x).toFixed(3),z:+Z(y).toFixed(3),r,...o});
@@ -1003,14 +1008,14 @@ const MIX={japandi:{sofa:'sofa6'},scandi:{shelf:'shelf2',sofa:'sofa10',lamp:'lam
  BASEMIX={sofa:'sofa',arm:'arm',bed:'bed',dchair:'dchair',lamp:'lamp',pendant:'pendant2',coffeeR:'coffeeR',shelf:'shelf1',altar:'classic',bike:'city'},
 // every style a piece can take; the dice button on a selected piece steps through them
  KINDS={altar:['classic','rosewood','arch','plain'],sofa:['sofa','sofa2','sofa3','sofa4','sofa5','sofa6','sofa7','sofa8','sofa9','sofa10','sofa11'],arm:['arm','arm2'],bed:['bed','bed2','bed3'],dchair:['dchair','dchair2'],lamp:['lamp','lamp2','lamp3'],pendant:['pendant2','pendant'],coffeeR:['coffeeR','coffeeR2'],shelf:['shelf1','shelf2','shelf3','shelf4','shelf5','shelf6']},
- kind=(p,t,o)=>o&&KINDS[t]?.includes(o.st)?o.st:(MIX[palKey(p)]||{})[t]||BASEMIX[t];
+ kind=(p,t,o)=>o&&KINDS[t]?.includes(o.st)?o.st:(MIX[lookKey(p)]||{})[t]||BASEMIX[t];
 // each piece tries its scan first; f returns false while the scan is on its way
 const useScan=(t,f)=>{const old=CAT[t].b;CAT[t].b=(g,o,p,c)=>{f(g,o,p,c)||(g.clear(),old(g,o,p,c))}};
 // flat things: real rug patterns
 const flats=new Map();function flatTex(k){if(!flats.has(k)){flats.set(k,null);fetch('./furniture/'+k+'.webp').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>scanTex(b,true)).then(t=>{flats.set(k,t);clearTimeout(scanTimer);scanTimer=setTimeout(scansIn,60)},()=>{})}return flats.get(k)}
-const palKey=p=>Object.keys(PALS).find(k=>PALS[k]===p)||'japandi';
+const lookKey=p=>p.look||palKey(p),palKey=p=>Object.keys(PALS).find(k=>PALS[k]===p)||'japandi';
 function rugOn(g,k,w,d,round,c){const t=flatTex(k);if(!t)return false;const top=lift(cg('rugM'+k+(c||''),()=>new THREE.MeshStandardMaterial({map:t,color:c||'#fff',roughness:1,envMapIntensity:.25})),round?4:2),m=new THREE.Mesh(round?new THREE.CircleGeometry(w/2,48):new THREE.PlaneGeometry(d>w?d:w,d>w?w:d),top);m.rotation.set(-Math.PI/2,0,d>w?Math.PI/2:0);m.position.y=round?.022:.014;m.receiveShadow=true;g.add(m);const e=M('#cbbd9f',{roughness:1});if(round)cyl(g,w/2,w/2,.02,lift(e,3),0,.01,0,48).castShadow=false;else box(g,w,.012,d,lift(e,1),0,.006,0,false);return true}
-useScan('rug',(g,o,p,c)=>rugOn(g,'rug'+palKey(p),o.w||2,o.d||1.6));
+useScan('rug',(g,o,p,c)=>rugOn(g,'rug'+lookKey(p),o.w||2,o.d||1.6));
 useScan('rugR',(g,o,p,c)=>rugOn(g,'rugjute',o.w||1.6,o.w||1.6,true));
 // a throw laid over a seat: it follows the height of the scan under it, then hangs down the front
 const drapes=new Map();function throwOver(g,key,x,w,m){let ge=drapes.get(key);if(!ge){g.updateMatrixWorld(true);const rc=new THREE.Raycaster(),inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),P=[],bb=new THREE.Box3().setFromObject(g).applyMatrix4(inv),zf=bb.max.z;for(let z=bb.min.z+.05;z<zf-.005;z+=.035){let top=0;for(const q of[-.45,0,.45]){rc.set(new THREE.Vector3(x+q*w,1.6,z).applyMatrix4(g.matrixWorld),new THREE.Vector3(0,-1,0));const h=rc.intersectObject(g,true)[0];if(h)top=Math.max(top,h.point.clone().applyMatrix4(inv).y)}if(top&&(P.length||top<.7))P.push([z,top+.016])}
@@ -1122,7 +1127,7 @@ const CASES={shelf1:[1.76,'#a88b6c',[[-.26,-.126,.42,.24],[-.26,.108,.68,.24],[-
  shelf4:[2.0,'#94774e',[[-.37,.37,.08,.3],[-.37,.37,.39,.3],[-.37,.37,.71,.3],[-.37,.37,1.02,.3],[-.37,.37,1.33,.3],[-.37,.37,1.64,.35]]],shelf5:[1.88,'#ebebe9',[[-.472,.472,.11,.35],[-.472,.472,.48,.31],[-.472,.472,.81,.33],[-.472,.472,1.16,.29],[-.472,.472,1.47,.36]]],
  shelf6:[1.9,'#4a4034',[[-.248,.107,.59,.3],[-.248,-.123,.91,.3],[-.248,.107,1.23,.29],[-.107,.248,.91,.3],[.123,.248,1.23,.29],[.128,.248,.59,.3],[-.3,.3,1.545,.6]]]};
 const ARTST=['hills','arch','circles','waves','lines','blocks'];
-const full=p=>({japandi:.25,scandi:.4,coastal:.45,terracotta:.55,midnight:.7,jewel:.85})[palKey(p)]||.5,spot=o=>5+Math.floor(Math.abs((o.x||0)*31+(o.z||0)*17));
+const full=p=>({japandi:.25,scandi:.4,coastal:.45,terracotta:.55,midnight:.7,jewel:.85})[lookKey(p)]||.5,spot=o=>5+Math.floor(Math.abs((o.x||0)*31+(o.z||0)*17));
 useScan('shelf',(g,o,p,c)=>{const k=kind(p,'shelf',o),[H1,own,bays]=CASES[k];if(!scan(g,k,{w:.9,d:.35,h:H1,c:o.c||own}))return false;const[a,b]=SCAN.get(k).size,sx=.9/a,sy=H1/b;dressBays(g,p,bays.map(q=>[q[0]*sx,q[1]*sx,q[2]*sy+.004,q[3]*sy-.012]),.35-.02,spot(o),full(p));return true});
 CAT.openshelf.b=(g,o,p,c)=>{const{w,d,h}=size(o),m=wood(c),n=Math.max(1,Math.round(w/.7)),k=Math.max(2,Math.round(h/.38)),B=[];box(g,w,h,.016,wood(shade(c,.84)),0,h/2,-d/2+.01);for(let i=0;i<=n;i++)box(g,.026,h,d,m,-w/2+.013+(w-.026)*i/n,h/2,0);for(let j=0;j<=k;j++)box(g,w,.026,d,m,0,.013+(h-.026)*j/k,0);for(let i=0;i<n;i++)for(let j=0;j<k;j++)B.push([-w/2+(w-.026)*i/n+.026,-w/2+(w-.026)*(i+1)/n,.027+(h-.026)*j/k,(h-.026)/k-.03]);dressBays(g,p,B,d,spot(o),full(p))};
 CAT.wshelf.b=(g,o,p,c)=>{rbox(g,1,.035,.22,wood(c),0,-.12,.11,.006);const q=new THREE.Group();q.position.z=.11;g.add(q);dressBays(q,p,[[-.48,.48,-.102,.3]],.21,o.s||3,.5)};
@@ -1852,7 +1857,7 @@ function drawLit(){const xs=ROOMS.flatMap(r=>r.r),x0=Math.min(...xs.map(q=>q[0])
  $('litc').innerHTML=TEMPS.map((c,i)=>`<button data-c="${c}" class="${one('c')===c?'on':''}" aria-label="${['Warm','Neutral','Cool'][i]} light" title="${['Warm','Neutral','Cool'][i]}"><i style="background:${c}"></i>${['Warm','Neutral','Cool'][i]}</button>`).join('')}
 function setLit(ch){pushUndo(snapshot());const to=litRoom<0?LIT_ROOMS.filter(i=>ch.c||ROOMS[i].f==='wood'):[litRoom];for(const i of to){const l=litOf(i);if(l.o)Object.assign(l.o,ch);else{const[x,z]=mid1(i),o={id:uid(),t:'lit',x:+x.toFixed(3),z:+z.toFixed(3),r:0,st:l.st,c:l.c,...ch};state.items.push(o);buildItem(o)}}refreshLights();persist();drawLit();if(!dark())toast('Shown at night. Tap the sun to see it lit')}
 $('litplan').onclick=e=>{const r=e.target.closest('[data-r]')?.dataset.r;litRoom=r===undefined||+r===litRoom?-1:+r;drawLit()};$('litkind').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)setLit({st:k})};$('litc').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c)setLit({c})};
-function drawSide(){$('pals').innerHTML=Object.entries(PALS).map(([k,p])=>`<button class="pal ${k===state.pal?'on':''}" data-p="${k}"><i>${[p.wall,p.floor,p.fab1,p.fab2,p.acc].map(c=>`<b style="background:${c}"></b>`).join('')}</i>${p.n}</button>`).join('');
+function drawSide(){$('wada').innerHTML=Object.entries(PALS).filter(([,p])=>p.set).map(([k,p])=>`<button class="pal ${k===state.pal?'on':''}" data-p="${k}" aria-label="Colour set ${k.slice(1)}"><i>${p.set.map(c=>`<b style="background:${c}"></b>`).join('')}</i>${p.n}</button>`).join('');$('pals').innerHTML=Object.entries(PALS).filter(([,p])=>!p.set).map(([k,p])=>`<button class="pal ${k===state.pal?'on':''}" data-p="${k}"><i>${[p.wall,p.floor,p.fab1,p.fab2,p.acc].map(c=>`<b style="background:${c}"></b>`).join('')}</i>${p.n}</button>`).join('');
  $('layouts').innerHTML=Object.entries(LAYOUTS).map(([k,l])=>`<button data-l="${k}" class="${state.lay===k?'on':''}">${l.n}</button>`).join('');
  $('dname').value='';$('dname').placeholder=state.name+' (my version)';
  $('kitchen').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===state.kitchen));
@@ -1867,7 +1872,7 @@ function drawDesignTabs(){const card=(src,name,pal,items,ed)=>`<button class="pl
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('dlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.src){openDesign(b.dataset.src);return}
  if(b.dataset.delete){const i=+b.dataset.delete;if(b.dataset.sure){saved.splice(i,1);saveStore();if(state.src==='s'+i)state.src='';else if(state.src?.[0]==='s'&&+state.src.slice(1)>i)state.src='s'+(+state.src.slice(1)-1);saveCurrent();drawSide()}else{b.dataset.sure=1;b.textContent='Delete?'}}};
-$('pals').onclick=e=>{const k=e.target.closest('button')?.dataset.p;if(!k)return;state.pal=k;applyPalette();drawSide();persist()};
+$('pals').onclick=$('wada').onclick=e=>{const k=e.target.closest('button')?.dataset.p;if(!k)return;state.pal=k;applyPalette();drawSide();persist()};
 $('layouts').onclick=e=>{const k=e.target.closest('button')?.dataset.l;if(!k)return;pushUndo(snapshot());state.items=fresh(LAYOUTS[k].items);state.lay=k;rebuildAll();persist();drawSide();toast(LAYOUTS[k].n+' layout')};
 const presetDesign=(i,orig)=>{const w=work['p'+i];const d=PRESETS[i];if(w&&!orig)return{lay:d.lay,...JSON.parse(JSON.stringify(w))};return{name:d.name,pal:d.pal,lay:d.lay,kitchen:d.kitchen||(R3?'open':'slide'),items:fresh(LAYOUTS[d.lay].items)}};
 $('save').onclick=()=>{const name=$('dname').value.trim()||state.name+' (my version)';saved.push({m:2,name,pal:state.pal,kitchen:state.kitchen,items:JSON.parse(snapshot())});saveStore();state.name=name;state.src='s'+(saved.length-1);saveCurrent();drawSide();toast('Saved “'+name+'” under My designs')};

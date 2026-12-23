@@ -54,4 +54,8 @@ test('designing together: batches, presence and limits', async t => {
   for (const b of [{ set: { 'tasks/a': {} } }, { del: ['points/x'] }, { set: { 'item/a': 'text' } }, { del: 'item/a' }]) assert.equal((await a.call('POST', '/api/edit', b, key)).s, 400);
   assert.equal((await a.call('POST', '/api/edit', { set: {} }, 'x'.repeat(32))).s, 404);
   assert.deepEqual((await a.call('POST', '/api/sync', { rev: 1 })).j, { gone: true });
+  const seen = async (w, l) => { await a.call('POST', '/api/sync', { rev: 2, me: { s: 'aaaaaaaa', x: 1, z: 2, f: 0, w, l } }, key); const o = (await a.call('POST', '/api/sync', { rev: 2, me: { s: 'bbbbbbbb', x: 0, z: 0, f: 0 } }, key)).j.others[0]; return [o.w, o.l]; };
+  assert.deepEqual(await seen('chair', [150, 40, 2, -1, 3, -1]), ['chair', [150, 40, 2, -1, 3, -1]]);
+  assert.deepEqual(await seen('../x', [150, 40, 2, -1, 3, '<b>']), ['man', undefined]);
+  for (const f of ['chair.bin', 'cat.webp']) assert.equal((await fetch(a.u + '/people/' + f)).status, 200);
 });

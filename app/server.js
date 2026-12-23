@@ -129,7 +129,7 @@ const api = {
     try { p = plan(req); } catch (e) { if (e.code === 404) return { gone: true }; throw e; }
     let here = near.get(p.id); if (!here) near.set(p.id, here = new Map());
     for (const [k, v] of here) if (t - v.t > 8000) here.delete(k);
-    if (me && /^[a-z0-9]{8,16}$/.test(me.s) && [me.x, me.z, me.f].every(Number.isFinite) && (here.has(me.s) || here.size < 6)) here.set(me.s, { x: me.x, z: me.z, f: me.f, w: me.w === 'woman' ? 'woman' : 'man', t });
+    if (me && /^[a-z0-9]{8,16}$/.test(me.s) && [me.x, me.z, me.f].every(Number.isFinite) && (here.has(me.s) || here.size < 6)) here.set(me.s, { x: me.x, z: me.z, f: me.f, w: PEOPLE.includes(me.w) ? me.w : 'man', ...(isLook(me.l) && { l: me.l }), t });
     const others = [...here].filter(([k]) => k !== me?.s).map(([, { t, ...v }]) => v);
     if (rev === p.rev) return { rev, others };
     const docs = {}; for (const r of db.prepare('SELECT path, data FROM docs WHERE plan=?').all(p.id)) docs[r.path] = JSON.parse(r.data);
@@ -150,6 +150,9 @@ const api = {
   },
 };
 
+const PEOPLE = ['man', 'woman', 'tall', 'elder', 'chair', 'child', 'cook', 'cat'];
+// a figure's look: height, build and four colour choices, all whole numbers
+const isLook = l => Array.isArray(l) && l.length === 6 && l.every(n => Number.isInteger(n) && n >= -100 && n <= 210);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp', bin: 'application/octet-stream' };
 // only scripts written in our own pages may run: each inline one is allowed by its hash
 const csp = html => {
@@ -160,7 +163,7 @@ const files = new Map();
 const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext === 'png' || ext === 'webp' ? null : zlib.gzipSync(b), type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
 // the 3D walkthrough is the site; /planner/ stays only so earlier plans and private links still open
 add('/planner/', 'app/public/index.html');
-for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', 'people/man.bin', 'people/woman.bin', 'people/man.webp', 'people/woman.webp']) add('/' + f, f);
+for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', ...PEOPLE.flatMap(p => [`people/${p}.bin`, `people/${p}.webp`])]) add('/' + f, f);
 add('/', 'index.html');
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
 

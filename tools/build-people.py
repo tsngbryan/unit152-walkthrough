@@ -2,7 +2,7 @@
 
 usage: build-people.py <makehuman data dir> <makehuman repo files dir> <output dir>
 The first holds clothes, hair, skins and the game_engine rig. The second holds base.obj, default_weights.mhw and the asian-*-young targets.
-Output: man.bin and woman.bin, read by loadPerson() in index.html.
+Output: one .bin for each person, read by loadPerson() in index.html.
 """
 import sys, json, struct, io, re
 from pathlib import Path
@@ -50,17 +50,19 @@ def bone_weights():
 WB = bone_weights()
 
 SHAPES = np.load(DATA / 'targets.npz')
+# a gentle smile and softer features, the same for everyone and modelled on nobody
 SOFT = {'expression/units/asian/mouth-corner-puller': .42, 'mouth/mouth-angles-up': .2, 'cheek/l-cheek-volume-incr': .25, 'cheek/r-cheek-volume-incr': .25, 'head/head-round': .3, 'eyebrows/eyebrows-angle-up': .7, 'eyebrows/eyebrows-trans-up': .35}
 
-def body(sex):
-    v = BV.copy()
-    for line in open(REPO / f'asian-{sex}-young.target'):
-        if line[0] == '#' or not line.strip(): continue
-        i, x, y, z = line.split(); v[int(i)] += [float(x), float(y), float(z)]
-    # a gentle smile and softer features, the same for both and modelled on nobody
-    for name, k in SOFT.items():
-        v[SHAPES[f'targets/{name}.index']] += SHAPES[f'targets/{name}.vector'] * (k / 1000)
+def shaped(v, mix):
+    v = v.copy()
+    for name, k in mix.items(): v[SHAPES[f'targets/{name}.index']] += SHAPES[f'targets/{name}.vector'] * (k / 1000)
     return v
+
+def body(sex, age):
+    """the usual build, and a fuller one that the build slider moves towards"""
+    m = f'macrodetails/universal-{sex}-{age}-averagemuscle-'
+    v = shaped(BV, {f'macrodetails/asian-{sex}-{age}': 1, **({} if age == 'young' else {m + 'averageweight': 1}), **SOFT})
+    return v, shaped(v, {m + 'maxweight': 1, m + 'averageweight': -1})
 
 def fitted(folder, v):
     """a MakeHuman garment: each vertex hangs off three body vertices, plus an offset scaled with the body"""
@@ -84,13 +86,13 @@ def fitted(folder, v):
     z = np.load(folder / (name + '.npz'))
     return pos, z['texco'], np.stack([z['fvert'], z['fuvs']], 2), W, set(dele)
 
-def part(v, uv, faces, W):
+def part(v, full, uv, faces, W):
     """split vertices where the texture has seams, smooth the normals across them, and drop what is unused"""
     tri = np.concatenate([faces[:, [0, 1, 2]], faces[:, [0, 2, 3]]]); a = v[tri[:, :, 0]]
     fn = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); keep = np.linalg.norm(fn, axis=1) > 1e-9; tri, fn = tri[keep], fn[keep]
     N = np.zeros_like(v); [np.add.at(N, tri[:, k, 0], fn) for k in range(3)]; N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
     key, inv = np.unique(tri.reshape(-1, 2), axis=0, return_inverse=True)
-    return v[key[:, 0]], N[key[:, 0]], uv[key[:, 1]], W[key[:, 0]], inv.reshape(-1)
+    return v[key[:, 0]], N[key[:, 0]], uv[key[:, 1]], W[key[:, 0]], inv.reshape(-1), full[key[:, 0]]
 
 def picture(path, size, tint=None, alpha=False, light=1, sat=1):
     im = Image.open(path).convert('RGBA')
@@ -100,47 +102,91 @@ def picture(path, size, tint=None, alpha=False, light=1, sat=1):
     if alpha: rgb.putalpha(a)
     b = io.BytesIO(); rgb.save(b, 'WEBP', quality=82, method=6); return b.getvalue()
 
-def build(name, sex, clothes, shoes, hair, looks):
-    v = body(sex); parts = []; hidden = set()
-    for kind, f in (('clothes', DATA / 'clothes' / clothes), ('shoes', shoes and DATA / 'clothes' / shoes), ('hair', DATA / 'hair' / hair), ('brow', DATA / 'eyebrows/eyebrow001'), ('eyes', DATA / 'eyes/low-poly')):
-        if not f: continue
-        p, uv, fc, W, d = fitted(f, v); hidden |= d; parts.append((kind, part(p, uv, fc, W), looks[kind]))
+def grey(src, level, regions=(None,), flat=None, alpha=False, size=1024):
+    """a colourless picture that keeps folds and strands, so the page can dye it any colour"""
+    im = Image.open(src).convert('RGBA'); im = im.resize((size, round(size * im.height / im.width)), Image.LANCZOS) if im.width > size else im
+    a = np.asarray(im).astype(float) / 255; g = a[..., :3].mean(2); h, w = g.shape; y, x = np.mgrid[0:h, 0:w]; out = np.empty_like(g)
+    if flat: shade = np.asarray(Image.open(flat).convert('L').resize((w, h), Image.LANCZOS)).astype(float) / 255
+    for n, r in enumerate(regions):
+        m = r(x / w, y / h) if r else np.ones_like(g, bool)
+        out[m] = (.35 + .65 * shade[m] if flat and n == 0 else np.clip(1 + (.7 if len(regions) > 1 else .8) * (g[m] / max(np.median(g[m][a[..., 3][m] > .5]), .04) - 1), .4, 1.35)) * level
+    rgb = Image.fromarray((np.clip(out, 0, 1) * 255).astype('uint8')).convert('RGB')
+    if alpha: rgb.putalpha(im.getchannel('A'))
+    b = io.BytesIO(); rgb.save(b, 'WEBP', quality=80, method=6); return b.getvalue()
+
+def apron(cloth, W, J):
+    """a cook's apron laid over the front of the clothes, hanging from the neck to above the knees"""
+    hip, knee, chest, neck = (J[b][1] for b in ('thigh_l', 'calf_l', 'spine_03', 'neck_01')); half = abs(J['thigh_l'][0]) * 1.75; P, F, WW = [], [], []
+    def front(x, y):
+        r = np.abs(cloth[:, 1] - y) < .35; near = r & (np.abs(cloth[:, 0] - x) < .35); z = cloth[near, 2].max() if near.any() else cloth[r, 2].max(); return z
+    def sheet(xs, ys):
+        o = len(P); n = len(xs(ys[0])); rows = []
+        for y in ys: rows.append([front(x, y) for x in xs(y)])
+        Z = np.array(rows)
+        for _ in range(3): Z[:, 1:-1] = np.maximum(Z[:, 1:-1], (Z[:, :-2] + Z[:, 2:]) / 2)
+        low = np.array(ys) < hip
+        if low.any(): Z[low] = np.maximum(Z[low], np.interp(np.array(ys)[low], [knee, hip], [Z[low].max() * .8, Z[low].max() * .8])[:, None])
+        for _ in range(8): Z[1:-1] = np.maximum(Z[1:-1], (Z[:-2] + Z[2:]) / 2)
+        for a, y in enumerate(ys):
+            for b, x in enumerate(xs(y)):
+                P.append([x, y, Z[a, b] + .13 + .25 * min(1, max(0, (hip - y) / 2))]); w = np.zeros(len(BONES))
+                if y > hip: w = W[np.argmin(((cloth - P[-1]) ** 2).sum(1))]
+                else: k = min(1, (hip - y) / 1.5) * .9; t = np.clip(x / half * 1.2 + .5, 0, 1); w[0] = 1 - k; w[BONES.index('thigh_l')] = k * t; w[BONES.index('thigh_r')] = k * (1 - t)
+                WW.append(w)
+        for a in range(len(ys) - 1):
+            for b in range(n - 1): q = o + a * n + b; F.append([q, q + 1, q + n + 1, q + n])
+    waist = hip + (chest - hip) * .35; top = chest + (neck - chest) * .45
+    sheet(lambda y: np.linspace(-1, 1, 13) * half * (1 if y < waist else np.interp(y, [waist, top], [.95, .52])), np.linspace(knee + .9, top, 22))
+    for sd in (-1, 1): sheet(lambda y, sd=sd: np.sort(sd * np.array([.42, .52])) * half, np.linspace(top - .05, neck - .1, 6))
+    return np.array(P), np.array(F), np.array(WW)
+
+def build(name, sex, age, metres, clothes, hair, colours, legs, skin):
+    v, v2 = body(sex, age); parts = []; hidden = set(); C = DATA / 'clothes' / clothes; img = C / (clothes + '_diffuse.png'); ao = C / (clothes + '_ao.png')
+    J = {b: v[joints[rig[b]['head']]].mean(0) for b in BONES}; J2 = {b: v2[joints[rig[b]['head']]].mean(0) for b in BONES}
+    p, uv, fc, W, d = fitted(C, v); p2 = fitted(C, v2)[0]; hidden |= d
+    cloth = grey(img, .9, (lambda x, y: ~legs(x, y), legs), None if clothes == 'male_casualsuit01' else ao); mid = uv[fc[:, :, 1]].mean(1); L = legs(mid[:, 0], 1 - mid[:, 1]) | (p[fc[:, :, 0]].mean(1)[:, 1] < J['thigh_l'][1] - 1.6) & (abs(p[fc[:, :, 0]].mean(1)[:, 0]) < J['thigh_l'][0] * 2.2)
+    parts += [('top', part(p, p2, uv, fc[~L], W), cloth, colours[0]), ('legs', part(p, p2, uv, fc[L], W), cloth, colours[1])]
+    if name == 'cook':
+        a, f, w = apron(p, W, J); a2 = apron(p2, W, J2)[0]; f = np.stack([f, f * 0], 2); b = io.BytesIO(); Image.new('RGB', (8, 8), (230,) * 3).save(b, 'WEBP'); parts.append(('apron', part(a, a2, np.array([[.5, .5]]), f, w), b.getvalue(), colours[3]))
+    for kind, f, pic, col in (('hair', DATA / 'hair' / hair, grey(DATA / 'hair' / hair / (hair + '_diffuse.png'), .95, alpha=True, size=512), colours[2]), ('brow', DATA / 'eyebrows/eyebrow001', grey(DATA / 'eyebrows/eyebrow001/eyebrow001.png', .95, alpha=True, size=128), colours[2]), ('eyes', DATA / 'eyes/low-poly', picture(DATA / 'eyes/materials/brown_eye.png', 128), None)):
+        p, uv, fc, W, d = fitted(f, v); hidden |= d; parts.append((kind, part(p, fitted(f, v2)[0], uv, fc, W), pic, col))
     solid = np.array([g == 'body' for g in BG]) & ~np.isin(BF[:, :, 0], list(hidden)).all(1)
-    parts.insert(0, ('skin', part(v, BT, BF[solid], WB), looks['skin']))
-    floor = min(p[1][0][:, 1].min() for p in parts); height = max(p[1][0][:, 1].max() for p in parts) - floor
-    k = {'male': 1.74, 'female': 1.63}[sex] / height
-    heads = np.array([v[joints[rig[b]['head']]].mean(0) for b in BONES]); mid = np.array([heads[0, 0], floor, heads[0, 2]])
-    heads = (heads - mid) * k; parent = []
+    parts.insert(0, ('skin', part(v, v2, BT, BF[solid], WB), picture(DATA / 'skins/textures' / skin, 1024, **({'sat': .62, 'light': 1.22} if age == 'old' else {'sat': .75})), None))
+    floor = min(p[1][0][:, 1].min() for p in parts); height = max(p[1][0][:, 1].max() for p in parts) - floor; k = metres / height
+    heads = np.array([J[b] for b in BONES]); mid = np.array([heads[0, 0], floor, heads[0, 2]]); heads = (heads - mid) * k; parent = []
     for b in BONES:
         q = rig[b]['parent']
         while q and q not in BONES: q = rig[q]['parent']
         parent.append(BONES.index(q) if q else -1)
-    head = {'bones': BONES, 'parent': parent, 'at': heads.round(4).tolist(), 'parts': []}; blob = io.BytesIO()
+    save(name, BONES, parent, heads, [(kind, (p - mid) * k, n, uv, W, ix, (q - p) * k, pic, col) for kind, (p, n, uv, W, ix, q), pic, col in parts])
+
+def save(name, bones, parent, heads, parts):
+    head = {'bones': bones, 'parent': parent, 'at': np.asarray(heads).round(4).tolist(), 'parts': []}; blob = io.BytesIO(); seen = {}
     def put(b):
-        blob.write(b'\0' * (-blob.tell() % 4)); at = blob.tell(); blob.write(b); return [at, len(b)]
-    for kind, (p, n, uv, W, ix), pic in parts:
-        top = np.argsort(-W, 1)[:, :4]; ww = np.take_along_axis(W, top, 1); ww = np.round(ww / ww.sum(1, keepdims=True) * 255); ww[:, 0] += 255 - ww.sum(1)
-        head['parts'].append({'k': kind, 'p': put(((p - mid) * k * 10000).round().astype('<i2').tobytes()), 'n': put((n * 127).round().astype('i1').tobytes()), 'uv': put((np.clip(uv, 0, 1) * 65535).round().astype('<u2').tobytes()), 'j': put(top.astype('u1').tobytes()), 'w': put(ww.astype('u1').tobytes()), 'i': put(ix.astype('<u2').tobytes()), 't': put(pic)})
-        print(name, kind, len(p), 'vertices', len(ix) // 3, 'triangles', len(pic) // 1024, 'KB picture')
+        if b in seen: return seen[b]
+        blob.write(b'\0' * (-blob.tell() % 4)); seen[b] = [blob.tell(), len(b)]; blob.write(b); return seen[b]
+    for kind, p, n, uv, W, ix, full, pic, col in parts:
+        top = np.argsort(-W, 1)[:, :4]; ww = np.take_along_axis(W, top, 1); ww = np.round(ww / ww.sum(1, keepdims=True) * 255); ww[:, 0] += 255 - ww.sum(1); q = {'k': kind}
+        if col: q['c'] = col
+        if full is not None: q['ms'] = float(np.abs(full).max().round(4)) or .001; q['m'] = put((full / q['ms'] * 127).round().astype('i1').tobytes())
+        head['parts'].append({**q, 'p': put((p * 10000).round().astype('<i2').tobytes()), 'n': put((n * 127).round().astype('i1').tobytes()), 'uv': put((np.clip(uv, 0, 1) * 65535).round().astype('<u2').tobytes()), 'j': put(top.astype('u1').tobytes()), 'w': put(ww.astype('u1').tobytes()), 'i': put(ix.astype('<u2').tobytes()), 't': put(pic)})
     h = json.dumps(head, separators=(',', ':')).encode(); h += b' ' * (-(8 + len(h)) % 4)
     (OUT / (name + '.bin')).write_bytes(b'PER1' + struct.pack('<I', len(h)) + h + blob.getvalue()); print(name, (OUT / (name + '.bin')).stat().st_size // 1024, 'KB')
 
-def shirt_and_jeans(top, legs, is_legs, keep=None, flat=False, folds=.6):
-    """new colours for the cloth, keeping its folds and seams"""
-    def f(a, w, h):
-        y, x = np.mgrid[0:h, 0:w]; x, y = x / w, y / h; L = is_legs(x, y); g = a.mean(2); out = np.empty_like(a)
-        for m, c, k in ((~L, top, 0 if flat else 1.1), (L, legs, folds)):
-            t = 1 + k * (g / max(np.median(g[m]), .05) - 1); out[m] = np.clip(t[m], .45, 1.3)[:, None] * np.array(c)
-        if keep: m = keep(x, y); out[m] = a[m]
-        return out
-    return f
+# which part of each clothing picture is trousers (x and y run from the top left)
+shirt = lambda x, y: (x > .357) & (x < .712)
+tee = lambda x, y: (y > .42) & (x < np.where(y < .6, .8, .72))
+female = lambda x, y: (y > .43) & (x < np.where(y < .6, .765, .712))
 
 if __name__ == '__main__':
-    OUT.mkdir(parents=True, exist_ok=True); S = DATA / 'skins/textures'
-    eye = picture(DATA / 'eyes/materials/brown_eye.png', 128)
-    P = lambda d, n, s, **k: picture(DATA / d / n / (n + '_diffuse.png'), s, **k)
-    brow = picture(DATA / 'eyebrows/eyebrow001/eyebrow001.png', 128, alpha=True, light=.5)
-    build('man', 'male', 'male_casualsuit01', None, 'short04', {'skin': picture(S / 'young_lightskinned_male_diffuse3.png', 1024, sat=.75, light=1.0), 'hair': P('hair', 'short04', 512, alpha=True), 'brow': brow, 'eyes': eye,
-        'clothes': P('clothes', 'male_casualsuit01', 1024, tint=shirt_and_jeans((.56, .69, .88), (.17, .17, .19), lambda x, y: (x > .357) & (x < .712), lambda x, y: ((x < .34) & (y < .31)) | ((x > .712) & (y < .2))))})
-    build('woman', 'female', 'female_casualsuit01', None, 'ponytail01', {'skin': picture(S / 'young_lightskinned_female_diffuse3.png', 1024, sat=.75, light=1.0), 'hair': P('hair', 'ponytail01', 512, alpha=True, light=.55, sat=.6), 'brow': brow, 'eyes': eye,
-        'clothes': P('clothes', 'female_casualsuit01', 1024, tint=shirt_and_jeans((.55, .60, .50), (.82, .77, .68), lambda x, y: (y > .43) & (x < np.where(y < .6, .765, .712)), flat=True, folds=.3))})
+    OUT.mkdir(parents=True, exist_ok=True); Y = 'young_lightskinned_%s_diffuse3.png'; BLACK = '#1d1917'
+    only = sys.argv[4:]
+    if only: every = build; build = lambda n, *a: every(n, *a) if n in only else None
+    # name, sex, age, height in metres, clothes, hair, colours of top, trousers, hair and apron
+    build('man', 'male', 'young', 1.74, 'male_casualsuit01', 'short04', ('#8fb0e0', '#2b2b30', BLACK), shirt, Y % 'male')
+    build('woman', 'female', 'young', 1.63, 'female_casualsuit01', 'ponytail01', ('#8c9980', '#d1c4ad', '#2a1f1a'), female, Y % 'female')
+    build('tall', 'male', 'young', 1.90, 'male_casualsuit02', 'short02', ('#b5653d', '#4a4f5a', '#2a211c'), tee, Y % 'male')
+    build('elder', 'male', 'old', 1.64, 'male_casualsuit01', 'short01', ('#e4ddcc', '#6d6353', '#d5d2cc'), shirt, 'old_lightskinned_male_diffuse2.png')
+    build('chair', 'female', 'young', 1.62, 'female_casualsuit01', 'long01', ('#c9a24b', '#3d4757', '#241a16'), female, Y % 'female')
+    build('child', 'male', 'child', 1.22, 'male_casualsuit04', 'short02', ('#e2b04a', '#5b7a99', '#1f1815'), tee, Y % 'male')
+    build('cook', 'male', 'young', 1.70, 'male_casualsuit06', 'short01', ('#f0ece2', '#55606e', '#231b17', '#7d8c6c'), tee, Y % 'male')

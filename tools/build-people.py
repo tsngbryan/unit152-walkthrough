@@ -152,6 +152,26 @@ def build(name, sex, age, metres, clothes, hair, colours, legs, skin):
         p, uv, fc, W, d = fitted(f, v); hidden |= d; parts.append((kind, part(p, fitted(f, v2)[0], uv, fc, W), pic, col))
     solid = np.array([g == 'body' for g in BG]) & ~np.isin(BF[:, :, 0], list(hidden)).all(1)
     parts.insert(0, ('skin', part(v, v2, BT, BF[solid], WB), picture(DATA / 'skins/textures' / skin, 1024, **({'sat': .62, 'light': 1.22} if age == 'old' else {'sat': .75})), None))
+    finish(name, J, metres, parts)
+
+def baby(metres, hair, colours):
+    """a baby old enough to crawl, in a footed sleepsuit made from the body itself; crawl() in index.html puts it on hands and knees"""
+    m = 'macrodetails/universal-male-baby-averagemuscle-'; v = shaped(BV, {'macrodetails/asian-male-baby': 1, m + 'averageweight': 1, **{k: q * .6 for k, q in SOFT.items()}}); v2 = shaped(v, {m + 'maxweight': 1, m + 'averageweight': -1})
+    J = {b: v[joints[rig[b]['head']]].mean(0) for b in BONES}; bi = BONES.index; bodyf = np.array([g == 'body' for g in BG]); bare = sum(WB[:, bi(b)] for b in ('head', 'hand_l', 'hand_r')) + .75 * WB[:, bi('neck_01')]
+    inside = (bare[BF[:, :, 0]].max(1) < .5) & bodyf; edges = np.concatenate([BF[inside][:, [a, b], 0] for a, b in ((0, 1), (1, 2), (2, 3), (3, 0))]); edges = np.concatenate([edges, edges[:, ::-1]]); used = np.unique(edges); border = np.setdiff1d(used, np.setdiff1d(used, BF[bodyf & ~inside][:, :, 0]))
+    def suit(v):
+        q = v.copy(); toes = sum(WB[:, bi(b)] for b in ('foot_l', 'foot_r', 'ball_l', 'ball_r')); cnt = np.zeros(len(v)); np.add.at(cnt, edges[:, 0], 1)
+        for i in range(26):   # cloth bridges the toes and the creases
+            a = np.zeros_like(q); np.add.at(a, edges[:, 0], q[edges[:, 1]]); a /= np.maximum(cnt, 1)[:, None]; k = np.where(cnt > 0, np.where(toes > .4, .6, .35 if i < 6 else 0), 0); k[border] = 0; q += (a - q) * k[:, None]
+        t = np.concatenate([BF[inside][:, [0, 1, 2], 0], BF[inside][:, [0, 2, 3], 0]]); n = np.cross(q[t[:, 1]] - q[t[:, 0]], q[t[:, 2]] - q[t[:, 0]]); N = np.zeros_like(v); [np.add.at(N, t[:, i], n) for i in range(3)]; N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+        hip = np.exp(-((v[:, 1] - J['pelvis'][1] + .25) / .55) ** 2) * np.clip(WB[:, bi('pelvis')] + WB[:, bi('thigh_l')] + WB[:, bi('thigh_r')] + WB[:, bi('spine_01')], 0, 1); return q + N * (.05 + .16 * hip)[:, None]
+    rng = np.random.default_rng(2); S = 256; t = .92 + .02 * rng.normal(size=(S, S)); b = io.BytesIO(); Image.fromarray((np.clip(t, 0, 1) * 255).astype('uint8')).convert('RGB').save(b, 'WEBP', quality=80)
+    parts = [('top', part(suit(v), suit(v2), BT, BF[inside], WB), b.getvalue(), colours[0])]; hidden = set()
+    for kind, f, pic, col in (('hair', DATA / 'hair' / hair, grey(DATA / 'hair' / hair / (hair + '_diffuse.png'), .95, alpha=True, size=512), colours[1]), ('brow', DATA / 'eyebrows/eyebrow001', grey(DATA / 'eyebrows/eyebrow001/eyebrow001.png', .95, alpha=True, size=128), '#9a8371'), ('eyes', DATA / 'eyes/low-poly', picture(DATA / 'eyes/materials/brown_eye.png', 128), None)):
+        p, uv, fc, W, d = fitted(f, v); hidden |= d; parts.append((kind, part(p, fitted(f, v2)[0], uv, fc, W), pic, col))
+    skin = bodyf & (bare[BF[:, :, 0]].max(1) > .12) & ~np.isin(BF[:, :, 0], list(hidden)).all(1); parts.insert(0, ('skin', part(v, v2, BT, BF[skin], WB), picture(DATA / 'skins/textures/young_lightskinned_female_diffuse3.png', 1024, sat=.75, light=1.05), None)); finish('baby', J, metres, parts)
+
+def finish(name, J, metres, parts):
     floor = min(p[1][0][:, 1].min() for p in parts); height = max(p[1][0][:, 1].max() for p in parts) - floor; k = metres / height
     heads = np.array([J[b] for b in BONES]); mid = np.array([heads[0, 0], floor, heads[0, 2]]); heads = (heads - mid) * k; parent = []
     for b in BONES:
@@ -165,10 +185,11 @@ def save(name, bones, parent, heads, parts):
     def put(b):
         if b in seen: return seen[b]
         blob.write(b'\0' * (-blob.tell() % 4)); seen[b] = [blob.tell(), len(b)]; blob.write(b); return seen[b]
-    for kind, p, n, uv, W, ix, full, pic, col in parts:
+    for kind, p, n, uv, W, ix, full, pic, col, *paint in parts:
         top = np.argsort(-W, 1)[:, :4]; ww = np.take_along_axis(W, top, 1); ww = np.round(ww / ww.sum(1, keepdims=True) * 255); ww[:, 0] += 255 - ww.sum(1); q = {'k': kind}
         if col: q['c'] = col
         if full is not None: q['ms'] = float(np.abs(full).max().round(4)) or .001; q['m'] = put((full / q['ms'] * 127).round().astype('i1').tobytes())
+        if paint and paint[0] is not None: q['v'] = put((np.clip(paint[0], 0, 1) * 255).round().astype('u1').tobytes())
         head['parts'].append({**q, 'p': put((p * 10000).round().astype('<i2').tobytes()), 'n': put((n * 127).round().astype('i1').tobytes()), 'uv': put((np.clip(uv, 0, 1) * 65535).round().astype('<u2').tobytes()), 'j': put(top.astype('u1').tobytes()), 'w': put(ww.astype('u1').tobytes()), 'i': put(ix.astype('<u2').tobytes()), 't': put(pic)})
     h = json.dumps(head, separators=(',', ':')).encode(); h += b' ' * (-(8 + len(h)) % 4)
     (OUT / (name + '.bin')).write_bytes(b'PER1' + struct.pack('<I', len(h)) + h + blob.getvalue()); print(name, (OUT / (name + '.bin')).stat().st_size // 1024, 'KB')
@@ -190,3 +211,4 @@ if __name__ == '__main__':
     build('chair', 'female', 'young', 1.62, 'female_casualsuit01', 'long01', ('#c9a24b', '#3d4757', '#241a16'), female, Y % 'female')
     build('child', 'male', 'child', 1.22, 'male_casualsuit04', 'short02', ('#e2b04a', '#5b7a99', '#1f1815'), tee, Y % 'male')
     build('cook', 'male', 'young', 1.70, 'male_casualsuit06', 'short01', ('#f0ece2', '#55606e', '#231b17', '#7d8c6c'), tee, Y % 'male')
+    if not only or 'baby' in only: baby(.70, 'short01', ('#a9c4b5', '#2a211c'))

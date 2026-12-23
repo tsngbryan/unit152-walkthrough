@@ -79,7 +79,9 @@ body.edit #build{display:flex}
 #sel.show{display:block}
 #sel h3{margin:0 0 8px;font-size:15px}
 #sel .grp button{flex:1}
-#whog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#whog button{padding:0;overflow:hidden;border-radius:12px;min-height:0;line-height:0}#whog .wait img{opacity:.4;transition:opacity .2s .25s}#whog img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+.faces button.on{box-shadow:inset 0 0 0 3px var(--acc)}.faces button.on img{border-radius:12px;outline:3px solid var(--acc);outline-offset:-3px}
+.faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.faces button{padding:0;overflow:hidden;border-radius:12px;min-height:0;line-height:0}.faces .wait img{opacity:.4;transition:opacity .2s .25s}.faces img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+#breeds{margin-top:8px;padding:8px;border-radius:14px;background:rgba(140,125,100,.16)}#breedn{display:block;text-align:center;font-size:13px;margin:6px 0 2px}#breeds[hidden],#breedn[hidden]{display:none}
 body.mir #c,body.mir .plan img{transform:scaleX(-1)}
 .fit{display:flex;align-items:center;gap:8px}.fit[hidden]{display:none}.fit span{width:24px;text-align:center;font-size:19px}.fit input{flex:1;min-width:0;height:42px;accent-color:var(--acc)}.fit b{min-width:3.6em;text-align:right}
 .dye{display:flex;align-items:center;gap:5px;margin-top:6px}.dye span{width:24px;text-align:center;font-size:17px;margin-right:3px}.dye button{flex:1;max-width:36px;min-width:0;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line)}.dye button.on{outline:2px solid var(--acc);outline-offset:2px}
@@ -174,7 +176,7 @@ body.present #side,body.present #build,body.present #sel,body.present .edonly,bo
     <div class="grp"><button id="reset">Reset to original</button></div>
   </section>
   <section data-pane="people" style="padding-top:12px">
-    <div id="whog"></div>
+    <div id="whog" class="faces"></div><div id="breeds" class="faces" hidden></div><b id="breedn" hidden></b>
     <div class="fit" id="tallr"><span>↕</span><input type="range" id="tall" step="1" aria-label="Height"><b id="talln"></b></div>
     <div class="fit" id="wider"><span>↔</span><input type="range" id="wide" min="-70" max="100" step="5" aria-label="Build"><b></b></div>
     <div id="dyes"></div>
@@ -1160,31 +1162,34 @@ function refreshLights(){lampOn.value=dark()?1:0;buildLit();lampLights.forEach(l
 // a rigged person from MakeHuman's CC0 assets (see tools/build-people.py), fetched once the flat is on screen
 const avatar=new THREE.Group();let person=null,who='man';
 // everyone who can walk through: usual height and slider range in cm, room they need to pass, pace
-const WHO={man:{n:'Man',h:174,r:.2},woman:{n:'Woman',h:163,r:.2},tall:{n:'Tall adult',h:190,r:.21},elder:{n:'Grandparent with a stick',h:164,r:.2,v:.6},chair:{n:'Wheelchair user',h:162,r:.27,v:.75},child:{n:'Child',h:122,lo:90,hi:155,r:.16,v:.9},cook:{n:'Home cook',h:170,r:.2},cat:{n:'Cat',r:.1}};
+const WHO={man:{n:'Man',h:174,r:.2},woman:{n:'Woman',h:163,r:.2},tall:{n:'Tall adult',h:190,r:.21},elder:{n:'Grandparent with a stick',h:164,r:.2,v:.6},chair:{n:'Wheelchair user',h:162,r:.27,v:.75},child:{n:'Child',h:122,lo:90,hi:155,r:.16,v:.9},cook:{n:'Home cook',h:170,r:.2},baby:{n:'Crawling baby',h:70,lo:60,hi:85,r:.17,v:.35},
+ cat:{n:'Ginger tabby',p:'cat',h:25,r:.1},british:{n:'British shorthair',p:'cat',h:28,r:.11},siamese:{n:'Siamese',p:'cat',h:27,r:.1},ragdoll:{n:'Ragdoll',p:'cat',h:29,r:.12},singapura:{n:'Singapura',p:'cat',h:21,r:.1},calico:{n:'Calico',p:'cat',h:25,r:.1},
+ poodle:{n:'Toy poodle',p:'dog',h:26,r:.11},shihtzu:{n:'Shih tzu',p:'dog',h:25,r:.12},pug:{n:'Pug',p:'dog',h:29,r:.12},chihuahua:{n:'Chihuahua',p:'dog',h:20,r:.1},jack:{n:'Jack Russell',p:'dog',h:30,r:.12},pom:{n:'Pomeranian',p:'dog',h:21,r:.11},schnauzer:{n:'Miniature schnauzer',p:'dog',h:33,r:.13},special:{n:'Singapore special',p:'dog',h:48,r:.16}};
+for(const w of Object.values(WHO))if(w.p){w.lo=Math.round(w.h*.7);w.hi=Math.round(w.h*1.4)}
 const CLOTH=['#f0ece2','#8fb0e0','#8c9980','#c9a24b','#b5653d','#c98f95','#7a3f45','#4a4f5a'],HAIR=['#1d1917','#3b2a20','#6b4a30','#a8794a','#d5d2cc','#8a4030'],DYE=[['top','👕',CLOTH],['legs','👖',CLOTH],['hair','💇',HAIR],['apron','🧑‍🍳',CLOTH]];
 // a look is six whole numbers: height in cm, build from -70 to 100, then a swatch for top, trousers, hair and apron (-1 keeps the usual one)
 let looks={};const lookOf=w=>looks[w]||(looks[w]=[WHO[w].h||0,0,-1,-1,-1,-1]);
 const isLook=l=>Array.isArray(l)&&l.length===6&&l.every(Number.isInteger)&&l[0]>=0&&l[0]<=210&&Math.abs(l[1])<=100&&l.slice(2).every(c=>c>=-1&&c<CLOTH.length);
 const SEAT=.57;
-function dress(p,l){if(p.cat){p.eye=.27;return}const h=l[0]/100,k=h/p.tall;if(p.build!==l[1]){p.build=l[1];for(const m of p.soft){const a=m.geometry.attributes.position,b=m.base,d=m.full,f=l[1]/100;for(let i=0;i<b.length;i++)a.array[i]=b[i]+d[i]*f;a.needsUpdate=true}}
- p.body.scale.setScalar(k);p.k=k;p.eye=p.chair?SEAT+h*.935-p.y*k:h*.935-(p.elder?.05:0);
+function dress(p,l){const h=(l[0]||p.usual)/100,k=h/(p.cat?p.usual/100:p.tall);if(p.build!==l[1]){p.build=l[1];for(const m of p.soft){const a=m.geometry.attributes.position,b=m.base,d=m.full,f=l[1]/100;for(let i=0;i<b.length;i++)a.array[i]=b[i]+d[i]*f;a.needsUpdate=true}}
+ p.body.scale.setScalar(k);p.k=k;p.eye=p.cat?h*1.1:p.crawl?h*.52:p.chair?SEAT+h*.935-p.y*k:h*.935-(p.elder?.05:0);
  for(const m of p.soft){const i=DYE.findIndex(d=>d[0]===(m.part==='brow'?'hair':m.part));if(i>=0)m.material.color.set(DYE[i][2][l[i+2]]||m.usual)}}
 const eyeY=()=>person?.eye??1.6;
 async function makePerson(name){const b=await(await fetch('./people/'+name+'.bin')).arrayBuffer(),dv=new DataView(b);if(dv.getUint32(0)!==0x50455231)return null;const n=dv.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),at=8+n;
   const get=(T,[o,l])=>new T(b.slice(at+o,at+o+l)),bones=h.bones.map((k,i)=>{const o=new THREE.Bone(),q=h.parent[i],a=h.at[i],c=q<0?[0,0,0]:h.at[q];o.name=k;o.position.set(a[0]-c[0],a[1]-c[1],a[2]-c[2]);return o});h.parent.forEach((q,i)=>q>=0&&bones[q].add(bones[i]));
   const soft=[],body=new THREE.Group(),g=body;let tall=0;g.add(bones[0]);g.updateMatrixWorld(true);const sk=new THREE.Skeleton(bones);
   for(const q of h.parts){const geo=new THREE.BufferGeometry(),A=(k,T,s,nm)=>geo.setAttribute(k,new THREE.BufferAttribute(T,s,nm));
-   const at0=Float32Array.from(get(Int16Array,q.p),v=>v/10000);A('position',at0,3);A('normal',get(Int8Array,q.n),3,true);A('uv',get(Uint16Array,q.uv),2,true);A('skinIndex',get(Uint8Array,q.j),4);A('skinWeight',get(Uint8Array,q.w),4,true);geo.setIndex(new THREE.BufferAttribute(get(Uint16Array,q.i),1));
+   const at0=Float32Array.from(get(Int16Array,q.p),v=>v/10000);A('position',at0,3);A('normal',get(Int8Array,q.n),3,true);A('uv',get(Uint16Array,q.uv),2,true);A('skinIndex',get(Uint8Array,q.j),4);if(q.v)A('color',Float32Array.from(get(Uint8Array,q.v),v=>((v/255+.055)/1.055)**2.4),3);A('skinWeight',get(Uint8Array,q.w),4,true);geo.setIndex(new THREE.BufferAttribute(get(Uint16Array,q.i),1));
    const t=new THREE.Texture(await createImageBitmap(new Blob([get(Uint8Array,q.t)],{type:'image/webp'}),{imageOrientation:'flipY'}));t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;
-   const cut=q.k==='hair'||q.k==='brow',m=new THREE.SkinnedMesh(geo,new THREE.MeshStandardMaterial({map:t,roughness:q.k==='skin'?.62:q.k==='eyes'?.25:.88,envMapIntensity:.35,alphaTest:cut?.35:0,polygonOffset:cut,polygonOffsetFactor:-2,polygonOffsetUnits:-8,side:cut?THREE.DoubleSide:THREE.FrontSide}));m.castShadow=q.k!=='brow'&&q.k!=='eyes';m.receiveShadow=true;m.frustumCulled=false;g.add(m);m.bind(sk,new THREE.Matrix4());
-   for(let i=1;i<at0.length;i+=3)tall=Math.max(tall,at0[i]);m.part=q.k;m.usual=q.c;if(q.m){m.base=at0.slice();m.full=Float32Array.from(get(Int8Array,q.m),v=>v*q.ms/127);soft.push(m)}}
+   const cut=q.k==='hair'||q.k==='brow',m=new THREE.SkinnedMesh(geo,new THREE.MeshStandardMaterial({map:t,vertexColors:!!q.v,roughness:q.k==='skin'?.62:q.k==='eyes'?.25:.88,envMapIntensity:.35,alphaTest:cut?.35:0,polygonOffset:cut,polygonOffsetFactor:-2,polygonOffsetUnits:-8,side:cut?THREE.DoubleSide:THREE.FrontSide}));m.castShadow=q.k!=='brow'&&q.k!=='eyes';m.receiveShadow=true;m.frustumCulled=false;g.add(m);m.bind(sk,new THREE.Matrix4());
+   for(let i=1;i<at0.length;i+=3)tall=Math.max(tall,at0[i]);m.part=q.k;m.usual=q.c;if(q.m||q.c){m.base=at0.slice();m.full=q.m?Float32Array.from(get(Int8Array,q.m),v=>v*q.ms/127):new Float32Array(at0.length);soft.push(m)}}
   const B=Object.fromEntries(bones.map(o=>[o.name,o]));
-  if(name==='cat')return{g,B,body,soft,cat:true,amp:0,y:B.pelvis.position.y,eye:.27};
+  if(WHO[name].p){const o=new THREE.Group();o.add(body);return{g:o,B,body,soft,cat:true,dog:WHO[name].p==='dog',usual:WHO[name].h,amp:0,k:1,y:B.pelvis.position.y,eye:.27}}
   // the model stands with its arms held out: this turn lets them hang at the sides
   const at2=k=>h.at[h.bones.indexOf(k)],hang={};for(const s of['l','r']){const a=at2('upperarm_'+s),c=at2('lowerarm_'+s),e=at2('hand_'+s),sg=s==='l'?1:-1,Q=(u,v,t)=>new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(v[0]-u[0],v[1]-u[1],v[2]-u[2]).normalize(),new THREE.Vector3(...t).normalize());
    const cl=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-sg*.1),up=Q(a,c,[sg*.2,-1,-.03]),lo=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(sg*.08,-1,.12).normalize(),sg*.55).multiply(Q(c,e,[sg*.08,-1,.12])),t=at2('thigh_'+s),k=at2('calf_'+s),f=at2('foot_'+s),th=Q(t,k,[sg*.03,-1,.02]),ca=Q(k,f,[sg*.02,-1,-.05]);
    B['clavicle_'+s].quaternion.copy(cl);hang[s]=[cl.clone().invert().multiply(up),up.clone().invert().multiply(lo),th,th.clone().invert().multiply(ca),ca.clone().invert(),up]}
-  const p={g:new THREE.Group(),B,hang,body,soft,tall,y:B.pelvis.position.y,amp:0,k:1,eye:1.6};p.g.add(body);if(name==='chair')p.g.add((p.chair=wheelchair()).g);if(name==='elder')p.g.add(p.elder=stick());return p}
+  const p={g:new THREE.Group(),B,hang,body,soft,tall,y:B.pelvis.position.y,amp:0,k:1,eye:1.6};p.g.add(body);if(name==='chair')p.g.add((p.chair=wheelchair()).g);if(name==='elder')p.g.add(p.elder=stick());if(name==='baby'){const d=(a,b)=>Math.hypot(...at2(a).map((v,i)=>v-at2(b)[i]));p.crawl={leg:d('thigh_l','calf_l'),arm:d('upperarm_l','lowerarm_l')+d('lowerarm_l','hand_l'),back:at2('upperarm_l')[1]-at2('thigh_l')[1]}}return p}
 const tube=(a,b,r,m)=>{const A=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(A),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),10),m);o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;return o};
 const stuff=(color,roughness=.6,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,envMapIntensity:.6});
 // a walking stick, one metre long until it is fitted between the hand and the floor
@@ -1203,15 +1208,21 @@ async function loadPerson(name){who=name;R=WHO[name].r;standClear();drawWho();co
 const qx=new THREE.Quaternion(),AX=new THREE.Vector3(1,0,0),turnX=(q,a)=>q.premultiply(qx.setFromAxisAngle(AX,a));
 const v0=new THREE.Vector3(),DOWN=new THREE.Vector3(0,-1,0);
 const bend=(o,q,a)=>{o.quaternion.copy(q);turnX(o.quaternion,a)},elbow=(p,s,a)=>{const w=p.B['lowerarm_'+s];w.quaternion.copy(p.hang[s][1]);w.quaternion.premultiply(qx.setFromAxisAngle(v0.set(1,0,0).applyQuaternion(p.hang[s][5].clone().invert()),a))};
-// the cat: diagonal pairs of paws, a swaying tail
-function prowl(p,dt,speed,t){const B=p.B,m=p.amp+=((speed>.05?1:0)-p.amp)*Math.min(1,dt*8),n=performance.now()/1000;t*=2.2;
+// a baby on hands and knees: thighs and arms straight down, shins along the floor, opposite hand and knee together
+function crawl(p,dt,speed,t){const{B,hang,crawl:c}=p,m=p.amp+=((speed>.03?1:0)-p.amp)*Math.min(1,dt*7),n=performance.now()/1000,low=c.leg+.04,lean=Math.acos(Math.max(-.3,Math.min(.6,(c.arm*.97+.02-low)/c.back)));t*=3.2/p.k;
+ B.pelvis.position.set(0,low+.004*Math.cos(2*t)*m,-c.back*.5*Math.sin(lean));B.pelvis.rotation.set(lean,0,.05*Math.sin(t)*m);
+ for(const[s,o]of[['l',0],['r',Math.PI]]){const h=hang[s],a=.3*Math.sin(t+o)*m,b=.32*Math.sin(t+o+Math.PI)*m,up=Math.max(0,Math.cos(t+o)),ua=Math.max(0,-Math.cos(t+o));
+  bend(B['thigh_'+s],h[2],-lean-a);bend(B['calf_'+s],h[3],1.5+a+.12*up*m);bend(B['foot_'+s],h[4],1.25);bend(B['upperarm_'+s],h[0],-lean-b);elbow(p,s,-.08-.35*ua*m);B['hand_'+s].rotation.x=-1.1}
+ B.spine_01.rotation.x=-.06;B.spine_03.rotation.x=.012*Math.sin(n);B.neck_01.rotation.x=-lean*.5;B.head.rotation.set(-lean*.5,.3*Math.max(0,Math.sin(n*.6))**4*(1-m),0)}
+// cats and dogs: diagonal pairs of paws, a swaying tail
+function prowl(p,dt,speed,t){const B=p.B,m=p.amp+=((speed>.05?1:0)-p.amp)*Math.min(1,dt*8),n=performance.now()/1000*(p.dog?2.4:1);t*=2.2*Math.min(1.1,(25/p.usual)**.5)/p.k;
  for(const[k,s,o]of[['fore','l',0],['hind','r',.5],['fore','r',Math.PI],['hind','l',Math.PI+.5]]){const a=Math.sin(t+o),up=Math.max(0,Math.cos(t+o));B[k+'1_'+s].rotation.x=(-.5*a-(k==='fore'?.25*up:0))*m;B[k+'2_'+s].rotation.x=(k==='fore'?.8:.55)*up*m}
- B.pelvis.position.y=p.y+.004*Math.cos(2*t)*m;B.spine.rotation.y=.07*Math.sin(t)*m;B.pelvis.rotation.y=-.07*Math.sin(t)*m;B.neck.rotation.x=.12*m;B.head.rotation.set(-.12*m,.35*Math.max(0,Math.sin(n*.5))**6*(1-m),0);
+ B.pelvis.position.y=p.y*(1+.022*Math.cos(2*t)*m);B.spine.rotation.y=.07*Math.sin(t)*m;B.pelvis.rotation.y=-.07*Math.sin(t)*m;B.neck.rotation.x=.12*m;B.head.rotation.set(-.12*m,.35*Math.max(0,Math.sin(n*.5))**6*(1-m),0);
  B.tail1.rotation.set(.1,.25*Math.sin(n*1.3),0);B.tail2.rotation.y=.3*Math.sin(n*1.3-.7);B.tail3.rotation.set(.1*Math.sin(n*.9),.45*Math.sin(n*1.3-1.4),0)}
 // seated: hands go round with the push rims
 function roll(p,dt,speed,t){const m=p.amp+=((speed>.05?1:0)-p.amp)*Math.min(1,dt*6),c=Math.sin(t*.8);for(const s of['l','r']){const h=p.hang[s];bend(p.B['thigh_'+s],h[2],-1.5);bend(p.B['calf_'+s],h[3],1.22);bend(p.B['foot_'+s],h[4],.12);bend(p.B['upperarm_'+s],h[0],.42-.36*c*m);elbow(p,s,-1.05-.12*c*m)}
  p.B.pelvis.position.y=SEAT/p.k;p.B.pelvis.position.z=-.1/p.k;p.B.spine_01.rotation.x=.05+.07*m;p.B.spine_03.rotation.x=.012*Math.sin(performance.now()/1100);for(const w of p.chair.big)w.rotation.x=t/1.08}
-function stride(dt,speed,p=person,t=player.walkT){if(!p)return;if(p.cat)return prowl(p,dt,speed,t);if(p.chair)return roll(p,dt,speed,t);const{B,hang}=p,m=p.amp+=((speed>.05?Math.min(1.1,.55+speed*.22):0)-p.amp)*Math.min(1,dt*8),br=Math.sin(performance.now()/1100)*(1-Math.min(1,m));
+function stride(dt,speed,p=person,t=player.walkT){if(!p)return;if(p.cat)return prowl(p,dt,speed,t);if(p.crawl)return crawl(p,dt,speed,t);if(p.chair)return roll(p,dt,speed,t);const{B,hang}=p,m=p.amp+=((speed>.05?Math.min(1.1,.55+speed*.22):0)-p.amp)*Math.min(1,dt*8),br=Math.sin(performance.now()/1100)*(1-Math.min(1,m));
  for(const[s,o]of[['l',0],['r',Math.PI]]){const c=Math.cos(t+o),th=.42*Math.sin(t+o)*m,kn=(.08+.95*Math.max(0,c)**1.5)*m;
   B['thigh_'+s].quaternion.copy(hang[s][2]);turnX(B['thigh_'+s].quaternion,-th-.06*m);B['calf_'+s].quaternion.copy(hang[s][3]);turnX(B['calf_'+s].quaternion,kn);B['foot_'+s].quaternion.copy(hang[s][4]);turnX(B['foot_'+s].quaternion,.25*th-.12*kn);B['ball_'+s].rotation.x=-.35*Math.max(0,-Math.sin(t+o))*Math.max(0,.4+c)*m;
   B['upperarm_'+s].quaternion.copy(hang[s][0]);turnX(B['upperarm_'+s].quaternion,.4*Math.sin(t+o)*m+.012*br);
@@ -1510,12 +1521,16 @@ $('sun').onclick=()=>{if(real){real=false;setEvening(false)}else setReal(true)};
 $('editbtn').onclick=()=>setEdit(!editing);$('undo').onclick=undo;$('redo').onclick=redo;$('wire').onclick=()=>{showWire=!showWire;$('wire').classList.toggle('on',showWire)};$('present').onclick=()=>setPresent(!present);$('pexit').onclick=()=>setPresent(false);
 $('pprev').onclick=()=>stepDesign(-1);$('pnext').onclick=()=>stepDesign(1);
 $('struct').onclick=()=>{showStruct=!showStruct;$('struct').classList.toggle('on',showStruct);buildShell();refreshColliders();toast(showStruct?'Structural walls in orange: these cannot be hacked':'Structural walls hidden')};
-$('whog').innerHTML=Object.entries(WHO).map(([k,w])=>`<button data-who="${k}" aria-label="${w.n}"><img src="people/${k}.webp" alt="" width="54" height="72" loading="lazy"></button>`).join('');
-function drawWho(){$('whog').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.who===who));const w=WHO[who],l=lookOf(who),cat=!w.h;$('tallr').hidden=$('wider').hidden=cat;$('tall').min=w.lo||140;$('tall').max=w.hi||205;$('tall').value=l[0];$('talln').textContent=l[0]+' cm';$('wide').value=l[1];
- $('dyes').replaceChildren(...cat?[]:DYE.flatMap(([part,icon,list],i)=>{if(part==='apron'&&who!=='cook')return[];const r=document.createElement('div'),t=document.createElement('span');r.className='dye';t.textContent=icon;r.append(t,...list.map((c,n)=>{const b=document.createElement('button');b.style.background=c;b.className=l[i+2]===n?'on':'';b.setAttribute('aria-label',part+' colour '+(n+1));b.onclick=()=>{l[i+2]=l[i+2]===n?-1:n;refit();drawWho()};return b}));return[r]}))}
+// people first, then one card for cats and one for dogs that opens their breeds
+const face=([k,w])=>`<button data-who="${k}" aria-label="${w.n}" title="${w.n}"><img src="people/${k}.webp" alt="" width="54" height="72" loading="lazy"></button>`,PET={cat:'cat',dog:'poodle'};
+$('whog').innerHTML=Object.entries(WHO).filter(([,w])=>!w.p).map(face).join('')+Object.keys(PET).map(p=>`<button data-pet="${p}" aria-label="${p==='cat'?'Cats':'Dogs'}"><img alt="" width="54" height="72"></button>`).join('');
+function drawWho(){const w=WHO[who],l=lookOf(who),kin=w.p||'';if(kin)PET[kin]=who;$('whog').querySelectorAll('button').forEach(b=>{const p=b.dataset.pet;b.classList.toggle('on',p?p===kin:b.dataset.who===who);if(p)b.firstChild.src=`people/${PET[p]}.webp`});
+ if($('breeds').dataset.p!==kin){$('breeds').dataset.p=kin;$('breeds').innerHTML=kin?Object.entries(WHO).filter(([,v])=>v.p===kin).map(face).join(''):''}$('breeds').hidden=$('breedn').hidden=!kin;$('breeds').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.who===who));$('breedn').textContent=w.n;
+ $('tall').min=w.lo||140;$('tall').max=w.hi||205;$('tall').value=l[0];$('talln').textContent=l[0]+' cm';$('wide').value=l[1];
+ $('dyes').replaceChildren(...DYE.flatMap(([part,icon,list],i)=>{if(part==='apron'&&who!=='cook'||w.p&&i||who==='baby'&&part==='legs')return[];if(w.p)icon='🎀';const r=document.createElement('div'),t=document.createElement('span');r.className='dye';t.textContent=icon;r.append(t,...list.map((c,n)=>{const b=document.createElement('button');b.style.background=c;b.className=l[i+2]===n?'on':'';b.setAttribute('aria-label',part+' colour '+(n+1));b.onclick=()=>{l[i+2]=l[i+2]===n?-1:n;refit();drawWho()};return b}));return[r]}))}
 const refit=()=>{if(person)dress(person,lookOf(who));persistUI()};
 $('tall').oninput=e=>{lookOf(who)[0]=+e.target.value;$('talln').textContent=e.target.value+' cm';refit()};$('wide').oninput=e=>{lookOf(who)[1]=+e.target.value;refit()};
-$('whog').onclick=e=>{const w=e.target.closest('button')?.dataset.who;if(w&&w!==who){loadPerson(w);persistUI()}};
+$('whog').onclick=$('breeds').onclick=e=>{const b=e.target.closest('button')?.dataset,w=b&&(b.who||PET[b.pet]);if(w&&w!==who){loadPerson(w);persistUI()}};
 // the map of one block's homes, with the chosen one filled in
 function drawHomes(el,b,sel){const w=WAYS[+b],T='text-anchor="middle" dominant-baseline="central" font-size="3.1" font-weight="700"',L=[[0,2.5],[4.1,2.5],[4.1,0],[9,0],[9,2],[10.7,2],[10.7,1.2],[12.4,1.2],[12.4,7.5],[9.3,7.5],[9.3,9.1],[0,9.1]],L3=[[0,2.9],[3.4,2.9],[3.4,.2],[6.6,.2],[6.6,1.9],[8.1,1.9],[8.1,1.2],[9.8,1.2],[9.8,7.5],[6.6,7.5],[6.6,8.8],[0,8.8]],
  sh=(n,p,c)=>`<g role="button" tabindex="0" data-u="${n}" aria-label="Unit ${n}" aria-pressed="${n===sel}" style="cursor:pointer"><polygon points="${p.map(q=>q.map(v=>v.toFixed(1)).join()).join(' ')}" fill="${n===sel?'var(--acc)':'var(--chip)'}" stroke="var(--soft)" stroke-width=".25" stroke-linejoin="round"/><text x="${c[0]}" y="${c[1]}" ${T} fill="${n===sel?'#fff':'currentColor'}">${n}</text></g>`;
@@ -1741,7 +1756,7 @@ async function start(data){
  if(coarse&&!ui)document.body.classList.add('nomini');
  if(data?.player)Object.assign(player,data.player);
  $('lbl').classList.toggle('on',showLabels);$('ctxb').classList.add('on');$('minib').classList.toggle('on',!document.body.classList.contains('nomini'));
- for(const k in WHO)if(isLook(ui?.looks?.[k])&&(WHO[k].h?ui.looks[k][0]>=80:true))looks[k]=ui.looks[k];
+ for(const k in WHO)if(isLook(ui?.looks?.[k])&&ui.looks[k][0]>=(WHO[k].lo||80))looks[k]=ui.looks[k];
  if(Object.hasOwn(WHO,ui?.who||''))who=ui.who;
  applyPalette();drawSide();setDrawer(false);setView(ui?.view||'third');if(data?.editing)setEdit(true);
  resize();update(.016);draw();

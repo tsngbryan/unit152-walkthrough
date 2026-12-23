@@ -151,7 +151,7 @@ const api = {
 };
 
 const SCANS = fs.readdirSync(path.join(root, 'furniture')).filter(f => /^[a-zA-Z0-9]+\.(bin|webp)$/.test(f));
-const PEOPLE = ['man', 'woman', 'tall', 'elder', 'chair', 'child', 'cook', 'cat'];
+const PEOPLE = ['man', 'woman', 'tall', 'elder', 'chair', 'child', 'cook', 'baby', 'cat', 'british', 'siamese', 'ragdoll', 'singapura', 'calico', 'poodle', 'shihtzu', 'pug', 'chihuahua', 'jack', 'pom', 'schnauzer', 'special'];
 // a figure's look: height, build and four colour choices, all whole numbers
 const isLook = l => Array.isArray(l) && l.length === 6 && l.every(n => Number.isInteger(n) && n >= -100 && n <= 210);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp', bin: 'application/octet-stream' };

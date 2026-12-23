@@ -337,6 +337,9 @@ const WALK=[...ROOMS.flatMap(r=>r.r),...THRESH,ENTRY].map(([a,b,c,d])=>[X(a),Z(b
 // the corridor, the lift lobby and the short corridor to units 144 and 146
 const WAYS=[{HALL:[[8.98,-.75,12.75,1.19],[8.75,-2.06,23.4,.05],[23.4,-1.5,30.4,.05],[10.7,-3.65,20.8,-2.06],[20.8,-4.2,23.1,-2.06]],LOB:{x:47.52,z:6.05,a:-55*D2R,hl:4.1,hw:1.7},LINK:obb(48.24,12.4,44.76,17.36,1.35),DIAG:obb(30.17,-.25,48.81,12.8,1.6)},
  {HALL:[[6.5,-1.53,40.9,0],[40.9,-1.53,43.4,-.5],[38.75,-3.8,43.4,-1.53],[43.4,-3.8,47.7,-2.3],[47.7,-8.5,50.3,-2.3],[43.4,-2.3,45.2,3.05]],LOB:{x:43.6,z:-7.94,a:-90*D2R,hl:4.1,hw:1.7},LINK:obb(50.35,-9.2,48.6,-1.7,1.6),DIAG:null}],{HALL,LOB,LINK,DIAG}=WAYS[+B5];
+// a point beside the slanted corridor, t metres along it; the refuse room walls stand on these lines
+const onDiag=(t,side)=>{const c=Math.cos(DIAG.a),n=Math.sin(DIAG.a),w=DIAG.hw+.08,u=t-DIAG.hl;return[DIAG.x+c*u-n*side*w,DIAG.z+n*u+c*side*w]};
+const REFUSE=[B5?[45.3,-2.22,45.3,3.1]:[...onDiag(11,-1),...onDiag(14,-1)]];
 const OBBS=[];
 function setWalk(){OBBS.length=0;const t=UNIT[unit][2]*D2R;for(const o of[...HALL.filter((q,i)=>B5||storey<29||i===2).map(([a,b,c,d])=>({x:(a+c)/2,z:(b+d)/2,a:0,hl:(c-a)/2,hw:(d-b)/2})),...DIAG?[DIAG]:[],LOB,LINK]){const[x,z]=toHome(o.x,o.z);OBBS.push({...o,x,z,a:(o.a-t)*mir,hl:o.hl*FIT,hw:o.hw*FIT})}}
 const CEN=new THREE.Vector3(X(MID[0]),0,Z(MID[1]));
@@ -640,6 +643,16 @@ const signs=new Map();function sign(txt,w,h,{bg='#fff',fg='#222',size=.62,glow=0
 const putSign=(g,m,x,y,z,ry=0)=>{m.position.set(x,y,z);m.rotation.y=ry;g.add(m);return m};
 // every floor people can walk on outside the homes, as turned boxes: corridors, lobby and the space before each front door
 function areas(){const o=HALL.filter((q,i)=>B5||(storey<29||i===2)).map(q=>rectO(...q));if(DIAG)o.push(DIAG);o.push({...LOB,hl:LOB.hl+.3,hw:LOB.hw+.05},LINK);for(const u of READY){if(storey>topOf(u))continue;const t=UNIT[u][2]*D2R,N=three(u)?[[6.57,.04,8.1,2.05],[8.1,.04,10,1.1]]:[[8.98,-.75,10.7,1.99],[10.7,-.75,12.7,1.15]];for(const[a,b,c,d]of N){const[x,z]=onStorey(u,(a+c)/2,(b+d)/2);o.push({x,z,a:t,hl:(c-a)/2,hw:(d-b)/2,home:u})}}return o}
+// everything standing on this storey that closes a side of the corridor: homes, stairs, refuse rooms and lifts
+const CORES=B5?[[.9,-2.5,6.4,-.05],[40.95,-.45,43.35,5.8]]:[[20.8,-10.4,23.1,-4.2]];
+function solids(){const o=CORES.map(q=>rectO(...q));for(const u of READY){if(storey>topOf(u))continue;for(const[a,b,c,d]of[...footprint(three(u)),...three(u)?[]:[[815,262,860,300]]]){const hl=(c-a)*S/FIT/2,hw=(d-b)*S/FIT/2,[x,z]=onStorey(u,(X(a)+X(c))/2/FIT,(Z(b)+Z(d))/2/FIT);o.push({x,z,a:UNIT[u][2]*D2R,hl,hw})}}
+ const c=Math.cos(LOB.a),n=Math.sin(LOB.a);for(const[t,v,w]of[[2.75,-2.9,2.76],[0,-2.9,2.76],[-2.75,-2.9,2.76],[-.4,2.9,2.52],[-2.9,2.9,2.52],[2.48,2.9,3.26]])o.push({x:LOB.x+c*t-n*v,z:LOB.z+n*t+c*v,a:LOB.a,hl:w/2,hw:1.15});
+ for(const[a,b,x,z]of REFUSE)o.push(obb(a,b,x,z,.2));return o}
+const inObb=(o,x,z,g=0)=>{const c=Math.cos(o.a),n=Math.sin(o.a),dx=x-o.x,dz=z-o.z;return Math.abs(dx*c+dz*n)<=o.hl+g&&Math.abs(dz*c-dx*n)<=o.hw+g};
+// every side of the floor with no more floor and no wall beyond it is an open drop: these get a parapet, whatever the home and storey
+function drops(){const A=areas(),W=solids(),out=[],st=.05;for(const o of A){const c=Math.cos(o.a),n=Math.sin(o.a),at=(u,v)=>[o.x+c*u-n*v,o.z+n*u+c*v];
+ for(const[l,h,side,cross]of[[o.hl,o.hw,1,0],[o.hl,o.hw,-1,0],[o.hw,o.hl,1,1],[o.hw,o.hl,-1,1]]){const P=(t,e)=>cross?at(side*(h+e),t):at(t,side*(h+e)),N=Math.round(l*2/st);let run=null;const end=()=>{if(run!==null&&last-run>.12){const a=P(Math.max(-l,run)-.06,.07),b=P(Math.min(l,last)+.06,.07);out.push([...a,...b])}run=null};let last=0;
+  for(let i=0;i<=N;i++){const t=-l+i*l*2/N,open=![.04,.14,.24,.34].some(e=>{const[x,z]=P(t,e);return A.some(q=>q!==o&&inObb(q,x,z))||W.some(q=>inObb(q,x,z))});if(open){if(run===null)run=t;last=t}else end()}end()}}return out}
 const hallCeil=()=>M('#f4f3ef',{roughness:1,emissive:'#eef0f2'});
 // ceiling, lamps and the storeys above: seen only from eye level
 const over=new THREE.Group();
@@ -685,12 +698,11 @@ function obbBox(o,h,m,y0=0){const b=new THREE.Mesh(BOX,m);b.scale.set(o.hl*2,h,o
 function chute(x,z,ry,col){const g=new THREE.Group();box(g,.6,.55,.08,M(col,{metalness:.6,roughness:.3}),0,1.0,0);box(g,.3,.04,.05,M('#2b2b2b'),0,1.2,.05,false);box(g,.7,.12,.02,M('#f4f4f0'),0,1.45,.04,false);g.position.set(x,0,z);g.rotation.y=ry;ctx.add(g)}
 // block 125A: two staircases, the refuse area and the parapets along its open sides
 function outside125(){const core=M('#d9d6cf'),wall=M('#ecebe7',{roughness:.9});
- for(const[a,b,c,d]of[[.9,-2.5,6.4,-.05],[40.95,-.45,43.35,5.8]])cutable(box(ctx,c-a,H+.25,d-b,core,(a+c)/2,(H+.25)/2,(b+d)/2,false));
- for(const q of[[6.4,-1.6,11.8,-1.6],[28.2,-1.6,38.7,-1.6],[38.7,-1.6,38.7,-3.8],[18.9,.07,32.5,.07],[43.4,3.1,45.3,3.1],[45.3,-2.22,47.9,-2.22],[47.9,-2.22,49.7,-1.45],[47.7,-8.57,51,-8.57]])parapet(ctx,...q);
- segWall(ctx,45.3,-2.22,45.3,3.1,H,.2,wall);chute(45.16,-.1,-Math.PI/2,'#c9ccce');chute(45.16,1.6,-Math.PI/2,'#4f86b8');stairDoor(6.41,-.77,Math.PI/2);stairDoor(42.15,-.46,Math.PI)}
+ for(const[a,b,c,d]of CORES)cutable(box(ctx,c-a,H+.25,d-b,core,(a+c)/2,(H+.25)/2,(b+d)/2,false));
+ segWall(ctx,...REFUSE[0],H,.2,wall);chute(45.16,-.1,-Math.PI/2,'#c9ccce');chute(45.16,1.6,-Math.PI/2,'#4f86b8');stairDoor(6.41,-.77,Math.PI/2);stairDoor(42.15,-.46,Math.PI)}
 function buildStorey(){if(ctxBuilt)return;parts={};const tile=hallTile();
  // corridor floors
- areas().forEach((o,i)=>o.home!==unit&&obbFloor(ctx,o,tile,-.024-i*.0015));if(!B5&&storey>28)parapet(ctx,23.4,-1.5,23.4,.05);
+ areas().forEach((o,i)=>o.home!==unit&&obbFloor(ctx,o,tile,-.024-i*.0015));drops().forEach(q=>parapet(ctx,...q));
  const slab=M('#b9b4ad',{roughness:.95});
  // neighbours at this storey
  for(const u in UNIT)home4(+u);
@@ -699,14 +711,9 @@ function buildStorey(){if(ctxBuilt)return;parts={};const tile=hallTile();
  // staircase core
  cutable(box(ctx,2.3,H+.25,6.2,M('#d9d6cf'),21.95,(H+.25)/2,-7.3,false));
 stairDoor(21.95,-4.19,0);
- // parapets along the open sides
- if(storey<29){parapet(ctx,8.7,-2.1,8.7,.05);parapet(ctx,8.75,-2.13,10.7,-2.13)}parapet(ctx,22.5,.12,30.4,.12);
- {const c=Math.cos(DIAG.a),s=Math.sin(DIAG.a),hw=DIAG.hw+.08,L=DIAG.hl;const P=(t,side)=>[DIAG.x+c*t-s*side*hw,DIAG.z+s*t+c*side*hw];
-  const[a1,b1]=P(-L+.4,1),[a2,b2]=P(-L+7.8,1);parapet(ctx,a1,b1,a2,b2);
-  // refuse room wall with the two chute hoppers on the north side
-  const[c1,d1]=P(-L+.6,-1),[c2,d2]=P(-L+11,-1),[e1,f1]=P(-L+11,-1),[e2,f2]=P(-L+14,-1),[g2,h2]=P(-L+16.3,-1);parapet(ctx,c1,d1,c2,d2);segWall(ctx,e1,f1,e2,f2,H,.2,M('#ecebe7',{roughness:.9}));parapet(ctx,e2,f2,g2,h2);
-  [[11.9,'#c9ccce'],[13.2,'#4f86b8']].forEach(([t,col])=>{const[x,z]=P(-L+t,-1);chute(x-s*.12,z+c*.12,-DIAG.a,col)})}
- {const c=Math.cos(LINK.a),s=Math.sin(LINK.a),L=LINK.hl,w=LINK.hw+.08,P=(t,k)=>[LINK.x+c*t-s*k*w,LINK.z+s*t+c*k*w];parapet(ctx,...P(-L+.9,1),...P(L,1));parapet(ctx,...P(L,1),...P(L,-1))}}
+ // refuse room wall with the two chute hoppers on the north side
+ const c=Math.cos(DIAG.a),n=Math.sin(DIAG.a);segWall(ctx,...REFUSE[0],H,.2,M('#ecebe7',{roughness:.9}));
+ [[11.9,'#c9ccce'],[13.2,'#4f86b8']].forEach(([t,col])=>{const[x,z]=onDiag(t,-1);chute(x-n*.12,z+c*.12,-DIAG.a,col)})}
  // lift lobby: three lifts on one side, two on the other
  {const lg=new THREE.Group();lg.position.set(LOB.x,0,LOB.z);lg.rotation.y=-LOB.a;ctx.add(lg);
   lg.updateMatrixWorld();const base=ctx.matrixWorld.clone().invert().multiply(lg.matrixWorld),B=(c,w,h,d,x,y,z)=>part(c,w,h,d,x,y,z,0,base);
@@ -719,7 +726,6 @@ stairDoor(21.95,-4.19,0);
   [2.75,0,-2.75].forEach(t=>lift(t,-1,2.76));[-.4,-2.9].forEach(t=>lift(t,1,2.52));
   // the wall across from the lifts carries the storey number
   B(shaft,3.26,H+.25,2.3,2.48,(H+.25)/2,2.9);B(blue,2.5,H-.1,.04,2.5,(H-.1)/2+.05,1.74);putSign(lg,sign(String(storey),1.5,1.35,{bg:'#2f7fc4',fg:'#fff',size:.95}),2.5,1.62,1.715,Math.PI);putSign(lg,sign('BLOCK '+(B5?'125A':'126A'),1.5,.2,{bg:'#2f7fc4',fg:'#fff',size:.7}),2.5,.72,1.715,Math.PI);
-  parapet(lg,4.2,-1.75,4.2,1.75);
   // hanging sign at the way out: which homes are left and which are right
   {const c=Math.cos(LOB.a),n=Math.sin(LOB.a),side=[[],[]];for(const u of READY){if(storey>topOf(u))continue;const[x,z]=onStorey(u,three(u)?4.9:6.24,4.6),v=-(x-LOB.x)*n+(z-LOB.z)*c;side[v>0?0:1].push(u)}
    B(ink,.06,.36,3,-3.85,H-.3,0);const span=a=>a.length>2?Math.min(...a)+'–'+Math.max(...a):a.join('  ');const S=(a,z,left)=>{if(!a.length)return;putSign(lg,sign(left?'← '+span(a):span(a)+' →',1.4,.28,{bg:'#23282c',fg:'#fff',size:.6,glow:.25}),-3.815,H-.3,z,Math.PI/2)};S(side[0],.72,true);S(side[1],-.72,false)}}

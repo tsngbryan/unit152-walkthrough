@@ -95,6 +95,11 @@ body.nomini #mini{display:none}
 #labels div.cm{white-space:pre;background:var(--acc);color:#fff;font-size:13px;font-variant-numeric:tabular-nums;z-index:2}
 #rule{left:12px;top:72px;width:44px;height:44px;min-height:0;padding:9px;border-radius:12px}#rule svg{display:block;width:100%;height:100%}#rule.on{background:var(--acc);color:#fff}
 body.drawer #rule{left:354px}body.drawer.narrow #rule,body.present #rule{display:none}
+#sun{left:12px;top:124px;width:44px;height:44px;min-height:0;padding:9px;border-radius:12px}#sun svg{display:block;width:100%;height:100%}#sun.on{background:#f2b53c;color:#3a2600}
+#sunbar{left:64px;top:124px;width:min(340px,calc(100% - 76px));padding:2px 12px;display:grid;grid-template-columns:1fr 4.6em;align-items:center;column-gap:10px;border-radius:12px}#sunbar[hidden]{display:none}#sunbar b{text-align:right;font-size:14px}
+#sunbar input{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:42px;margin:0;background:none;cursor:pointer}#sunbar input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--t)}#sunbar input::-moz-range-track{height:10px;border-radius:5px;background:var(--t)}#sunbar input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:#ffd257;border:3px solid #fff;box-shadow:0 1px 5px #0006}#sunbar input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#ffd257;border:3px solid #fff}
+#rst{--t:linear-gradient(90deg,#f0a35e,#a9d3ee 22%,#7fc0ee 50%,#a9d3ee 76%,#ee8a4e 94%,#3d4a78)}#rsd{--t:var(--chip)}
+body.drawer #sun{left:354px}body.drawer #sunbar{left:406px}body.drawer.narrow #sun,body.drawer.narrow #sunbar,body.present #sun,body.present #sunbar,body.edit #sun,body.edit #sunbar{display:none}
 #aim{position:fixed;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;border:2px solid #fff;background:var(--acc);display:none;pointer-events:none}#aim.on{display:block}
 #joy{position:fixed;z-index:2;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;background:rgba(0,0,0,.12);border:2px solid rgba(255,255,255,.4);display:none;touch-action:none}
 #joy b{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.75)}
@@ -154,7 +159,6 @@ body.present #side,body.present #build,body.present #sel,body.present .edonly,bo
     <div class="grp" id="wallsg"><button data-w="cut">Cutaway</button><button data-w="down">Down</button><button data-w="up">Up</button></div>
     <h2>Time of day</h2>
     <div class="grp" id="todg"><button data-t="day">Day</button><button data-t="real">Real sun</button><button data-t="eve">Evening</button></div>
-    <div id="realsun" hidden><p class="note" id="rsn"></p><input type="range" id="rst" min="420" max="1160" step="10" aria-label="Time of day" style="width:100%;height:40px;accent-color:var(--acc)"><input type="date" id="rsd" aria-label="Date" style="font-size:16px;padding:8px 10px;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px"></div>
     <h2>Home</h2>
     <div class="grp" id="blkg"><button data-b="152">126A</button><button data-b="138">125A</button></div>
     <svg id="homes" style="width:100%;display:block"></svg>
@@ -183,7 +187,9 @@ body.present #side,body.present #build,body.present #sel,body.present .edonly,bo
   </section>
 </div>
 
-<button id="rule" class="ui" aria-label="Measure" aria-pressed="false" title="Measure (4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 16.5 16.5 2.5l5 5-14 14z"/><path d="m6.5 12.5 2 2M9.5 9.5l3 3M12.5 6.5l2 2"/></svg></button><div id="aim"></div>
+<button id="rule" class="ui" aria-label="Measure" aria-pressed="false" title="Measure (4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 16.5 16.5 2.5l5 5-14 14z"/><path d="m6.5 12.5 2 2M9.5 9.5l3 3M12.5 6.5l2 2"/></svg></button>
+<button id="sun" class="ui" aria-label="Sun" title="Sun" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button>
+<div id="sunbar" class="ui" hidden><input type="range" id="rst" min="420" max="1160" step="10" aria-label="Time of day"><b id="rsn"></b><input type="range" id="rsd" min="0" max="11" step="1" aria-label="Month"><b id="rsm"></b></div><div id="aim"></div>
 <div id="sel" class="ui" aria-live="polite">
   <div class="row"><h3 id="selname"></h3><b id="dimt"></b><button id="seldone" aria-label="Done">✓</button></div>
   <div class="tools">
@@ -1101,8 +1107,8 @@ function placeSun(){
  // share of the south windows the sun can reach past the neighbouring blocks
  const pts=R3?[[720,688],[810,688],[230,790],[300,790],[460,790],[540,790]]:[[930,690],[1030,690],[690,800],[740,800],[450,800],[540,800],[220,800],[310,800]],open=pts.filter(p=>!hides(X(p[0]),Z(p[1]),dx,dz,t)).length/pts.length,c=Math.cos(al)*25;
  sun.position.set(CEN.x+dx*c,Math.sin(al)*25,CEN.z+dz*c);sun.intensity=up?5*open*Math.min(1,.35+al*1.6):0;sun.color.set(al<.35?'#ffd2a0':'#fff0d8');hemi.intensity=up?.7+.45*Math.min(1,al):.2;
- const wins=up&&dz>.02&&open>0;$('rsn').textContent=clock(rsMin)+'. '+(!up?'The sun is down.':wins?(open<1?'Sun reaches some of the '+facing()+' windows, and other blocks hide it from the rest.':'Sun reaches the '+facing()+' windows.'):dz>.02?'Other blocks hide the sun from the '+facing()+' windows.':'The sun is on the corridor side, so only sky light comes in.')}
-function drawTod(){$('todg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===(evening?'eve':real?'real':'day')));$('realsun').hidden=!real;$('rst').value=rsMin;$('rsd').value=dayStr(rsDate)}
+ const wins=up&&dz>.02&&open>0;$('rsn').textContent=clock(rsMin);$('rst').setAttribute('aria-valuetext',clock(rsMin)+'. '+(!up?'The sun is down.':wins?(open<1?'Sun reaches some of the '+facing()+' windows, and other blocks hide it from the rest.':'Sun reaches the '+facing()+' windows.'):dz>.02?'Other blocks hide the sun from the '+facing()+' windows.':'The sun is on the corridor side, so only sky light comes in.'))}
+function drawTod(){$('todg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===(evening?'eve':real?'real':'day')));$('sunbar').hidden=!real;$('sun').classList.toggle('on',real);$('sun').setAttribute('aria-pressed',real);$('rst').value=rsMin;$('rsd').value=rsDate.getMonth();$('rsm').textContent=rsDate.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
 function setReal(on){real=on;if(evening)setEvening(false);else{drawTod();applyLighting();persistUI()}}
 function setEvening(on){evening=on;if(on)real=false;drawTod();applyLighting();refreshLights();persistUI()}
 function toggleEvening(){setEvening(!evening)}
@@ -1123,7 +1129,8 @@ document.querySelector('.tabs').onclick=e=>{const t=e.target.closest('button')?.
 $('v-third').onclick=()=>setView('third');$('v-first').onclick=()=>setView('first');$('v-top').onclick=()=>setView('top');
 $('wallsg').onclick=e=>{const w=e.target.closest('button')?.dataset.w;if(w)setWalls(w)};
 $('todg').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t==='real')setReal(true);else if(t){real=false;setEvening(t==='eve')}};
-$('rst').oninput=e=>{rsMin=+e.target.value;placeSun()};$('rst').onchange=persistUI;$('rsd').onchange=e=>{if(e.target.value){const[y,m,d]=e.target.value.split('-').map(Number);rsDate=new Date(y,m-1,d);placeSun();persistUI()}};
+$('rst').oninput=e=>{rsMin=+e.target.value;placeSun()};$('rst').onchange=persistUI;$('rsd').oninput=e=>{rsDate=new Date(rsDate.getFullYear(),+e.target.value,21);placeSun();drawTod()};$('rsd').onchange=persistUI;
+$('sun').onclick=()=>{if(real){real=false;setEvening(false)}else setReal(true)};
 $('editbtn').onclick=()=>setEdit(!editing);$('undo').onclick=undo;$('redo').onclick=redo;$('wire').onclick=()=>{showWire=!showWire;$('wire').classList.toggle('on',showWire)};$('present').onclick=()=>setPresent(!present);$('pexit').onclick=()=>setPresent(false);
 $('pprev').onclick=()=>stepDesign(-1);$('pnext').onclick=()=>stepDesign(1);
 $('struct').onclick=()=>{showStruct=!showStruct;$('struct').classList.toggle('on',showStruct);buildShell();refreshColliders();toast(showStruct?'Structural walls in orange: these cannot be hacked':'Structural walls hidden')};

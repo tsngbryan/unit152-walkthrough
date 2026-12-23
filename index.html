@@ -52,6 +52,7 @@ body.drawer #side{display:flex}
 .pals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .pal{display:flex;flex-direction:column;align-items:stretch;padding:6px;gap:4px;font-size:12px}
 .pal i{display:flex;height:18px;border-radius:5px;overflow:hidden}.pal i b{flex:1}
+.duo #curname::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#4c9a5b;margin-right:7px}
 .grp{display:flex;gap:4px;flex-wrap:wrap}
 .row{display:flex;gap:6px;align-items:center}
 .row>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -152,6 +153,9 @@ body.present #side,body.present #build,body.present #sel,body.present .edonly,bo
     <div class="grp"><button id="lbl">Labels</button><button id="minib">Minimap</button><button id="ctxb">Surroundings</button><button id="struct">Structural walls</button><button id="wire">Wiring</button></div>
   </section>
   <section data-pane="share">
+    <div id="duo" hidden><h2>Design together</h2>
+     <div class="grp"><button id="invite">👫 Invite</button><button id="leave" hidden>Leave</button><button id="endlive" hidden>End for both</button></div>
+     <input type="text" id="duolink" aria-label="Private link" readonly hidden style="width:100%;margin-top:6px"></div>
     <h2>Save as a new design</h2>
     <div class="row"><input type="text" id="dname" aria-label="Design name" placeholder="Name this design"><button id="save">Save</button></div>
     <h2>Send to someone</h2>
@@ -363,7 +367,7 @@ function artTex(seed,st,cols,W,Hh){const r=rng(seed*977+3);const pick=()=>cols[M
 let state={name:'Japandi calm',pal:'japandi',lay:'minimal',kitchen:'slide',items:[],src:''};
 let saved=[];try{saved=JSON.parse(localStorage.getItem('unit152.designs')||'[]')}catch(e){}
 let view='third',wallMode='cut',evening=false,editing=false,showStruct=false,showLabels=true,present=false;
-let nextId=1;const uid=()=>'i'+(nextId++)+Math.random().toString(36).slice(2,5);
+let nextId=1;const uid=()=>'i'+(nextId++)+Math.random().toString(36).slice(2,10);
 const PAL=()=>PALS[state.pal]||PALS.japandi;
 
 /* ---------- shell: floors, walls, fixtures ---------- */
@@ -657,27 +661,27 @@ function refreshLights(){lampLights.forEach(l=>scene.remove(l));lampLights=[];
 /* ---------- avatar ---------- */
 // a rigged person from MakeHuman's CC0 assets (see tools/build-people.py), fetched once the flat is on screen
 const avatar=new THREE.Group();let person=null,who='man';
-async function loadPerson(name){who=name;drawWho();
- try{const b=await(await fetch('./people/'+name+'.bin')).arrayBuffer(),dv=new DataView(b);if(dv.getUint32(0)!==0x50455231)return;const n=dv.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),at=8+n;
+async function makePerson(name){const b=await(await fetch('./people/'+name+'.bin')).arrayBuffer(),dv=new DataView(b);if(dv.getUint32(0)!==0x50455231)return null;const n=dv.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),at=8+n;
   const get=(T,[o,l])=>new T(b.slice(at+o,at+o+l)),bones=h.bones.map((k,i)=>{const o=new THREE.Bone(),q=h.parent[i],a=h.at[i],c=q<0?[0,0,0]:h.at[q];o.name=k;o.position.set(a[0]-c[0],a[1]-c[1],a[2]-c[2]);return o});h.parent.forEach((q,i)=>q>=0&&bones[q].add(bones[i]));
   const g=new THREE.Group();g.add(bones[0]);g.updateMatrixWorld(true);const sk=new THREE.Skeleton(bones);
   for(const q of h.parts){const geo=new THREE.BufferGeometry(),A=(k,T,s,nm)=>geo.setAttribute(k,new THREE.BufferAttribute(T,s,nm));
    A('position',Float32Array.from(get(Int16Array,q.p),v=>v/10000),3);A('normal',get(Int8Array,q.n),3,true);A('uv',get(Uint16Array,q.uv),2,true);A('skinIndex',get(Uint8Array,q.j),4);A('skinWeight',get(Uint8Array,q.w),4,true);geo.setIndex(new THREE.BufferAttribute(get(Uint16Array,q.i),1));
    const t=new THREE.Texture(await createImageBitmap(new Blob([get(Uint8Array,q.t)],{type:'image/webp'}),{imageOrientation:'flipY'}));t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;
    const cut=q.k==='hair'||q.k==='brow',m=new THREE.SkinnedMesh(geo,new THREE.MeshStandardMaterial({map:t,roughness:q.k==='skin'?.62:q.k==='eyes'?.25:.88,envMapIntensity:.35,alphaTest:cut?.35:0,polygonOffset:cut,polygonOffsetFactor:-2,polygonOffsetUnits:-8,side:cut?THREE.DoubleSide:THREE.FrontSide}));m.castShadow=q.k!=='brow'&&q.k!=='eyes';m.receiveShadow=true;m.frustumCulled=false;g.add(m);m.bind(sk,new THREE.Matrix4())}
-  if(who!==name)return;if(person)avatar.remove(person.g);const B=Object.fromEntries(bones.map(o=>[o.name,o]));
+  const B=Object.fromEntries(bones.map(o=>[o.name,o]));
   // the model stands with its arms held out: this turn lets them hang at the sides
   const at2=k=>h.at[h.bones.indexOf(k)],hang={};for(const s of['l','r']){const a=at2('upperarm_'+s),c=at2('lowerarm_'+s),e=at2('hand_'+s),sg=s==='l'?1:-1,Q=(u,v,t)=>new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(v[0]-u[0],v[1]-u[1],v[2]-u[2]).normalize(),new THREE.Vector3(...t).normalize());
    const cl=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-sg*.1),up=Q(a,c,[sg*.2,-1,-.03]),lo=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(sg*.08,-1,.12).normalize(),sg*.55).multiply(Q(c,e,[sg*.08,-1,.12])),t=at2('thigh_'+s),k=at2('calf_'+s),f=at2('foot_'+s),th=Q(t,k,[sg*.03,-1,.02]),ca=Q(k,f,[sg*.02,-1,-.05]);
    B['clavicle_'+s].quaternion.copy(cl);hang[s]=[cl.clone().invert().multiply(up),up.clone().invert().multiply(lo),th,th.clone().invert().multiply(ca),ca.clone().invert(),up]}
-  person={g,B,hang,y:B.pelvis.position.y,amp:0};avatar.add(g)}catch(e){}}
+  return{g,B,hang,y:B.pelvis.position.y,amp:0}}
+async function loadPerson(name){who=name;drawWho();try{const p=await makePerson(name);if(!p||who!==name)return;if(person)avatar.remove(person.g);person=p;avatar.add(p.g)}catch(e){}}
 const qx=new THREE.Quaternion(),AX=new THREE.Vector3(1,0,0),turnX=(q,a)=>q.premultiply(qx.setFromAxisAngle(AX,a));
-function stride(dt,speed){if(!person)return;const{B,hang}=person,t=player.walkT,m=person.amp+=((speed>.05?Math.min(1.1,.55+speed*.22):0)-person.amp)*Math.min(1,dt*8),br=Math.sin(performance.now()/1100)*(1-Math.min(1,m));
+function stride(dt,speed,p=person,t=player.walkT){if(!p)return;const{B,hang}=p,m=p.amp+=((speed>.05?Math.min(1.1,.55+speed*.22):0)-p.amp)*Math.min(1,dt*8),br=Math.sin(performance.now()/1100)*(1-Math.min(1,m));
  for(const[s,o]of[['l',0],['r',Math.PI]]){const c=Math.cos(t+o),th=.42*Math.sin(t+o)*m,kn=(.08+.95*Math.max(0,c)**1.5)*m;
   B['thigh_'+s].quaternion.copy(hang[s][2]);turnX(B['thigh_'+s].quaternion,-th-.06*m);B['calf_'+s].quaternion.copy(hang[s][3]);turnX(B['calf_'+s].quaternion,kn);B['foot_'+s].quaternion.copy(hang[s][4]);turnX(B['foot_'+s].quaternion,.25*th-.12*kn);B['ball_'+s].rotation.x=-.35*Math.max(0,-Math.sin(t+o))*Math.max(0,.4+c)*m;
   B['upperarm_'+s].quaternion.copy(hang[s][0]);turnX(B['upperarm_'+s].quaternion,.4*Math.sin(t+o)*m+.012*br);
   B['lowerarm_'+s].quaternion.copy(hang[s][1]);const w=B['lowerarm_'+s];w.quaternion.premultiply(qx.setFromAxisAngle(new THREE.Vector3(1,0,0).applyQuaternion(hang[s][5].clone().invert()),-.12-.28*m+.22*Math.min(0,Math.sin(t+o))*m))}
- B.pelvis.position.y=person.y-.012*m+.018*Math.cos(2*t)*-m;B.pelvis.rotation.y=.07*Math.sin(t)*-m;B.spine_02.rotation.y=.12*Math.sin(t)*m;B.spine_01.rotation.x=.03*m;B.spine_03.rotation.x=.012*br;B.head.rotation.y=-.05*Math.sin(t)*m;B.neck_01.rotation.x=.01*br}
+ B.pelvis.position.y=p.y-.012*m+.018*Math.cos(2*t)*-m;B.pelvis.rotation.y=.07*Math.sin(t)*-m;B.spine_02.rotation.y=.12*Math.sin(t)*m;B.spine_01.rotation.x=.03*m;B.spine_03.rotation.x=.012*br;B.head.rotation.y=-.05*Math.sin(t)*m;B.neck_01.rotation.x=.01*br}
 { const ring=new THREE.Mesh(new THREE.RingGeometry(.28,.34,32),new THREE.MeshBasicMaterial({color:'#7fd36b',transparent:true,opacity:.8}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;avatar.add(ring);}
 scene.add(avatar);
 const marker=new THREE.Mesh(new THREE.RingGeometry(.12,.18,24),new THREE.MeshBasicMaterial({color:'#7fd36b'}));marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
@@ -710,7 +714,7 @@ function update(dt){
  else if(player.target){const dx=player.target.x-player.x,dz=player.target.z-player.z,dd=Math.hypot(dx,dz);if(dd<.08){player.target=null;marker.visible=false}else{speed=Math.min(2.4,dd*4);const st=Math.min(dd,speed*dt);const ox=player.x,oz=player.z;tryMove(dx/dd*st,dz/dd*st);if(view!=='first')player.face=Math.atan2(dx,dz);if(Math.hypot(player.x-ox,player.z-oz)<st*.2){if((stuck+=dt)>.3){player.target=null;marker.visible=false;stuck=0}}else stuck=0}}
  // avatar
  avatar.position.set(player.x,0,player.z);const cur=avatar.rotation.y;let df=player.face-cur;df=Math.atan2(Math.sin(df),Math.cos(df));avatar.rotation.y=cur+df*Math.min(1,dt*12);
- player.walkT+=dt*speed*3.6;stride(dt,speed);
+ player.walkT+=dt*speed*3.6;stride(dt,speed);walkMate(dt);
  avatar.visible=view!=='first';
  // camera
  if(view==='first'){camera.fov=70;camera.position.set(player.x,1.6,player.z);const p=player.fpPitch;camera.lookAt(player.x-Math.sin(player.face)*Math.cos(p),1.6+Math.sin(p),player.z-Math.cos(player.face)*Math.cos(p))}
@@ -931,9 +935,9 @@ function planPic(pal,items){const p=PALS[pal]||PALS.japandi,key=pal+JSON.stringi
  ROOMS.forEach(r=>r.r.forEach(q=>R(...q,r.f==='wood'?p.floor:r.f==='conc'?'#b9b4ad':p[r.f])));
  [...items].sort((a,b)=>(CAT[b.t]?.flat||0)-(CAT[a.t]?.flat||0)).forEach(o=>{const d=CAT[o.t];if(!d||d.e||d.ceil||d.wall&&o.t!=='curtain')return;x.save();x.translate((o.x+.1)*k,(o.z-.1)*k);x.rotate(-(o.r||0)*D2R);x.fillStyle=catColor(o.t,o,p);const w=(o.w||d.w)*k,h=(o.d||d.d||.12)*k;x.beginPath();x.roundRect(-w/2,-h/2,w,h,['coffeeR','rugR','side','plant','tall','lamp','pouf','bean'].includes(o.t)?w/2:3);x.fill();if(!d.flat){x.strokeStyle='#0003';x.stroke()}x.restore()});
  WALLS.forEach(w=>{if(w.a<1)R(...w.r,w.b<1.8?'#9cc3d6':shade(p.wall,.62))});const u=cv.toDataURL('image/png');if(planPics.size>40)planPics.clear();planPics.set(key,u);return u}
-const order=()=>[...PRESETS.map((d,i)=>'p'+i),...saved.map((d,i)=>'s'+i)];
+const order=()=>[...(live?['live']:[]),...PRESETS.map((d,i)=>'p'+i),...saved.map((d,i)=>'s'+i)];
 function stepDesign(dir){const o=order(),i=o.indexOf(state.src),n=o[(i+dir+o.length)%o.length]||'p0';openDesign(n)}
-function openDesign(src){if(src[0]==='p')loadDesign(presetDesign(+src.slice(1)),src);else{const d=saved[+src.slice(1)];if(d)loadDesign(JSON.parse(JSON.stringify(d)),src)}if(document.body.classList.contains('narrow'))setDrawer(false)}
+function openDesign(src){if(src==='live'){if(live)loadDesign(designOf(live.cur),'live')}else if(src[0]==='p')loadDesign(presetDesign(+src.slice(1)),src);else{const d=saved[+src.slice(1)];if(d)loadDesign(JSON.parse(JSON.stringify(d)),src)}if(document.body.classList.contains('narrow'))setDrawer(false)}
 function drawSide(){$('pals').innerHTML=Object.entries(PALS).map(([k,p])=>`<button class="pal ${k===state.pal?'on':''}" data-p="${k}"><i>${[p.wall,p.floor,p.fab1,p.fab2,p.acc].map(c=>`<b style="background:${c}"></b>`).join('')}</i>${p.n}</button>`).join('');
  $('layouts').innerHTML=Object.entries(LAYOUTS).map(([k,l])=>`<button data-l="${k}" class="${state.lay===k?'on':''}">${l.n}</button>`).join('');
  $('dname').value='';$('dname').placeholder=state.name+' (my version)';
@@ -943,7 +947,7 @@ function drawSide(){$('pals').innerHTML=Object.entries(PALS).map(([k,p])=>`<butt
  $('reset').disabled=!(state.src?.[0]==='p'&&work[state.src]);drawDesignTabs()}
 function drawDesignTabs(){const card=(src,name,pal,items,ed)=>`<button class="plan ${state.src===src?'on':''}" data-src="${src}"><img src="${planPic(pal,items)}" alt=""><strong>${esc(name)}</strong>${ed?'<em title="Edited"></em>':''}</button>`,cur=src=>state.src===src?state:null;
  $('curname').textContent=state.name;$('pname').textContent=state.name;if(!document.body.classList.contains('drawer')||tab!=='designs')return;
- let h=saved.length?`<h2>Mine</h2><div class="plans">${saved.map((d,i)=>{const q=cur('s'+i)||d;return`<div style="position:relative">${card('s'+i,d.name,q.pal,q.items,0).replace('class="plan','style="width:100%" class="plan')}<button class="x" data-delete="${i}" aria-label="Delete ${esc(d.name)}">✕</button></div>`}).join('')}</div><h2>Starting points</h2>`:'<div style="height:10px"></div>';
+ let h=live?`<h2>Together</h2><div class="plans">${(d=>card('live',d.name,d.pal,d.items,0))(cur('live')||designOf(live.cur))}</div>`:'';h+=saved.length?`<h2>Mine</h2><div class="plans">${saved.map((d,i)=>{const q=cur('s'+i)||d;return`<div style="position:relative">${card('s'+i,d.name,q.pal,q.items,0).replace('class="plan','style="width:100%" class="plan')}<button class="x" data-delete="${i}" aria-label="Delete ${esc(d.name)}">✕</button></div>`}).join('')}</div><h2>Starting points</h2>`:'<div style="height:10px"></div>';
  h+=`<div class="plans">${PRESETS.map((d,i)=>{const w=work['p'+i],q=cur('p'+i)||w||{pal:d.pal,items:LAYOUTS[d.lay].items};return card('p'+i,d.name,q.pal,q.items,!!w)}).join('')}</div>`;
  $('dlist').innerHTML=h}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -976,9 +980,62 @@ const curDesign=()=>({name:state.name,pal:state.pal,lay:state.lay,kitchen:state.
 function saveCurrent(){try{localStorage.setItem('unit152.current.v2',JSON.stringify({...curDesign(),src:state.src}))}catch(e){}}
 function saveWork(){try{localStorage.setItem('unit152.work',JSON.stringify(work))}catch(e){}}
 // every change is kept with the design it was made in, so switching designs and coming back keeps it
-function persist(){const d=curDesign();if(state.src?.[0]==='s'){const i=+state.src.slice(1);if(saved[i]){saved[i]={...d,name:saved[i].name};saveStore()}}else if(state.src?.[0]==='p'){work[state.src]=d;saveWork();drawDesignTabs()}saveCurrent()}
+function persist(){const d=curDesign();if(state.src?.[0]==='s'){const i=+state.src.slice(1);if(saved[i]){saved[i]={...d,name:saved[i].name};saveStore()}}else if(state.src?.[0]==='p'){work[state.src]=d;saveWork();drawDesignTabs()}else if(state.src==='live'&&live){live.cur=docsOf(d);saveLive();clearTimeout(pushSoon);pushSoon=setTimeout(pushLive,350)}saveCurrent()}
 function persistUI(){try{localStorage.setItem('unit152.ui',JSON.stringify({view,who,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),nomini:document.body.classList.contains('nomini')}))}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>({cur:{name:state.name,pal:state.pal,kitchen:state.kitchen,items:state.items,src:state.src},player:{x:player.x,z:player.z,face:player.face},view,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),editing}));
+
+/* ---------- designing together: both phones hold the same design, only changed pieces travel ---------- */
+// live.cur is what this phone shows, live.base what the server last agreed to. The private key stays in this browser and in the link
+let live=null,pushSoon=0,sending=false,pressing=false,mate=null;const me=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('');
+try{const l=JSON.parse(localStorage.getItem('unit152.live')||'null');if(l&&/^[\w-]{32}$/.test(l.key)&&l.cur&&l.base)live=l}catch(e){}
+function saveLive(){try{live?localStorage.setItem('unit152.live',JSON.stringify(live)):localStorage.removeItem('unit152.live')}catch(e){}}
+const tidy=(id,o)=>{const v=cleanItem(o);if(!v)return null;v.id=id;return v};
+function docsOf(d){const m={'design/main':JSON.stringify({name:d.name,pal:d.pal,kitchen:d.kitchen})};for(const o of d.items){const v=tidy(o.id,o);if(v)m['item/'+o.id]=JSON.stringify(v)}return m}
+function designOf(m){let main={};try{main=JSON.parse(m['design/main'])}catch(e){}const d=cleanDesign({...main,items:[]});d.items=Object.entries(m).filter(([k])=>k.startsWith('item/')).map(([k,v])=>JSON.parse(v));return d}
+function fromServer(docs){const m={};for(const[k,v]of Object.entries(docs)){if(k==='design/main'){const d=cleanDesign({...v,items:[]});m[k]=JSON.stringify({name:d.name,pal:d.pal,kitchen:d.kitchen})}else if(/^item\/[a-z0-9]{1,24}$/.test(k)){const o=tidy(k.slice(5),v);if(o)m[k]=JSON.stringify(o)}}return m}
+async function call(path,body,key,method='POST'){const r=await fetch('./api/'+path,{method,headers:{'Content-Type':'application/json',...(key?{'x-plan':key}:{})},body:body&&JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok||j.gone){const e=Error(j.error||'Could not connect');e.code=j.gone?404:r.status;throw e}return j}
+const changes=()=>{const set={},del=[];for(const k in live.cur)if(live.cur[k]!==live.base[k])set[k]=live.cur[k];for(const k in live.base)if(!(k in live.cur))del.push(k);return{set,del,any:del.length||Object.keys(set).length}};
+async function pushLive(){if(!live||sending)return;const l=live,c=changes();if(!c.any)return;sending=true;
+ try{const r=await call('edit',{set:Object.fromEntries(Object.entries(c.set).map(([k,v])=>[k,JSON.parse(v)])),del:c.del},l.key);Object.assign(l.base,c.set);c.del.forEach(k=>delete l.base[k]);if(r.rev===l.rev+1)l.rev=r.rev;if(live===l)saveLive()}
+ catch(e){if(e.code===404&&live===l)closeLive('The shared design was ended. Your copy is under Mine.')}finally{sending=false}}
+// a partner's change replaces only the pieces this phone has not touched since
+function takeIn(docs){const got=fromServer(docs),undoFix=[];let main=false,items=false;
+ for(const k of new Set([...Object.keys(live.base),...Object.keys(got)])){const was=live.base[k],now=got[k];if(was===now)continue;const mine=live.cur[k]===was;if(now===undefined)delete live.base[k];else live.base[k]=now;
+  if(!mine)continue;if(now===undefined)delete live.cur[k];else live.cur[k]=now;if(k==='design/main')main=true;else{items=true;undoFix.push([k.slice(5),now])}}
+ if((main||items)&&state.src==='live'){const d=designOf(live.cur);state.items=d.items;
+  const fix=t=>{const m=new Map(JSON.parse(t).map(o=>[o.id,o]));for(const[id,v]of undoFix)v===undefined?m.delete(id):m.set(id,JSON.parse(v));return JSON.stringify([...m.values()])};undoS=undoS.map(fix);redoS=redoS.map(fix);
+  if(main){state.name=d.name;state.pal=d.pal;state.kitchen=d.kitchen;setKitchen(d.kitchen);applyPalette()}else rebuildAll();
+  const keep=selected;if(keep&&objById.has(keep))select(keep);miniBase=null;drawSide();saveCurrent()}
+ saveLive()}
+let syncing=false;
+async function syncLive(){if(!live||syncing||sending||pressing||document.hidden||state.src!=='live')return;if(changes().any){pushLive();return}
+ syncing=true;const l=live;try{const r=await call('sync',{rev:l.rev,me:{s:me,x:+player.x.toFixed(2),z:+player.z.toFixed(2),f:+player.face.toFixed(2),w:who}},l.key);
+  if(live===l&&!sending&&!pressing){if(r.docs){takeIn(r.docs);l.rev=r.rev;saveLive()}showMate(r.others?.[0])}}
+ catch(e){if(e.code===404&&live===l)closeLive('The shared design was ended. Your copy is under Mine.');else showMate(null)}finally{syncing=false}}
+setInterval(syncLive,1000);
+addEventListener('pointerdown',()=>pressing=true,true);for(const n of['pointerup','pointercancel'])addEventListener(n,()=>setTimeout(()=>pressing=false,60),true);
+// the partner's figure walks to wherever they are in the flat
+function showMate(o){if(!o||state.src!=='live'){if(mate)mate.g.visible=false;document.body.classList.remove('duo');return}document.body.classList.add('duo');
+ if(!mate){mate={g:new THREE.Group(),t:0,x:o.x,z:o.z,f:o.f};mate.g.position.set(o.x,0,o.z);scene.add(mate.g)}else if(!mate.g.visible)mate.g.position.set(o.x,0,o.z);
+ if(!mate.g.visible||!mate.w){for(let i=0;i<12&&Math.hypot(player.x-o.x,player.z-o.z)<.6;i++){const a=Math.random()*6.3;tryMove(Math.cos(a)*.3,Math.sin(a)*.3)}}
+ Object.assign(mate,{x:o.x,z:o.z,f:o.f});mate.g.visible=true;if(mate.w!==o.w){const w=mate.w=o.w==='woman'?'woman':'man';makePerson(w).then(p=>{if(!p||mate.w!==w)return;if(mate.p)mate.g.remove(mate.p.g);mate.p=p;mate.g.add(p.g)}).catch(()=>{mate.w=''})}}
+function walkMate(dt){if(!mate?.g.visible)return;const g=mate.g,dx=mate.x-g.position.x,dz=mate.z-g.position.z,dd=Math.hypot(dx,dz),sp=dd<.03?0:dd>5?dd/dt:Math.min(4.4,Math.max(.6,dd*1.4)),st=Math.min(dd,sp*dt);if(dd){g.position.x+=dx/dd*st;g.position.z+=dz/dd*st}
+ const f=dd>.15?Math.atan2(dx,dz):mate.f,df=Math.atan2(Math.sin(f-g.rotation.y),Math.cos(f-g.rotation.y));g.rotation.y+=df*Math.min(1,dt*8);mate.t+=dt*Math.min(sp,3)*3.6;stride(dt,Math.min(sp,3),mate.p,mate.t)}
+const keepCopy=d=>{saved.push({name:d.name,pal:d.pal,kitchen:d.kitchen,items:JSON.parse(JSON.stringify(d.items))});saveStore();return's'+(saved.length-1)};
+function closeLive(t){const d=designOf(live.cur),on=state.src==='live';live=null;saveLive();const src=keepCopy(d);if(on)loadDesign(d,src);else drawDesignTabs();showMate(null);drawDuo();toast(t)}
+function drawDuo(){$('leave').hidden=$('endlive').hidden=!live;$('duolink').hidden=true;$('invite').textContent=live?'👫 Send link':'👫 Invite'}
+const liveLink=()=>location.origin+'/#d='+live.key;
+$('invite').onclick=async()=>{try{if(!live){const m=docsOf(curDesign()),key=(await call('plans',{docs:Object.fromEntries(Object.entries(m).map(([k,v])=>[k,JSON.parse(v)]))})).key;live={key,rev:1,cur:m,base:{...m}};saveLive();state.src='live';saveCurrent();drawSide();drawDuo()}else if(state.src!=='live')openDesign('live')}catch(e){toast(e.message);return}
+ $('duolink').value=liveLink();
+ try{if(coarse&&navigator.share)await navigator.share({title:'Our flat',url:liveLink()});else{await navigator.clipboard.writeText(liveLink());toast('Link copied')}}catch(e){if(e.name!=='AbortError'){$('duolink').hidden=false;$('duolink').select()}}};
+$('leave').onclick=()=>closeLive('Your copy is under Mine');
+$('endlive').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to end';setTimeout(()=>{delete b.dataset.sure;b.textContent='End for both'},3000);return}try{await call('plan',null,live.key,'DELETE');closeLive('Ended. Your copy is under Mine.')}catch(x){toast(x.message)}};
+async function joinLive(){const key=location.hash.match(/^#d=([\w-]{32})$/)?.[1];if(!key)return;history.replaceState(null,'',location.pathname);
+ if(live?.key===key){openDesign('live');return}
+ try{const r=await call('sync',{rev:0},key),m=fromServer(r.docs||{});if(live)keepCopy(designOf(live.cur));if(!state.src)keepCopy(curDesign());live={key,rev:r.rev,cur:m,base:{...m}};saveLive();openDesign('live');drawDuo();toast('You are designing together')}catch(e){toast(e.code===404?'This design is no longer shared':e.message)}}
+addEventListener('hashchange',joinLive);
+// only the site itself keeps shared designs; copies elsewhere hide the button
+async function findDuo(){try{const r=await fetch('./health');if(r.ok&&(await r.json()).sharing){$('duo').hidden=false;drawDuo()}}catch(e){}}
 
 /* ---------- start ---------- */
 async function start(data){
@@ -997,6 +1054,8 @@ async function start(data){
  resize();update(.016);draw();
  $('load').remove();requestAnimationFrame(t=>{last=t;loop(t)});
  standClear();
+ if(state.src==='live'){if(live){state.src='';openDesign('live')}else state.src=''}
+ findDuo();joinLive();
  loadPerson(ui?.who==='woman'?'woman':'man');
  setTimeout(buildSurroundings,350);
 }

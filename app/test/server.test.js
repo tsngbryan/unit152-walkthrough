@@ -42,3 +42,16 @@ test('sharing stays off on Railway without a volume', async t => {
   const a = await boot(4102, { RAILWAY_ENVIRONMENT_ID: 'x', DATA_DIR: '', RAILWAY_VOLUME_MOUNT_PATH: '' }); t.after(() => a.p.kill());
   assert.equal((await a.call('POST', '/api/plans', { docs: {} })).s, 503); assert.equal((await fetch(a.u + '/')).status, 200);
 });
+
+test('designing together: batches, presence and limits', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-')), a = await boot(4102, { DATA_DIR: dir }); t.after(() => a.p.kill());
+  const key = (await a.call('POST', '/api/plans', { docs: { 'design/main': { name: 'Us' }, 'item/a1': { t: 'sofa' } } })).j.key;
+  assert.equal((await a.call('POST', '/api/edit', { set: { 'item/b2': { t: 'bed' } }, del: ['item/a1'] }, key)).j.rev, 2);
+  const g = (await a.call('POST', '/api/sync', { rev: 1, me: { s: 'aaaaaaaa', x: 1, z: 2, f: 0, w: 'woman' } }, key)).j;
+  assert.deepEqual(Object.keys(g.docs).sort(), ['design/main', 'item/b2']); assert.deepEqual(g.others, []);
+  const h = (await a.call('POST', '/api/sync', { rev: 2, me: { s: 'bbbbbbbb', x: 0, z: 0, f: 0 } }, key)).j;
+  assert.equal(h.docs, undefined); assert.deepEqual(h.others, [{ x: 1, z: 2, f: 0, w: 'woman' }]);
+  for (const b of [{ set: { 'tasks/a': {} } }, { del: ['points/x'] }, { set: { 'item/a': 'text' } }, { del: 'item/a' }]) assert.equal((await a.call('POST', '/api/edit', b, key)).s, 400);
+  assert.equal((await a.call('POST', '/api/edit', { set: {} }, 'x'.repeat(32))).s, 404);
+  assert.deepEqual((await a.call('POST', '/api/sync', { rev: 1 })).j, { gone: true });
+});

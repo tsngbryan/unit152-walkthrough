@@ -22,9 +22,10 @@ if (dir) {
 // Set SITE_HOST once a custom domain works. The old address then offers to carry saved plans over to it.
 const SITE = /^[a-z0-9.-]+$/.test(process.env.SITE_HOST || '') ? process.env.SITE_HOST : '';
 const OLD = process.env.OLD_HOST || 'reno-planner-production-5f21e71f.up.railway.app';
-const COLLECTIONS = 'profile|tasks|points|carpentry|ideas|defects|measures|decisions';
+const COLLECTIONS = 'profile|tasks|points|carpentry|ideas|defects|measures|decisions|item|design';
 const PATH = new RegExp(`^(${COLLECTIONS})/[a-z0-9]{1,24}$`), ID = /^[A-Za-z0-9_-]{32}$/;
 const SHARED = /^(points|carpentry|ideas|decisions)\//;
+const LIVE = /^(item\/[a-z0-9]{1,24}|design\/main)$/;
 const MAX = { doc: 8000, docs: 1000, photo: 1_500_000, photos: 80 };
 const newId = () => crypto.randomBytes(24).toString('base64url');
 // the database holds a hash of the plan key, so a leaked backup does not open anyone's plan
@@ -64,6 +65,9 @@ function check(p, data) {
 function tx(f) { db.exec('BEGIN IMMEDIATE'); try { const r = f(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } }
 const put = (id, p, s) => db.prepare('INSERT INTO docs VALUES(?,?,?) ON CONFLICT(plan,path) DO UPDATE SET data=excluded.data').run(id, p, s);
 const photoFile = id => path.join(dir, 'photos', id + '.jpg');
+
+const near = new Map();
+setInterval(() => { const t = Date.now(); for (const [k, m] of near) if (![...m.values()].some(v => t - v.t < 8000)) near.delete(k); }, 60_000).unref();
 
 const api = {
   async 'POST /api/plans'(req) {
@@ -105,6 +109,32 @@ const api = {
       return { rev: db.prepare('UPDATE plans SET rev=rev+1, at=? WHERE id=? RETURNING rev').get(Date.now(), p.id).rev };
     });
   },
+  // the 3D page sends every changed piece of a shared design together, so a partner never sees half a change
+  async 'POST /api/edit'(req) {
+    limit(req, 'write', 1200, 10);
+    const { set = {}, del = [] } = await json(req, 2_000_000) || {}, p = plan(req);
+    if (!set || typeof set !== 'object' || !Array.isArray(del) || del.length > MAX.docs || ![...Object.keys(set), ...del].every(q => typeof q === 'string' && LIVE.test(q))) throw new Refuse(400, 'That item could not be saved.');
+    const rows = Object.entries(set).map(([q, d]) => [q, check(q, d)]);
+    return tx(() => {
+      for (const q of del) db.prepare('DELETE FROM docs WHERE plan=? AND path=?').run(p.id, q);
+      for (const [q, x] of rows) put(p.id, q, x);
+      if (db.prepare('SELECT count(*) n FROM docs WHERE plan=?').get(p.id).n > MAX.docs) throw new Refuse(413, 'This design has too many items.');
+      return { rev: db.prepare('UPDATE plans SET rev=rev+1, at=? WHERE id=? RETURNING rev').get(Date.now(), p.id).rev };
+    });
+  },
+  // what changed, and where the other person is standing. Positions stay in memory and are gone after a few seconds
+  async 'POST /api/sync'(req) {
+    limit(req, 'sync', 3000, 10);
+    const { rev, me } = await json(req, 1000) || {}, t = Date.now(); let p;
+    try { p = plan(req); } catch (e) { if (e.code === 404) return { gone: true }; throw e; }
+    let here = near.get(p.id); if (!here) near.set(p.id, here = new Map());
+    for (const [k, v] of here) if (t - v.t > 8000) here.delete(k);
+    if (me && /^[a-z0-9]{8,16}$/.test(me.s) && [me.x, me.z, me.f].every(Number.isFinite) && (here.has(me.s) || here.size < 6)) here.set(me.s, { x: me.x, z: me.z, f: me.f, w: me.w === 'woman' ? 'woman' : 'man', t });
+    const others = [...here].filter(([k]) => k !== me?.s).map(([, { t, ...v }]) => v);
+    if (rev === p.rev) return { rev, others };
+    const docs = {}; for (const r of db.prepare('SELECT path, data FROM docs WHERE plan=?').all(p.id)) docs[r.path] = JSON.parse(r.data);
+    return { rev: p.rev, docs, others };
+  },
   async 'POST /api/photo'(req) {
     limit(req, 'photo', 60, 10); siteLimit('photo', 600); room();
     const p = plan(req), b = await body(req, MAX.photo);
@@ -114,7 +144,7 @@ const api = {
   },
   async 'DELETE /api/plan'(req) {
     const p = plan(req), ph = db.prepare('SELECT id FROM photos WHERE plan=?').all(p.id);
-    db.prepare('DELETE FROM plans WHERE id=?').run(p.id);
+    db.prepare('DELETE FROM plans WHERE id=?').run(p.id); near.delete(p.id);
     for (const x of ph) fs.rmSync(photoFile(x.id), { force: true });
     return { ok: true };
   },

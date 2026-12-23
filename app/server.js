@@ -19,6 +19,9 @@ if (dir) {
     CREATE TABLE IF NOT EXISTS docs(plan TEXT NOT NULL REFERENCES plans(id) ON DELETE CASCADE, path TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(plan, path));
     CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY, plan TEXT NOT NULL REFERENCES plans(id) ON DELETE CASCADE);`);
 }
+// Set SITE_HOST once a custom domain works. The old address then offers to carry saved plans over to it.
+const SITE = /^[a-z0-9.-]+$/.test(process.env.SITE_HOST || '') ? process.env.SITE_HOST : '';
+const OLD = process.env.OLD_HOST || 'reno-planner-production-5f21e71f.up.railway.app';
 const COLLECTIONS = 'profile|tasks|points|carpentry|ideas|defects|measures|decisions';
 const PATH = new RegExp(`^(${COLLECTIONS})/[a-z0-9]{1,24}$`), ID = /^[A-Za-z0-9_-]{32}$/;
 const SHARED = /^(points|carpentry|ideas|decisions)\//;
@@ -137,6 +140,11 @@ http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x'), p = url.pathname;
     if (p === '/health') return sendJson(200, { ok: true, sharing: !!db });
+    if (p === '/site') return sendJson(200, { host: SITE, old: OLD });
+    const host = String(req.headers.host || '').toLowerCase();
+    if (SITE && host === 'www.' + SITE) return send(301, '', { Location: 'https://' + SITE + (p.startsWith('/walkthrough') ? '/walkthrough/' : '/') });
+    // old address: the planner page does the moving, so send 3D visitors there first
+    if (SITE && host === OLD && p.startsWith('/walkthrough')) return send(302, '', { Location: '/', 'Cache-Control': 'no-store' });
     if (p.startsWith('/api/')) {
       const f = api[req.method + ' ' + p]; if (!f) throw new Refuse(404, 'Not found.');
       if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin') throw new Refuse(403, 'Not allowed.');

@@ -26,3 +26,7 @@ Seeds are for sharing a build with anyone else. A seed is text that recreates th
 - Pages run only their own scripts, enforced by a Content Security Policy built from script hashes. Three.js is served from `vendor/`.
 - Pages write nothing to the browser console and expose no debugging objects.
 - Pasted seeds are size-limited and every field is checked before use.
+
+## Using a custom domain
+
+Once the domain works in Railway, set `SITE_HOST` to it (for example `example.com`). The old Railway address, set by `OLD_HOST`, then offers each visitor to carry their saved plan and 3D designs over, and sends old private links on to the new address.

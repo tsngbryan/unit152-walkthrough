@@ -41,9 +41,9 @@ dialog form{padding:18px 16px 0}.f{display:block;margin-top:14px;font-size:14px;
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}.ck input{width:22px;height:22px;min-height:0;margin:0;flex:none;accent-color:var(--blue)}
 .act{position:sticky;bottom:0;background:var(--bg);display:flex;gap:8px;padding:14px 0 calc(14px + env(safe-area-inset-bottom));margin-top:14px}.act .p{flex:1}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 6px 6px 16px;display:none;z-index:4;min-height:48px;align-items:center;justify-content:space-between}#toast.on{display:flex}#toast button{background:none;font-weight:700;color:inherit}
-#net{background:var(--oak2);padding:10px 16px;font-size:14px;text-align:center}#net:empty{display:none}
+#mv{background:var(--blue);color:var(--onblue);padding:12px 16px;text-align:center}#mv a,#mv button{color:inherit;font-weight:700;text-decoration:underline;background:none;padding:0 4px;display:inline-block;line-height:44px}#mv[hidden]{display:none}#net{background:var(--oak2);padding:10px 16px;font-size:14px;text-align:center}#net:empty{display:none}
 </style></head><body>
-<div id="net" role="status"></div><header><div id="hd"></div></header><main id="mn"></main>
+<div id="mv" role="status" hidden></div><div id="net" role="status"></div><header><div id="hd"></div></header><main id="mn"></main>
 <nav id="nv" aria-label="Sections"></nav><div id="toast" role="status"><span id="tt"></span><button id="tb">Undo</button></div>
 <dialog id="dlg"><form id="fm" novalidate></form></dialog>
 <script>{
@@ -392,16 +392,33 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#lnk,#uns,
  if(b.id==='uns'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Delete the online copy and its photos?';return}
  b.disabled=true;try{if(b.id==='syn'){const{key}=await net('POST','/api/plans',{docs:flat()});KEY=key;ls.set('planner.key',key);REV=0;assets=photos;toast('Synced. Copy the private link for your partner.')}
  else{await net('DELETE','/api/plan');KEY=null;ls.set('planner.key',null);assets=null;toast('Syncing stopped. Your plan stays on this phone.')}draw()}catch(x){toast('Not done: '+x.message);b.disabled=false}});
-function startHosted(){const m=location.hash.match(/^#p=([\w-]{32})$/);if(m){try{history.replaceState(null,'','#rooms')}catch(_){}if(m[1]!==KEY){const old=ls.get('planner.mine');if(!KEY&&old&&Object.keys(old).length)ls.set('planner.before',old);KEY=m[1];ls.set('planner.key',KEY)}}
- group(ls.get('planner.mine')||{});db=local;if(KEY)assets=photos;show();if(!m&&!own.profile.main)open('profile','',{unit:'144'});if(sheet)sheet.id='main';
+/* ---------- moving from the old address: browsers keep saved plans per address, so the old page hands them over in the link's # part, which is never sent to a server ---------- */
+const MOVE=['planner.mine','planner.key','planner.load','planner.undo','planner.before','unit152.designs','unit152.work','unit152.current.v2','unit152.ui'],bar=(t,label,f)=>{const n=$('mv');n.textContent=t+' ';const b=document.createElement(typeof f==='string'?'a':'button');b.textContent=label;if(typeof f==='string'){b.href=f;b.id='mvl';b.referrerPolicy='origin'}else b.onclick=f;n.append(b);n.hidden=false};
+let cameByLink=false;
+async function checkSite(){let j;try{j=await net('GET','/site')}catch(e){return}if(!j.host||location.host!==j.old)return;const to='https://'+j.host+'/';
+ const go=async()=>{const o={};for(const k of MOVE){const v=ls.get(k);if(v!=null)o[k]=v}return to+(Object.keys(o).length?'#move='+await pack('MOVE1-',o):'')};
+ if(cameByLink)return location.replace(to+'#p='+KEY);
+ bar('This planner has moved to '+j.host+'.','Move my plan there',await go());
+ // the plan may change while this page is open, so pack it again at the moment of the tap
+ $('mvl').addEventListener('click',async e=>{e.preventDefault();const a=document.createElement('a');a.href=await go();a.referrerPolicy='origin';document.body.append(a);a.click()})}
+async function receive(code){let j;try{j=await net('GET','/site')}catch(e){return toast('The plan was not moved: no connection. Go back and try again.')}
+ // only the old address may hand a plan over, so nobody else can swap yours with a crafted link
+ if(j.host!==location.host||document.referrer!=='https://'+j.old+'/')return toast('That link cannot be used to move a plan.');
+ let o;try{o=await unpack('MOVE1-',code)}catch(e){return toast(e.message)}
+ const save=()=>{for(const k of MOVE)if(o[k]!=null)ls.set(k,o[k]);location.reload()};
+ if(own.profile.main||KEY)bar('This phone already has a plan here.','Replace it with the one from the old address',save);else save()}
+function startHosted(){const mv=location.hash.match(/^#move=([\w-]+)$/);if(mv)try{history.replaceState(null,'','#rooms')}catch(_){}
+ const m=location.hash.match(/^#p=([\w-]{32})$/);if(m){cameByLink=true;try{history.replaceState(null,'','#rooms')}catch(_){}if(m[1]!==KEY){const old=ls.get('planner.mine');if(!KEY&&old&&Object.keys(old).length)ls.set('planner.before',old);KEY=m[1];ls.set('planner.key',KEY)}}
+ group(ls.get('planner.mine')||{});db=local;if(KEY)assets=photos;show();if(mv)receive(mv[1]);else checkSite();
+ if(!m&&!mv&&!own.profile.main)open('profile','',{unit:'144'});if(sheet)sheet.id='main';
  pullPlan();setInterval(pullPlan,10000);document.addEventListener('visibilitychange',pullPlan)}
 
 /* ---------- seeds: a design packed into text. Reading one never trusts it: size is capped and every field is checked ---------- */
 const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 async function pack(tag,o){const z=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return tag+b64(new Uint8Array(await new Response(z).arrayBuffer()))}
-async function unpack(tag,t){t=t.replace(/\s+/g,'');if(!t.startsWith(tag)||t.length>120000||!/^[\w-]+$/.test(t))throw Error('That is not a seed for this page');
+async function unpack(tag,t){t=t.replace(/\s+/g,'');if(!t.startsWith(tag)||t.length>600000||!/^[\w-]+$/.test(t))throw Error('That is not a seed for this page');
  const b=Uint8Array.from(atob(t.slice(tag.length).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),r=new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),p=[];let n=0;
- try{for(;;){const{done,value}=await r.read();if(done)break;n+=value.length;if(n>400000){r.cancel();throw 0}p.push(value)}return JSON.parse(await new Blob(p).text())}catch(e){throw Error('That seed is damaged or cut short')}}
+ try{for(;;){const{done,value}=await r.read();if(done)break;n+=value.length;if(n>4000000){r.cancel();throw 0}p.push(value)}return JSON.parse(await new Blob(p).text())}catch(e){throw Error('That seed is damaged or cut short')}}
 const SHARE=['points','carpentry','ideas','decisions'];
 // a seed carries the plan only: never defects, photos, sizes, tasks, or which unit and storey it came from
 const makeSeed=()=>pack('RENO1-',{t:me.type,lab:me.lab,m:me.mir?1:0,d:Object.fromEntries(SHARE.map(c=>[c,Object.fromEntries(Object.entries(D[c]).filter(([i,v])=>v!==SEED[c]?.[i]).map(([i,v])=>{const{photos,at,...o}=v;return[i,o]}))]))});

@@ -12,7 +12,7 @@ Needs Node 24 or later, with no packages to install.
 
 ## Host it on Railway
 
-Deploy this repository, attach a volume at `/data`, then generate a domain. The `Dockerfile` and `railway.json` do the rest. Without a volume the planner still works on each phone, but syncing between phones stays off.
+Deploy this repository, attach a volume at `/data`, then generate a domain. The `Dockerfile` does the rest. Without a volume the planner still works on each phone, but syncing between phones stays off.
 
 ## Where plans are kept
 

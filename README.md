@@ -34,3 +34,7 @@ Once the domain works in Railway, set `SITE_HOST` to it (for example `example.co
 ## People
 
 `people/man.bin` and `people/woman.bin` are built from MakeHuman's CC0 assets by `tools/build-people.py`. Neither is modelled on a real person.
+
+## Surroundings
+
+`surroundings.json` holds the buildings, roads, water, greens and trees around the block, built by `tools/build-surroundings.py` from Overture Maps extracts. © OpenStreetMap contributors, Overture Maps Foundation, under the [ODbL](https://opendatacommons.org/licenses/odbl/). Heights the map lacks are guessed from use and size.

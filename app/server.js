@@ -120,17 +120,17 @@ const api = {
   },
 };
 
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp', bin: 'application/octet-stream' };
 // only scripts written in our own pages may run: each inline one is allowed by its hash
 const csp = html => {
   const hashes = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].filter(m => m[1].trim()).map(m => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
   return `default-src 'none'; script-src 'self' ${hashes.join(' ')}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
 };
 const files = new Map();
-const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext === 'png' ? null : zlib.gzipSync(b), type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
+const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext === 'png' || ext === 'webp' ? null : zlib.gzipSync(b), type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
 // the 3D walkthrough is the site; /planner/ stays only so earlier plans and private links still open
 add('/planner/', 'app/public/index.html');
-for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js']) add('/' + f, f);
+for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', 'people/man.bin', 'people/woman.bin', 'people/man.webp', 'people/woman.webp']) add('/' + f, f);
 add('/', 'index.html');
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
 
@@ -157,7 +157,7 @@ http.createServer(async (req, res) => {
     if (p === '/walkthrough' || p === '/walkthrough/') return send(302, '', { Location: '/' });
     // old address: the planner page hands saved plans and designs over to the new one
     const f = files.get(SITE && host === OLD && p === '/' ? '/planner/' : p); if (!f) throw new Refuse(404, 'Not found.');
-    const h = { 'Content-Type': f.type, ETag: f.tag, Vary: 'Accept-Encoding', 'Cache-Control': f.long || f.type === 'image/png' ? 'public, max-age=86400' : 'no-cache' };
+    const h = { 'Content-Type': f.type, ETag: f.tag, Vary: 'Accept-Encoding', 'Cache-Control': f.long || f.type.startsWith('image/') ? 'public, max-age=86400' : 'no-cache' };
     if (f.csp) h['Content-Security-Policy'] = f.csp;
     if (req.headers['if-none-match'] === f.tag) return send(304, undefined, h);
     if (f.z && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { h['Content-Encoding'] = 'gzip'; return send(200, f.z, h); }

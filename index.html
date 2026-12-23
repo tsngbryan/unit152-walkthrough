@@ -146,6 +146,8 @@ body.present #side,body.present #build,body.present #sel,body.present .edonly,bo
     <h2>Time of day</h2>
     <div class="grp" id="todg"><button data-t="day">Day</button><button data-t="real">Real sun</button><button data-t="eve">Evening</button></div>
     <div id="realsun" hidden><p class="note" id="rsn"></p><input type="range" id="rst" min="420" max="1160" step="10" aria-label="Time of day" style="width:100%;height:40px;accent-color:var(--acc)"><input type="date" id="rsd" aria-label="Date" style="font-size:16px;padding:8px 10px;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px"></div>
+    <h2>Person</h2>
+    <div class="grp" id="whog"><button data-who="man" aria-label="Man"><img src="people/man.webp" alt="" width="54" height="72"></button><button data-who="woman" aria-label="Woman"><img src="people/woman.webp" alt="" width="54" height="72"></button></div>
     <h2>Show</h2>
     <div class="grp"><button id="lbl">Labels</button><button id="minib">Minimap</button><button id="ctxb">Surroundings</button><button id="struct">Structural walls</button><button id="wire">Wiring</button></div>
   </section>
@@ -653,13 +655,30 @@ function refreshLights(){lampLights.forEach(l=>scene.remove(l));lampLights=[];
  lamps.forEach(g=>{const d=CAT[g.userData.item.t];const l=new THREE.PointLight('#ffc98a',d.ceil?4:2.5,5,2);l.position.set(g.position.x,d.light||.85,g.position.z);scene.add(l);lampLights.push(l)})}
 
 /* ---------- avatar ---------- */
-const avatar=new THREE.Group();{const skin=M('#c99a76'),shirt=M('#3d6e8f'),pants=M('#2d2d33'),hair=M('#2a1d16'),shoe=M('#1b1b1b');
- const body=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.38,6,12),shirt);body.position.y=1.12;body.castShadow=true;avatar.add(body);
- const head=sph(avatar,.12,skin,0,1.58,0);sph(avatar,.125,hair,0,1.63,-.02,1,.75,1);
- const mk=(x,len,r,m,y)=>{const piv=new THREE.Group();piv.position.set(x,y,0);const lm=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,4,8),m);lm.position.y=-len/2-r;lm.castShadow=true;piv.add(lm);avatar.add(piv);return piv};
- avatar.userData.legs=[mk(-.08,.62,.065,pants,.86),mk(.08,.62,.065,pants,.86)];avatar.userData.arms=[mk(-.23,.42,.05,shirt,1.38),mk(.23,.42,.05,shirt,1.38)];
- avatar.userData.legs.forEach(l=>{const s=box(l,.11,.06,.2,shoe,0,-.82,.04)});
- const ring=new THREE.Mesh(new THREE.RingGeometry(.28,.34,32),new THREE.MeshBasicMaterial({color:'#7fd36b',transparent:true,opacity:.8}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;avatar.add(ring);}
+// a rigged person from MakeHuman's CC0 assets (see tools/build-people.py), fetched once the flat is on screen
+const avatar=new THREE.Group();let person=null,who='man';
+async function loadPerson(name){who=name;drawWho();
+ try{const b=await(await fetch('./people/'+name+'.bin')).arrayBuffer(),dv=new DataView(b);if(dv.getUint32(0)!==0x50455231)return;const n=dv.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),at=8+n;
+  const get=(T,[o,l])=>new T(b.slice(at+o,at+o+l)),bones=h.bones.map((k,i)=>{const o=new THREE.Bone(),q=h.parent[i],a=h.at[i],c=q<0?[0,0,0]:h.at[q];o.name=k;o.position.set(a[0]-c[0],a[1]-c[1],a[2]-c[2]);return o});h.parent.forEach((q,i)=>q>=0&&bones[q].add(bones[i]));
+  const g=new THREE.Group();g.add(bones[0]);g.updateMatrixWorld(true);const sk=new THREE.Skeleton(bones);
+  for(const q of h.parts){const geo=new THREE.BufferGeometry(),A=(k,T,s,nm)=>geo.setAttribute(k,new THREE.BufferAttribute(T,s,nm));
+   A('position',Float32Array.from(get(Int16Array,q.p),v=>v/10000),3);A('normal',get(Int8Array,q.n),3,true);A('uv',get(Uint16Array,q.uv),2,true);A('skinIndex',get(Uint8Array,q.j),4);A('skinWeight',get(Uint8Array,q.w),4,true);geo.setIndex(new THREE.BufferAttribute(get(Uint16Array,q.i),1));
+   const t=new THREE.Texture(await createImageBitmap(new Blob([get(Uint8Array,q.t)],{type:'image/webp'}),{imageOrientation:'flipY'}));t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;
+   const cut=q.k==='hair'||q.k==='brow',m=new THREE.SkinnedMesh(geo,new THREE.MeshStandardMaterial({map:t,roughness:q.k==='skin'?.62:q.k==='eyes'?.25:.88,envMapIntensity:.35,alphaTest:cut?.35:0,polygonOffset:cut,polygonOffsetFactor:-2,polygonOffsetUnits:-8,side:cut?THREE.DoubleSide:THREE.FrontSide}));m.castShadow=q.k!=='brow'&&q.k!=='eyes';m.receiveShadow=true;m.frustumCulled=false;g.add(m);m.bind(sk,new THREE.Matrix4())}
+  if(who!==name)return;if(person)avatar.remove(person.g);const B=Object.fromEntries(bones.map(o=>[o.name,o]));
+  // the model stands with its arms held out: this turn lets them hang at the sides
+  const at2=k=>h.at[h.bones.indexOf(k)],hang={};for(const s of['l','r']){const a=at2('upperarm_'+s),c=at2('lowerarm_'+s),e=at2('hand_'+s),sg=s==='l'?1:-1,Q=(u,v,t)=>new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(v[0]-u[0],v[1]-u[1],v[2]-u[2]).normalize(),new THREE.Vector3(...t).normalize());
+   const cl=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-sg*.1),up=Q(a,c,[sg*.2,-1,-.03]),lo=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(sg*.08,-1,.12).normalize(),sg*.55).multiply(Q(c,e,[sg*.08,-1,.12])),t=at2('thigh_'+s),k=at2('calf_'+s),f=at2('foot_'+s),th=Q(t,k,[sg*.03,-1,.02]),ca=Q(k,f,[sg*.02,-1,-.05]);
+   B['clavicle_'+s].quaternion.copy(cl);hang[s]=[cl.clone().invert().multiply(up),up.clone().invert().multiply(lo),th,th.clone().invert().multiply(ca),ca.clone().invert(),up]}
+  person={g,B,hang,y:B.pelvis.position.y,amp:0};avatar.add(g)}catch(e){}}
+const qx=new THREE.Quaternion(),AX=new THREE.Vector3(1,0,0),turnX=(q,a)=>q.premultiply(qx.setFromAxisAngle(AX,a));
+function stride(dt,speed){if(!person)return;const{B,hang}=person,t=player.walkT,m=person.amp+=((speed>.05?Math.min(1.1,.55+speed*.22):0)-person.amp)*Math.min(1,dt*8),br=Math.sin(performance.now()/1100)*(1-Math.min(1,m));
+ for(const[s,o]of[['l',0],['r',Math.PI]]){const c=Math.cos(t+o),th=.42*Math.sin(t+o)*m,kn=(.08+.95*Math.max(0,c)**1.5)*m;
+  B['thigh_'+s].quaternion.copy(hang[s][2]);turnX(B['thigh_'+s].quaternion,-th-.06*m);B['calf_'+s].quaternion.copy(hang[s][3]);turnX(B['calf_'+s].quaternion,kn);B['foot_'+s].quaternion.copy(hang[s][4]);turnX(B['foot_'+s].quaternion,.25*th-.12*kn);B['ball_'+s].rotation.x=-.35*Math.max(0,-Math.sin(t+o))*Math.max(0,.4+c)*m;
+  B['upperarm_'+s].quaternion.copy(hang[s][0]);turnX(B['upperarm_'+s].quaternion,.4*Math.sin(t+o)*m+.012*br);
+  B['lowerarm_'+s].quaternion.copy(hang[s][1]);const w=B['lowerarm_'+s];w.quaternion.premultiply(qx.setFromAxisAngle(new THREE.Vector3(1,0,0).applyQuaternion(hang[s][5].clone().invert()),-.12-.28*m+.22*Math.min(0,Math.sin(t+o))*m))}
+ B.pelvis.position.y=person.y-.012*m+.018*Math.cos(2*t)*-m;B.pelvis.rotation.y=.07*Math.sin(t)*-m;B.spine_02.rotation.y=.12*Math.sin(t)*m;B.spine_01.rotation.x=.03*m;B.spine_03.rotation.x=.012*br;B.head.rotation.y=-.05*Math.sin(t)*m;B.neck_01.rotation.x=.01*br}
+{ const ring=new THREE.Mesh(new THREE.RingGeometry(.28,.34,32),new THREE.MeshBasicMaterial({color:'#7fd36b',transparent:true,opacity:.8}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;avatar.add(ring);}
 scene.add(avatar);
 const marker=new THREE.Mesh(new THREE.RingGeometry(.12,.18,24),new THREE.MeshBasicMaterial({color:'#7fd36b'}));marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
 const player={x:X(930),z:Z(600),face:Math.PI*1.25,yaw:Math.PI*0.25,pitch:.62,dist:innerWidth<innerHeight?8.5:6.5,fpPitch:-.05,walkT:0,target:null};
@@ -670,6 +689,8 @@ const R=.2;
 const inWalk=(x,z)=>WALK.some(([a,b,c,d])=>x>a-.02&&x<c+.02&&z>b-.02&&z<d+.02)||OBBS.some(o=>{const dx=x-o.x,dz=z-o.z,c=Math.cos(o.a),s=Math.sin(o.a);return Math.abs(dx*c+dz*s)<o.hl&&Math.abs(-dx*s+dz*c)<o.hw});
 const inBox=(x,z,[a,b,c,d])=>x+R>a&&x-R<c&&z+R>b&&z-R<d;
 const hits=(x,z)=>colliders.some(q=>inBox(x,z,q)&&!inBox(player.x,player.z,q));
+// start on the nearest free floor, never inside a table
+function standClear(){const full=(x,z)=>!inWalk(x,z)||colliders.some(q=>inBox(x,z,q));if(!full(player.x,player.z))return;for(let r=.2;r<4;r+=.2)for(let a=0;a<16;a++){const x=player.x+Math.sin(a*Math.PI/8)*r,z=player.z+Math.cos(a*Math.PI/8)*r;if(!full(x,z)){player.x=x;player.z=z;return}}}
 function tryMove(dx,dz){let moved=false;const nx=player.x+dx;if(!hits(nx,player.z)&&inWalk(nx,player.z)){player.x=nx;moved=true}const nz=player.z+dz;if(!hits(player.x,nz)&&inWalk(player.x,nz)){player.z=nz;moved=true}return moved}
 const keys={};
 addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;keys[e.code]=true;handleKey(e)});
@@ -689,7 +710,7 @@ function update(dt){
  else if(player.target){const dx=player.target.x-player.x,dz=player.target.z-player.z,dd=Math.hypot(dx,dz);if(dd<.08){player.target=null;marker.visible=false}else{speed=Math.min(2.4,dd*4);const st=Math.min(dd,speed*dt);const ox=player.x,oz=player.z;tryMove(dx/dd*st,dz/dd*st);if(view!=='first')player.face=Math.atan2(dx,dz);if(Math.hypot(player.x-ox,player.z-oz)<st*.2){if((stuck+=dt)>.3){player.target=null;marker.visible=false;stuck=0}}else stuck=0}}
  // avatar
  avatar.position.set(player.x,0,player.z);const cur=avatar.rotation.y;let df=player.face-cur;df=Math.atan2(Math.sin(df),Math.cos(df));avatar.rotation.y=cur+df*Math.min(1,dt*12);
- player.walkT+=dt*speed*3.2;const sw=speed>0?Math.sin(player.walkT)*.6:0;const [l1,l2]=avatar.userData.legs,[a1,a2]=avatar.userData.arms;l1.rotation.x+=(sw-l1.rotation.x)*.3;l2.rotation.x+=(-sw-l2.rotation.x)*.3;a1.rotation.x+=(-sw*.8-a1.rotation.x)*.3;a2.rotation.x+=(sw*.8-a2.rotation.x)*.3;
+ player.walkT+=dt*speed*3.6;stride(dt,speed);
  avatar.visible=view!=='first';
  // camera
  if(view==='first'){camera.fov=70;camera.position.set(player.x,1.6,player.z);const p=player.fpPitch;camera.lookAt(player.x-Math.sin(player.face)*Math.cos(p),1.6+Math.sin(p),player.z-Math.cos(player.face)*Math.cos(p))}
@@ -879,6 +900,8 @@ $('rst').oninput=e=>{rsMin=+e.target.value;placeSun()};$('rst').onchange=persist
 $('editbtn').onclick=()=>setEdit(!editing);$('undo').onclick=undo;$('redo').onclick=redo;$('wire').onclick=()=>{showWire=!showWire;$('wire').classList.toggle('on',showWire)};$('present').onclick=()=>setPresent(!present);$('pexit').onclick=()=>setPresent(false);
 $('pprev').onclick=()=>stepDesign(-1);$('pnext').onclick=()=>stepDesign(1);
 $('struct').onclick=()=>{showStruct=!showStruct;$('struct').classList.toggle('on',showStruct);buildShell();refreshColliders();toast(showStruct?'Structural walls in orange: these cannot be hacked':'Structural walls hidden')};
+const drawWho=()=>$('whog').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.who===who));
+$('whog').onclick=e=>{const w=e.target.closest('button')?.dataset.who;if(w&&w!==who){loadPerson(w);persistUI()}};
 $('lbl').onclick=()=>{showLabels=!showLabels;$('lbl').classList.toggle('on',showLabels)};
 $('minib').onclick=()=>{const off=!document.body.classList.toggle('nomini');$('minib').classList.toggle('on',off);persistUI()};
 $('ctxb').onclick=()=>{showCtx=!showCtx;ctx.visible=site.visible=showCtx;$('ctxb').classList.toggle('on',showCtx);if(showCtx)buildSurroundings()};
@@ -954,7 +977,7 @@ function saveCurrent(){try{localStorage.setItem('unit152.current.v2',JSON.string
 function saveWork(){try{localStorage.setItem('unit152.work',JSON.stringify(work))}catch(e){}}
 // every change is kept with the design it was made in, so switching designs and coming back keeps it
 function persist(){const d=curDesign();if(state.src?.[0]==='s'){const i=+state.src.slice(1);if(saved[i]){saved[i]={...d,name:saved[i].name};saveStore()}}else if(state.src?.[0]==='p'){work[state.src]=d;saveWork();drawDesignTabs()}saveCurrent()}
-function persistUI(){try{localStorage.setItem('unit152.ui',JSON.stringify({view,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),nomini:document.body.classList.contains('nomini')}))}catch(e){}}
+function persistUI(){try{localStorage.setItem('unit152.ui',JSON.stringify({view,who,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),nomini:document.body.classList.contains('nomini')}))}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>({cur:{name:state.name,pal:state.pal,kitchen:state.kitchen,items:state.items,src:state.src},player:{x:player.x,z:player.z,face:player.face},view,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),editing}));
 
 /* ---------- start ---------- */
@@ -973,6 +996,8 @@ async function start(data){
  applyPalette();drawSide();setDrawer(false);setView(ui?.view||'third');if(data?.editing)setEdit(true);
  resize();update(.016);draw();
  $('load').remove();requestAnimationFrame(t=>{last=t;loop(t)});
+ standClear();
+ loadPerson(ui?.who==='woman'?'woman':'man');
  setTimeout(buildSurroundings,350);
 }
 // the corridor, lifts and neighbours come in after the flat shows, then the estate

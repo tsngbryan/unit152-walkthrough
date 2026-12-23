@@ -30,3 +30,7 @@ Seeds are for sharing a build with anyone else. A seed is text that recreates th
 ## Using a custom domain
 
 Once the domain works in Railway, set `SITE_HOST` to it (for example `example.com`). The old Railway address, set by `OLD_HOST`, then carries each visitor's saved plan and designs over once, and sends old private links on to the new address.
+
+## People
+
+`people/man.bin` and `people/woman.bin` are built from MakeHuman's CC0 assets by `tools/build-people.py`. Neither is modelled on a real person.

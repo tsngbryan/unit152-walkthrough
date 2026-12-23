@@ -150,6 +150,7 @@ const api = {
   },
 };
 
+const SCANS = fs.readdirSync(path.join(root, 'furniture')).filter(f => /^[a-zA-Z0-9]+\.(bin|webp)$/.test(f));
 const PEOPLE = ['man', 'woman', 'tall', 'elder', 'chair', 'child', 'cook', 'cat'];
 // a figure's look: height, build and four colour choices, all whole numbers
 const isLook = l => Array.isArray(l) && l.length === 6 && l.every(n => Number.isInteger(n) && n >= -100 && n <= 210);
@@ -163,7 +164,7 @@ const files = new Map();
 const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext === 'png' || ext === 'webp' ? null : zlib.gzipSync(b), type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
 // the 3D walkthrough is the site; /planner/ stays only so earlier plans and private links still open
 add('/planner/', 'app/public/index.html');
-for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', ...PEOPLE.flatMap(p => [`people/${p}.bin`, `people/${p}.webp`])]) add('/' + f, f);
+for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', ...SCANS.map(f => 'furniture/' + f), ...PEOPLE.flatMap(p => [`people/${p}.bin`, `people/${p}.webp`])]) add('/' + f, f);
 add('/', 'index.html');
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
 

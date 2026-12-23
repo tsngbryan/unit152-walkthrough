@@ -55,7 +55,7 @@ body.drawer #side{display:flex}
 .pal{display:flex;flex-direction:column;align-items:stretch;padding:6px;gap:4px;font-size:12px}
 .pal i{display:flex;height:18px;border-radius:5px;overflow:hidden}.pal i b{flex:1}
 .duo #curname::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#4c9a5b;margin-right:7px}
-.grp{display:flex;gap:4px;flex-wrap:wrap}#altar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#altar button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:6px 4px;font-size:12px}#altar img,#altar i{width:100%;height:58px;object-fit:contain;border-radius:6px;font-style:normal;display:grid;place-items:center;font-size:20px}#altar i{opacity:.5}
+.grp{display:flex;gap:4px;flex-wrap:wrap}#litbox{display:flex;gap:12px;align-items:center;margin-bottom:8px}#litplan{width:52%;flex:none}#litplan svg{display:block;width:100%}#litplan g[data-r]{cursor:pointer}#litplan rect{fill:var(--soft);opacity:.28}#litplan .on>rect{opacity:.8}#litplan .k,#litplan .k rect{opacity:1}#litplan .k rect{fill:none}#litname{display:block;font-size:13px;margin-bottom:6px}#litc{flex-direction:column}#litc button{display:flex;align-items:center;gap:8px;font-size:12px;padding:5px 10px}#litc i{width:15px;height:15px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}#altar,#litkind{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#litkind{grid-template-columns:repeat(4,1fr)}#altar button,#litkind button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:6px 4px;font-size:12px}#altar img,#altar i,#litkind img{width:100%;height:58px;object-fit:contain;border-radius:6px;font-style:normal;display:grid;place-items:center;font-size:20px}#altar i{opacity:.5}
 .row{display:flex;gap:6px;align-items:center}
 .row>span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row button{min-height:34px;padding:4px 10px}
@@ -165,6 +165,9 @@ body.present #side,body.present #build,body.present #sel,body.present .edonly,bo
     <div class="grp" id="layouts"></div>
     <h2>Kitchen</h2>
     <div class="grp" id="kitchen"><button data-k="slide">Closed, sliding door</button><button data-k="solid">Closed, solid door</button><button data-k="open">Open</button></div>
+    <h2>Ceiling lights</h2>
+    <div id="litbox"><div id="litplan"></div><div><b id="litname"></b><div class="grp" id="litc"></div></div></div>
+    <div class="grp" id="litkind"></div>
     <h2>Altar</h2>
     <div class="grp" id="altar"></div>
     <h2>Start over</h2>
@@ -370,7 +373,7 @@ minimal:{n:'Minimal',items:[
   Q('dining',699,342,0,{n:4}),Q('pendant',699,342),B('artS',768,342,'w',{y:1.6,s:7,st:'circles'}),
   Q('basecab',452,342,180,{w:1.86,d:.58}),Q('stool',428,381),Q('stool',478,381),
   Q('bed',116,577,90,{w:1.6}),Q('night',48,493,90),Q('wardrobe',55,419,90,{w:1.3}),Q('rug',140,577,90,{w:2,d:2.3}),B('artW',30,577,'e',{y:1.55,s:4,st:'waves'}),Q('plant',228,645),
-  Q('bed',394,607,-90,{w:1.4}),Q('night',475,528,-90),Q('wardrobe',436,482,0,{w:1.4}),B('artS',260,607,'e',{y:1.5,s:3,st:'hills'}),...CURT(),
+  Q('bed',394,607,-90,{w:1.4}),Q('night',475,528,-90),Q('wardrobe',436,482,0,{w:1.4}),B('artS',260,607,'e',{y:1.5,s:3,st:'hills'}),Q('lit',632,503,0,{st:'cove'}),Q('lit',130,520,0,{st:'fan'}),Q('lit',370,620,0,{st:'fan'}),...CURT(),
  ]},
  maximal:{n:'Maximal',items:[
   Q('rug',632,503,90,{w:2.2,d:1.9}),Q('rugR',626,503,0,{w:1.4}),Q('sofa',720,501,-90,{w:1.8}),Q('coffeeR',626,503),Q('pouf',650,556),Q('tv',522,508,90,{w:1.45}),
@@ -378,13 +381,13 @@ minimal:{n:'Minimal',items:[
   Q('dining',699,342,0,{n:4}),Q('pendant',674,342),Q('pendant',724,342),B('artS',768,342,'w',{y:1.6,s:26,st:'arch'}),
   Q('basecab',452,342,180,{w:1.86,d:.58}),Q('stool',428,381),Q('stool',478,381),B('artL',378,290,'e',{y:1.65,s:25,st:'waves'}),
   Q('bed',116,577,90,{w:1.6}),Q('night',48,493,90),Q('wardrobe',55,419,90,{w:1.3}),Q('rug',140,577,90,{w:2.2,d:2.4}),B('artSq',30,533,'e',{y:1.6,s:31,st:'circles'}),B('artSq',30,621,'e',{y:1.6,s:32,st:'blocks'}),B('artS',250,577,'w',{y:1.55,s:33,st:'lines'}),Q('plant',228,645),
-  Q('bed',394,607,-90,{w:1.4}),Q('night',475,528,-90),Q('wardrobe',436,482,0,{w:1.4}),Q('rug',375,607,90,{w:1.9,d:2.2}),B('artS',260,570,'e',{y:1.55,s:51,st:'hills'}),B('artS',260,630,'e',{y:1.55,s:52,st:'arch'}),Q('plant',284,648),...CURT(),
+  Q('bed',394,607,-90,{w:1.4}),Q('night',475,528,-90),Q('wardrobe',436,482,0,{w:1.4}),Q('rug',375,607,90,{w:1.9,d:2.2}),B('artS',260,570,'e',{y:1.55,s:51,st:'hills'}),B('artS',260,630,'e',{y:1.55,s:52,st:'arch'}),Q('plant',284,648),Q('lit',632,503,0,{st:'down'}),Q('lit',130,520,0,{st:'fan'}),Q('lit',370,620,0,{st:'single'}),...CURT(),
  ]},
  wfh:{n:'Work from home',items:[
   Q('rug',632,503,90,{w:2.2,d:1.7}),Q('sofa',720,501,-90,{w:1.8}),Q('coffee',634,503,90),Q('tv',522,508,90,{w:1.45}),B('artL',757,500,'w',{y:1.65,s:61,st:'hills'}),
   Q('dining',699,342,0,{n:4}),Q('pendant',699,342),Q('basecab',452,342,180,{w:1.86,d:.58}),Q('stool',428,381),Q('stool',478,381),
   Q('bed',116,577,90,{w:1.6}),Q('night',48,493,90),Q('wardrobe',55,419,90,{w:1.3}),B('artW',30,577,'e',{y:1.55,s:62,st:'waves'}),Q('plant',228,645),
-  Q('desk',378,636,180,{w:2.4}),Q('chair',332,588,0),Q('chair',424,588,0),Q('shelf',479,515,-90),Q('shelf',400,472,0),B('artS',480,620,'w',{y:1.55,s:63,st:'circles'}),...CURT(),
+  Q('desk',378,636,180,{w:2.4}),Q('chair',332,588,0),Q('chair',424,588,0),Q('shelf',479,515,-90),Q('shelf',400,472,0),B('artS',480,620,'w',{y:1.55,s:63,st:'circles'}),Q('lit',632,503,0,{st:'single'}),Q('lit',130,520,0,{st:'fan'}),Q('lit',370,620,0,{st:'down'}),...CURT(),
  ]},
 }:{
  empty:{n:'Bare shell',items:[]},
@@ -395,19 +398,19 @@ minimal:{n:'Minimal',items:[
   P('bed',236,684,90,{w:1.8}),P('night',168,589,90),P('wardrobe',176,515,90,{w:1.5}),P('rug',260,684,90,{w:2.2,d:2.6}),A('artW',152,684,'e',{y:1.55,s:4,st:'waves'}),P('plant',342,768),
   P('desk',480,759,180),P('chair',480,711,0),P('shelf',391,640,90),P('lounge',545,680,-100),A('artS',585,700,'w',{y:1.5,s:7,st:'circles'}),
   P('bed',733,711,-90,{w:1.6}),P('wardrobe',757,572,0,{w:1.4}),P('night',796,624,-90),A('artS',600,705,'e',{y:1.5,s:3,st:'hills'}),
-  P('cabinet',961,386,-90),...CURT(),
+  P('cabinet',961,386,-90),P('lit',781,432,0,{st:'cove'}),P('lit',257,670,0,{st:'fan'}),P('lit',480,673,0,{st:'fan'}),P('lit',707,673,0,{st:'fan'}),...CURT(),
  ]},
  maximal:{n:'Maximal',items:[
   P('rug',950,605,90,{w:2.6,d:2.0}),P('rugR',935,600,0,{w:1.5}),P('sofa',1053,600,-90,{w:2.2}),P('coffeeR',950,605),P('side',1045,494),
   P('arm',955,504,-20),P('pouf',980,665),P('tv',841,600,90),P('shelf',1082,456,-90),P('lamp',888,662),P('plant',846,515),P('plant',995,445),
   A('artL',1090,574,'w',{y:1.7,s:21,st:'blocks'}),A('artS',1090,654,'w',{y:1.7,s:23,st:'arch'}),
-  A('paint',1090,611.5,'w',{y:1.3,w:1.985,h:2.6}),A('paint',1094,535,'n',{y:1.3,w:.118,h:2.6}),A('paint',1098,479,'w',{y:1.3,w:1.5,h:2.6}),
+  A('paint',1090,611.5,'w',{y:1.3,w:1.985,h:2.6}),A('paint',1093.6,535,'n',{y:1.3,w:.13,h:2.6}),A('paint',1098,479,'w',{y:1.3,w:1.5,h:2.6}),
   P('dining',684,416,0,{n:4}),P('pendant',675,410),P('pendant',729,410),P('sideboard',606,395,90),A('artL',690,334,'s',{y:1.65,s:25,st:'waves'}),A('artS',588,395,'e',{y:1.65,s:26,st:'arch'}),
   P('bed',236,684,90,{w:1.8}),P('night',168,589,90),P('night',168,779,90),P('wardrobe',176,515,90,{w:1.5}),P('rug',255,684,90,{w:2.4,d:2.7}),
   A('artSq',152,630,'e',{y:1.6,s:31,st:'circles'}),A('artSq',152,738,'e',{y:1.6,s:32,st:'blocks'}),A('artS',365,690,'w',{y:1.55,s:33,st:'lines'}),P('plant',342,768),
   P('gdesk',480,759,180),P('gchair',480,709,0),P('bean',545,675,-90),P('shelf',391,610,90),P('shelf',391,690,90),P('rugR',480,660,0,{w:1.6}),A('artW',585,675,'w',{y:1.6,s:41,st:'lines'}),P('plant',397,768),
   P('bed',733,711,-90,{w:1.6}),P('wardrobe',757,572,0,{w:1.4}),P('night',796,624,-90),P('rug',715,711,90,{w:2.0,d:2.4}),A('artS',600,660,'e',{y:1.55,s:51,st:'hills'}),A('artS',600,745,'e',{y:1.55,s:52,st:'arch'}),P('plant',622,768),
-  P('cabinet',961,386,-90),...CURT(),
+  P('cabinet',961,386,-90),P('lit',781,432,0,{st:'fan'}),P('lit',257,670,0,{st:'cove'}),P('lit',480,673,0,{st:'down'}),P('lit',707,673,0,{st:'single'}),...CURT(),
  ]},
  wfh:{n:'Work from home',items:[
   P('rug',955,605,90,{w:2.4,d:1.7}),P('sofa',1053,600,-90),P('coffee',930,605,90),P('arm',955,504,-20),P('tv',841,600,90),P('lamp',1072,498),P('plant',995,445),
@@ -416,7 +419,7 @@ minimal:{n:'Minimal',items:[
   P('bed',236,684,90,{w:1.8}),P('night',168,589,90),P('night',168,779,90),P('wardrobe',176,515,90,{w:1.5}),A('artW',152,684,'e',{y:1.55,s:62,st:'waves'}),
   P('desk',480,759,180,{w:2.4}),P('chair',434,711,0),P('chair',526,711,0),P('shelf',391,610,90),P('shelf',391,681,90),P('plant',560,660),A('artS',585,680,'w',{y:1.55,s:63,st:'circles'}),
   P('gdesk',783,715,-90),P('gchair',733,715,90),P('rack',635,762,90),P('bean',645,685,90),P('wardrobe',757,572,0,{w:1.4}),A('artS',600,680,'e',{y:1.6,s:64,st:'lines'}),
-  P('cabinet',961,386,-90),...CURT(),
+  P('cabinet',961,386,-90),P('lit',781,432,0,{st:'down'}),P('lit',257,670,0,{st:'fan'}),P('lit',480,673,0,{st:'down'}),P('lit',707,673,0,{st:'down'}),...CURT(),
  ]},
 };
 const PRESETS=[
@@ -452,11 +455,11 @@ const hallMap={value:null},hallOn={value:0},hallInv={value:new THREE.Matrix4()},
 {const t=new THREE.DataTexture(new Uint8Array(4),1,1);t.needsUpdate=true;hallMap.value=t}
 // soft light indoors, worked out in advance as a small picture of the flat seen from above and read by every material:
 // red is contact shadow under furniture, green the wider dimming around it (full green means outdoors), blue how close the walls are, alpha how much daylight comes in through the windows and the open door
-const RL={x:-1.2,z:-1.2,w:15.6,d:12.4,s:.05},roomMap={value:null},fill={value:1},skyK={value:1};
-{const t=new THREE.DataTexture(new Uint8Array([0,255,0,128]),1,1);t.needsUpdate=true;roomMap.value=t}
+const RL={x:-1.2,z:-1.2,w:15.6,d:12.4,s:.05},roomMap={value:null},litMap={value:null},litOn={value:0},fill={value:1},skyK={value:1};
+{const t=new THREE.DataTexture(new Uint8Array([0,255,0,128]),1,1);t.needsUpdate=true;roomMap.value=t;litMap.value=t.clone();litMap.value.needsUpdate=true}
 // sunIn: how much of the direct sun gets past the other blocks to this home's windows. It dims the sun indoors only, so the world outside stays sunlit
 const SUNNY=THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=sunK;');
-THREE.MeshStandardMaterial.prototype.onBeforeCompile=function(o){Object.assign(o.uniforms,{hallMap,hallOn,hallInv,sunIn,roomMap,fill,skyK});
+THREE.MeshStandardMaterial.prototype.onBeforeCompile=function(o){Object.assign(o.uniforms,{hallMap,hallOn,hallInv,sunIn,roomMap,fill,skyK,litMap,litOn});
  o.vertexShader='uniform mat4 hallInv;varying vec3 vHP,vHN,vRP,vRN;\n'+o.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>
  vec4 hp=vec4(transformed,1.);vec3 hn=objectNormal;
  #ifdef USE_INSTANCING
@@ -466,11 +469,12 @@ THREE.MeshStandardMaterial.prototype.onBeforeCompile=function(o){Object.assign(o
  #ifdef USE_SKINNING
  vHN=vec3(0.);
  #endif`);
- o.fragmentShader='uniform sampler2D hallMap,roomMap;uniform float hallOn,sunIn,fill,skyK;varying vec3 vHP,vHN,vRP,vRN;\n'+o.fragmentShader.replace('#include <lights_fragment_begin>',SUNNY).replace('#include <aomap_fragment>',`#include <aomap_fragment>
+ o.fragmentShader='uniform sampler2D hallMap,roomMap,litMap;uniform float hallOn,sunIn,fill,skyK,litOn;varying vec3 vHP,vHN,vRP,vRN;\n'+o.fragmentShader.replace('#include <lights_fragment_begin>',SUNNY).replace('#include <aomap_fragment>',`#include <aomap_fragment>
  {vec2 q=(vRP.xz+vRN.xz*.16-vec2(${RL.x},${RL.z}))/vec2(${RL.w},${RL.d});if(vRP.y>-.06&&vRP.y<${(2.75).toFixed(2)}&&q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.){vec4 r=texture2D(roomMap,q);float in1=1.-smoothstep(.86,.96,r.g),up=smoothstep(.5,.8,vRN.y),dn=smoothstep(.5,.8,-vRN.y),sd=1.-up-dn,low=1.-smoothstep(0.,.1,vRP.y),y=vRP.y;
   float ao=1.-up*low*(.6*r.r+.42*min(r.g*1.15,1.));ao*=1.-(up*low*.5+dn*step(2.3,y)*.4)*smoothstep(.12,.75,r.b);
   ao*=1.-sd*(.34*exp(-y*7.)+.2*exp(-max(0.,2.6-y)*6.)+.3*smoothstep(.5,.95,r.b));ao*=1.-dn*(1.-step(2.,y))*.55;
-  float k=mix(1.,ao*fill*mix(1.,mix(.62,1.22,r.a),skyK),in1);reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=mix(1.,ao*mix(.7,1.1,r.a),in1);reflectedLight.directDiffuse*=mix(1.,.45+.55*ao,in1);}}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  float k=mix(1.,ao*fill*mix(1.,mix(.62,1.22,r.a),skyK),in1);reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=mix(1.,ao*mix(.7,1.1,r.a),in1);reflectedLight.directDiffuse*=mix(1.,.45+.55*ao,in1);
+  if(litOn>.5){vec4 L=texture2D(litMap,q);float e=3.*(y<1.2?mix(L.r,L.g,max(y,0.)/1.2):mix(L.g,L.b,min((y-1.2),1.)));e=e*(up+sd*.8)+dn*3.*L.r*(y>2.3?.36:.2);reflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(vec3(1.,.76,.5),vec3(.84,.92,1.),L.a)*e*ao*in1*.42;}}}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  float sunK=1.;if(vHP.y>-1.2&&vHP.y<2.95){vec2 h=(vHP.xz+vHN.xz*.32-vec2(${HB[0].toFixed(1)},${HB[1].toFixed(1)}))/vec2(${HB[2].toFixed(1)},${HB[3].toFixed(1)});
   float k=vHN.y>.5?(vHP.y>2.5?0.:1.):vHN.y<-.5?.38:mix(.5,1.05,smoothstep(0.,2.3,vHP.y));
   totalEmissiveRadiance+=diffuseColor.rgb*texture2D(hallMap,h).rgb*vec3(1.,.93,.82)*k*hallOn;if(sunIn<.999)sunK=mix(1.,sunIn,smoothstep(.4,.6,texture2D(hallMap,h-vHN.xz*.32/vec2(${HB[2].toFixed(1)},${HB[3].toFixed(1)})).a));}`)};
@@ -564,7 +568,7 @@ function buildShell(){
  ceiling=new THREE.Group();const cm=M('#f4f2ee',{roughness:1,side:THREE.DoubleSide,emissive:'#efe9df',emissiveIntensity:.32});
  dlM=M('#ffffff',{emissive:'#fff0d6',emissiveIntensity:0});
  ROOMS.forEach(r=>r.r.forEach(q=>{const m=floorRect(q,cm,H);m.rotation.x=Math.PI/2;ceiling.add(m);
-  const area=(q[2]-q[0])*(q[3]-q[1])*S*S;if(area>5&&r.f!=='conc'){const cx=X((q[0]+q[2])/2),cz=Z((q[1]+q[3])/2);cyl(ceiling,.075,.075,.012,dlM,cx,H-.006,cz,24);const l=new THREE.PointLight('#ffd9ac',6,8,2);l.position.set(cx,H-.3,cz);l.visible=dark();scene.add(l);roomLights.push(l)}}));
+}));
  ceiling.visible=view==='first';shell.add(ceiling);
  // door frames and doors
  const df=M(p.wood2,{roughness:.6}),leafM=M(p.door||'#f1efe9',{roughness:.45}),steel=M('#7f8489',{roughness:.35,metalness:.6}),hm=M('#c9c9c9',{metalness:.85,roughness:.25}),
@@ -1147,7 +1151,7 @@ function roomLight(){const s=RL.s,W=Math.round(RL.w/s),D=Math.round(RL.d/s),pain
  f2.set(f1);blur(f1,W,D,2);blur(f2,W,D,8);const d=new Uint8Array(W*D*4),u=v=>Math.max(0,Math.min(255,v*255));for(let o=0;o<W*D;o++){const inside=roomIn[o]>.02||roomWall[o]>.35;d[o*4]=u(f1[o]);d[o*4+1]=inside?u(f2[o]*.8):255;d[o*4+2]=u(roomWall[o]);d[o*4+3]=u(roomSky[o])}
  roomMap.value.dispose();const t=new THREE.DataTexture(d,W,D);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;roomMap.value=t}
 let lampLights=[];
-function refreshLights(){lampOn.value=dark()?1:0;lampLights.forEach(l=>scene.remove(l));lampLights=[];
+function refreshLights(){lampOn.value=dark()?1:0;buildLit();lampLights.forEach(l=>scene.remove(l));lampLights=[];
  furn.children.forEach(g=>{g.traverse(m=>{if(m.userData.shade){m.material=m.material.clone();m.material.emissive=new THREE.Color(dark()?'#ffcf8a':'#000');m.material.emissiveIntensity=dark()?.9:0}})});
  if(!dark())return;const lamps=furn.children.filter(g=>CAT[g.userData.item.t].light||g.userData.item.t==='night').slice(0,6);
  lamps.forEach(g=>{const d=CAT[g.userData.item.t];const l=new THREE.PointLight('#ffc98a',d.ceil?4:2.5,5,2);l.position.set(g.position.x,d.light||.85,g.position.z);scene.add(l);lampLights.push(l)})}
@@ -1274,7 +1278,7 @@ function update(dt){
  doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
  const wire=showWire||editing&&curCat==='Wiring';
  furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!low(b,g.userData.cw)}else if(d.ceil)g.visible=fp||mode==='up'||d.e&&wire;if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
- ceiling.visible=over.visible=fp;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
+ ceiling.visible=over.visible=lits.visible=fp;for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
  if(selBox){selBox.update()}
  drawLabels();drawMini();drawMeasure();
 }
@@ -1564,11 +1568,63 @@ function setAltar(st){const before=snapshot(),o=state.items.find(q=>q.t==='altar
 const ALTARS={classic:'Classic',rosewood:'Rosewood',arch:'Arch niche',plain:'Open shelf'};
 function drawAltar(){const o=state.items.find(q=>q.t==='altar'),k=o?kind(PAL(),'altar',o):'off';$('altar').innerHTML=`<button data-k="off" class="${k==='off'?'on':''}"><i>✕</i>None</button>`+Object.entries(ALTARS).map(([a,n])=>`<button data-k="${a}" class="${k===a?'on':''}"><img src="${thumb('altar',a)}" alt="">${n}</button>`).join('')}
 $('altar').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)setAltar(k)};
+/* ceiling lights, one choice for each room, kept as an item of the design so that seeds, sharing and undo carry it */
+const LITS={single:'Ceiling light',fan:'Fan light',down:'Downlights',cove:'False ceiling'},TEMPS=['#ffcf9a','#ffe9cf','#e6efff'],LIT_ROOMS=ROOMS.map((r,i)=>i).filter(i=>ROOMS[i].f!=='conc');
+const roomIn1=(x,z)=>ROOMS.findIndex(r=>r.r.some(q=>x>=X(q[0])&&x<=X(q[2])&&z>=Z(q[1])&&z<=Z(q[3])));
+const litOf=i=>{const o=state.items.find(o=>o.t==='lit'&&roomIn1(o.x,o.z)===i);return{st:LITS[o?.st]?o.st:ROOMS[i].f==='wood'?'single':'down',c:TEMPS.includes(o?.c)?o.c:TEMPS[0],o}};
+const mid1=i=>{const q=[...ROOMS[i].r].sort((a,b)=>(b[2]-b[0])*(b[3]-b[1])-(a[2]-a[0])*(a[3]-a[1]))[0];return[(X(q[0])+X(q[2]))/2,(Z(q[1])+Z(q[3]))/2]};
+function litPart(g,st,x,y,z,on){const wh=M('#f6f4ef',{roughness:.5});
+ if(st==='single'){rbox(g,.46,.05,.46,wh,x,y-.025,z,.024,false);const d=cyl(g,.2,.205,.03,on,x,y-.058,z,40);d.castShadow=false;return}
+ if(st==='down'){cyl(g,.062,.062,.085,wh,x,y-.042,z,28).castShadow=false;cyl(g,.046,.046,.004,on,x,y-.086,z,24).castShadow=false;return}
+ if(st==='rec'){cyl(g,.06,.06,.006,wh,x,y-.002,z,28).castShadow=false;cyl(g,.044,.044,.006,on,x,y-.004,z,24).castShadow=false;return}
+ // a slim fan on a short rod, with its light underneath
+ const f=new THREE.Group();f.position.set(x,y,z);g.add(f);cyl(f,.06,.07,.04,wh,0,-.02,0,28);cyl(f,.012,.012,.18,wh,0,-.12,0,12);cyl(f,.095,.11,.09,wh,0,-.245,0,36);cyl(f,.09,.075,.03,on,0,-.305,0,32);const s=new THREE.Group();s.position.y=-.23;f.add(s);const w=wood(PAL().wood);for(let i=0;i<3;i++){const a=new THREE.Group();a.rotation.y=i*Math.PI*2/3;s.add(a);const b=new THREE.Mesh(cg('blade',()=>{const q=new THREE.Shape();q.moveTo(.08,-.03);q.bezierCurveTo(.2,-.075,.45,-.08,.6,-.055);q.quadraticCurveTo(.645,-.01,.61,.04);q.bezierCurveTo(.45,.055,.2,.05,.08,.03);const e=new THREE.ExtrudeGeometry(q,{depth:.007,bevelEnabled:false,curveSegments:10});e.rotateX(-Math.PI/2);return e}),w);b.rotation.x=.16;a.add(b)}f.traverse(m=>{if(m.isMesh)m.castShadow=false});return s}
+CAT.lit={n:'Ceiling lights',ceil:1,w:.5,d:.5,b:(g,o)=>{if(o.id)return;const on=M('#fff6e4',{emissive:'#ffe3b8',emissiveIntensity:.9});if(o.st==='cove'){const c=M('#f3efe7'),gl=M('#ffe6bd',{emissive:'#ffd08a',emissiveIntensity:.8});box(g,2.2,.02,1.6,c,0,H,0);for(const s of[-1,1]){box(g,2.2,.14,.32,c,0,H-.09,s*.64);box(g,.32,.14,.96,c,s*.94,H-.09,0);box(g,1.56,.03,.02,gl,0,H-.03,s*.47);box(g,.02,.03,.94,gl,s*.77,H-.03,0);for(const t of[-1,1])litPart(g,'rec',t*.55,H-.16,s*.64,on)}}else if(o.st==='down'){box(g,1.5,.02,1.1,M('#f3efe7'),0,H,0);for(const a of[-1,1])for(const b of[-1,1])litPart(g,'down',a*.42,H-.01,b*.3,on)}else{if(o.st!=='fan')box(g,1,.02,.8,M('#f3efe7'),0,H,0);litPart(g,o.st||'single',0,H-.01,0,on)}}};
+let lits=new THREE.Group(),litKey='',litMapKey='',spins=[],litL=[];
+// draws the lights and any false ceiling, and lists every lamp for the light picture below
+function buildLit(){const key=shell.uuid+(ceiling?ceiling.uuid:'')+LIT_ROOMS.map(i=>{const l=litOf(i);return l.st+l.c}).join()+state.items.filter(o=>o.t==='pendant').map(o=>[o.x,o.z]);if(key!==litKey){litKey=key;lits.removeFromParent();unbake(lits);lits=new THREE.Group();spins=[];litL=[];const cm=M('#f4f2ee',{roughness:1,side:THREE.DoubleSide,emissive:'#efe9df',emissiveIntensity:.32});
+  LIT_ROOMS.forEach(i=>{const{st,c}=litOf(i),t=TEMPS.indexOf(c)/2,on=M('#fffaf0',{emissive:c,emissiveIntensity:0});litOnM.add(on);const R=ROOMS[i].r.map(q=>[X(q[0]),Z(q[1]),X(q[2]),Z(q[3])]),area=q=>(q[2]-q[0])*(q[3]-q[1]),big=R.reduce((a,b)=>area(b)>area(a)?b:a);
+   const grid=(q,y,p,e=.55,sk=null)=>{const w=q[2]-q[0],d=q[3]-q[1];if(Math.min(w,d)<.7)return;const nx=Math.max(1,Math.round((w-e*2)/1.4)+1),nz=Math.max(1,Math.round((d-e*2)/1.4)+1),n1=w<e*2+.4?1:nx,n2=d<e*2+.4?1:nz;for(let a=0;a<n1;a++)for(let b=0;b<n2;b++){const x=n1===1?(q[0]+q[2])/2:q[0]+e+(w-2*e)*a/(n1-1),z=n2===1?(q[1]+q[3])/2:q[1]+e+(d-2*e)*b/(n2-1);if(sk&&x>sk[0]&&x<sk[2]&&z>sk[1]&&z<sk[3])continue;litPart(lits,p,x,y,z,on);litL.push([x,y-.09,z,3.3,1,t])}};
+   if(st==='down')R.forEach(q=>grid(q,H,'down'));
+   else if(st==='cove'){const y=H-.14;R.forEach(q0=>{const q=[...q0];// the panel stops short of a window, which leaves a pocket for the curtains
+     GLASS.forEach(g=>{const a=X(g.r[0]),b=Z(g.r[1]),c2=X(g.r[2]),d2=Z(g.r[3]);if(g.a>1.2)return;if(c2-a>d2-b){if(Math.abs(b-q0[3])<.12&&c2>q0[0]&&a<q0[2])q[3]=q0[3]-.2;if(Math.abs(d2-q0[1])<.12&&c2>q0[0]&&a<q0[2])q[1]=q0[1]+.2}else{if(Math.abs(a-q0[2])<.12&&d2>q0[1]&&b<q0[3])q[2]=q0[2]-.2;if(Math.abs(c2-q0[0])<.12&&d2>q0[1]&&b<q0[3])q[0]=q0[0]+.2}});
+     const w=q[2]-q[0],d=q[3]-q[1],pl=(a,b,c3,e)=>{if(c3-a>.01&&e-b>.01)box(lits,c3-a,.02,e-b,cm,(a+c3)/2,y+.01,(b+e)/2,false)};if(q[3]<q0[3])box(lits,w,.14,.02,cm,(q[0]+q[2])/2,H-.07,q[3]-.01,false);
+     if((q0===big||area(q0)>6)&&w>1.5&&d>1.5){const e=Math.min(w,d)>2.1?.52:.42,t0=[q[0]+e,q[1]+e,q[2]-e,q[3]-e];pl(q[0],q[1],q[2],t0[1]);pl(q[0],t0[3],q[2],q[3]);pl(q[0],t0[1],t0[0],t0[3]);pl(t0[2],t0[1],q[2],t0[3]);
+      const gl=M('#fff6e6',{emissive:c,emissiveIntensity:0});litOnM.add(gl);const tw=t0[2]-t0[0],td=t0[3]-t0[1],cx=(t0[0]+t0[2])/2,cz=(t0[1]+t0[3])/2;for(const s of[-1,1]){box(lits,tw,.05,.02,cm,cx,y+.035,cz+s*(td/2+.01),false);box(lits,.02,.05,td,cm,cx+s*(tw/2+.01),y+.035,cz,false);box(lits,tw+.2,.02,.03,gl,cx,y+.05,cz+s*(td/2+.09),false);box(lits,.03,.02,td+.2,gl,cx+s*(tw/2+.09),y+.05,cz,false);
+}
+      // the glow washing in from the hidden strips
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(tw+.16,td+.16),glowM(c,tw/td));m.rotation.x=Math.PI/2;m.position.set(cx,H-.004,cz);m.renderOrder=2;lits.add(m);
+      grid(q,y,'rec',.26,t0);litL.push([cx,H-.1,cz,3.2,0,t])}
+     else{pl(...q);grid(q,y,'rec',.5)}})}
+   else{let done=false;[...R].sort((a,b)=>area(b)-area(a)).forEach(q=>{if(area(q)<(done?4:0))return;let x=(q[0]+q[2])/2,z=(q[1]+q[3])/2;const p=st==='fan'&&(!done||area(q)>6)?'fan':'single',pn=p==='fan'&&state.items.find(o=>o.t==='pendant'&&Math.hypot(o.x-x,o.z-z)<1);if(pn){const a=Math.atan2(z-pn.z,x-pn.x)||0;x=Math.max(q[0]+.75,Math.min(q[2]-.75,pn.x+Math.cos(a)*1.05));z=Math.max(q[1]+.75,Math.min(q[3]-.75,pn.z+Math.sin(a)*1.05))}const s=litPart(lits,p,x,H,z,on);if(s)spins.push(s);litL.push([x,H-(p==='fan'?.32:.09),z,area(q)>8?9.5:7,0,t]);done=true})}});
+  bakeLit(lits);lits.visible=view==='first';scene.add(lits)}
+ lightLit()}
+// blades keep turning, so everything but them is joined up
+function bakeLit(g){const keep=spins.map(s=>[s,s.parent]);keep.forEach(([s])=>{s.updateWorldMatrix(true,true);s.userData.at=s.matrixWorld.clone();s.removeFromParent()});bake(g);keep.forEach(([s])=>{g.add(s);s.position.setFromMatrixPosition(s.userData.at)})}
+const litOnM=new Set(),glowMs=new Map(),glowM=(c,k)=>{k=Math.round(k*4)/4;const key=c+k;if(!glowMs.has(key))glowMs.set(key,new THREE.MeshBasicMaterial({map:texCanvasRaw(96,96,(x,w,h)=>{const d=x.createImageData(w,h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const u=Math.min(i+.5,w-i-.5)/w*Math.max(1,k),v=Math.min(j+.5,h-j-.5)/h*Math.max(1,1/k),o=(j*w+i)*4,g=Math.exp(-u*7)+Math.exp(-v*7);d.data[o]=d.data[o+1]=d.data[o+2]=255;d.data[o+3]=Math.min(1,g*.8)*255}x.putImageData(d,0,0)}),color:c,transparent:true,depthWrite:false,opacity:0,side:THREE.DoubleSide}));return glowMs.get(key)};
+// works out how much light each spot gets at three heights and stores it as a small picture: red at the floor, green at 1.2 m, blue at 2.2 m, alpha for warm or cool. Walls stop light, open doors let it through
+function lightLit(){const nt=dark();litOnM.forEach(m=>m.emissiveIntensity=nt?2.6:0);glowMs.forEach(m=>m.opacity=nt?.75:0);if(!nt){litOn.value=0;return}litOn.value=1;const key=litKey+WALLS.map(w=>w.r.join()+w.a).join(';');if(key===litMapKey)return;litMapKey=key;
+ const s=.1,W=Math.round(RL.w/s),D=Math.round(RL.d/s),blk=new Uint8Array(W*D),A=[new Float32Array(W*D),new Float32Array(W*D),new Float32Array(W*D)],T=new Float32Array(W*D),Y=[0,1.2,2.2];WALLS.forEach(w=>{if(w.a>1)return;for(let j=Math.max(0,Math.floor((Z(w.r[1])-RL.z)/s));j<Math.min(D,Math.ceil((Z(w.r[3])-RL.z)/s));j++)for(let i=Math.max(0,Math.floor((X(w.r[0])-RL.x)/s));i<Math.min(W,Math.ceil((X(w.r[2])-RL.x)/s));i++){const x=RL.x+(i+.5)*s,z=RL.z+(j+.5)*s;if(x>X(w.r[0])-.03&&x<X(w.r[2])+.03&&z>Z(w.r[1])-.03&&z<Z(w.r[3])+.03)blk[j*W+i]=1}});
+ for(const[lx,ly,lz,I,spot,t]of litL){const R=spot?2.6:5.5,i0=Math.max(0,((lx-R-RL.x)/s)|0),i1=Math.min(W-1,((lx+R-RL.x)/s)|0),j0=Math.max(0,((lz-R-RL.z)/s)|0),j1=Math.min(D-1,((lz+R-RL.z)/s)|0);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const o=j*W+i;if(blk[o])continue;const dx=RL.x+(i+.5)*s-lx,dz=RL.z+(j+.5)*s-lz,r2=dx*dx+dz*dz;if(r2>R*R)continue;const n=Math.ceil(Math.sqrt(r2)/s);let ok=1;for(let k=1;k<n;k++){const f=k/n;if(blk[((lz+dz*f-RL.z)/s|0)*W+((lx+dx*f-RL.x)/s|0)]){ok=0;break}}if(!ok)continue;for(let q=0;q<3;q++){const h=ly-Y[q],d2=r2+h*h,c=h/Math.sqrt(d2);let v=I*(spot?Math.min(1,Math.max(0,(c-.62)/.26))**1.3:.35+.65*c)/(d2+.35);A[q][o]+=v;if(!q||spot){T[o]+=0}}T[o]=t}}
+ // light bounces: each spot also gets a share of what its neighbourhood gets
+ const soft=A[0].slice();for(let n=0;n<26;n++){const b=soft.slice();for(let j=1;j<D-1;j++)for(let i=1;i<W-1;i++){const o=j*W+i;if(blk[o]){soft[o]=0;continue}let v=0,m=0;for(const q of[o-1,o+1,o-W,o+W])if(!blk[q]){v+=b[q];m++}soft[o]=m?v/m:0}}
+ for(let o=0;o<W*D;o++)if(!blk[o]){A[0][o]=A[0][o]*.8+soft[o]*.3;A[1][o]=A[1][o]*.7+soft[o]*.42;A[2][o]=A[2][o]*.45+soft[o]*.45}
+ for(let n=0;n<3;n++)for(const a of[...A,T]){const b=a.slice();for(let j=1;j<D-1;j++)for(let i=1;i<W-1;i++){const o=j*W+i;if(!blk[o]||a[o])continue;let v=0,m=0;for(const q of[o-1,o+1,o-W,o+W])if(b[q]){v+=b[q];m++}if(m)a[o]=v/m}}
+ const d=new Uint8Array(W*D*4);for(let o=0;o<W*D;o++){for(let q=0;q<3;q++)d[o*4+q]=Math.min(255,A[q][o]/3*255);d[o*4+3]=T[o]*255}litMap.value.dispose();const t=new THREE.DataTexture(d,W,D);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;litMap.value=t}
+/* the choice itself: tap a room on the little plan, or keep the whole home, then tap a kind of light */
+let litRoom=-1;
+function drawLit(){const xs=ROOMS.flatMap(r=>r.r),x0=Math.min(...xs.map(q=>q[0])),y0=Math.min(...xs.map(q=>q[1])),x1=Math.max(...xs.map(q=>q[2])),y1=Math.max(...xs.map(q=>q[3]));
+ $('litplan').innerHTML=`<svg viewBox="${x0-8} ${y0-8} ${x1-x0+16} ${y1-y0+16}" style="transform:scaleX(${mir})">`+LIT_ROOMS.map(i=>{const l=litOf(i),q=mid1(i),on=litRoom<0||litRoom===i,cx=q[0]/S+OX,cy=q[1]/S+OY,g={single:'<circle r="17"/>',fan:'<path d="M0 0L30 8L27 -10ZM0 0L-8 -31L-24 -21ZM0 0L-22 23L-5 32Z"/><circle r="8"/>',down:'<circle cx="-15" cy="-15" r="7"/><circle cx="15" cy="-15" r="7"/><circle cx="-15" cy="15" r="7"/><circle cx="15" cy="15" r="7"/>',cove:'<rect x="-32" y="-26" width="64" height="52" fill="none" stroke-width="6"/><circle r="0"/>'}[l.st];return`<g data-r="${i}" class="${on?'on':''}" role="button" tabindex="0" aria-label="${ROOMS[i].n}">${ROOMS[i].r.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}"/>`).join('')}<g class="k" transform="translate(${cx} ${cy})" style="fill:${l.c};stroke:${l.c}">${g}</g></g>`}).join('')+'</svg>';
+ const sel=litRoom<0?LIT_ROOMS.filter(i=>ROOMS[i].f==='wood'):[litRoom],one=k=>new Set(sel.map(i=>litOf(i)[k])).size===1?litOf(sel[0])[k]:'';
+ $('litname').textContent=litRoom<0?'Whole home':ROOMS[litRoom].n;$('litkind').innerHTML=Object.entries(LITS).map(([k,n])=>`<button data-k="${k}" class="${one('st')===k?'on':''}"><img src="${thumb('lit',k)}" alt="">${n}</button>`).join('');
+ $('litc').innerHTML=TEMPS.map((c,i)=>`<button data-c="${c}" class="${one('c')===c?'on':''}" aria-label="${['Warm','Neutral','Cool'][i]} light" title="${['Warm','Neutral','Cool'][i]}"><i style="background:${c}"></i>${['Warm','Neutral','Cool'][i]}</button>`).join('')}
+function setLit(ch){pushUndo(snapshot());const to=litRoom<0?LIT_ROOMS.filter(i=>ch.c||ROOMS[i].f==='wood'):[litRoom];for(const i of to){const l=litOf(i);if(l.o)Object.assign(l.o,ch);else{const[x,z]=mid1(i),o={id:uid(),t:'lit',x:+x.toFixed(3),z:+z.toFixed(3),r:0,st:l.st,c:l.c,...ch};state.items.push(o);buildItem(o)}}refreshLights();persist();drawLit();if(!dark())toast('Shown at night. Tap the sun to see it lit')}
+$('litplan').onclick=e=>{const r=e.target.closest('[data-r]')?.dataset.r;litRoom=r===undefined||+r===litRoom?-1:+r;drawLit()};$('litkind').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)setLit({st:k})};$('litc').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c)setLit({c})};
 function drawSide(){$('pals').innerHTML=Object.entries(PALS).map(([k,p])=>`<button class="pal ${k===state.pal?'on':''}" data-p="${k}"><i>${[p.wall,p.floor,p.fab1,p.fab2,p.acc].map(c=>`<b style="background:${c}"></b>`).join('')}</i>${p.n}</button>`).join('');
  $('layouts').innerHTML=Object.entries(LAYOUTS).map(([k,l])=>`<button data-l="${k}" class="${state.lay===k?'on':''}">${l.n}</button>`).join('');
  $('dname').value='';$('dname').placeholder=state.name+' (my version)';
  $('kitchen').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===state.kitchen));
- drawAltar();$('wallsg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===wallMode));
+ drawAltar();drawLit();$('wallsg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===wallMode));
  drawTod();
  $('reset').disabled=!(state.src?.[0]==='p'&&work[state.src]);drawDesignTabs()}
 function drawDesignTabs(){const card=(src,name,pal,items,ed)=>`<button class="plan ${state.src===src?'on':''}" data-src="${src}"><img src="${planPic(pal,items)}" alt=""><strong>${esc(name)}</strong>${ed?'<em title="Edited"></em>':''}</button>`,cur=src=>state.src===src?state:null;

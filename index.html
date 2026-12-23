@@ -745,9 +745,30 @@ function gateOf(g,k,col){const m=M(col,{metalness:.45,roughness:.42,envMapIntens
  else if(k===2){for(let i=0;i<5;i++)bar(.05,2,-.36+i*.18,1.05);for(let j=0;j<6;j++)for(let i=0;i<4;i++)if((i+j)%2)bar(.13,.03,-.27+i*.18,.25+j*.33);else bar(.13,.03,-.27+i*.18,.38+j*.33)}
  else{const s=.23;for(let j=0;j<9;j++)for(let i=0;i<4;i++)for(const a of[-1,1]){const o=bar(.012,s*1.38,-.345+i*s,.14+j*s,.014);o.rotation.z=a*Math.PI/4}bar(.94,.04,0,1.05,.026)}
  rbox(g,.065,.32,.045,M('#17181a',{roughness:.3,envMapIntensity:.8}),.4,1.06,z-.03,.012);box(g,.03,.05,.004,M('#8fc7ff',{emissive:'#5fb0ff',emissiveIntensity:.8}),.4,1.15,z-.054,false);rod(g,[.4,.98,z-.07],[.29,.98,z-.07],.009,M('#c9ced2',{metalness:.8,roughness:.3}))}
-// one pair of shoes, toes towards -z
-function shoes(g,x,y,z,col,ry=0,kind=0){const e=new THREE.Group();e.position.set(x,y,z);e.rotation.y=ry;g.add(e);const u=M(col,{roughness:.75}),so=M(kind===1?shade(col,.7):'#ece8e0',{roughness:.9}),in0=M('#3a3431',{roughness:1});for(const s of[-1,1]){const q=new THREE.Group();q.position.x=s*.055;q.rotation.y=s*.07;e.add(q);if(kind===1){rbox(q,.088,.018,.255,so,0,.009,0,.009,false);const o=new THREE.Mesh(cg('strap',()=>new THREE.TorusGeometry(.045,.012,8,16,Math.PI)),u);o.scale.set(1,.85,2.6);o.position.set(0,.012,-.05);q.add(o)}else{rbox(q,.086,.022,.27,so,0,.011,0,.01,false);sph(q,.043,u,0,.032,-.075,1,.75,1.35);sph(q,.04,u,0,.048,.01,1,1,1.6);sph(q,.041,u,0,.05,.075,1,1.05,1.25);const o=cyl(q,.027,.024,.012,in0,0,.092,.07,14);o.scale.z=1.5;o.castShadow=false}}}
-function matTex(w,k){return cg('mat'+w+k,()=>{const t=texCanvas(256,148,(x,a,b)=>{const C=[['#b08a5a','#3b2d20'],['#5c6b57','#efe7d6'],['#77423a','#f0dcc4'],['#4b5566','#e5dfd2']][k];x.fillStyle=C[0];x.fillRect(0,0,a,b);const q=rng(k+3);for(let i=0;i<5000;i++){x.fillStyle=shade(C[0],.75+q()*.5);x.fillRect(q()*a,q()*b,1.5,3)}x.strokeStyle=C[1];x.lineWidth=4;x.strokeRect(12,12,a-24,b-24);x.fillStyle=C[1];x.textAlign='center';x.textBaseline='middle';x.font='800 38px Manrope,Arial,sans-serif';x.fillText(w,a/2,b/2+2)});return new THREE.MeshStandardMaterial({map:t,roughness:1})})}
+// the parts of a right shoe, toe towards -z: each one is a skin stretched between rings that follow the shape of a foot
+const shoeGeo=k=>cg('shoe'+k,()=>{const N=30,sm=(a,b,t)=>{t=Math.min(1,Math.max(0,(t-a)/(b-a)));return t*t*(3-2*t)},
+  foot=(i,g=1)=>{const a=i/N*Math.PI*2,c=Math.cos(a),n=Math.sin(a),z=-.135*Math.sign(c)*Math.abs(c)**.92,t=(z+.135)/.27,w=.047-.011*sm(.3,.6,t)-.002*sm(.7,1,t);return[Math.sign(n)*Math.abs(n)**.85*w*g-.009*sm(.55,0,t)+.002,z*g]},
+  top=(i,g=1)=>{const a=i/N*Math.PI*2,c=Math.cos(a);return[Math.sin(a)*.026*g,.062-c*.062*g,(k==='loafer'?.058:.074)+.012*c+.012*c*c]},
+  skin=rings=>{const v=[],uv=[],ix=[];rings.forEach((r,j)=>{for(let i=0;i<=N;i++){const q=r(i%N);v.push(q[0],q[1],q[2]);uv.push(i/N*3,j/rings.length)}});for(let j=0;j<rings.length-1;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;ix.push(a,b,a+1,b,b+1,a+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+   const n=g.attributes.normal;for(let j=0;j<rings.length;j++){const a=j*(N+1),b=a+N,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l)}return g},
+  hs=k==='slide'?.02:k==='loafer'?.014:.026,ring=(g,y)=>i=>{const f=foot(i,g);return[f[0],y,f[1]]},sole=skin([ring(.96,0),ring(1.03,.004),ring(1.035,hs*.8),ring(1.01,hs),ring(.9,hs+.001),ring(.45,hs-.001),ring(.02,hs-.001)]);
+ if(k==='slide'){const v=[],ix=[],n=16,m=6;for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const z=-.085+j/m*.075,t=(z+.135)/.27,a=i/n*Math.PI,w=.05-.005*sm(.3,.6,t);v.push(-Math.cos(a)*w-.006*sm(.55,0,t)+.002,.006+Math.sin(a)**.7*(.04+.018*j/m),z)}for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*(n+1)+i,b=a+n+1;ix.push(a,b,a+1,b,b+1,a+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(v.length/3*2),2));g.setIndex(ix);g.computeVertexNormals();return{sole,strap:g}}
+ const at=(i,t)=>{const f=foot(i,.985),q=top(i),H=q[2]-hs,u=1-t,c1=[f[0]*1.01,hs+H*.62,f[1]*1.0],c2=[f[0]*.45+q[0]*.55,hs+H*.72,f[1]*.5+q[1]*.5],p0=[f[0],hs-.003,f[1]],p1=[q[0],q[2],q[1]];return[0,1,2].map(j=>u*u*u*p0[j]+3*u*u*t*c1[j]+3*u*t*t*c2[j]+t*t*t*p1[j])};
+ const upper=skin([0,.1,.2,.32,.45,.58,.7,.82,.92,1].map(t=>i=>at(i,t))),lining=skin([i=>at(i,1),i=>{const q=top(i,.9);return[q[0],q[2]+.001,q[1]]},i=>{const q=top(i,.86);return[q[0],hs+.02,q[1]]},i=>{const q=top(i,.05);return[q[0],hs+.018,q[1]]}]);
+ const lace=k==='loafer'?[]:[.6,.7,.8,.9].map(t=>[at(N-3,t),at(3,t)].map(q=>[q[0]*.95,q[1]+.005,q[2]]));return{sole,upper,lining,lace,band:k==='loafer'?[.62,.72].map(t=>skin2(at,t,N)):null}});
+// the strip of leather across the front of a loafer
+function skin2(at,t,N){return[-6,-4,-2,0,2,4,6].map(i=>{const q=at((i+N)%N,t);return[q[0]*1.01,q[1]+.002,q[2]]})}
+let pairs=0;
+// one pair of shoes, toes towards -z. kind 1 is a pair of slides, the others take turns as sneakers and loafers
+function shoes(g,x,y,z,col,ry=0,kind=0){const e=new THREE.Group();e.position.set(x,y,z);e.rotation.y=ry;g.add(e);const k=kind===1?'slide':pairs++%3===2?'loafer':'sneaker',G=shoeGeo(k),u=M(k==='loafer'?shade(col,.8):col,{roughness:k==='loafer'?.42:.85,envMapIntensity:.6,side:THREE.DoubleSide}),so=M(k==='slide'?shade(col,.72):k==='loafer'?'#2a211b':'#ece8e0',{roughness:.9}),dk=M(k==='loafer'?'#8a6a4c':'#57504a',{roughness:1,side:THREE.DoubleSide}),lc=M('#f2efe8',{roughness:1});
+ for(const s of[-1,1]){const q=new THREE.Group();q.position.set(s*.058,0,s*.006);q.rotation.y=-s*.06;q.scale.x=s;e.add(q);const add=(ge,m)=>{const o=new THREE.Mesh(ge,m);o.castShadow=o.receiveShadow=true;q.add(o)};add(G.sole,so);if(G.strap)add(G.strap,u);else{add(G.upper,u);add(G.lining,dk);for(const[a,b]of G.lace)rod(q,a,b,.003,lc);if(G.band)for(const l of G.band)pipe(q,l,.0035,u,10)}}}
+// doormats in woven patterns
+function matTex(k){return cg('mat'+k,()=>{const t=texCanvas(256,148,(x,a,b)=>{const C=[['#b08a5a','#4a3826'],['#5c6b57','#cfc8b2'],['#77423a','#d9b99a'],['#4b5566','#c9c4b8']][k];x.fillStyle=C[0];x.fillRect(0,0,a,b);x.strokeStyle=x.fillStyle=C[1];
+  if(k===0){x.lineWidth=5;x.strokeRect(13,13,a-26,b-26);x.lineWidth=2;x.strokeRect(21,21,a-42,b-42)}
+  else if(k===1){x.lineWidth=4;for(let j=-1;j<11;j++){x.beginPath();for(let i=0;i<=16;i++)x.lineTo(i*16,j*16+(i%2?12:0));x.stroke()}}
+  else if(k===2){x.lineWidth=3;for(let i=-4;i<12;i++){x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32+b,b);x.moveTo(i*32+b,0);x.lineTo(i*32,b);x.stroke()}}
+  else for(const[i,w]of[[18,6],[32,14],[56,4],[196,4],[210,14],[232,6]])x.fillRect(i,0,w,b);
+  const q=rng(k+3);for(let i=0;i<9000;i++){x.fillStyle=q()<.5?'rgba(0,0,0,.16)':'rgba(255,255,255,.12)';x.fillRect(q()*a,q()*b,1.5,3)}});return new THREE.MeshStandardMaterial({map:t,roughness:1})})}
 function dressPorches(){PROPS.length=0;for(const q of PORCH){unbake(q);q.removeFromParent()}PORCH.length=0;const p=PAL();
  for(const u of READY){if(storey>topOf(u))continue;const t3=three(u),r=rng(u*7+5),[ox,oz,t,m]=UNIT[u],mine=u===unit,g=new THREE.Group(),x=X(t3?705:906),z=Z(t3?262:268);g.position.set(ox,0,oz);g.rotation.y=-t*D2R;g.scale.set(1/FIT,1,m/FIT);const e=new THREE.Group();e.position.set(x,0,z);g.add(e);ctx.add(g);PORCH.push(g);
   // the wall on the left runs further out than the one on the right
@@ -755,7 +776,7 @@ function dressPorches(){PROPS.length=0;for(const q of PORCH){unbake(q);q.removeF
   const pot=(cx,cz,h,n='plant')=>{if(!scan(e,n,{h,x:cx,z:cz,r:r()*6})){cyl(e,.13,.1,.24,M('#b5694a'),cx,.12,cz,20)}stand(cx,cz,.3,.3)};
   if(!mine){const dc=DOORS[Math.floor(r()*DOORS.length)],w=wood(dc);rbox(e,1,2.11,.05,w,0,1.055,-.005,.004,false);for(const y of[.45,1.05,1.65])box(e,.96,.006,.004,M(shade(dc,.5)),0,y,-.032,false);gateOf(e,k%4,['#2f3236','#5a4632','#6d7277','#262a2d','#7b6a4c','#3d4a44'][k])}
   // doormat
-  {const mt=new THREE.Mesh(cg('matg',()=>{const q=new RoundedBoxGeometry(.78,.018,.45,2,.008);const n=q.attributes.normal,ps=q.attributes.position,uv=q.attributes.uv;for(let i=0;i<ps.count;i++)uv.setXY(i,.5-ps.getX(i)/.78,.5+ps.getZ(i)/.45);return q}),matTex(['hello','welcome','home','hi there'][k%4],(k+(mine?1:0))%4));mt.scale.z=1;mt.position.set(0,.004,mine?-.5:-.4);mt.receiveShadow=true;if(m<0)mt.scale.x=-1;e.add(mt)}
+  {const mt=new THREE.Mesh(cg('matg',()=>{const q=new RoundedBoxGeometry(.78,.018,.45,2,.008);const n=q.attributes.normal,ps=q.attributes.position,uv=q.attributes.uv;for(let i=0;i<ps.count;i++)uv.setXY(i,.5-ps.getX(i)/.78,.5+ps.getZ(i)/.45);return q}),matTex((k+(mine?1:0))%4));mt.scale.z=1;mt.position.set(0,.004,mine?-.5:-.4);mt.receiveShadow=true;e.add(mt)}
   // a wall lamp beside the door, warm after dark
   {const zz=mine?-.17:-.0,y=1.86,lx=.71,bk=M('#26282b',{metalness:.4,roughness:.45});rbox(e,.07,.16,.03,bk,lx,y,zz-.015,.01,false);if(k%2){cyl(e,.035,.035,.2,bk,lx,y,zz-.075,18);cyl(e,.03,.03,.006,PLAMP,lx,y-.102,zz-.075,18);cyl(e,.03,.03,.006,PLAMP,lx,y+.102,zz-.075,18)}else{sph(e,.062,PLAMP,lx,y+.02,zz-.085);cyl(e,.03,.036,.03,bk,lx,y-.045,zz-.085,18)}}
   const c1=['#f0ece2','#8a5a34','#2b2f36','#b5653d','#5f7a8c','#c98f95','#6d7f5c'],sc=()=>c1[Math.floor(r()*c1.length)];
@@ -784,7 +805,7 @@ function stairDoor(x,z,ry){const e=new THREE.Group();e.position.set(x,0,z);e.rot
 // a four-room home: closed walls when it is a neighbour, only the floors below when it is the chosen one
 function home4(u){const t3=three(u),hl=t3?4.93:6.24,hw=t3?4.4:4.68,[x,z]=onStorey(u,hl,hw);below({x,z,a:UNIT[u][2]*D2R,hl,hw},u==unit?.32:.3,topOf(u)<40);if(storey>topOf(u))return;
  const g=new THREE.Group(),[ox,oz,t,m]=UNIT[u],wm=M('#f1f0ec',{roughness:.9});g.position.set(ox,0,oz);g.rotation.y=-t*D2R;g.scale.set(1/FIT,1,m/FIT);ctx.add(g);g.updateMatrixWorld();if(u==unit){doorway(u,g);return}
- footprint(t3).forEach(([a,b,c,d])=>{const w=(c-a)*S,e=(d-b)*S,cx=(X(a)+X(c))/2,cz=(Z(b)+Z(d))/2;cutable(box(g,w,H+.25,e,wm,cx,(H+.25)/2,cz,false));box(g,w,.3,e,wm,cx,-.151,cz,false);cutable(box(g,w,.12,e,M('#c9c6bf'),cx,H+.31,cz,false),true)});
+ footprint(t3).forEach(([a,b,c,d])=>{const w=(c-a)*S,e=(d-b)*S,cx=(X(a)+X(c))/2,cz=(Z(b)+Z(d))/2;cutable(box(g,w+.008,H+.25,e+.008,wm,cx,(H+.25)/2,cz,false));box(g,w,.3,e,wm,cx,-.151,cz,false);cutable(box(g,w+.008,.12,e+.008,M('#c9c6bf'),cx,H+.31,cz,false),true)});
  doorway(u,g);}
 function obbBox(o,h,m,y0=0){const b=new THREE.Mesh(BOX,m);b.scale.set(o.hl*2,h,o.hw*2);b.rotation.y=-o.a;b.position.set(o.x,y0+h/2,o.z);ctx.add(b);return b}
 // a refuse chute: hopper, handle and sign on a wall, facing its own +z
@@ -1335,6 +1356,10 @@ function keyWatch(dt){if(press.k&&press.rep&&(press.quiet+=dt)>.7){keys[press.k]
 const joy={x:0,y:0};
 
 /* ---------- camera and render loop ---------- */
+const indoors=(x,z)=>inHome(x,z)&&!CORRIDOR.some(q=>x>X(q[0])&&x<X(q[2])&&z>Z(q[1])&&z<Z(q[3]));
+// out in the corridor the neighbours' walls stay whole, so the camera climbs until it can see over them
+let outside=false,climb=0;const eyeRay=new THREE.Raycaster(),eyeAt=new THREE.Vector3(),eyeTo=new THREE.Vector3(),eyeHit=[];
+function climbFor(c,x,z){if(!outside||view!=='third')return 0;for(let p=c.pitch;p<1.46;p+=.06){eyeAt.set(x,.4,z);eyeTo.set(Math.sin(c.yaw)*Math.cos(p),Math.sin(p),Math.cos(c.yaw)*Math.cos(p));eyeRay.set(eyeAt,eyeTo);eyeRay.far=c.dist+.4;eyeHit.length=0;eyeRay.intersectObjects(ctxCut,false,eyeHit);if(!eyeHit.length)return p-c.pitch}return Math.max(0,1.46-c.pitch)}
 let last=performance.now(),stuck=0;
 function update(dt){keyWatch(dt);
  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
@@ -1350,8 +1375,8 @@ function update(dt){keyWatch(dt);
  avatar.visible=view!=='first';if(turn.visible)room();const eye=eyeY();
  // camera
  if(view==='first'){camera.fov=70;camera.position.set(player.x,eye,player.z);const p=player.fpPitch;camera.lookAt(player.x-Math.sin(player.face)*Math.cos(p),eye+Math.sin(p),player.z-Math.cos(player.face)*Math.cos(p))}
- else{const c=view==='top'?topCam:player;if(look3&&(view!=='third'||!editing||Math.hypot(player.x-look3.px,player.z-look3.pz)>.05))look3=null;const F=view==='top'?topCam:look3||player,tx=glide.x+=(F.x-glide.x)*(look3||glide.t>0?Math.min(1,dt*7):1),tz=glide.z+=(F.z-glide.z)*(look3||glide.t>0?Math.min(1,dt*7):1),ty=view==='top'?0:eye*.62;glide.t=look3?.6:Math.max(0,glide.t-dt);camera.fov=50;
-  const want=new THREE.Vector3(tx+Math.sin(c.yaw)*Math.cos(c.pitch)*c.dist,ty+Math.sin(c.pitch)*c.dist,tz+Math.cos(c.yaw)*Math.cos(c.pitch)*c.dist);camera.position.lerp(want,view==='top'?1:Math.min(1,dt*8));camera.lookAt(tx,ty,tz)}
+ else{const c=view==='top'?topCam:player;if(look3&&(view!=='third'||!editing||Math.hypot(player.x-look3.px,player.z-look3.pz)>.05))look3=null;const F=view==='top'?topCam:look3||player,tx=glide.x+=(F.x-glide.x)*(look3||glide.t>0?Math.min(1,dt*7):1),tz=glide.z+=(F.z-glide.z)*(look3||glide.t>0?Math.min(1,dt*7):1),ty=view==='top'?0:eye*.62;glide.t=look3?.6:Math.max(0,glide.t-dt);camera.fov=50;outside=view==='third'&&!look3&&showCtx&&!indoors(player.x,player.z);climb+=(climbFor(c,player.x,player.z)-climb)*Math.min(1,dt*6);const pitch=c.pitch+(view==='third'?climb:0);
+  const want=new THREE.Vector3(tx+Math.sin(c.yaw)*Math.cos(pitch)*c.dist,ty+Math.sin(pitch)*c.dist,tz+Math.cos(c.yaw)*Math.cos(pitch)*c.dist);camera.position.lerp(want,view==='top'?1:Math.min(1,dt*8));camera.lookAt(tx,ty,tz)}
  camera.near=view==='first'?.1:view==='top'?Math.max(.5,topCam.dist*.04):.25;camera.far=view==='top'?Math.max(400,topCam.dist*12):400;
  camera.updateProjectionMatrix();
  // walls cutaway
@@ -1360,7 +1385,7 @@ function update(dt){keyWatch(dt);
  // hysteresis: a wall drops once it is clearly between the camera and the player, and only comes back once it is clearly behind, so nothing pops on and off at the boundary
  const low=(b,u)=>{if(mode==='up'){if(u)u.lowS=false;return false}if(mode==='down'){if(u)u.lowS=true;return true}const qx=Math.max(b[0],Math.min(focus.x,b[2])),qz=Math.max(b[1],Math.min(focus.z,b[3]));const v=((qx-focus.x)*cdx+(qz-focus.z)*cdz)/cl;if(!u)return v>.3;u.lowS=u.lowS?v>-.15:v>.6;return u.lowS};
  wallMeshes.forEach(m=>{const u=m.userData,w=u.wall;const tgt=low(u.box,u)?Math.min(w.b,.3):w.b;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);const h=u.cur-w.a;if(h<.01){m.visible=false}else{m.visible=true;m.scale.y=h;m.position.y=w.a+h/2}});
- ctxCut.forEach(m=>{const u=m.userData.cut;const tgt=low(u.box,u)?(u.cap?0:Math.min(u.h,.3)):u.h;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);if(u.cur<.01){m.visible=false}else{m.visible=true;if(!u.cap){m.scale.y=u.cur;m.position.y=u.y0+u.cur/2}}});
+ ctxCut.forEach(m=>{const u=m.userData.cut;const tgt=!outside&&low(u.box,u)?(u.cap?0:Math.min(u.h,.3)):u.h;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);if(u.cur<.01){m.visible=false}else{m.visible=true;if(!u.cap){m.scale.y=u.cur;m.position.y=u.y0+u.cur/2}}});
  glassMeshes.forEach(g=>{g.visible=!low(g.userData.box,g.userData)});
  // door frames sink with their walls instead of blinking out
  doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
@@ -1649,7 +1674,7 @@ $('cat').onclick=e=>{const b=e.target.closest('button'),t=b?.dataset.t;if(!t||ca
 let carry=null,carried=false;
 {const lift=e=>{const t=carry.t,d=CAT[t],up=e.pointerType==='touch'?46:0,at={clientX:e.clientX,clientY:e.clientY-up,shiftKey:e.shiftKey},on=document.elementFromPoint(e.clientX,Math.max(1,at.clientY))===canvas;let ok=false,o=carry.o;
   const img=$('carry');img.style.left=e.clientX+'px';img.style.top=e.clientY-(up?14:-30)+'px';
-  if(on){if(!o)o={id:uid(),t,x:0,z:0,r:0,...(d.wall?{y:1.5}:{}),...(t.startsWith('art')?{s:Math.floor(Math.random()*1e5)}:{})};if(d.wall){const h=pickWall(at);if(h){placeWall(o,h.point,h.face.normal,true);if(t.startsWith('art'))o.y=1.55;ok=true}}else{setRay(at);const p=new THREE.Vector3();if(ray.ray.intersectPlane(floorPlane,p)&&p.distanceTo(camera.position)<60){o.x=+(Math.round(p.x/.05)*.05).toFixed(3);o.z=+(Math.round(p.z/.05)*.05).toFixed(3);ok=inHome(o.x,o.z)&&!CORRIDOR.some(q=>o.x>X(q[0])&&o.x<X(q[2])&&o.z>Z(q[1])&&o.z<Z(q[3]));if(d.bi)snapToWall(o)}}}
+  if(on){if(!o)o={id:uid(),t,x:0,z:0,r:0,...(d.wall?{y:1.5}:{}),...(t.startsWith('art')?{s:Math.floor(Math.random()*1e5)}:{})};if(d.wall){const h=pickWall(at);if(h){placeWall(o,h.point,h.face.normal,true);if(t.startsWith('art'))o.y=1.55;ok=true}}else{setRay(at);const p=new THREE.Vector3();if(ray.ray.intersectPlane(floorPlane,p)&&p.distanceTo(camera.position)<60){o.x=+(Math.round(p.x/.05)*.05).toFixed(3);o.z=+(Math.round(p.z/.05)*.05).toFixed(3);ok=indoors(o.x,o.z);if(d.bi)snapToWall(o)}}}
   if(ok&&!carry.o){carry.o=o;state.items.push(o);buildItem(o)}
   if(carry.o){const g=objById.get(carry.o.id);if(ok){g.position.set(o.x,d.wall?o.y:0,o.z);g.rotation.y=o.r*D2R}g.scale.setScalar(ok?1:.0001)}carry.ok=ok;img.style.display=ok?'none':'block'},
  drop=keep=>{if(!carry)return;const c=carry;carry=null;document.body.classList.remove('carrying');$('carry').style.display='none';if(!c.live)return;setTimeout(()=>carried=false,60);if(c.o){if(keep&&c.ok){pushUndo(c.before);refreshColliders();refreshLights();select(c.o.id);persist()}else{state.items=state.items.filter(q=>q!==c.o);const g=objById.get(c.o.id);furn.remove(g);objById.delete(c.o.id);refreshColliders()}drawCount()}};

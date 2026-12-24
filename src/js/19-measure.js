@@ -16,15 +16,7 @@ function lookAt(e){setRay(e);const seen=o=>{for(;o&&o!==scene;o=o.parent)if(!o.v
  for(let o=hit.object;o;o=o.parent){const u=o.userData;if(u.item)return()=>objById.has(u.item.id)&&boxOf(objById.get(u.item.id),u.item);if(o.parent===fixtures)return()=>o.parent===fixtures&&Object.assign(boxOf(o,null,hit.object)||{},{about:1});
   const thin=b=>b[2]-b[0]>b[3]-b[1]?2:0;if(u.glass)return()=>flatBox(u.box,u.glass.a,u.glass.b,thin(u.box));if(u.wall)return()=>flatBox(u.box,u.wall.a,u.wall.b,-1);if(doorFrames.includes(o))return()=>flatBox(u.box,0,2.1,thin(u.box));
   if(u.floor){const r=ROOMS.flatMap(q=>q.r).map(([a,b,c,d])=>[X(a),Z(b),X(c),Z(d)]).find(([a,b,c,d])=>hit.point.x>a&&hit.point.x<c&&hit.point.z>b&&hit.point.z<d);return r?()=>flatBox(r,.01,.01,1):null}}return null}
-// walls mode: colours show what can go, a tap takes a wall out or puts it back
-function setWalling(on){if(VISIT||on===walling)return;walling=on;if(on&&measuring)setMeasure(false);$('wallb').classList.toggle('on',on);$('wallb').setAttribute('aria-pressed',on);$('wallbar').hidden=!on;buildShell();refreshColliders()}
-$('wallb').onclick=()=>setWalling(!walling);
-function tapWall(e){setRay(e);const hit=ray.intersectObjects([...wallMeshes.filter(m=>m.visible),...floorMeshes],false)[0];if(!hit)return;const p=hit.point,px=p.x/S+OX,pz=p.z/S+OY,far=q=>Math.hypot(Math.max(q[0]-px,0,px-q[2]),Math.max(q[1]-pz,0,pz-q[3]))*S,direct=hit.object.userData.wall,all=[...BASE.w,...WALLS.filter(w=>w.g==='k')].filter(w=>w.a<1||w.g).map(w=>[direct===w?-1:far(w.r),w]).sort((a,b)=>a[0]-b[0]),near=all.find(q=>q[1].g&&q[0]<(view==='top'?Math.max(.3,topCam.dist*.022):.3)),w=(direct?.g?all[0]:near||all[0])[1],d=(near||all[0])[0];
- if(d>.6&&!direct)return;
- if(!w.g){const[a,b,c,z]=w.r,sh=ROOMS.find(r=>r.f==='conc').r[0];toast(w.k==='p'?'Shared with next door: stays':a>=sh[0]-32&&c<=sh[2]+32&&b>=sh[1]-32&&z<=sh[3]+32?'Household shelter: stays':'Structural: stays');return}
- pushUndo(snapshot());if(w.g==='k'){state.kitchen='open';toast('Kitchen opened')}else{const back=state.out.includes(w.g);state.out=back?state.out.filter(g=>g!==w.g):[...state.out,w.g];if(!back&&WET.includes(w.g))toast('Bathroom tiles stay for the first 3 years')}
- rewall();applyLighting();standClear();persist();drawSide()}
-function setMeasure(on){if(on)setWalling(false);measuring=on;held=null;$('rule').classList.toggle('on',on);$('rule').setAttribute('aria-pressed',on);if(on)toast(view==='first'?'Look at anything, or tap it':'Tap anything')}
+function setMeasure(on){measuring=on;held=null;$('rule').classList.toggle('on',on);$('rule').setAttribute('aria-pressed',on);if(on)toast(view==='first'?'Look at anything, or tap it':'Tap anything')}
 $('rule').onclick=()=>setMeasure(!measuring);
 function drawMeasure(){const hide=()=>{mBars.forEach(m=>m.visible=false);mEls.forEach(d=>d.style.display='none')};$('aim').classList.toggle('on',measuring&&view==='first');if(!measuring){if(mBars.some(m=>m.visible))hide();return}
  const now=performance.now();if(editing&&selected){const id=selected;held=()=>objById.has(id)&&boxOf(objById.get(id),findItem(id))}else if(view==='first'&&now-looked>300){looked=now;const r=canvas.getBoundingClientRect();held=lookAt({clientX:r.left+r.width/2,clientY:r.top+r.height/2})}
@@ -70,7 +62,7 @@ function landing(o,e,off){setRay(e);if(off){ndc.x+=off[0];ndc.y+=off[1];ray.setF
 // take hold of a piece: select it and let the pointer carry it, with whatever stands on it
 function grab(g,e){const o=g.userData.item;select(o.id);drag.item=o;drag.before=snapshot();drag.on=ridersOf(o);if(!CAT[o.t].wall){setRay(e);const x=ndc.x,y=ndc.y;v3.set(o.x,baseY(o),o.z).project(camera);drag.off=[v3.x-x,v3.y-y]}}
 // a double click, a double tap, or holding still on a piece picks it up from any view
-const liftable=e=>!editing&&!placing&&!VISIT&&!walling&&!measuring&&pickItem(e);
+const liftable=e=>!editing&&!placing&&!VISIT&&!measuring&&pickItem(e);
 function pickUp(e){const g=liftable(e);if(!g)return false;navigator.vibrate?.(15);player.target=null;marker.visible=false;setEdit(true);if(drag)grab(g,e);else select(g.userData.item.id);return true}
 let tapped=null;
 // the piece in hand trembles a little. Only the drawn frame moves, so sizes, shadows and the saved spot stay exact
@@ -98,7 +90,6 @@ canvas.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);clearTimeout
  if(d.item){endDrag(d);return}
  if(d.moved)return;
  const now=e.timeStamp,twice=tapped&&now-tapped.t<500&&Math.hypot(e.clientX-tapped.x,e.clientY-tapped.y)<(d.mouse?8:24);tapped=d.btn||twice?null:{t:now,x:e.clientX,y:e.clientY};if(twice&&pickUp(e))return;
- if(walling&&!editing){tapWall(e);return}
  if(measuring&&!editing){held=lookAt(e);looked=view==='first'?performance.now()+4000:0;return}
  if(editing){select(null);return}
  setRay(e);if(!editing&&strokePet(ray.ray))return;

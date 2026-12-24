@@ -42,13 +42,19 @@ function applyLighting(){night=dark();hallOn.value=night?1:0;sky.material.color.
  roomLights.forEach(l=>l.visible=night);PLAMP.emissiveIntensity=night?2.4:.2;M('#fdfcf8',LAMP).emissiveIntensity=night?2.2:.8;hallCeil().emissiveIntensity=night?.06:.5;if(dlM)dlM.emissiveIntensity=night?3:0;scene.environment=night?null:envTex;
  renderer.toneMappingExposure=night?1.15:.85;sky.material.map=night?sky.userData.night:sky.userData.day;sky.material.needsUpdate=true;scene.background=new THREE.Color(night?'#0f1424':'#cfdde6');
  wallPaint.color.set(night?'#7d8494':'#ffffff');airK.value=night?.02:.26;paneM[1].emissive.set(night?'#ffffff':'#000000');paneM[1].emissiveIntensity=.8;townLight();if(scene.fog)scene.fog.color.set(night?'#141a2a':'#dfe7ec')}
-function setEdit(on){if(on&&VISIT)return;if(on)setWalling(false);editing=on;document.body.classList.toggle('edit',on);$('editbtn').classList.toggle('on',on);$('editbtn').textContent=on?'Done':'Edit';if(on){drawCats();drawUndo()}if(!on){select(null);placing=null;standClear()}if(on&&document.body.classList.contains('narrow'))setDrawer(false);hint()}
+function setEdit(on){if(on&&VISIT)return;editing=on;document.body.classList.toggle('edit',on);$('editbtn').classList.toggle('on',on);$('editbtn').textContent=on?'Done':'Edit';if(on){drawCats();drawUndo()}if(!on){select(null);placing=null;standClear()}if(on&&document.body.classList.contains('narrow'))setDrawer(false);hint()}
 // the menu: one panel with four tabs
 let tab='designs';
+// the designs tab folds: the list of designs, their colours, and saving. One part is open at a time
+let fold='plans';
+function openFold(f){fold=f;document.querySelectorAll('.fold').forEach(b=>{const on=b.dataset.f===f;b.classList.toggle('open',on);b.setAttribute('aria-expanded',on)});showColours();if(f==='keep')$('dname').placeholder='e.g. '+copyName()}
+const showColours=()=>document.body.classList.toggle('colours',fold==='colours'&&tab==='designs'&&document.body.classList.contains('drawer'));
+document.querySelectorAll('.fold').forEach(b=>b.onclick=()=>openFold(fold===b.dataset.f?'':b.dataset.f));
+// a name that says what it is, for when none is typed
+function copyName(){const l=saved.map(d=>d.name),b=(state.name.replace(/ in [^,]+$| \d+$/,'')+' in '+PAL().n).slice(0,54);let n=b,i=2;while(l.includes(n))n=b+' '+i++;return n}
 function setDrawer(on,t){if(t)tab=t;document.body.classList.toggle('drawer',on);$('tbtn').setAttribute('aria-expanded',String(on));$('tbtn').textContent=on?'✕':'☰';
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('#side section').forEach(s=>s.classList.toggle('on',s.dataset.pane===tab));if(on){drawDesignTabs();drawPics()}if(on&&tab==='people')drawYou()}
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('#side section').forEach(s=>s.classList.toggle('on',s.dataset.pane===tab));showColours();if(on){drawDesignTabs();drawPics()}if(on&&tab==='people')drawYou()}
 $('tbtn').onclick=()=>setDrawer(!document.body.classList.contains('drawer'));
-$('curd').onclick=()=>{const open=document.body.classList.contains('drawer');setDrawer(!(open&&tab==='designs'),'designs')};
 document.querySelector('.tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(t)setDrawer(true,t)};
 $('ctr').onclick=recenter;$('fov').oninput=e=>{wideFov=+e.target.value;if(view!=='first')setView('first')};$('fov').onchange=()=>persistUI();$('v-third').onclick=()=>setView('third');$('v-first').onclick=()=>setView('first');$('v-top').onclick=()=>setView('top');$('v-free').onclick=()=>setView('free');
 $('wallsg').onclick=e=>{const w=e.target.closest('button')?.dataset.w;if(w)setWalls(w)};
@@ -126,7 +132,7 @@ function planPic(pal,items,out=[]){const p=PALS[pal]||PALS.japandi,key=pal+out+J
  BASE.w.forEach(w=>{if(w.a<1&&!out.includes(w.g))R(...w.r,w.b<1.8?'#9cc3d6':shade(p.wall,.62))});const u=cv.toDataURL('image/png');if(planPics.size>40)planPics.clear();planPics.set(key,u);return u}
 const order=()=>[...(live?['live']:[]),...PRESETS.map((d,i)=>'p'+i),...saved.map((d,i)=>'s'+i)];
 function stepDesign(dir){const o=order(),i=o.indexOf(state.src),n=o[(i+dir+o.length)%o.length]||'p0';openDesign(n)}
-function openDesign(src){if(src==='live'){if(live)loadDesign(designOf(live.cur),'live')}else if(src[0]==='p')loadDesign(presetDesign(+src.slice(1)),src);else{const d=saved[+src.slice(1)];if(d)loadDesign(JSON.parse(JSON.stringify(d)),src)}if(document.body.classList.contains('narrow'))setDrawer(false)}
+function openDesign(src){if(src==='live'){if(live)loadDesign(designOf(live.cur),'live')}else if(src[0]==='p')loadDesign(presetDesign(+src.slice(1)),src);else{const d=saved[+src.slice(1)];if(d)loadDesign(JSON.parse(JSON.stringify(d)),src)}}
 // the first stretch of living-room wall that is long enough, has no window or door, and leaves room to stand in front
 function altarSpot(w,d,fr=.65,any=false){const L=any?ROOMS.filter(r=>r.f==='wood').flatMap(r=>r.r):ROOMS[0].r,room=(x,z)=>L.some(q=>x>X(q[0])&&x<X(q[2])&&z>Z(q[1])&&z<Z(q[3])),bad=(a,b,c,e)=>colliders.some(q=>q[0]<c-.02&&q[2]>a+.02&&q[1]<e-.02&&q[3]>b+.02),door=THRESH.map(t=>[X(t[0]),Z(t[1]),X(t[2]),Z(t[3])]),T=[];
  wallMeshes.forEach(m=>{const q=m.userData.wall;if(q.a>.1||q.b<2.5)return;const[a,b,c,e]=m.userData.box;for(const[ax,n,at]of[['x',1,c],['x',-1,a],['z',1,e],['z',-1,b]]){const lo=ax==='x'?b:a,hi=ax==='x'?e:c;for(let t=lo+w/2;t<=hi-w/2+.001;t+=.08){const x=ax==='x'?at+n*(d/2+.012):t,z=ax==='x'?t:at+n*(d/2+.012);if(!room(x,z))continue;const hx=ax==='x'?d/2:w/2,hz=ax==='x'?w/2:d/2,fx=ax==='x'?n*fr:0,fz=ax==='z'?n*fr:0;if(bad(x-hx+(n>0&&ax==='x'?.02:0),z-hz+(n>0&&ax==='z'?.02:0),x+hx-(n<0&&ax==='x'?.02:0),z+hz-(n<0&&ax==='z'?.02:0)))continue;if(bad(Math.min(x-hx,x-hx+fx)+Math.abs(fx?.05:.1),Math.min(z-hz,z-hz+fz)+Math.abs(fz?.05:.1),Math.max(x+hx,x+hx+fx)-(fx?.05:.1),Math.max(z+hz,z+hz+fz)-(fz?.05:.1)))continue;
@@ -209,9 +215,10 @@ function setLit(ch){pushUndo(snapshot());const to=litRoom<0?LIT_ROOMS.filter(i=>
 $('litplan').onclick=e=>{const r=e.target.closest('[data-r]')?.dataset.r;litRoom=r===undefined||+r===litRoom?-1:+r;drawLit()};$('litkind').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)setLit({st:k})};$('litc').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c)setLit({c})};
 // the pictures in the Style tab cost a small render each, so they are made when the tab is open
 const drawPics=()=>{if(document.body.classList.contains('drawer')&&tab==='custom'){drawAltar();drawSets();drawLit()}};
-function drawSide(){$('wada').innerHTML=Object.entries(PALS).filter(([,p])=>p.set).map(([k,p])=>`<button class="pal ${k===state.pal?'on':''}" data-p="${k}" aria-label="Colour set ${k.slice(1)}"><i>${p.set.map(c=>`<b style="background:${c}"></b>`).join('')}</i>${p.n}</button>`).join('');$('pals').innerHTML=Object.entries(PALS).filter(([,p])=>!p.set).map(([k,p])=>`<button class="pal ${k===state.pal?'on':''}" data-p="${k}"><i>${[p.wall,p.floor,p.fab1,p.fab2,p.acc].map(c=>`<b style="background:${c}"></b>`).join('')}</i>${p.n}</button>`).join('');
+function drawSide(){const strip=p=>`<i>${(p.set||[p.wall,p.floor,p.fab1,p.fab2,p.acc]).map(c=>`<b style="background:${c}"></b>`).join('')}</i>`;
+ $('pals').innerHTML=Object.entries(MOODS).map(([m,l])=>`<h2>${m}</h2><div class="pals">${Object.keys(l).map(k=>`<button class="pal ${k===state.pal?'on':''}" data-p="${k}">${strip(PALS[k])}${PALS[k].n}</button>`).join('')}</div>`).join('')+'<p class="note">Many of these come from Sanzo Wada’s Dictionary of Colour Combinations.</p>';$('curpal').innerHTML=strip(PAL())+PAL().n;
  $('layouts').innerHTML=Object.entries(LAYOUTS).map(([k,l])=>`<button data-l="${k}" class="${state.lay===k?'on':''}">${l.n}</button>`).join('');
- $('dname').value='';$('dname').placeholder=state.name+' (my version)';
+ openFold(fold);
  $('kitchen').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===state.kitchen));
  drawPics();$('wallsg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===wallMode));
  drawTod();
@@ -222,11 +229,12 @@ function drawDesignTabs(){const card=(src,name,pal,items,ed,out)=>`<button class
  h+=`<div class="plans">${PRESETS.map((d,i)=>{const w=work['p'+i],q=cur('p'+i)||w||{pal:d.pal,items:LAYOUTS[d.lay].items};return card('p'+i,d.name,q.pal,q.items,!!w)}).join('')}</div>`;
  $('dlist').innerHTML=h}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-$('dlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.src){openDesign(b.dataset.src);return}
+$('dlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.src){openDesign(b.dataset.src);openFold('colours');$('side').querySelector('section.on').scrollTop=0;return}
  if(b.dataset.delete){const i=+b.dataset.delete;if(b.dataset.sure){saved.splice(i,1);saveStore();if(state.src==='s'+i)state.src='';else if(state.src?.[0]==='s'&&+state.src.slice(1)>i)state.src='s'+(+state.src.slice(1)-1);saveCurrent();drawSide()}else{b.dataset.sure=1;b.textContent='Delete?'}}};
-$('pals').onclick=$('wada').onclick=e=>{const k=e.target.closest('button')?.dataset.p;if(!k)return;state.pal=k;applyPalette();drawSide();persist()};
+$('pals').onclick=e=>{const k=e.target.closest('button')?.dataset.p;if(!k)return;state.pal=k;applyPalette();drawSide();persist()};
 $('layouts').onclick=e=>{const k=e.target.closest('button')?.dataset.l;if(!k)return;pushUndo(snapshot());state.items=fresh(LAYOUTS[k].items);state.lay=k;rebuildAll();persist();drawSide();toast(LAYOUTS[k].n+' layout')};
 const presetDesign=(i,orig)=>{const w=work['p'+i];const d=PRESETS[i];if(w&&!orig)return{lay:d.lay,...JSON.parse(JSON.stringify(w))};return{name:d.name,pal:d.pal,lay:d.lay,kitchen:d.kitchen||(R3?'open':'slide'),items:fresh(LAYOUTS[d.lay].items)}};
-$('save').onclick=()=>{const name=$('dname').value.trim()||state.name+' (my version)';saved.push({m:2,name,pal:state.pal,kitchen:state.kitchen,out:[...state.out],items:JSON.parse(JSON.stringify(state.items))});saveStore();state.name=name;state.src='s'+(saved.length-1);saveCurrent();drawSide();toast('Saved “'+name+'” under My designs')};
+$('save').onclick=()=>{const name=$('dname').value.trim()||copyName();saved.push({m:2,name,pal:state.pal,kitchen:state.kitchen,out:[...state.out],items:JSON.parse(JSON.stringify(state.items))});saveStore();state.name=name;state.src='s'+(saved.length-1);saveCurrent();$('dname').value='';fold='plans';drawSide();toast('Saved. “'+name+'” is under Mine')};
+$('dname').onkeydown=e=>{if(e.key==='Enter')$('save').click()};
 $('reset').onclick=e=>{const b=e.currentTarget;if(!state.src?.startsWith('p'))return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to reset';setTimeout(()=>{delete b.dataset.sure;b.textContent='Reset to original'},3000);return}delete b.dataset.sure;b.textContent='Reset to original';const i=+state.src.slice(1);delete work['p'+i];saveWork();loadDesign(presetDesign(i,true),'p'+i);toast('Back to the original '+PRESETS[i].name)};
 $('kitchen').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;state.kitchen=k;setKitchen(k);buildShell();refreshColliders();applyLighting();miniBase=null;drawSide();persist()};

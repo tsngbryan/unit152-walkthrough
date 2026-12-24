@@ -26,7 +26,7 @@ function buildShell(){
  const pm=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
  // shadow-only copies of every wall and the slab above: they keep daylight to the windows and doors, whatever the view shows
  const proxy=(sx,sy,sz,x,y,z)=>{const m=new THREE.Mesh(BOX,pm);m.scale.set(sx+.03,sy+.02,sz+.03);m.position.set(x,y,z);m.castShadow=true;blinds.add(m)},blinds=new THREE.Group();
- WALLS.forEach(w=>{const[a,b,c,d]=w.r;const m=new THREE.Mesh(BOX,walling?wallTone(w):wm);const sx=(c-a)*S,sz=(d-b)*S;
+ WALLS.forEach(w=>{const[a,b,c,d]=w.r;const m=new THREE.Mesh(BOX,wm);const sx=(c-a)*S,sz=(d-b)*S;
   m.scale.set(sx+.003,w.b-w.a,sz+.003);m.position.set(X(a)+sx/2,(w.a+w.b)/2,Z(b)+sz/2);m.castShadow=false;m.receiveShadow=true;
   m.userData={wall:w,cur:w.b,box:[X(a),Z(b),X(c),Z(d)]};shell.add(m);wallMeshes.push(m);cladWall(m,w);proxy(sx,w.b-w.a,sz,m.position.x,m.position.y,m.position.z);
   if(w.a===0&&w.b>.3)box(trim,sx+.028,.1,sz+.028,sk,m.position.x,.05,m.position.z,false)});
@@ -56,7 +56,6 @@ function buildShell(){
  // door frames and doors
  const df=M(p.wood2,{roughness:.6}),leafM=M(p.door||'#f1efe9',{roughness:.45}),steel=M('#7f8489',{roughness:.35,metalness:.6}),hm=M('#c9c9c9',{metalness:.85,roughness:.25}),
   gd=new THREE.MeshPhysicalMaterial({color:'#e9eef0',transparent:true,opacity:.55,roughness:.55,envMapIntensity:.6}),oak=M(p.wood,{roughness:.55});
- if(walling)BASE.w.forEach(w=>{if(w.a<1&&state.out.includes(w.g)){const[a,b,c,d]=w.r;box(shell,(c-a)*S,.05,(d-b)*S,new THREE.MeshStandardMaterial({color:WCOL[WET.includes(w.g)?1:0],transparent:true,opacity:.45}),X((a+c)/2),.03,Z((b+d)/2),false)}});
  THRESH.forEach(q=>{if(q.open)return;const[a,b,c,d]=q;const horiz=(c-a)>(d-b);const L=(horiz?c-a:d-b)*S,T=(horiz?d-b:c-a)*S+.04;const g=new THREE.Group();
   for(const s of[-1,1])box(g,horiz?.04:T,2.1,horiz?T:.04,df,horiz?s*L/2:0,1.05,horiz?0:s*L/2,false);box(g,horiz?L:T,.04,horiz?T:L,df,0,2.1,0,false);
   g.position.set(X((a+c)/2),0,Z((b+d)/2));g.userData.box=[X(a),Z(b),X(c),Z(d)];bake(g);shell.add(g);doorFrames.push(g);
@@ -82,7 +81,6 @@ function tiledWall(m,p){const base=THREE.MeshStandardMaterial.prototype.onBefore
    vec3 c=(k==1?${v3(kc)}:${v3(bc)})*(1.+(r-.5)*(k==1?.09:.04)*fade);diffuseColor.rgb=mix(c,c*.72,max(g.x,g.y)*fade);roughnessFactor=k==1?.26:.34;}}`)};m.customProgramCacheKey=()=>'tiled'+kc+bc;return m}
 /* fixtures with real parts: each keeps the same footprint as before */
 // wall colours: can be removed, can be removed once the bathroom tiles may go, stays
-const WCOL=['#35a568','#e3a22c','#3a4047'],wallTone=w=>M(WCOL[w.g?WET.includes(w.g)?1:0:2],{roughness:.8});
 const rewall=()=>{setKitchen(state.kitchen);buildShell();rebuildAll();miniBase=null;joinRooms()};
 // rooms that now share one space show their size together
 function joinRooms(){const up=ROOMS.map((r,i)=>i),top=i=>up[i]===i?i:top(up[i]);for(const g of state.out)if(SIDES[g]){const[a,b]=SIDES[g].map(top);up[Math.max(a,b)]=Math.min(a,b)}const m2=r=>r.r.reduce((n,[a,b,c,d])=>n+(c-a)*(d-b)*S*S,0);ROOMS.forEach((r,i)=>{const all=ROOMS.filter((q,k)=>top(k)===top(i)),small=labEls[i].querySelector('small');if(small)small.textContent=all.length>1?'together '+Math.round(all.reduce((n,q)=>n+m2(q),0))+' m²':r.sz})}

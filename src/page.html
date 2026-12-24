@@ -29,7 +29,6 @@
 <div id="labels"></div>
 <div id="top" class="ui">
   <button id="tbtn" aria-label="Menu" aria-expanded="false" title="Menu (M)">☰</button>
-  <button id="curd" title="Choose a design"><span id="curname">Design</span>▾</button>
   <div class="seg" role="group" aria-label="Camera">
     <button id="v-third" title="Third person (1)"><span class="lg">Third person</span><span class="sm">3rd</span></button>
     <button id="v-first" title="First person (2)"><span class="lg">First person</span><span class="sm">1st</span></button>
@@ -48,22 +47,25 @@
 <div id="side" class="ui">
   <div class="tabs" role="tablist">
     <button data-tab="designs" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h7v7h-7zM13.5 4.5h7v7h-7zM3.5 14.5h7v5h-7zM13.5 14.5h7v5h-7z"/></svg>Designs</button>
-    <button data-tab="custom" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.6 0 2-1 1.6-2.1-.5-1.5.4-2.6 1.9-2.6h2A3 3 0 0 0 20.500 12.500C20.500 7.500 16.700 3.500 12 3.500z"/><path d="M8 10h.01M12 7.500h.01M16 10h.01M7.500 14h.01" stroke-width="2.600"/></svg>Style</button>
+    <button data-tab="custom" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 11V7.500a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V11"/><path d="M3 12.500a1.800 1.800 0 0 1 3.600 0V14h10.800v-1.500a1.800 1.800 0 0 1 3.600 0V18H3zM5.500 18v1.500M18.500 18v1.500"/></svg>Rooms</button>
     <button data-tab="people" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.500" r="3.700"/><path d="M4.800 20.500c.5-4.200 3.300-6.500 7.200-6.500s6.700 2.300 7.200 6.500"/></svg>People</button>
     <button data-tab="view" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12s3.500-6.500 9.500-6.500S21.500 12 21.500 12s-3.500 6.500-9.500 6.500S2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>View</button>
     <button data-tab="share" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.600"/><circle cx="17.500" cy="5.500" r="2.600"/><circle cx="17.500" cy="18.500" r="2.600"/><path d="m8.300 10.700 6.900-3.900M8.300 13.300l6.900 3.900"/></svg>Share</button>
     <button data-tab="hood" role="tab" id="hoodt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500 12 4.500l8.500 7V20h-17z"/><path d="M12 17.200c-2-1.400-3-2.500-3-3.700a1.550 1.550 0 0 1 3-.6 1.550 1.550 0 0 1 3 .6c0 1.200-1 2.300-3 3.700z"/></svg>Friends</button>
   </div>
   <section data-pane="hood" id="hood"></section>
-  <section data-pane="designs"><div id="dlist"></div>
-    <h2>Save as a new design</h2>
-    <div class="row"><input type="text" id="dname" aria-label="Design name" placeholder="Name this design"><button id="save">Save</button></div>
+  <section data-pane="designs">
+    <button class="fold" data-f="plans" aria-controls="dlist"><b>Design</b><span id="curname"></span></button>
+    <div id="dlist"></div>
+    <button class="fold" data-f="colours" aria-controls="pals"><b>Colours</b><span id="curpal"></span></button>
+    <div id="pals"></div>
+    <button class="fold" data-f="keep" aria-controls="keep"><b>Save my version</b><span></span></button>
+    <div id="keep">
+      <p class="note">Kept under “Mine” in the designs, so you can try other looks and come back.</p>
+      <div class="row"><input type="text" id="dname" aria-label="Name for your version" maxlength="60" placeholder="e.g. Cosy living room"><button id="save">Save</button></div>
+    </div>
   </section>
   <section data-pane="custom">
-    <h2>Colour palette</h2>
-    <div class="pals" id="pals"></div>
-    <h2>Sanzo Wada’s colour sets</h2>
-    <div class="pals" id="wada"></div>
     <h2>Furniture layout</h2>
     <div class="grp" id="layouts"></div>
     <h2>Bedrooms</h2>
@@ -116,8 +118,6 @@
 <button id="rule" class="ui" aria-label="Measure" aria-pressed="false" title="Measure (4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 16.5 16.5 2.5l5 5-14 14z"/><path d="m6.5 12.5 2 2M9.5 9.5l3 3M12.5 6.5l2 2"/></svg></button>
 <button id="sun" class="ui" aria-label="Sun" title="Sun" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button>
 <button id="ctr" class="ui" aria-label="Back to your character" title="Back to your character (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4.500A1.500 1.500 0 0 1 4.500 3H8M16 3h3.500A1.500 1.500 0 0 1 21 4.500V8M21 16v3.500a1.500 1.500 0 0 1-1.500 1.500H16M8 21H4.500A1.500 1.500 0 0 1 3 19.500V16"/><circle cx="12" cy="9.300" r="2.300"/><path d="M7.800 17c.4-2.600 2-4 4.200-4s3.800 1.400 4.200 4"/></svg></button>
-<button id="wallb" class="ui" aria-label="Walls" title="Walls" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 9.700h18M3 14.300h18M9 5v4.700M15.500 5v4.700M6 9.700v4.600M12.300 9.700v4.600M18 9.700v4.600M9 14.300V19M15.500 14.300V19"/></svg></button>
-<div id="wallbar" class="ui" hidden><span><i style="background:#35a568"></i>Can go</span><span><i style="background:#e3a22c"></i>Bathroom</span><span><i style="background:#3a4047"></i>Stays</span><small>Hacking needs HDB approval</small></div>
 <div id="sheet" role="dialog" aria-label="Plan sheets" hidden><div class="bar"><button id="shsend">Share</button><button id="shsave">Save</button><span></span><button id="shx" aria-label="Close">✕</button></div><div id="shpics"></div></div>
 <div id="sunbar" class="ui" hidden><input type="range" id="rst" min="0" max="1430" step="10" aria-label="Time of day"><b id="rsn"></b><input type="range" id="rsd" min="0" max="11" step="1" aria-label="Month"><b id="rsm"></b></div><div id="aim"></div>
 <div id="sel" class="ui" aria-live="polite">

@@ -61,7 +61,7 @@ function landing(o,e,off){setRay(e);if(off){ndc.x+=off[0];ndc.y+=off[1];ray.setF
  // what hangs from the ceiling slides along the ceiling, and a light stays inside the home
  const up=CAT[o.t],p=new THREE.Vector3();floorPlane.constant=up.ceil?-(H-.1):-(o.y||0);const ok=ray.ray.intersectPlane(floorPlane,p)&&p.distanceTo(camera.position)<60&&!(up.lk&&roomIn1(p.x,p.z)<0);floorPlane.constant=0;if(ok){o.x=snap(p.x);o.z=snap(p.z);if(up.lk)litDirty=true}return!!ok}
 // take hold of a piece: select it and let the pointer carry it, with whatever stands on it
-function grab(g,e){const o=g.userData.item;select(o.id);drag.item=o;drag.before=snapshot();drag.on=ridersOf(o);if(!CAT[o.t].wall){setRay(e);const x=ndc.x,y=ndc.y;v3.set(o.x,CAT[o.t].ceil?H-.1:baseY(o),o.z).project(camera);drag.off=[v3.x-x,v3.y-y]}}
+function grab(g,e){const o=g.userData.item;keepToy(o.id);select(o.id);drag.item=o;drag.before=snapshot();drag.on=ridersOf(o);if(!CAT[o.t].wall){setRay(e);const x=ndc.x,y=ndc.y;v3.set(o.x,CAT[o.t].ceil?H-.1:baseY(o),o.z).project(camera);drag.off=[v3.x-x,v3.y-y]}}
 // a double click, a double tap, or holding still on a piece picks it up from any view
 const liftable=e=>!duel&&!roam&&!editing&&!placing&&!VISIT&&!measuring&&pickItem(e);
 function pickUp(e){const g=liftable(e);if(!g)return false;navigator.vibrate?.(15);player.target=null;marker.visible=false;setEdit(true);if(drag)grab(g,e);else select(g.userData.item.id);return true}
@@ -92,10 +92,10 @@ canvas.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);clearTimeout
  if(d.moved){if(roam&&d.btn!==2)throwFree();return}if(roam||duel)return;
  const now=e.timeStamp,twice=tapped&&now-tapped.t<500&&Math.hypot(e.clientX-tapped.x,e.clientY-tapped.y)<(d.mouse?8:24);tapped=d.btn||twice?null:{t:now,x:e.clientX,y:e.clientY};if(twice&&pickUp(e))return;
  if(measuring&&!editing){held=lookAt(e);looked=view==='first'?performance.now()+4000:0;return}
- if(editing){select(null);return}
+ if(editing){setRay(e);if(!selected&&playTap(ray.ray))return;select(null);return}
  // the first of two taps on a ceiling light: stay put, so the second one lands on it too
  if(lampLayer&&view!=='first'){const g=pickItem(e);if(g&&CAT[g.userData.item.t].lk)return}
- setRay(e);if(!editing&&strokePet(ray.ray))return;
+ setRay(e);if(!editing&&playTap(ray.ray))return;
  if(view!=='first'){const p=new THREE.Vector3();const fh=ray.intersectObjects(floorMeshes,false)[0];if(fh||ray.ray.intersectPlane(floorPlane,p)&&onFloor(p.x,p.z)){if(fh)p.copy(fh.point);if(!press.walked&&onFloor(p.x,p.z)){player.target={x:p.x,z:p.z};marker.position.set(p.x,.02,p.z);marker.visible=true}}}});
 canvas.addEventListener('wheel',e=>{e.preventDefault();const c=view==='top'?topCam:player;if(view==='first')return;const k=1+Math.sign(e.deltaY)*.1;if(roam){if(e.timeStamp-free.rolled>300)grabFree(e);free.rolled=e.timeStamp}if(view==='top')return zoomTop(k);backTo();c.dist=Math.max(1.6,Math.min(maxDist(),c.dist*k))},{passive:false});
 // joystick

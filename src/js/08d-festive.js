@@ -59,7 +59,7 @@ const LOOKS={
   // the full moon with a rabbit in front of it, over clouds
   big(h){h.put(1,cg('fFull',()=>new THREE.SphereGeometry(1,32,20)),'#ffdf8c',0,2.75,-.3,1.75);for(const[x,y,r]of[[-.7,3.5,.3],[.75,3.25,.38],[.2,3.95,.2],[-1,2.4,.22]])h.put(2,fBall(),'#f5c766',x,y,Math.sqrt(Math.max(0,3.06-x*x-(y-2.75)**2))-.32,r,r,.06);
    for(const[x,y,r]of[[-1.7,.6,.6],[-.95,.75,.72],[0,.6,.8],[.9,.78,.7],[1.7,.6,.6],[-2.2,.38,.4],[2.2,.38,.4]])h.put(0,fBall(),'#eef1f6',x,y,.15,r,r*.72,r*.6);
-   h.inside(0,1.12,.75,-.5,()=>{h.put(0,fBall(),'#ffffff',0,.35,0,.33,.38,.42);h.put(0,fBall(),'#ffffff',0,.88,.24,.25);for(const s of[-1,1]){h.put(0,fBall(),'#ffffff',s*.1,1.28,.2,.065,.28,.05,0,0,-s*.14);h.put(0,fBall(),'#4a2a22',s*.1,.93,.45,.03)}h.put(0,fBall(),'#e88a90',0,.85,.49,.028)})}},
+   h.inside(0,1.15,1.45,-.3,()=>{h.put(1,fBall(),'#ffffff',0,.35,0,.33,.38,.42);h.put(1,fBall(),'#ffffff',0,.88,.24,.25);for(const s of[-1,1]){h.put(1,fBall(),'#ffffff',s*.1,1.28,.2,.065,.28,.05,0,0,-s*.14);h.put(0,fBall(),'#4a2a22',s*.1,.93,.45,.03)}h.put(0,fBall(),'#e88a90',0,.85,.49,.028)})}},
  deepavali:{bulbs:['#ff5fa8','#ffb03a','#b48cff'],hang(h,x,y,z,i){for(let k=0;k<7;k++)h.put(0,fBall(),(k+i)%2?'#f59a1e':'#ffcf3a',x,y-.08-k*.12,z,.075,.06,.075);h.put(1,fBall(),['#ff5fa8','#ffb03a','#b48cff'][i%3],x,y-1,z,.13,.17,.13)},
   // a kolam on the ground with a ring of oil lamps
   side(h,i){h.put(0,fDrum(),'#c23f86',0,.03,0,.95,.03,.95);h.put(0,fDrum(),'#f2a83a',0,.045,0,.74,.03,.74);h.put(0,fDrum(),'#4aa39a',0,.06,0,.5,.03,.5);for(let k=0;k<8;k++){const a=k*Math.PI/4;h.put(0,fBall(),k%2?'#fff3e2':'#c23f86',Math.sin(a)*.42,.075,Math.cos(a)*.42,.1,.015,.2,0,a,0);diya(h,Math.sin(a+.39)*.85,.05,Math.cos(a+.39)*.85,.9)}diya(h,0,.07,0,1.9)},

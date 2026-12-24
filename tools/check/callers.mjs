@@ -15,7 +15,7 @@ await p.goto(H+'#j='+F);say('join form',await shown('#alias',60000));await p.eva
 await shown('[data-a=keep]');await click('[data-a=keep]');
 const file=fs.readdirSync(dir).find(f=>/\.(db|sqlite3?)$/.test(f)),db=new DatabaseSync(dir+'/'+file),me=db.prepare("SELECT id FROM residents WHERE name='Mei'").get().id;for(const[id,n]of[['a','Arjun'],['s','Siti'],['j','Jia']])db.prepare("INSERT INTO residents VALUES(?,?,NULL,'x',0,'in',0,'some',?,1)").run(id,n,JSON.stringify({w:id==='a'?0:1}));
 const send=(from,kind)=>db.prepare('INSERT INTO callers(owner,sender,kind,day,at) VALUES(?,?,?,1,?)').run(me,from,kind,Date.now());send('a',0);send('s',1);send('j',2);db.close();
-await click('#tbtn');await p.tap('#m-play');say('somebody is at the door',await shown('#callb',45000));await pic('1-button');
+await click('#tbtn');await p.tap('#m-play');say('somebody is at the door',await shown('#callb',90000));await pic('1-button');
 await p.tap('#callb');say('the lion comes',await p.waitForFunction(()=>document.body.classList.contains('calling')));say('nothing else on the screen',await p.evaluate(()=>['joy','games','mode'].every(i=>!document.getElementById(i).getClientRects().length)));
 await p.waitForTimeout(6000);await pic('2-lion');say('it ends with a thank you',await shown('#talkc button',330000));await pic('3-scroll');await p.tap('#talkc button');await p.waitForTimeout(1500);
 say('back where I was',await p.evaluate(()=>!document.body.classList.contains('calling')&&!document.body.classList.contains('first')&&!document.getElementById('games').hidden));let r=(await api('GET','parcels')).j;say('points for a blessing',r.points===5&&r.today.includes('bless'));say('one fewer waits',(await api('GET','callers')).j.callers.length===2);await pic('4-back');

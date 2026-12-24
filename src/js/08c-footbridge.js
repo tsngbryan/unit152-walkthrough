@@ -4,7 +4,7 @@ const SPAN={way:[[2.3,52.4],[4.7,96],[11.7,96],[14.6,139]],h:[6.2,7.3,7.3],stair
 const spanLine=()=>[...SPAN.way.slice(1).map((b,i)=>[SPAN.way[i],b]),...SPAN.stairs];
 const besideBridge=(x,y)=>spanLine().some(([a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)<6.2});
 // its outline for the free camera, which passes over it as over any roof
-const bridgeRoof=()=>spanLine().map(([a,b])=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l*2,ny=(b[0]-a[0])/l*2;return[0,SPAN.h[1]+1.6,...[a[0]+nx,a[1]+ny,b[0]+nx,b[1]+ny,b[0]-nx,b[1]-ny,a[0]-nx,a[1]-ny].map(v=>v*10)]});
+const bridgeRoof=()=>spanLine().map(([a,b])=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l*2,ny=(b[0]-a[0])/l*2;return[a[0]+nx,a[1]+ny,b[0]+nx,b[1]+ny,b[0]-nx,b[1]-ny,a[0]-nx,a[1]-ny].map(v=>v*10)});
 // lamp posts along the west side: [east, height of the deck, north]
 const bridgeLamps=()=>[[.95,6.2,57],[1.85,6.2,73],[2.75,6.2,89],[10.5,7.3,102],[11.5,7.3,117],[12.55,7.3,132]];
 // put(x,y,z,w,h,d,colour,turn,slope) adds one box standing at height y. Gives back the plants: [east, height, north, size, 0 leaves, 1 white flowers, 2 pink flowers]

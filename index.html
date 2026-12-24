@@ -112,6 +112,7 @@ body.drawer #rule{left:354px}body.drawer.narrow #rule{display:none}
 @media(max-height:560px) and (orientation:landscape){#hello>div{display:grid;grid-template-columns:1.2fr 1fr;column-gap:16px;width:min(680px,100%);align-content:start}#hello h1{grid-column:1/-1;margin-bottom:6px}#hello svg{grid-area:2/1/6/2;margin:0;max-height:210px}#hello .grp,#hello .row,#hsty,#hgo{grid-column:2}}
 .mine{display:flex;align-items:center;justify-content:space-between;margin-top:22px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}.mine button{background:none;color:var(--soft);text-decoration:underline;font-size:13px;padding:6px 0}#hx{position:absolute;right:10px;top:10px;background:none}#hello>div{position:relative!important}
 #ctr{left:12px;top:176px;width:44px;height:44px;min-height:0;padding:9px;border-radius:12px}#ctr svg{display:block;width:100%;height:100%}body.drawer #ctr{left:354px}body.first #ctr,body.drawer.narrow #ctr,body.making #ctr{display:none}@media(max-height:500px){#ctr{left:64px;top:72px}body:has(#sunbar:not([hidden])) #ctr{display:none}}
+#lamp{left:12px;top:228px;width:44px;height:44px;min-height:0;padding:9px;border-radius:12px}#lamp svg{display:block;width:100%;height:100%}#lamp.on{background:#f2b53c;color:#3a2600}body.drawer #lamp{left:354px}body.first #lamp,body.drawer.narrow #lamp,body.making #lamp{display:none}@media(max-height:500px){#lamp{left:64px;top:124px}body:has(#sunbar:not([hidden])) #lamp{display:none}}
 #sun{left:12px;top:124px;width:44px;height:44px;min-height:0;padding:9px;border-radius:12px}#sun svg{display:block;width:100%;height:100%}#sun.on{background:#f2b53c;color:#3a2600}
 #sunbar{left:64px;top:124px;width:min(340px,calc(100% - 76px));padding:2px 12px;display:grid;grid-template-columns:1fr 4.6em;align-items:center;column-gap:10px;border-radius:12px}#sunbar[hidden]{display:none}#sunbar b{text-align:right;font-size:14px}
 #sunbar input{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:42px;margin:0;background:none;cursor:pointer}#sunbar input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--t)}#sunbar input::-moz-range-track{height:10px;border-radius:5px;background:var(--t)}#sunbar input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:#ffd257;border:3px solid #fff;box-shadow:0 1px 5px #0006}#sunbar input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#ffd257;border:3px solid #fff}
@@ -244,6 +245,7 @@ body.visiting #editbtn,body.visiting .mine,body.visiting #hint,body.visiting .ta
 
 <button id="rule" class="ui" aria-label="Measure" aria-pressed="false" title="Measure (4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 16.5 16.5 2.5l5 5-14 14z"/><path d="m6.5 12.5 2 2M9.5 9.5l3 3M12.5 6.5l2 2"/></svg></button>
 <button id="sun" class="ui" aria-label="Sun" title="Sun" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button>
+<button id="lamp" class="ui" aria-label="Ceiling lights" title="Show or hide the ceiling lights" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18M12 4v4M6 14a6 6 0 0 1 12 0zM12 17.500v3M7 17l-1.500 2.500M17 17l1.500 2.500"/></svg></button>
 <button id="ctr" class="ui" aria-label="Back to your character" title="Back to your character (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4.500A1.500 1.500 0 0 1 4.500 3H8M16 3h3.500A1.500 1.500 0 0 1 21 4.500V8M21 16v3.500a1.500 1.500 0 0 1-1.500 1.500H16M8 21H4.500A1.500 1.500 0 0 1 3 19.500V16"/><circle cx="12" cy="9.300" r="2.300"/><path d="M7.800 17c.4-2.600 2-4 4.200-4s3.800 1.400 4.200 4"/></svg></button>
 <div id="sheet" role="dialog" aria-label="Plan sheets" hidden><div class="bar"><button id="shsend">Share</button><button id="shsave">Save</button><span></span><button id="shx" aria-label="Close">✕</button></div><div id="shpics"></div></div>
 <div id="sunbar" class="ui" hidden><input type="range" id="rst" min="0" max="1435" step="5" aria-label="Time of day"><b id="rsn"></b><input type="range" id="rsd" min="0" max="11" step="1" aria-label="Month"><b id="rsm"></b></div><div id="aim"></div>
@@ -1031,7 +1033,7 @@ async function buildTown(far=false){const P=far?'far':'p';if(TOWN[P])return TOWN
  const TINT=['#eef0f2','#e6e8ec','#dfe6ec','#f0f1f1','#e9e4dc','#d9e2ea','#ece4dc','#dfe2e6'],ROOF=['#b7b3aa','#a9a8a4','#b3aca0','#7f9a62'],W=FACADES.map(()=>[[],[],[],[],[]]),T=[[],[],[],[]],C=new THREE.Color(),r=rng(8);
  const roof=(pts,y,c)=>{C.set(c);const k=T[0].length/3;for(const p of pts){T[0].push(p.x,y,-p.y);T[1].push(0,1,0);T[2].push(C.r,C.g,C.b)}for(const f of THREE.ShapeUtils.triangulateShape(pts,[]))T[3].push(k+f[0],k+f[1],k+f[2])};
  const walls=(st,pts,y0,y1,c,bay,floor)=>{const[v,n,uv,cl,ix]=W[st];C.set(c);const fl=Math.max(1,Math.round((y1-y0)/floor))/8;pts.forEach((a,i)=>{const b=pts[(i+1)%pts.length],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy);if(l<.05)return;const k=v.length/3,n8=l<bay*.7?0:Math.max(1,Math.round(l/bay)),u=n8?(r()*8|0)/8:st===3?.05:.004,u2=u+n8/8;v.push(a.x,y0,-a.y,b.x,y0,-b.y,b.x,y1,-b.y,a.x,y1,-a.y);for(let q=0;q<4;q++){n.push(dy/l,0,dx/l);const s=q<2?.72:1;cl.push(C.r*s,C.g*s,C.b*s)}uv.push(u,0,u2,0,u2,fl,u,fl);ix.push(k,k+1,k+2,k,k+2,k+3)})};
- let b0=0;const roofs=[],within=(pts,x,y)=>{let o=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++)if(pts[i].y>y!==pts[j].y>y&&x<(pts[j].x-pts[i].x)*(y-pts[i].y)/(pts[j].y-pts[i].y)+pts[i].x)o=!o;return o};
+ let b0=0;const cuts=[],crownL=[],lens=()=>[...W.map(w=>w[4].length),T[3].length],roofs=[],within=(pts,x,y)=>{let o=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++)if(pts[i].y>y!==pts[j].y>y&&x<(pts[j].x-pts[i].x)*(y-pts[i].y)/(pts[j].y-pts[i].y)+pts[i].x)o=!o;return o};
  // the estate's carpark: slim fins round the ramp drum, and the roof garden with its paths, beds, trellis, shelter and two ramp rings
  const bits=[],put=(x,y,z,w,h,d,c,a=0,b=0)=>bits.push([x,y+h/2,-z,w,h,d,c,a,b]),carpark=(pts,h)=>{const wt='#f2f3f3',pv='#cfcac0',R=[[102.5,24.1,4.6],[21,31,4.6]],ways=[[[36,29],[50,27],[60,19],[72,11],[83,9],[91,16],[88,24]],[[60,19],[66,25]]],seg=(a,b,x,y)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)};
   pts.forEach((a,i)=>{const b=pts[(i+1)%pts.length],l=Math.hypot(b.x-a.x,b.y-a.y),t=Math.atan2(b.y-a.y,b.x-a.x);put((a.x+b.x)/2,h,(a.y+b.y)/2,l+.2,1.1,.25,wt,t);if((a.x+b.x)/2>100)for(let q=.5;q<l;q+=.95){const x=a.x+(b.x-a.x)*q/l,y=a.y+(b.y-a.y)*q/l;put(x+Math.sin(t)*.35,3.4,y-Math.cos(t)*.35,.22,h-1.9,.7,'#a59d95',t)}});
@@ -1042,20 +1044,22 @@ async function buildTown(far=false){const P=far?'far':'p';if(TOWN[P])return TOWN
   for(const q of[-2,-1,0,1,2]){put(63,h+2.8,25+q*1.1,5.4,.16,.14,wt);put(63+q*1.2,h+2.9,25,.14,.16,5,wt)}for(const[u,v]of[[-2.4,-2.2],[2.4,-2.2],[-2.4,2.2],[2.4,2.2]])put(63+u,h,25+v,.2,2.8,.2,wt);
   const bed=(x,y,w,d)=>{put(x,h,y,w,.55,d,wt);put(x,h+.55,y,w-.4,.25,d-.4,'#5f8a45')};for(let i=0;i<3;i++)for(let j=0;j<2;j++)bed(71+i*3.5,24.6+j*3.1,2.8,2.3);bed(74,21.6,9,1);bed(74,19.8,9,1);
   for(let i=0;i<900&&roofs.length<130;i++){const x=16+r()*92,y=-3+r()*42;if([[0,0],[1.5,0],[-1.5,0],[0,1.5],[0,-1.5]].every(e=>within(pts,x+e[0],y+e[1]))&&!(x>58&&x<93&&y>18)&&!(x>27&&x<37&&y>28)&&R.every(q=>Math.hypot(x-q[0],y-q[1])>q[2]+1)&&ways.every(L=>L.every((a,i)=>!i||seg(L[i-1],a,x,y)>2.4)))roofs.push([x,-y,h,1.2+r()*r()*r()*4])}};
- for(const a of D.b){const st=a[0],h=a[1],pts=[];if(far&&!(b0++%60))await rest();for(let i=2;i<a.length;i+=2)pts.push(new THREE.Vector2(a[i]/10,a[i+1]/10));const c=pick(r,TINT);walls(st,pts,0,h,c,[3.4,3.6,4.5,5][st],[2.9,3.7,3.9,3.1][st]);roof(pts,h,ROOF[st]);
+ for(const a of D.b){const st=a[0],h=a[1],pts=[];if(far&&!(b0++%60))await rest();for(let i=2;i<a.length;i+=2)pts.push(new THREE.Vector2(a[i]/10,a[i+1]/10));const c=pick(r,TINT),from=lens();cuts.push({p:[a.slice(2)],h:h+(h>24&&st<2?3.6:st===3?3:0),from});walls(st,pts,0,h,c,[3.4,3.6,4.5,5][st],[2.9,3.7,3.9,3.1][st]);roof(pts,h,ROOF[st]);
   if(st===3&&Math.hypot(pts[0].x-HOOD[0],pts[0].y-HOOD[1])<120)carpark(pts,h);
   // a lift room on the tall ones, where the middle of the plan is roof
-  if(h>24&&st<2){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}const cx=(x0+x1)/2,cy=(y0+y1)/2,s=3.2,inn=(x,y)=>within(pts,x,y);if([[-s,-s],[s,-s],[s,s],[-s,s]].every(q=>inn(cx+q[0],cy+q[1]))){const b=[[-s,-s],[s,-s],[s,s],[-s,s]].map(q=>new THREE.Vector2(cx+q[0],cy+q[1])),V=W[0][2].length;walls(0,b,h,h+3.6,c,99,2.9);roof(b,h+3.6,ROOF[0])}}}
- for(let i=0;i<4;i++){await rest();const n=coarse?512:1024,mk=k=>{const t=texCanvasRaw(n,n,(x,w,h)=>{x.scale(w/1024,h/1024);FACADES[i](x,1024,1024,rng(20+i+k*9),k)});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=coarse?4:8;return t};if(!W[i][0].length)continue;TOWN.t[i]??=[mk(0),mk(1)];g.add(new THREE.Mesh(geoOf(...W[i]),L({map:TOWN.t[i][0],emissiveMap:TOWN.t[i][1],emissive:'#000',vertexColors:true})))}
- g.add(new THREE.Mesh(geoOf(T[0],T[1],null,T[2],T[3]),L({vertexColors:true})));await rest();
+  if(h>24&&st<2){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}const cx=(x0+x1)/2,cy=(y0+y1)/2,s=3.2,inn=(x,y)=>within(pts,x,y);if([[-s,-s],[s,-s],[s,s],[-s,s]].every(q=>inn(cx+q[0],cy+q[1]))){const b=[[-s,-s],[s,-s],[s,s],[-s,s]].map(q=>new THREE.Vector2(cx+q[0],cy+q[1])),V=W[0][2].length;walls(0,b,h,h+3.6,c,99,2.9);roof(b,h+3.6,ROOF[0])}}cuts.at(-1).to=lens()}
+ // each building's own triangles in the merged meshes, so that one can be taken out and put back
+ const merged=[],cutOut=q=>{let kept;q.cut=a=>{kept??=merged.map((m,i)=>m&&m.geometry.index.array.slice(q.from[i],q.to[i]));merged.forEach((m,i)=>{const n=q.to[i]-q.from[i];if(!m||!n)return;const ix=m.geometry.index;a?ix.array.fill(0,q.from[i],q.to[i]):ix.array.set(kept[i],q.from[i]);ix.addUpdateRange(q.from[i],n);ix.needsUpdate=true})};return q}
+ for(let i=0;i<4;i++){await rest();const n=coarse?512:1024,mk=k=>{const t=texCanvasRaw(n,n,(x,w,h)=>{x.scale(w/1024,h/1024);FACADES[i](x,1024,1024,rng(20+i+k*9),k)});t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=coarse?4:8;return t};if(!W[i][0].length)continue;TOWN.t[i]??=[mk(0),mk(1)];g.add(merged[i]=new THREE.Mesh(geoOf(...W[i]),L({map:TOWN.t[i][0],emissiveMap:TOWN.t[i][1],emissive:'#000',vertexColors:true})))}
+ g.add(merged[W.length]=new THREE.Mesh(geoOf(T[0],T[1],null,T[2],T[3]),L({vertexColors:true})));await rest();
  // trees: full crowns nearby, fewer and larger cards further off
  const leaf=L({map:leafTex(),alphaTest:.35,vertexColors:true,side:THREE.DoubleSide}),bark=L({color:'#fff',vertexColors:false});leaf.onBeforeCompile=o=>{o.fragmentShader=o.fragmentShader.replace('#include <normal_fragment_begin>','float faceDirection=1.;vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')};leaf.customProgramCacheKey=()=>'leaf';
  const stem=new THREE.CylinderGeometry(.55,1,1,6);stem.translate(0,.5,0);const n=D.t.length/3,o=new THREE.Object3D(),col=new THREE.Color();
- for(const[a,b,cards,card]of[[0,D.n,coarse?44:64,coarse?.34:.3],[D.n,n,coarse?12:18,coarse?.62:.52]]){if(b<=a)continue;const cr=new THREE.InstancedMesh(crownGeo(cards,card),leaf,b-a),tr=new THREE.InstancedMesh(stem,bark,b-a);for(let i=a;i<b;i++){const x=D.t[i*3]/10,z=-D.t[i*3+1]/10,s=besideBridge(x,-z)?0:D.t[i*3+2]/10,h=s*(.42+r()*.16);o.rotation.set(0,r()*6.3,0);o.position.set(x,0,z);o.scale.set(s*.028,h+s*.16,s*.028);o.updateMatrix();tr.setMatrixAt(i-a,o.matrix);tr.setColorAt(i-a,col.set('#75614f').multiplyScalar(.8+r()*.4));o.position.y=h+s*.24;o.scale.set(s*1.15,s*(.85+r()*.3),s*1.15);o.updateMatrix();cr.setMatrixAt(i-a,o.matrix);cr.setColorAt(i-a,col.setHSL(.22+r()*.07,.3+r()*.2,.42+r()*.16))}g.add(tr,cr)}
+ for(const[a,b,cards,card]of[[0,D.n,coarse?44:64,coarse?.34:.3],[D.n,n,coarse?12:18,coarse?.62:.52]]){if(b<=a)continue;const cr=new THREE.InstancedMesh(crownGeo(cards,card),leaf,b-a),tr=new THREE.InstancedMesh(stem,bark,b-a);cr.userData.tree=tr.userData.tree=1;for(let i=a;i<b;i++){const x=D.t[i*3]/10,z=-D.t[i*3+1]/10,s=besideBridge(x,-z)?0:D.t[i*3+2]/10,h=s*(.42+r()*.16);o.rotation.set(0,r()*6.3,0);o.position.set(x,0,z);o.scale.set(s*.028,h+s*.16,s*.028);o.updateMatrix();tr.setMatrixAt(i-a,o.matrix);tr.setColorAt(i-a,col.set('#75614f').multiplyScalar(.8+r()*.4));o.position.y=h+s*.24;o.scale.set(s*1.15,s*(.85+r()*.3),s*1.15);o.updateMatrix();cr.setMatrixAt(i-a,o.matrix);if(s)crownL.push([tr,cr,i-a,x,h+s*.24,z,s*.6]);cr.setColorAt(i-a,col.setHSL(.22+r()*.07,.3+r()*.2,.42+r()*.16))}g.add(tr,cr)}
  if(!far)flowers(g,footbridge(put),leaf);if(bits.length){const m=new THREE.InstancedMesh(BOX,L({color:'#fff'}),bits.length);bits.forEach(([x,y,z,w,h,d,c,a,b],i)=>{o.rotation.set(0,a,b);o.position.set(x,y,z);o.scale.set(w,h,d);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.set(c))});g.add(m)}
  if(roofs.length){const m=new THREE.InstancedMesh(crownGeo(24,.44),leaf,roofs.length);roofs.forEach(([x,z,h,s],i)=>{o.rotation.set(0,r()*6.3,0);o.position.set(x,h+s*.3+(s>3?.7:0),z);o.scale.set(s*1.2,s,s*1.2);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.setHSL(.2+r()*.1,.35+r()*.2,.42+r()*.18))});g.add(m)}
  if(!far)nightLamps(g,streetLamps(D));
- g.traverse(m=>{m.castShadow=m.receiveShadow=false;m.matrixAutoUpdate=false;m.updateMatrix()});if(far)TOWN.g=g;town.add(g);bringIn(g,()=>!far||roam);town.updateMatrixWorld(true);TOWN.f.push([g,far?D.b:[...D.b,...bridgeRoof()]]);townLight()})().catch(()=>{TOWN[P]=null})}
+ g.traverse(m=>{m.castShadow=m.receiveShadow=false;m.matrixAutoUpdate=false;m.updateMatrix()});if(far)TOWN.g=g;town.add(g);bringIn(g,()=>!far||roam);town.updateMatrixWorld(true);TOWN.f.push([g,[...cuts.map(cutOut),...far?[]:[{p:bridgeRoof(),h:SPAN.h[1]+1.2,low:4.6}]],crownL]);townLight()})().catch(()=>{TOWN[P]=null})}
 // outside the free view a haze closes in behind the nearest blocks
 function reach(){if(TOWN.g)TOWN.g.visible=roam;if(scene.fog){scene.fog.near=roam?90:55;scene.fog.far=roam?1250:300}if(roam&&showCtx)buildTown(true)}
 // the estate's own grounds, traced from the brochure's site plan (points in its picture): brown-roofed pavilion, drop-off porch, covered walkways, shelters and play areas
@@ -1113,7 +1117,7 @@ const SPAN={way:[[2.3,52.4],[4.7,96],[11.7,96],[14.6,139]],h:[6.2,7.3,7.3],stair
 const spanLine=()=>[...SPAN.way.slice(1).map((b,i)=>[SPAN.way[i],b]),...SPAN.stairs];
 const besideBridge=(x,y)=>spanLine().some(([a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)<6.2});
 // its outline for the free camera, which passes over it as over any roof
-const bridgeRoof=()=>spanLine().map(([a,b])=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l*2,ny=(b[0]-a[0])/l*2;return[0,SPAN.h[1]+1.6,...[a[0]+nx,a[1]+ny,b[0]+nx,b[1]+ny,b[0]-nx,b[1]-ny,a[0]-nx,a[1]-ny].map(v=>v*10)]});
+const bridgeRoof=()=>spanLine().map(([a,b])=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l*2,ny=(b[0]-a[0])/l*2;return[a[0]+nx,a[1]+ny,b[0]+nx,b[1]+ny,b[0]-nx,b[1]-ny,a[0]-nx,a[1]-ny].map(v=>v*10)});
 // lamp posts along the west side: [east, height of the deck, north]
 const bridgeLamps=()=>[[.95,6.2,57],[1.85,6.2,73],[2.75,6.2,89],[10.5,7.3,102],[11.5,7.3,117],[12.55,7.3,132]];
 // put(x,y,z,w,h,d,colour,turn,slope) adds one box standing at height y. Gives back the plants: [east, height, north, size, 0 leaves, 1 white flowers, 2 pink flowers]
@@ -1802,8 +1806,8 @@ function update(dt){if(making)return pose(dt);keyWatch(dt);
  // door frames sink with their walls instead of blinking out
  doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
  const wire=showWire||editing&&curCat==='Wiring';
- furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil)g.visible=fp||mode==='up'||lighting||d.lk&&lampK>.02||d.e&&wire;if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
- ceiling.visible=lits.visible=fp;{const afar=roam&&free.whole>.98&&arm.dist>90;furn.visible=fixtures.visible=!afar;for(const g of PORCH)g.visible=!afar}tickLight(dt);tickLit(fp);over.visible=fp||whole;if(!roam){over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
+ furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil)g.visible=!!(fp||lampLayer||mode==='up'&&!d.lk||d.e&&wire);if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
+ ceiling.visible=lits.visible=fp;{const afar=roam&&free.whole>.98&&arm.dist>90;furn.visible=fixtures.visible=!afar;for(const g of PORCH)g.visible=!afar}tickLight(dt);tickLit(fp);over.visible=fp||whole;if(!roam){bringBack();over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
  if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
  camera.updateMatrixWorld();drawLabels();drawMini();drawMeasure();
 }
@@ -1868,7 +1872,7 @@ mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect();const q=(e.cl
 const ndc=new THREE.Vector2();let drag=null;
 const setRay=e=>{const r=canvas.getBoundingClientRect();ndc.set(((e.clientX-r.left)/r.width*2-1)*mir,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);ray.far=200};
 const floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
-function pickItem(e){setRay(e);const hs=ray.intersectObjects(furn.children,true).filter(h=>h.object.visible&&h.object.parent.visible);for(const h of hs){let g=h.object;while(g&&!g.userData.item)g=g.parent;if(g&&CAT[g.userData.item.t].lk&&view!=='first'&&!lighting)continue;if(g&&g.visible){const w=view==='first'&&ray.intersectObjects(wallMeshes.filter(m=>m.visible),false)[0];return w&&w.distance<h.distance-.05?null:g}}return null}
+function pickItem(e){setRay(e);const hs=ray.intersectObjects(furn.children,true).filter(h=>h.object.visible&&h.object.parent.visible);for(const h of hs){let g=h.object;while(g&&!g.userData.item)g=g.parent;if(g&&CAT[g.userData.item.t].lk&&view!=='first'&&!lampLayer)continue;if(g&&g.visible){const w=view==='first'&&ray.intersectObjects(wallMeshes.filter(m=>m.visible),false)[0];return w&&w.distance<h.distance-.05?null:g}}return null}
 function pickWall(e){setRay(e);const hs=ray.intersectObjects(wallMeshes.filter(m=>m.visible&&m.userData.wall.a<.5&&m.userData.cur>2),false);return hs[0]||null}
 /* ---------- measuring: one thing at a time, sizes drawn along its edges. Traced parts of the flat are marked as about ---------- */
 let measuring=false,held=null,looked=0;
@@ -1965,6 +1969,8 @@ canvas.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);clearTimeout
  const now=e.timeStamp,twice=tapped&&now-tapped.t<500&&Math.hypot(e.clientX-tapped.x,e.clientY-tapped.y)<(d.mouse?8:24);tapped=d.btn||twice?null:{t:now,x:e.clientX,y:e.clientY};if(twice&&pickUp(e))return;
  if(measuring&&!editing){held=lookAt(e);looked=view==='first'?performance.now()+4000:0;return}
  if(editing){select(null);return}
+ // the first of two taps on a ceiling light: stay put, so the second one lands on it too
+ if(lampLayer&&view!=='first'){const g=pickItem(e);if(g&&CAT[g.userData.item.t].lk)return}
  setRay(e);if(!editing&&strokePet(ray.ray))return;
  if(view!=='first'){const p=new THREE.Vector3();const fh=ray.intersectObjects(floorMeshes,false)[0];if(fh||ray.ray.intersectPlane(floorPlane,p)&&onFloor(p.x,p.z)){if(fh)p.copy(fh.point);if(!press.walked&&onFloor(p.x,p.z)){player.target={x:p.x,z:p.z};marker.position.set(p.x,.02,p.z);marker.visible=true}}}});
 canvas.addEventListener('wheel',e=>{e.preventDefault();const c=view==='top'?topCam:player;if(view==='first')return;const k=1+Math.sign(e.deltaY)*.1;if(roam){if(e.timeStamp-free.rolled>300)grabFree(e);free.rolled=e.timeStamp}if(view==='top')return zoomTop(k);backTo();c.dist=Math.max(1.6,Math.min(maxDist(),c.dist*k))},{passive:false});
@@ -1974,33 +1980,38 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();const c=view==='top'?topC
  const up=()=>{id=null;joy.x=joy.y=0;k.style.transform=''};for(const n of['pointerup','pointercancel','lostpointercapture'])j.addEventListener(n,up);addEventListener('blur',up)}
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 
-/* ---------- free view: a camera that floats over the estate, glides to a stop and passes over roofs, never through them ---------- */
-const PATCH=4,REACH_M=360,PATCHES=REACH_M*2/PATCH;
-// how high the camera has to be above each spot. Others: every building except the storeys above this home, which are only in the way while they are shown
-let roofs=null,roofKey='';
-function stampRoofs(grid,pts,h){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[x,z]of pts){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}const at=v=>Math.floor((v+REACH_M)/PATCH),lim=v=>Math.max(0,Math.min(PATCHES-1,v));if(x1<-REACH_M||z1<-REACH_M||x0>REACH_M||z0>REACH_M)return;
- const put=(i,j)=>{const k=j*PATCHES+i;if(h>grid[k])grid[k]=h};
- for(let j=lim(at(z0));j<=lim(at(z1));j++)for(let i=lim(at(x0));i<=lim(at(x1));i++){const x=(i+.5)*PATCH-REACH_M,z=(j+.5)*PATCH-REACH_M;let o=false;for(let a=0,b=pts.length-1;a<pts.length;b=a++)if(pts[a][1]>z!==pts[b][1]>z&&x<(pts[b][0]-pts[a][0])*(z-pts[a][1])/(pts[b][1]-pts[a][1])+pts[a][0])o=!o;if(o)put(i,j)}
- // thin parts and edges that no cell centre falls in
- pts.forEach((p,a)=>{const q=pts[(a+1)%pts.length],n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/2)||1;for(let t=0;t<n;t++){const i=at(p[0]+(q[0]-p[0])*t/n),j=at(p[1]+(q[1]-p[1])*t/n);if(i>=0&&j>=0&&i<PATCHES&&j<PATCHES)put(i,j)}})}
-// each roof keeps its height for 6 m around it and then falls away steeply, so the camera starts to rise before it gets there
-function slopeRoofs(grid){const out=new Float32Array(grid.length).fill(GY+5),R=6,ring=[];for(let v=-R;v<=R;v++)for(let u=-R;u<=R;u++){const d=Math.hypot(u,v)*PATCH;if(d<=R*PATCH)ring.push([u,v,Math.max(0,d-8)*4.5])}
- for(let j=0;j<PATCHES;j++)for(let i=0;i<PATCHES;i++){const h=grid[j*PATCHES+i];if(h<GY+3)continue;for(const[u,v,f]of ring){const x=i+u,z=j+v;if(x<0||z<0||x>=PATCHES||z>=PATCHES)continue;const k=z*PATCHES+x;if(h+6-f>out[k])out[k]=h+6-f}}return out}
-function mapRoofs(){const key=[unit,storey,TOWN.f.length,showCtx].join();if(key===roofKey)return;roofKey=key;const near=new Float32Array(PATCHES*PATCHES).fill(GY),mine=near.slice(),v=new THREE.Vector3();
- if(showCtx){for(const[g,b]of TOWN.f)for(const a of b){const P=[];for(let i=2;i<a.length;i+=2){v.set(a[i]/10,0,-a[i+1]/10).applyMatrix4(g.matrixWorld);P.push([v.x,v.z])}stampRoofs(near,P,GY+a[1])}
-  const block=(k5,base,to,hall)=>{const M=new THREE.Matrix4(),up=n=>-groundAt(n+1)+GY,put=(R,T,h)=>stampRoofs(to,R.map(([x,z])=>{v.set(x,0,z).applyMatrix4(T);return[v.x,v.z]}),h),of=T=>base?M.copy(ctx.matrixWorld).multiply(base).multiply(T):M.copy(ctx.matrixWorld).multiply(T);
-   for(const u in UNITS[+k5]){const[ox,oz,t,m]=UNITS[+k5][u],T=new THREE.Matrix4().compose(new THREE.Vector3(ox,0,oz),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,-t*D2R,0)),new THREE.Vector3(1/FIT,1,m/FIT)),x0=X(118),x1=X(1120),z0=Z(100),z1=Z(832);put([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],of(T),up(topOf(u))+3)}
-   const w=WAYS[+k5];for(const o of[...w.HALL.map(q=>rectO(...q)),...w.DIAG?[w.DIAG]:[],w.LINK,w.LOB]){const T=new THREE.Matrix4().compose(new THREE.Vector3(o.x,0,o.z),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,-o.a,0)),new THREE.Vector3(1,1,1));put([[-o.hl,-o.hw],[o.hl,-o.hw],[o.hl,o.hw],[-o.hl,o.hw]],of(T),up(hall))}};
-  block(B5,null,mine,B5?40:28);block(!B5,otherBase(),near,40)}
- roofs={near:slopeRoofs(near),mine:slopeRoofs(mine)}}
-// read between the cells, so the height changes smoothly along the way
-function roofAt(grid,x,z){const u=Math.max(0,Math.min(PATCHES-1.001,(x+REACH_M)/PATCH-.5)),v=Math.max(0,Math.min(PATCHES-1.001,(z+REACH_M)/PATCH-.5)),i=u|0,j=v|0,a=u-i,b=v-j,k=j*PATCHES+i;return(grid[k]*(1-a)+grid[k+1]*a)*(1-b)+(grid[k+PATCHES]*(1-a)+grid[k+PATCHES+1]*a)*b}
+/* ---------- free view: a camera that floats over the estate and glides to a stop. It passes straight through buildings and trees: whatever it is inside of is taken away until it is out again. Only the ground stops it ---------- */
+// one entry for each thing the camera can enter: P its outlines as flat lists [x, z, x, z …], top and low its heights, off whether it is away now, and hide(bool)
+let solidsF=[],mineF=[],solidKey='',crowns=[];const ZERO=new THREE.Matrix4().makeScale(0,0,0);
+// how far a spot is outside an outline, 0 inside
+function outsideBy(p,x,z){let o=false,m=1e9;for(let a=0,b=p.length-2;a<p.length;b=a,a+=2){const x1=p[a],z1=p[a+1],x2=p[b],z2=p[b+1];if(z1>z!==z2>z&&x<(x2-x1)*(z-z1)/(z2-z1)+x1)o=!o;const dx=x2-x1,dz=z2-z1,t=Math.max(0,Math.min(1,((x-x1)*dx+(z-z1)*dz)/(dx*dx+dz*dz||1))),u=x-x1-dx*t,v=z-z1-dz*t;m=Math.min(m,u*u+v*v)}return o?0:Math.sqrt(m)}
+const boxed=P=>P.map(p=>{let b=[1e9,1e9,-1e9,-1e9];for(let i=0;i<p.length;i+=2)b=[Math.min(b[0],p[i]),Math.min(b[1],p[i+1]),Math.max(b[2],p[i]),Math.max(b[3],p[i+1])];return{p,b}}),nearTo=(P,x,z,g)=>P.some(({p,b})=>x>b[0]-g&&x<b[2]+g&&z>b[1]-g&&z<b[3]+g&&outsideBy(p,x,z)<=g);
+// what stands inside the outlines: single copies out of instanced meshes, and whole meshes. Looked up the first time the camera comes in
+function within3(root,P,skip,top){const one=[],all=[],m=new THREE.Matrix4(),v=new THREE.Vector3();root.updateMatrixWorld();root.traverse(q=>{if(!q.isMesh||skip?.(q))return;const g=q.geometry;if(!g.boundingBox)g.computeBoundingBox();const c=g.boundingBox.getCenter(new THREE.Vector3());
+  if(q.isInstancedMesh)for(let i=0;i<q.count;i++){q.getMatrixAt(i,m);v.copy(c).applyMatrix4(m).applyMatrix4(q.matrixWorld);if(v.y<top&&nearTo(P,v.x,v.z,.9))one.push([q,i,m.clone()])}else{v.copy(c).applyMatrix4(q.matrixWorld);if(v.y<top&&nearTo(P,v.x,v.z,.3))all.push(q)}});
+ return away=>{const used=new Set();for(const[q,i,m]of one){q.setMatrixAt(i,away?ZERO:m);used.add(q)}for(const q of used)q.instanceMatrix.needsUpdate=true;for(const q of all)q.layers.set(away?31:0)}}
+function bringBack(){for(const o of[...solidsF,...crowns])if(o.off){o.off=false;o.hide(false)}}
+function mapSolids(){const key=[unit,storey,TOWN.f.length,ctxBuilt,showCtx].join();if(key===solidKey)return;bringBack();solidKey=key;solidsF=[];mineF=[];crowns=[];const v=new THREE.Vector3();if(!showCtx||!ctxBuilt)return;
+ const add=(P,low,top,make)=>{const o={P:boxed(P),low,top,off:false,hide:a=>{(o.do??=make(o.P))(a)}};solidsF.push(o);return o};
+ for(const[g,L,cr]of TOWN.f){for(const q of L){const P=q.p.map(a=>{const o=[];for(let i=0;i+1<a.length;i+=2){v.set(a[i]/10,0,-a[i+1]/10).applyMatrix4(g.matrixWorld);o.push(v.x,v.z)}return o});
+   add(P,GY+(q.low||-9),GY+q.h,B=>{const things=within3(g,B,m=>!m.isInstancedMesh||m.userData.tree,GY+q.h+12);return a=>{things(a);q.cut?.(a)}})}
+  for(const[tr,cm,i,x,y,z,r]of cr){v.set(x,y,z).applyMatrix4(g.matrixWorld);const m=[new THREE.Matrix4(),new THREE.Matrix4()];tr.getMatrixAt(i,m[0]);cm.getMatrixAt(i,m[1]);crowns.push({x:v.x,y:v.y,z:v.z,r,off:false,hide(a){[tr,cm].forEach((q,k)=>{q.setMatrixAt(i,a?ZERO:m[k]);q.instanceMatrix.needsUpdate=true})}})}}
+ const M=new THREE.Matrix4(),up=n=>-groundAt(n+1)+GY,skip=q=>{for(let e=q;e;e=e.parent)if(e===over)return true;return false},of=(R,T,base)=>{M.copy(ctx.matrixWorld);if(base)M.multiply(base);M.multiply(T);return R.flatMap(([x,z])=>{v.set(x,0,z).applyMatrix4(M);return[v.x,v.z]})};
+ // the other block goes as a whole. In this home's own block only the home or corridor that the camera is in goes, up to this storey: the storeys above fold away by themselves
+ for(const k5 of[B5,!B5]){const own=k5===B5,base=own?null:otherBase(),P=[],T=new THREE.Matrix4(),S1=new THREE.Vector3(1,1,1),turn=a=>new THREE.Quaternion().setFromEuler(new THREE.Euler(0,-a,0));let top=0;
+  for(const u in UNITS[+k5]){const[ox,oz,t,m]=UNITS[+k5][u];T.compose(new THREE.Vector3(ox,0,oz),turn(t*D2R),new THREE.Vector3(1/FIT,1,m/FIT));const x0=X(118),x1=X(1120),z0=Z(100),z1=Z(832);P.push([of([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],T,base),up(topOf(u))+3,+u===unit])}
+  const w=WAYS[+k5];for(const o of[...w.HALL.map(q=>rectO(...q)),...w.DIAG?[w.DIAG]:[],w.LINK,{...w.LOB,hw:w.LOB.hw+2.3}]){T.compose(new THREE.Vector3(o.x,0,o.z),turn(o.a),S1);P.push([of([[-o.hl,-o.hw],[o.hl,-o.hw],[o.hl,o.hw],[-o.hl,o.hw]],T,base),up(own&&!B5?28:40)])}
+  if(!own)add(P.map(q=>q[0]),GY-9,Math.max(...P.map(q=>q[1])),B=>within3(ctx,B,skip,1e4));
+  else for(const[p,h,mine]of P){mineF.push({P:boxed([p]),top:h});add([p],GY-9,mine?-.6:2.4,B=>within3(ctx,B,skip,mine?-.4:3.4))}}}
+// takes away what the camera is in, a little before it gets there so that nothing is ever seen from inside, and puts it back once it is well clear
+function clearWay(x,y,z){for(const o of solidsF){const g=o.off?4:2.4,on=y<o.top+g&&y>o.low-g&&nearTo(o.P,x,z,g);if(on!==o.off){o.off=on;o.hide(on)}}
+ for(const o of crowns){const r=o.r+(o.off?2.5:1.2),a=x-o.x,b=y-o.y,c=z-o.z,on=a*a+b*b+c*c<r*r;if(on!==o.off){o.off=on;o.hide(on)}}}
 // fly: seconds left of the way out from the home. whole: the storeys above stand (1) or are folded away to look into the home (0)
-const free={fly:0,lift:0,whole:0,y:0,v:[0,0,0],at:0,rolled:0,gap:0,wall:false,deep:60,open:true};
+const free={fly:0,whole:0,y:0,v:[0,0,0],at:0,rolled:0,wall:false,deep:60,open:true};
 // the whole block in one look, and the home alone with its rooms open
 const BLOCK_VIEW=()=>({x:CEN.x+10,y:30,z:CEN.z,pitch:.4,dist:innerWidth<innerHeight?250:185}),HOME_VIEW=()=>({x:CEN.x,y:0,z:CEN.z,pitch:.85,dist:innerWidth<innerHeight?30:20});
 function backFree(){Object.assign(topCam,arm.dist<60?BLOCK_VIEW():HOME_VIEW());pivot=null}
-function enterFree(){free.fly=1.6;free.lift=free.gap=free.y=free.whole=0;free.open=true;free.v=[0,0,0];
+function enterFree(){free.fly=1.6;free.y=free.whole=0;free.open=true;free.v=[0,0,0];
  arm.yaw=view==='first'?player.face:view==='top'?topCam.yaw:arm.yaw;Object.assign(arm,{pitch:Math.max(.35,view==='top'?topCam.pitch:arm.pitch),dist:view==='first'?4:view==='top'?topCam.dist:arm.dist});if(view==='top'){glide.x=topCam.x;glide.z=topCam.z}else{glide.x=player.x;glide.z=player.z}
  const y=arm.yaw+Math.atan2(Math.sin(.6-arm.yaw),Math.cos(.6-arm.yaw));return{...BLOCK_VIEW(),yaw:y}}
 // what the pointer took hold of: the walls, roofs or ground under it. Turning and zooming then happen around that spot
@@ -2014,16 +2025,13 @@ function panFree(dx,dy){const k=2*Math.tan(25*D2R)*free.deep/innerHeight,f=free.
 function turnFree(dy,dp){const P=pivotNow(),c=Math.cos(dy),n=Math.sin(dy),x=topCam.x-P.x,z=topCam.z-P.z;topCam.x=P.x+x*c+z*n;topCam.z=P.z+z*c-x*n;topCam.yaw+=dy;topCam.pitch=Math.max(-.55,Math.min(1.5,topCam.pitch+dp))}
 function zoomFree(k){const P=pivotNow(),d=Math.max(6,Math.min(maxDist(),topCam.dist*k));k=d/topCam.dist;topCam.dist=d;topCam.x=P.x+(topCam.x-P.x)*k;topCam.y=P.y+(topCam.y-P.y)*k;topCam.z=P.z+(topCam.z-P.z)*k}
 function throwFree(){const v=free.v;if(!still.matches&&performance.now()-free.at<60){const l=.22*Math.min(1,topCam.dist*.35/(Math.hypot(...v)*.22||1));topCam.x+=v[0]*l;topCam.y+=v[1]*l;topCam.z+=v[2]*l}free.v=[0,0,0]}
-function freeCam(dt){mapRoofs();free.fly=Math.max(0,free.fly-dt);
- // with a tall roof ahead the camera holds back until it has climbed
- const ease=still.matches?1:1-Math.exp(-dt*(9-4.6*free.fly)/(1+free.gap/2.5)),y=topCam.yaw-arm.yaw;glide.x+=(topCam.x-glide.x)*ease;glide.z+=(topCam.z-glide.z)*ease;free.y+=(topCam.y-free.y)*ease;arm.yaw+=y*ease;arm.pitch+=(topCam.pitch-arm.pitch)*ease;arm.dist+=(topCam.dist-arm.dist)*ease;
- const c=Math.cos(arm.pitch)*arm.dist,x=glide.x+Math.sin(arm.yaw)*c,z=glide.z+Math.cos(arm.yaw)*c,y0=free.y+Math.sin(arm.pitch)*arm.dist,above=roofAt(roofs.mine,x,z);
- // close to the home the storeys above it fold down; from further off the block stands complete, once the camera is clear of it
- const close=Math.hypot(glide.x-CEN.x,glide.z-CEN.z)<16&&free.y<9&&arm.dist<(free.open?50:42);free.open=close||y0+free.lift<above&&above>GY+6&&free.whole<.5;free.whole+=((free.open?0:1)-free.whole)*(1-Math.exp(-dt*5));if(Math.abs(free.whole-(free.open?0:1))<.004)free.whole=free.open?0:1;
- const need=Math.max(roofAt(roofs.near,x,z),free.whole>.02?Math.min(above,above*free.whole+4):above>4?4:above)-y0,to=Math.max(0,need);free.lift+=(to-free.lift)*(1-Math.exp(-dt*(to>free.lift?7:2.2)));
- free.gap=Math.max(0,to-free.lift);
- camera.position.set(x,y0+free.lift,z);camera.lookAt(glide.x,free.y,glide.z);camera.fov=50;
- sky.position.copy(camera.position);const k=free.whole;over.scale.y=Math.max(.001,k)}
+function freeCam(dt){mapSolids();free.fly=Math.max(0,free.fly-dt);
+ const ease=still.matches?1:1-Math.exp(-dt*(9-4.6*free.fly)),y=topCam.yaw-arm.yaw;glide.x+=(topCam.x-glide.x)*ease;glide.z+=(topCam.z-glide.z)*ease;free.y+=(topCam.y-free.y)*ease;arm.yaw+=y*ease;arm.pitch+=(topCam.pitch-arm.pitch)*ease;arm.dist+=(topCam.dist-arm.dist)*ease;
+ const c=Math.cos(arm.pitch)*arm.dist,x=glide.x+Math.sin(arm.yaw)*c,z=glide.z+Math.cos(arm.yaw)*c,y0=free.y+Math.sin(arm.pitch)*arm.dist,low=GY+3.5,cy=y0<low?GY+1.7+1.8*Math.exp((y0-low)/1.8):y0;
+ // close to the home, or inside its block, the storeys above fold down; from further off the block stands complete
+ const g=free.open?10:6;free.open=Math.hypot(glide.x-CEN.x,glide.z-CEN.z)<16&&free.y<9&&arm.dist<(free.open?50:42)||mineF.some(o=>cy<o.top+g&&nearTo(o.P,x,z,g));free.whole+=((free.open?0:1)-free.whole)*(1-Math.exp(-dt*(free.open?9:5)));if(Math.abs(free.whole-(free.open?0:1))<.004)free.whole=free.open?0:1;
+ clearWay(x,cy,z);camera.position.set(x,cy,z);camera.lookAt(glide.x,free.y,glide.z);camera.fov=50;
+ sky.position.copy(camera.position);over.scale.y=Math.max(.001,free.whole)}
 /* ---------- placing wall items ---------- */
 let placing=null;
 // built-ins stand with their back against the nearest wall
@@ -2363,7 +2371,7 @@ const litOf=i=>{const o=state.items.find(o=>o.t==='lit'&&roomIn1(o.x,o.z)===i);r
 const mid1=i=>{const q=[...ROOMS[i].r].sort((a,b)=>(b[2]-b[0])*(b[3]-b[1])-(a[2]-a[0])*(a[3]-a[1]))[0];return[(X(q[0])+X(q[2]))/2,(Z(q[1])+Z(q[3]))/2]};
 function litPart(g,st,x,y,z,on){const wh=M('#f6f4ef',{roughness:.5});
  if(st==='single'){rbox(g,.46,.05,.46,wh,x,y-.025,z,.024,false);const d=cyl(g,.2,.205,.03,on,x,y-.058,z,40);d.castShadow=false;return}
- if(st==='down'){cyl(g,.062,.062,.085,wh,x,y-.042,z,28).castShadow=false;cyl(g,.046,.046,.004,on,x,y-.086,z,24).castShadow=false;return}
+ if(st==='down'){cyl(g,.082,.082,.01,wh,x,y-.004,z,32).castShadow=false;cyl(g,.06,.06,.016,on,x,y-.004,z,28).castShadow=false;return}
  if(st==='rec'){cyl(g,.06,.06,.006,wh,x,y-.002,z,28).castShadow=false;cyl(g,.044,.044,.006,on,x,y-.004,z,24).castShadow=false;return}
  // a slim fan on a short rod, with its light underneath
  const f=new THREE.Group();f.position.set(x,y,z);g.add(f);cyl(f,.06,.07,.04,wh,0,-.02,0,28);cyl(f,.012,.012,.18,wh,0,-.12,0,12);cyl(f,.095,.11,.09,wh,0,-.245,0,36);cyl(f,.09,.075,.03,on,0,-.305,0,32);const s=new THREE.Group();s.position.y=-.23;f.add(s);const w=wood(PAL().wood);for(let i=0;i<3;i++){const a=new THREE.Group();a.rotation.y=i*Math.PI*2/3;s.add(a);const b=new THREE.Mesh(cg('blade',()=>{const q=new THREE.Shape();q.moveTo(.08,-.03);q.bezierCurveTo(.2,-.075,.45,-.08,.6,-.055);q.quadraticCurveTo(.645,-.01,.61,.04);q.bezierCurveTo(.45,.055,.2,.05,.08,.03);const e=new THREE.ExtrudeGeometry(q,{depth:.007,bevelEnabled:false,curveSegments:10});e.rotateX(-Math.PI/2);return e}),w);b.rotation.x=.16;a.add(b)}f.traverse(m=>{if(m.isMesh)m.castShadow=false});return s}
@@ -2380,7 +2388,7 @@ for(const[k,n,w]of[['single','Ceiling light',.46],['fan','Fan light',1.24],['dow
  if(!o.id){if(k!=='fan')box(g,k==='down'?.42:1,.02,k==='down'?.34:.8,M('#f3efe7'),0,H,0);litPart(g,k,0,H-.01,0,M('#fff6e4',{emissive:c,emissiveIntensity:.9}));return}
  const low=underPanel(o.x,o.z),on=M('#fffaf0',{emissive:c,emissiveIntensity:0});litOnM.add(on);g.userData.low=low;const s=litPart(g,k==='down'&&low?'rec':k,0,low?H-.14:H,0,on);if(s){s.traverse(m=>m.userData.own=1);g.userData.spin=s}
  // small lights are taken hold of by a roomier shape that isn't drawn
- if(k==='down'){const m=new THREE.Mesh(cg('grip',()=>new THREE.CylinderGeometry(.17,.17,.12,12)),gripM);m.userData.own=1;m.position.y=H-.08;g.add(m)}}};
+ if(k==='down'){const m=new THREE.Mesh(cg('grip',()=>new THREE.CylinderGeometry(.17,.17,.12,12)),gripM);m.userData.own=1;m.position.y=H-.03;g.add(m)}}};
 CATS.splice(CATS.indexOf('Wiring'),0,'Lighting');
 // where the lights of a room go when nobody has moved them: [x, z, kind]
 function autoSpots(i){const st=litOf(i).st,R=roomBox(i),out=[],grid=(q,e=.55,sk=null)=>{const w=q[2]-q[0],d=q[3]-q[1];if(Math.min(w,d)<.7)return;const nx=Math.max(1,Math.round((w-e*2)/1.4)+1),nz=Math.max(1,Math.round((d-e*2)/1.4)+1),n1=w<e*2+.4?1:nx,n2=d<e*2+.4?1:nz;for(let a=0;a<n1;a++)for(let b=0;b<n2;b++){const x=n1===1?(q[0]+q[2])/2:q[0]+e+(w-2*e)*a/(n1-1),z=n2===1?(q[1]+q[3])/2:q[1]+e+(d-2*e)*b/(n2-1);if(sk&&x>sk[0]&&x<sk[2]&&z>sk[1]&&z<sk[3])continue;out.push([x,z,'down'])}};
@@ -2397,8 +2405,14 @@ function layAutos(){const want=new Map();for(const i of LIT_ROOMS){const l=litOf
 // the first touch: the lights of that room become part of the design
 function keepLamps(i){const l=litOf(i);let o=l.o;if(o?.s===1)return;if(!o){const[x,z]=mid1(i);o={id:uid(),t:'lit',x:+x.toFixed(3),z:+z.toFixed(3),r:0,st:l.st,c:l.c};state.items.push(o);buildItem(o)}o.s=1;for(const[id,q]of autos)if(id.startsWith('lamp'+i+'x')){autos.delete(id);state.items.push(q)}}
 const touchLamp=id=>{if(autos.has(id))keepLamps(+id.slice(4).split('x')[0])};
+// a faint pane with a fine edge where the ceiling is, so that the lights are seen to be set into something when the ceiling itself is open
+let veil=null,veilKey='';const paneV=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide}),edgeV=new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.6,depthWrite:false});
+function drawVeil(){if(veilKey===shell.uuid)return;veilKey=shell.uuid;veil?.traverse(m=>m.geometry?.dispose());veil?.removeFromParent();veil=new THREE.Group();const all=LIT_ROOMS.flatMap(roomBox),inn=(x,z)=>all.some(q=>x>q[0]&&x<q[2]&&z>q[1]&&z<q[3]),E=[];
+ for(const q of all){const m=new THREE.Mesh(new THREE.PlaneGeometry(q[2]-q[0],q[3]-q[1]),paneV);m.rotation.x=-Math.PI/2;m.position.set((q[0]+q[2])/2,H+.012,(q[1]+q[3])/2);m.renderOrder=4;veil.add(m);
+  for(const[x1,z1,x2,z2,nx,nz]of[[q[0],q[1],q[2],q[1],0,-1],[q[0],q[3],q[2],q[3],0,1],[q[0],q[1],q[0],q[3],-1,0],[q[2],q[1],q[2],q[3],1,0]]){const n=Math.ceil(Math.hypot(x2-x1,z2-z1)/.1);for(let i=0;i<n;i++){const at=t=>[x1+(x2-x1)*t,z1+(z2-z1)*t],[a,b]=at(i/n),[c,d]=at((i+1)/n);if(!inn((a+c)/2+nx*.04,(b+d)/2+nz*.04))E.push(a,H+.012,b,c,H+.012,d)}}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(E,3));const l=new THREE.LineSegments(g,edgeV);l.renderOrder=5;veil.add(l);veil.visible=false;scene.add(veil)}
 let lits=new THREE.Group(),halos=null,litKey='',litMapKey='',spins=[],litL=[],litDirty=false,litAt=0;
-function buildLit(){layAutos();const key=shell.uuid+(ceiling?ceiling.uuid:'')+LIT_ROOMS.map(i=>{const l=litOf(i);return l.st==='cove'?l.c:0}).join();
+function buildLit(){layAutos();drawVeil();const key=shell.uuid+(ceiling?ceiling.uuid:'')+LIT_ROOMS.map(i=>{const l=litOf(i);return l.st==='cove'?l.c:0}).join();
  if(key!==litKey){litKey=key;lits.removeFromParent();unbake(lits);lits=new THREE.Group();const cm=M('#f4f2ee',{roughness:1,side:THREE.DoubleSide,emissive:'#efe9df',emissiveIntensity:.32}),y=H-.14;
   LIT_ROOMS.forEach(i=>{const{st,c}=litOf(i);if(st!=='cove')return;trays(i).forEach(({q0,q,t:t0})=>{const w=q[2]-q[0],pl=(a,b,c3,e)=>{if(c3-a>.01&&e-b>.01)box(lits,c3-a,.02,e-b,cm,(a+c3)/2,y+.01,(b+e)/2,false)};if(q[3]<q0[3])box(lits,w,.14,.02,cm,(q[0]+q[2])/2,H-.07,q[3]-.01,false);if(!t0){pl(...q);return}
    pl(q[0],q[1],q[2],t0[1]);pl(q[0],t0[3],q[2],q[3]);pl(q[0],t0[1],t0[0],t0[3]);pl(t0[2],t0[1],q[2],t0[3]);
@@ -2437,11 +2451,14 @@ function lightLit(){if(!dark())return;groundOf();const key=litGround+litL.join('
  for(let n=0;n<3;n++)for(const a of[...A,T]){const b=a.slice();for(let j=1;j<D-1;j++)for(let i=1;i<W-1;i++){const o=j*W+i;if(!blk[o]||a[o])continue;let v=0,m=0;for(const q of[o-1,o+1,o-W,o+W])if(b[q]){v+=b[q];m++}if(m)a[o]=v/m}}
  const d=new Uint8Array(W*D*4);for(let o=0;o<W*D;o++){for(let q=0;q<3;q++)d[o*4+q]=Math.min(255,A[q][o]/3*255);d[o*4+3]=T[o]*255}litMap.value.dispose();const t=new THREE.DataTexture(d,W,D);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;litMap.value=t}
 // while the lights are being arranged it is evening and they show in every view; the time of day comes back afterwards
-let lighting=false,litWas=null;
+let lighting=false,litWas=null,lampLayer=false,layWas=false;
 const arranging=()=>editing&&(curCat==='Lighting'&&inRoom<0||!!CAT[findItem(selected)?.t]?.lk)||document.body.classList.contains('drawer')&&tab==='designs'&&folds.designs==='lights';
-function checkLighting(){const on=arranging()&&!VISIT;if(on===lighting)return;lighting=on;if(on){if(nightGoal()<.9){litWas={real};const w=litWas;evening=true;real=false;drawTod();applyLighting();litWas=w}}else if(litWas){evening=false;real=litWas.real;litWas=null;drawTod();applyLighting()}}
+function checkLighting(){const on=arranging()&&!VISIT;if(on===lighting)return;lighting=on;if(on){layWas=lampLayer;lampLayer=true}else lampLayer=layWas;$('lamp').setAttribute('aria-pressed',lampLayer);$('lamp').classList.toggle('on',lampLayer);if(on){if(nightGoal()<.9){litWas={real};const w=litWas;evening=true;real=false;drawTod();applyLighting();litWas=w}}else if(litWas){evening=false;real=litWas.real;litWas=null;drawTod();applyLighting()}}
 // the picture of the light follows a light that is being dragged
-function tickLit(fp){checkLighting();const now=performance.now();if(litDirty&&now-litAt>45){litAt=now;litDirty=false;listLamps();lightLit()}halos&&(halos.visible=lampK>.02&&(fp||!(roam&&free.whole>.02)))}
+function tickLit(fp){checkLighting();const now=performance.now();if(litDirty&&now-litAt>45){litAt=now;litDirty=false;listLamps();lightLit()}const on=!(roam&&free.whole>.02);halos&&(halos.visible=lampK>.02&&(fp||lampLayer&&on));if(veil)veil.visible=lampLayer&&!fp&&on}
+// the button for the layer of ceiling lights. While lights are being arranged the layer is open anyway, and the button can still close it
+function setLamps(on){lampLayer=layWas=on;$('lamp').classList.toggle('on',on);$('lamp').setAttribute('aria-pressed',on);persistUI();if(!on&&CAT[findItem(selected)?.t]?.lk)select(null)}
+$('lamp').onclick=()=>setLamps(!lampLayer);
 /* the choice itself: tap a room on the little plan, or keep the whole home, then tap a kind of light */
 let litRoom=-1;
 function drawLit(){const xs=ROOMS.flatMap(r=>r.r),x0=Math.min(...xs.map(q=>q[0])),y0=Math.min(...xs.map(q=>q[1])),x1=Math.max(...xs.map(q=>q[2])),y1=Math.max(...xs.map(q=>q[3]));
@@ -2475,7 +2492,7 @@ function saveCurrent(){if(VISIT)return;try{localStorage.setItem(LS+'current.v2',
 function saveWork(){if(VISIT)return;try{localStorage.setItem(LS+'work',JSON.stringify(work))}catch(e){}}
 // every change is kept with the design it was made in, so switching designs and coming back keeps it
 function persist(){const d=curDesign();if(state.src?.[0]==='s'){const i=+state.src.slice(1);if(saved[i]){saved[i]={...d,name:saved[i].name};saveStore()}}else if(state.src?.[0]==='p'){work[state.src]=d;saveWork();drawDesignTabs()}else if(state.src==='home')keepHome();else if(state.src==='live'&&live){live.cur=docsOf(d);saveLive();clearTimeout(pushSoon);pushSoon=setTimeout(pushLive,350)}saveCurrent()}
-function persistUI(){if(!VISIT&&!leaving&&!welcoming)try{localStorage.setItem('unit152.ui',JSON.stringify({view:roam?'free':view,fov:wideFov,who,looks,storey,unit,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),nomini:document.body.classList.contains('nomini')}))}catch(e){}}
+function persistUI(){if(!VISIT&&!leaving&&!welcoming)try{localStorage.setItem('unit152.ui',JSON.stringify({view:roam?'free':view,fov:wideFov,who,looks,storey,unit,evening:!litWas&&evening,real:litWas?litWas.real:real,rsMin,rsd:dayStr(rsDate),lamps:layWas,nomini:document.body.classList.contains('nomini')}))}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>({r3:R3,b5:B5,cur:{m:2,name:state.name,pal:state.pal,kitchen:state.kitchen,out:state.out,items:state.items,src:state.src},player:{x:player.x,z:player.z,face:player.face},view,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),editing}));
 
 /* ---------- designing together: both phones hold the same design, only changed pieces travel ---------- */
@@ -2745,7 +2762,7 @@ async function start(data){
  let ui=data;if(!ui?.view)try{ui=JSON.parse(localStorage.getItem('unit152.ui')||'null')}catch(e){}
  if(VISIT){ui={...ui,unit:VISIT.unit,storey:VISIT.storey};showCtx=VISIT.known}
  guest=!ui;try{localStorage.setItem('unit152.t','1');localStorage.removeItem('unit152.t');welcoming=!ui&&!cur&&!/^#(d|sun)[-=]/.test(location.hash)}catch(e){}
- if(ui?.fov>=60&&ui.fov<=100)wideFov=+ui.fov;$('fov').value=wideFov;if(ui){if(ui.wallMode)wallMode=ui.wallMode;evening=!!ui.evening;real=!!ui.real&&!evening;if(ui.rsMin)rsMin=ui.rsMin;if(ui.rsd){const[y,m,d]=ui.rsd.split('-').map(Number);rsDate=new Date(y,m-1,d)}if(ui.nomini)document.body.classList.add('nomini')}
+ if(ui?.fov>=60&&ui.fov<=100)wideFov=+ui.fov;$('fov').value=wideFov;if(ui){if(ui.lamps)setTimeout(()=>setLamps(true));evening=!!ui.evening;real=!!ui.real&&!evening;if(ui.rsMin)rsMin=ui.rsMin;if(ui.rsd){const[y,m,d]=ui.rsd.split('-').map(Number);rsDate=new Date(y,m-1,d)}if(ui.nomini)document.body.classList.add('nomini')}
  {const h=location.hash.match(/^#sun-(\d{4})-(\d\d)-(\d\d)-(\d{3,4})$/);if(h){rsDate=new Date(+h[1],h[2]-1,+h[3]);rsMin=Math.min(1430,+h[4]);real=true;evening=false}}
  if(coarse&&!ui)document.body.classList.add('nomini');
  if(data?.player)Object.assign(player,data.player);

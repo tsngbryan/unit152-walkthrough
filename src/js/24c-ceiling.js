@@ -6,7 +6,7 @@ const litOf=i=>{const o=state.items.find(o=>o.t==='lit'&&roomIn1(o.x,o.z)===i);r
 const mid1=i=>{const q=[...ROOMS[i].r].sort((a,b)=>(b[2]-b[0])*(b[3]-b[1])-(a[2]-a[0])*(a[3]-a[1]))[0];return[(X(q[0])+X(q[2]))/2,(Z(q[1])+Z(q[3]))/2]};
 function litPart(g,st,x,y,z,on){const wh=M('#f6f4ef',{roughness:.5});
  if(st==='single'){rbox(g,.46,.05,.46,wh,x,y-.025,z,.024,false);const d=cyl(g,.2,.205,.03,on,x,y-.058,z,40);d.castShadow=false;return}
- if(st==='down'){cyl(g,.062,.062,.085,wh,x,y-.042,z,28).castShadow=false;cyl(g,.046,.046,.004,on,x,y-.086,z,24).castShadow=false;return}
+ if(st==='down'){cyl(g,.082,.082,.01,wh,x,y-.004,z,32).castShadow=false;cyl(g,.06,.06,.016,on,x,y-.004,z,28).castShadow=false;return}
  if(st==='rec'){cyl(g,.06,.06,.006,wh,x,y-.002,z,28).castShadow=false;cyl(g,.044,.044,.006,on,x,y-.004,z,24).castShadow=false;return}
  // a slim fan on a short rod, with its light underneath
  const f=new THREE.Group();f.position.set(x,y,z);g.add(f);cyl(f,.06,.07,.04,wh,0,-.02,0,28);cyl(f,.012,.012,.18,wh,0,-.12,0,12);cyl(f,.095,.11,.09,wh,0,-.245,0,36);cyl(f,.09,.075,.03,on,0,-.305,0,32);const s=new THREE.Group();s.position.y=-.23;f.add(s);const w=wood(PAL().wood);for(let i=0;i<3;i++){const a=new THREE.Group();a.rotation.y=i*Math.PI*2/3;s.add(a);const b=new THREE.Mesh(cg('blade',()=>{const q=new THREE.Shape();q.moveTo(.08,-.03);q.bezierCurveTo(.2,-.075,.45,-.08,.6,-.055);q.quadraticCurveTo(.645,-.01,.61,.04);q.bezierCurveTo(.45,.055,.2,.05,.08,.03);const e=new THREE.ExtrudeGeometry(q,{depth:.007,bevelEnabled:false,curveSegments:10});e.rotateX(-Math.PI/2);return e}),w);b.rotation.x=.16;a.add(b)}f.traverse(m=>{if(m.isMesh)m.castShadow=false});return s}
@@ -23,7 +23,7 @@ for(const[k,n,w]of[['single','Ceiling light',.46],['fan','Fan light',1.24],['dow
  if(!o.id){if(k!=='fan')box(g,k==='down'?.42:1,.02,k==='down'?.34:.8,M('#f3efe7'),0,H,0);litPart(g,k,0,H-.01,0,M('#fff6e4',{emissive:c,emissiveIntensity:.9}));return}
  const low=underPanel(o.x,o.z),on=M('#fffaf0',{emissive:c,emissiveIntensity:0});litOnM.add(on);g.userData.low=low;const s=litPart(g,k==='down'&&low?'rec':k,0,low?H-.14:H,0,on);if(s){s.traverse(m=>m.userData.own=1);g.userData.spin=s}
  // small lights are taken hold of by a roomier shape that isn't drawn
- if(k==='down'){const m=new THREE.Mesh(cg('grip',()=>new THREE.CylinderGeometry(.17,.17,.12,12)),gripM);m.userData.own=1;m.position.y=H-.08;g.add(m)}}};
+ if(k==='down'){const m=new THREE.Mesh(cg('grip',()=>new THREE.CylinderGeometry(.17,.17,.12,12)),gripM);m.userData.own=1;m.position.y=H-.03;g.add(m)}}};
 CATS.splice(CATS.indexOf('Wiring'),0,'Lighting');
 // where the lights of a room go when nobody has moved them: [x, z, kind]
 function autoSpots(i){const st=litOf(i).st,R=roomBox(i),out=[],grid=(q,e=.55,sk=null)=>{const w=q[2]-q[0],d=q[3]-q[1];if(Math.min(w,d)<.7)return;const nx=Math.max(1,Math.round((w-e*2)/1.4)+1),nz=Math.max(1,Math.round((d-e*2)/1.4)+1),n1=w<e*2+.4?1:nx,n2=d<e*2+.4?1:nz;for(let a=0;a<n1;a++)for(let b=0;b<n2;b++){const x=n1===1?(q[0]+q[2])/2:q[0]+e+(w-2*e)*a/(n1-1),z=n2===1?(q[1]+q[3])/2:q[1]+e+(d-2*e)*b/(n2-1);if(sk&&x>sk[0]&&x<sk[2]&&z>sk[1]&&z<sk[3])continue;out.push([x,z,'down'])}};
@@ -40,8 +40,14 @@ function layAutos(){const want=new Map();for(const i of LIT_ROOMS){const l=litOf
 // the first touch: the lights of that room become part of the design
 function keepLamps(i){const l=litOf(i);let o=l.o;if(o?.s===1)return;if(!o){const[x,z]=mid1(i);o={id:uid(),t:'lit',x:+x.toFixed(3),z:+z.toFixed(3),r:0,st:l.st,c:l.c};state.items.push(o);buildItem(o)}o.s=1;for(const[id,q]of autos)if(id.startsWith('lamp'+i+'x')){autos.delete(id);state.items.push(q)}}
 const touchLamp=id=>{if(autos.has(id))keepLamps(+id.slice(4).split('x')[0])};
+// a faint pane with a fine edge where the ceiling is, so that the lights are seen to be set into something when the ceiling itself is open
+let veil=null,veilKey='';const paneV=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide}),edgeV=new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.6,depthWrite:false});
+function drawVeil(){if(veilKey===shell.uuid)return;veilKey=shell.uuid;veil?.traverse(m=>m.geometry?.dispose());veil?.removeFromParent();veil=new THREE.Group();const all=LIT_ROOMS.flatMap(roomBox),inn=(x,z)=>all.some(q=>x>q[0]&&x<q[2]&&z>q[1]&&z<q[3]),E=[];
+ for(const q of all){const m=new THREE.Mesh(new THREE.PlaneGeometry(q[2]-q[0],q[3]-q[1]),paneV);m.rotation.x=-Math.PI/2;m.position.set((q[0]+q[2])/2,H+.012,(q[1]+q[3])/2);m.renderOrder=4;veil.add(m);
+  for(const[x1,z1,x2,z2,nx,nz]of[[q[0],q[1],q[2],q[1],0,-1],[q[0],q[3],q[2],q[3],0,1],[q[0],q[1],q[0],q[3],-1,0],[q[2],q[1],q[2],q[3],1,0]]){const n=Math.ceil(Math.hypot(x2-x1,z2-z1)/.1);for(let i=0;i<n;i++){const at=t=>[x1+(x2-x1)*t,z1+(z2-z1)*t],[a,b]=at(i/n),[c,d]=at((i+1)/n);if(!inn((a+c)/2+nx*.04,(b+d)/2+nz*.04))E.push(a,H+.012,b,c,H+.012,d)}}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(E,3));const l=new THREE.LineSegments(g,edgeV);l.renderOrder=5;veil.add(l);veil.visible=false;scene.add(veil)}
 let lits=new THREE.Group(),halos=null,litKey='',litMapKey='',spins=[],litL=[],litDirty=false,litAt=0;
-function buildLit(){layAutos();const key=shell.uuid+(ceiling?ceiling.uuid:'')+LIT_ROOMS.map(i=>{const l=litOf(i);return l.st==='cove'?l.c:0}).join();
+function buildLit(){layAutos();drawVeil();const key=shell.uuid+(ceiling?ceiling.uuid:'')+LIT_ROOMS.map(i=>{const l=litOf(i);return l.st==='cove'?l.c:0}).join();
  if(key!==litKey){litKey=key;lits.removeFromParent();unbake(lits);lits=new THREE.Group();const cm=M('#f4f2ee',{roughness:1,side:THREE.DoubleSide,emissive:'#efe9df',emissiveIntensity:.32}),y=H-.14;
   LIT_ROOMS.forEach(i=>{const{st,c}=litOf(i);if(st!=='cove')return;trays(i).forEach(({q0,q,t:t0})=>{const w=q[2]-q[0],pl=(a,b,c3,e)=>{if(c3-a>.01&&e-b>.01)box(lits,c3-a,.02,e-b,cm,(a+c3)/2,y+.01,(b+e)/2,false)};if(q[3]<q0[3])box(lits,w,.14,.02,cm,(q[0]+q[2])/2,H-.07,q[3]-.01,false);if(!t0){pl(...q);return}
    pl(q[0],q[1],q[2],t0[1]);pl(q[0],t0[3],q[2],q[3]);pl(q[0],t0[1],t0[0],t0[3]);pl(t0[2],t0[1],q[2],t0[3]);
@@ -80,11 +86,14 @@ function lightLit(){if(!dark())return;groundOf();const key=litGround+litL.join('
  for(let n=0;n<3;n++)for(const a of[...A,T]){const b=a.slice();for(let j=1;j<D-1;j++)for(let i=1;i<W-1;i++){const o=j*W+i;if(!blk[o]||a[o])continue;let v=0,m=0;for(const q of[o-1,o+1,o-W,o+W])if(b[q]){v+=b[q];m++}if(m)a[o]=v/m}}
  const d=new Uint8Array(W*D*4);for(let o=0;o<W*D;o++){for(let q=0;q<3;q++)d[o*4+q]=Math.min(255,A[q][o]/3*255);d[o*4+3]=T[o]*255}litMap.value.dispose();const t=new THREE.DataTexture(d,W,D);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;litMap.value=t}
 // while the lights are being arranged it is evening and they show in every view; the time of day comes back afterwards
-let lighting=false,litWas=null;
+let lighting=false,litWas=null,lampLayer=false,layWas=false;
 const arranging=()=>editing&&(curCat==='Lighting'&&inRoom<0||!!CAT[findItem(selected)?.t]?.lk)||document.body.classList.contains('drawer')&&tab==='designs'&&folds.designs==='lights';
-function checkLighting(){const on=arranging()&&!VISIT;if(on===lighting)return;lighting=on;if(on){if(nightGoal()<.9){litWas={real};const w=litWas;evening=true;real=false;drawTod();applyLighting();litWas=w}}else if(litWas){evening=false;real=litWas.real;litWas=null;drawTod();applyLighting()}}
+function checkLighting(){const on=arranging()&&!VISIT;if(on===lighting)return;lighting=on;if(on){layWas=lampLayer;lampLayer=true}else lampLayer=layWas;$('lamp').setAttribute('aria-pressed',lampLayer);$('lamp').classList.toggle('on',lampLayer);if(on){if(nightGoal()<.9){litWas={real};const w=litWas;evening=true;real=false;drawTod();applyLighting();litWas=w}}else if(litWas){evening=false;real=litWas.real;litWas=null;drawTod();applyLighting()}}
 // the picture of the light follows a light that is being dragged
-function tickLit(fp){checkLighting();const now=performance.now();if(litDirty&&now-litAt>45){litAt=now;litDirty=false;listLamps();lightLit()}halos&&(halos.visible=lampK>.02&&(fp||!(roam&&free.whole>.02)))}
+function tickLit(fp){checkLighting();const now=performance.now();if(litDirty&&now-litAt>45){litAt=now;litDirty=false;listLamps();lightLit()}const on=!(roam&&free.whole>.02);halos&&(halos.visible=lampK>.02&&(fp||lampLayer&&on));if(veil)veil.visible=lampLayer&&!fp&&on}
+// the button for the layer of ceiling lights. While lights are being arranged the layer is open anyway, and the button can still close it
+function setLamps(on){lampLayer=layWas=on;$('lamp').classList.toggle('on',on);$('lamp').setAttribute('aria-pressed',on);persistUI();if(!on&&CAT[findItem(selected)?.t]?.lk)select(null)}
+$('lamp').onclick=()=>setLamps(!lampLayer);
 /* the choice itself: tap a room on the little plan, or keep the whole home, then tap a kind of light */
 let litRoom=-1;
 function drawLit(){const xs=ROOMS.flatMap(r=>r.r),x0=Math.min(...xs.map(q=>q[0])),y0=Math.min(...xs.map(q=>q[1])),x1=Math.max(...xs.map(q=>q[2])),y1=Math.max(...xs.map(q=>q[3]));

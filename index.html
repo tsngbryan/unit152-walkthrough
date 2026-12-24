@@ -3358,9 +3358,9 @@ function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.item
    if(p.left<=0&&!(p.y>.01)&&!p.act)plan(p);else if(p.left<=0&&p.act&&p.ae<.06){p.act='';p.do='sit';p.left=.4+Math.random();p.aim=null}}
   const on=dwell&&p.left>0,ease=(v,to,k)=>v+(to-v)*Math.min(1,dt*k);
   p.lie=ease(p.lie,on&&p.do==='nap'?1:0,p.do==='nap'?2:5);p.sit=ease(p.sit,on&&(['sit','near','scratch','groom'].includes(p.do)||p.do==='play'&&p.b.dog)?1:0,5);p.ae=ease(p.ae,on&&p.act&&p.act===p.do?1:0,p.act==='chase'?4:6);p.curled=ease(p.curled||0,p.curl||0,3);p.pady=ease(p.pady,p.do==='nap'&&!p.way?.length&&p.y<.01?p.pad:0,5);if(!on){if(p.lie<.12)p.lie=0;if(p.sit<.12)p.sit=0}
-  p.t+=dt*sp*3.6;p.g.position.set(p.x,p.y+p.pady,p.z);p.g.rotation.y=p.face;limber(p.b);prowl(p.b,dt,sp,p.t);rest(p);antics(p);
+  p.t+=dt*sp*3.6;p.g.position.set(p.x,p.y+p.pady,p.z);p.g.rotation.y=p.face;limber(p.b);prowl(p.b,dt,sp,p.t);rest(p);antics(p);blink(p.b,p.do==='nap'&&p.lie>.7?1:p.ae>.5&&(p.act==='scratch'||p.act==='groom')?.45:0,dt);
   p.sayT-=dt;const show=p.sayT>0&&p.g.visible;if(show){v0.set(p.x,p.y+p.b.eye*1.5+.12+(1.8-p.sayT)*.06,p.z).project(camera);p.tag.style.left=((v0.x*mir+1)/2*innerWidth)+'px';p.tag.style.top=((1-v0.y)/2*innerHeight)+'px'}p.tag.style.display=show&&v0.z<1?'block':'none'}
- if(stand){stand.p.idle=(stand.p.idle||0);stride(dt,0,stand.p,0)}liveToys(dt)}
+ if(stand){stand.p.idle=(stand.p.idle||0);stride(dt,0,stand.p,0)}if(person?.cat)blink(person,0,dt);liveToys(dt)}
 // every pose starts from straight limbs
 const limber=b=>{for(const k in b.B)b.B[k].rotation.set(0,0,0)};
 // how far a tail stands up, so that lying down can lay it on the floor
@@ -3372,6 +3372,21 @@ function rest(p){const{B,y}=p.b,s=p.sit*(1-p.lie),l=p.lie,n=performance.now()/10
  B.neck.rotation.x+=.32*s+.55*l;B.head.rotation.x+=.12*s+.1*l;B.tail1.rotation.x+=-.35*s;if(l>.01){const[e1,e2]=lowTail(p.b);B.tail1.rotation.x-=(e1*.96+.1)*l;B.tail2.rotation.x-=(e2-e1)*l}B.tail1.rotation.y=p.glad?.5*Math.sin(n*14):B.tail1.rotation.y*(1-.8*l)+1.1*l;B.tail2.rotation.y+=.9*l;B.tail3.rotation.y+=.5*l;
  // curled up: nose towards the tail
  const c=p.curled*l;if(Math.abs(c)>.01){const k=Math.abs(c);B.neck.rotation.x+=.22*k;B.spine.rotation.y+=.95*c;B.neck.rotation.y+=.95*c;B.head.rotation.y=B.head.rotation.y*(1-k)+.55*c;B.pelvis.rotation.y+=-.45*c;B.tail1.rotation.y=B.tail1.rotation.y*(1-k)-1.1*c;B.tail2.rotation.y=B.tail2.rotation.y*(1-k)-.8*c;B.tail3.rotation.y=B.tail3.rotation.y*(1-k)-.6*c;B.fore1_l.rotation.x+=.5*k;B.fore1_r.rotation.x+=.5*k}}
+/* eyelids: the eyeballs take the colour of the fur around them, from the top down, and a dark line marks where the lids meet. tools/build-pets.py lays the eyes out as two balls of 378 points, each followed by its glint of 35 */
+function lidsOf(b){if(b.lids!==undefined)return b.lids;const eye=b.body.children.find(m=>m.part==='eyes'&&m.geometry.attributes.position.count===996),fur=b.body.children.find(m=>m.part==='fur');if(!eye||!fur)return b.lids=null;
+ const a=eye.geometry.attributes,P=a.position,C=a.color,F=fur.geometry.attributes,h=new THREE.Vector3(),head=b.B.head;for(let o=head;o?.isBone;o=o.parent)h.add(o===b.B.pelvis?v0.set(o.position.x,b.y,o.position.z):o.position);
+ const L={eye,open:C.array.slice(),at0:P.array.slice(),k:0,balls:[],line:null,rim:[],fur:F.color,soft:0},pts=[];for(const s of[0,413]){const c=[0,1,2].map(i=>(P.array[s*3+i]+P.array[(s+377)*3+i])/2),r=(P.array[s*3+2]-P.array[(s+377)*3+2])/2,near=[],rim=[];
+  for(let i=0;i<F.position.count;i++){const q=[F.position.getX(i),F.position.getY(i),F.position.getZ(i)],d=Math.hypot(q[0]-c[0],q[1]-c[1],q[2]-c[2])/r;if(d<1.5)rim.push([i,q]);else if(d<2.4)near.push([i,q])}
+  // every point borrows from the nearest fur outside the dark rim
+  const fur1=q=>{let m=9,n=-1;for(const[i,p]of near){const d=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;if(d<m){m=d;n=i}}return n<0?[.2,.15,.1]:[0,1,2].map(j=>F.color.array[n*3+j])},col=[];for(let i=s;i<s+413;i++)col.push(...fur1([0,1,2].map(j=>P.array[i*3+j])).map(v=>v*.92));
+  for(const[i,q]of rim)L.rim.push([i,fur1(q),[0,1,2].map(j=>F.color.array[i*3+j])]);L.balls.push({s,c,r,col});const yaw=Math.sign(c[0])*.28,l=[];for(let i=0;i<=12;i++){const u=i/6-1,t=yaw+u*1.02,e=-.3+.24*u*u;l.push(new THREE.Vector3(c[0]+Math.sin(t)*Math.cos(e)*r*1.01,c[1]+Math.sin(e)*r*1.01,c[2]+Math.cos(t)*Math.cos(e)*r*1.01).sub(h))}pts.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l),16,r*.055,5))}
+ L.line=new THREE.Group();for(const q of pts)L.line.add(new THREE.Mesh(q,new THREE.MeshStandardMaterial({color:'#17110e',roughness:.8})));L.line.visible=false;head.add(L.line);return b.lids=L}
+// asleep, the dark rim round the eye goes as well; a blink leaves it
+function lids(b,k,deep=0){const L=lidsOf(b);if(!L)return;if(deep!==L.soft){L.soft=deep;for(const[i,on,off]of L.rim)L.fur.array.set(deep?on:off,i*3);L.fur.needsUpdate=true}if(Math.abs(k-L.k)<.02&&(k===L.k||k>0&&k<1))return;L.k=k;const a=L.eye.geometry.attributes,C=a.color.array,P=a.position.array;for(const{s,c,r,col}of L.balls){const edge=1.05-k*2.1;
+  for(let i=s;i<s+413;i++){const y=(L.at0[i*3+1]-c[1])/r,on=k>.01&&y>edge,g=i>=s+378;for(let j=0;j<3;j++){C[i*3+j]=on||g&&k>.4?col[(i-s)*3+j]:L.open[i*3+j];if(g)P[i*3+j]=k>.4?c[j]:L.at0[i*3+j]}}}
+ a.color.needsUpdate=a.position.needsUpdate=true;L.eye.material.roughness=.25+.55*k;L.line.visible=k>.9}
+// want is how far shut they should be; in between they blink
+function blink(b,want,dt){b.wink=(b.wink??2+Math.random()*4)-dt;if(b.wink<-.16)b.wink=2.5+Math.random()*5;const to=b.wink<0?1:want;b.shut=(b.shut||0)+Math.sign(to-(b.shut||0))*Math.min(Math.abs(to-(b.shut||0)),dt*(want===1&&b.wink>0?2.2:11));lids(b,b.shut,want===1&&b.shut>.6?1:0)}
 // scratching, stretching, shaking, washing and the rest, laid over the pose; k is how far into it
 function antics(p){const{B,y,dog}=p.b,t=p.at,j=p.jump;if(j){const u=Math.min(1,j.t),k=Math.sin(u*Math.PI),r=(j.b[1]>j.a[1]+.05?-.55:j.b[1]<j.a[1]-.05?.4:.0)*k;B.pelvis.rotation.x+=r;for(const d of['l','r']){B['fore1_'+d].rotation.x-=1.1*k;B['hind1_'+d].rotation.x+=.7*k;B['hind2_'+d].rotation.x+=.3*k}return}
  if(p.toy&&p.stage==='crouch'){const k=Math.min(1,(.55-p.wait)*5);B.pelvis.rotation.x+=.2*k;B.pelvis.position.y-=y*.16*k;B.pelvis.rotation.y+=.12*Math.sin(t*22)*k;for(const d of['l','r']){B['fore1_'+d].rotation.x-=.75*k;B['fore2_'+d].rotation.x+=.9*k;B['hind1_'+d].rotation.x-=.6*k;B['hind2_'+d].rotation.x+=.9*k}B.neck.rotation.x-=.15*k;return}

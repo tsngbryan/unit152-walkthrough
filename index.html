@@ -571,6 +571,7 @@ const STANDARD=three=>{const o=three?[120,113]:[0,0],n=[],F=(t,st,x,y,r=0,q={})=
   for(const[b,m,t,s,w,x]of[[[368,400],385,[361,342,-90],[278,348],[239.5,312],[332,398]],[[523,350],540,[419,418,90],[447,348],[421,312],[486,352]]]){at=n.length;F('basin','round',...b,-90);T('sprout','herb',-.2,-.07,{y:.78});W('bmirror','lit',m,b[1],-90,1.5);F('toilet','classic',...t);F('screen','towels',...s);W('shower','rain',...w,0,1.5);F('bmat','plain',...x,90)}
   F('srack','boxes',1043,233.6);F('condenser','fan1',260,268,0,{y:-.15});F('condenser','fan1',340,268,0,{y:-.15})}
  return n};
+// a layout without a name isn't offered in the menu: wfh only furnishes two ready-made designs, and saved work and links still point to it
 const LAYOUTS=R3?{
  empty:{n:'Bare shell',items:[]},
 minimal:{n:'Minimal',items:[
@@ -588,7 +589,7 @@ minimal:{n:'Minimal',items:[
   Q('bed',116,577,90,{w:1.6}),Q('night',48,493,90),Q('wardrobe',55,419,90,{w:1.3}),Q('rug',140,577,90,{w:2.2,d:2.4}),B('artSq',30,533,'e',{y:1.6,s:31,st:'circles'}),B('artSq',30,621,'e',{y:1.6,s:32,st:'blocks'}),B('artS',250,577,'w',{y:1.55,s:33,st:'lines'}),Q('plant',228,645),
   Q('bed',394,607,-90,{w:1.4}),Q('night',475,528,-90),Q('wardrobe',436,482,0,{w:1.4}),Q('rug',375,607,90,{w:1.9,d:2.2}),B('artS',260,570,'e',{y:1.55,s:51,st:'hills'}),B('artS',260,630,'e',{y:1.55,s:52,st:'arch'}),Q('plant',284,648),Q('lit',632,503,0,{st:'down'}),Q('lit',130,520,0,{st:'fan'}),Q('lit',370,620,0,{st:'single'}),...CURT(),
  ]},
- wfh:{n:'Work from home',items:[
+ wfh:{items:[
   Q('rug',632,503,90,{w:2.2,d:1.7}),Q('sofa',720,501,-90,{w:1.8}),Q('coffee',634,503,90),Q('tv',522,508,90,{w:1.45}),B('artL',757,500,'w',{y:1.65,s:61,st:'hills'}),
   Q('dining',699,342,0,{n:4}),Q('pendant',699,342),Q('basecab',452,342,180,{w:1.86,d:.58}),Q('stool',428,381),Q('stool',478,381),
   Q('bed',116,577,90,{w:1.6}),Q('night',48,493,90),Q('wardrobe',55,419,90,{w:1.3}),B('artW',30,577,'e',{y:1.55,s:62,st:'waves'}),Q('plant',228,645),
@@ -617,7 +618,7 @@ minimal:{n:'Minimal',items:[
   P('bed',733,711,-90,{w:1.6}),P('wardrobe',757,572,0,{w:1.4}),P('night',796,624,-90),P('rug',715,711,90,{w:2.0,d:2.4}),A('artS',600,660,'e',{y:1.55,s:51,st:'hills'}),A('artS',600,745,'e',{y:1.55,s:52,st:'arch'}),P('plant',622,768),
   P('cabinet',961,386,-90),P('lit',781,432,0,{st:'fan'}),P('lit',257,670,0,{st:'cove'}),P('lit',480,673,0,{st:'down'}),P('lit',707,673,0,{st:'single'}),...CURT(),
  ]},
- wfh:{n:'Work from home',items:[
+ wfh:{items:[
   P('rug',955,605,90,{w:2.4,d:1.7}),P('sofa',1053,600,-90),P('coffee',930,605,90),P('arm',955,504,-20),P('tv',841,600,90),P('lamp',1072,498),P('plant',995,445),
   A('artL',1090,600,'w',{y:1.65,s:61,st:'hills'}),
   P('dining',684,416,0,{n:4}),P('pendant',684,416),P('sideboard',606,395,90),
@@ -3354,7 +3355,7 @@ const drawPics=()=>{if(document.body.classList.contains('drawer')&&'lights'===fo
 const drawLay=()=>{$('layouts').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===state.lay));$('curlay').textContent=LAYOUTS[state.lay]?.n||''};
 function drawSide(){const strip=p=>`<i>${(p.set||[p.wall,p.floor,p.fab1,p.fab2,p.acc]).map(c=>`<b style="background:${c}"></b>`).join('')}</i>`;
  $('pals').innerHTML=Object.entries(MOODS).map(([m,l])=>`<h2>${m}</h2><div class="pals">${Object.keys(l).map(k=>`<button class="pal ${k===state.pal?'on':''}" data-p="${k}">${strip(PALS[k])}${PALS[k].n}</button>`).join('')}</div>`).join('');$('curpal').innerHTML=strip(PAL())+PAL().n;
- $('layouts').innerHTML=Object.entries(LAYOUTS).map(([k,l])=>`<button data-l="${k}" class="${state.lay===k?'on':''}">${l.n}</button>`).join('');drawLay();
+ $('layouts').innerHTML=Object.entries(LAYOUTS).filter(([,l])=>l.n).map(([k,l])=>`<button data-l="${k}" class="${state.lay===k?'on':''}">${l.n}</button>`).join('');drawLay();
  openFold(folds.designs,'designs');openFold(folds.custom,'custom');drawFloors();
  $('kitchen').querySelectorAll('button').forEach(b=>{const on=b.dataset.k===state.kitchen;b.classList.toggle('on',on);if(on)$('curkit').textContent=b.textContent});
  drawPics();$('wallsg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===wallMode));

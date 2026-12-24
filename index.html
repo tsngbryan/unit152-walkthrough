@@ -3099,7 +3099,8 @@ async function startDuel(sent){if(duel||VISIT||making||unboxing)return;if(editin
  const lamps=lampLayer;lampLayer=false;const was={...curDesign(),src:state.src};
  duel={was,mine:state,at:0,homes:null,pick:[],wait:[false,true],turn:[],stop:-1,eye:false,sent,lamps,back:{view,player:{x:player.x,z:player.z,face:player.face,yaw:player.yaw,pitch:player.pitch,dist:player.dist,fpPitch:player.fpPitch},top:{...topCam},evening,real}};
  for(const m of mirList)m.material.uniforms.on.value=0;document.body.classList.add('duel');$('duel').hidden=false;$('dpick').hidden=true;lastSize='';resize();
- const a=sent?.[0]||{src:was.src,d:was},l=order(),b=sent?.[1]||{src:l[(l.indexOf(was.src)+1)%l.length]};b.d||=duelOf(b.src);duel.pick=[a,b];duelLook();if(sent)await duelSet(0,a);else duelNames();await duelSet(1,b);if(duel&&!sent)openPicks(1)}
+ // the other half starts with a design that is already on this device, when there is one
+ const a=sent?.[0]||{src:was.src,d:was},l=order(),b=sent?.[1]||{src:l.find(q=>{const c=q!==was.src&&duelOf(q);return c&&c.items.length&&!toFetch(needs(c.pal,c.items))})||l[(l.indexOf(was.src)+1)%l.length]};b.d||=duelOf(b.src);duel.pick=[a,b];duelLook();if(sent)await duelSet(0,a);else duelNames();await duelSet(1,b);if(duel&&!sent)openPicks(1)}
 // closes the comparison; keep is the half that stays, or nothing to go back to how it was
 function endDuel(keep){if(!duel)return;const D=duel,q=keep===undefined?null:D.pick[keep],same=!q||q.d===D.was||q.src&&q.src===D.was.src;
  if(D.homes){const at=keep??[0,1].find(i=>D.pick[i].d===D.was)??0;moveTo(at?0:1);dropHere();D.at=at?0:1;const h=D.homes[at];beHome(h);showHere(true);if(lit3.lamps!==lampLights&&lit3.lamps.length===lampLights.length)putLights({...lit3,lamps:lampLights})}
@@ -3111,7 +3112,7 @@ function endDuel(keep){if(!duel)return;const D=duel,q=keep===undefined?null:D.pi
 
 /* choosing: a strip of plans */
 let pickHalf=0;
-function openPicks(i){pickHalf=i;const p=$('dpick'),now=duel.pick[i],other=duel.pick[1-i];p.dataset.i=i;duel.cards=duelCards().filter(q=>!sameChoice(q,other));p.innerHTML=duel.cards.map((q,n)=>`<button data-n="${n}" class="${sameChoice(q,now)?'on':''}"><img src="${planPic(q.d.pal,q.d.items,q.d.out||[])}" alt=""><b>${esc(q.d.name)}</b></button>`).join('');p.hidden=false;p.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'})}
+function openPicks(i){pickHalf=i;const p=$('dpick'),now=duel.pick[i],other=duel.pick[1-i];p.dataset.i=i;duel.cards=duelCards().filter(q=>!sameChoice(q,other));p.innerHTML=duel.cards.map((q,n)=>`<button data-n="${n}" class="${sameChoice(q,now)?'on':''}"><img src="${planPic(q.d.pal,q.d.items,q.d.out||[])}" alt=""><b>${esc(q.d.name)}</b>${weight(needs(q.d.pal,q.d.items))}</button>`).join('');p.hidden=false;p.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'})}
 $('dpick').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('dpick').hidden=true;const q=duel.cards[b.dataset.n];if(!sameChoice(q,duel.pick[pickHalf]))duelSet(pickHalf,q)};
 $('duel').onclick=e=>{const b=e.target.closest('button'),i=+b?.closest('section')?.dataset.i;if(!b)return;if(b.className==='who'){if(!$('dpick').hidden&&pickHalf===i)$('dpick').hidden=true;else openPicks(i)}if(b.className==='keep'&&!duel.wait[i])endDuel(i)};
 $('dlx').onclick=()=>endDuel();$('dlprev').onclick=()=>duelStep(-1);$('dlnext').onclick=()=>duelStep(1);$('dleye').onclick=()=>{if(duel.stop<0)return;duel.eye=!duel.eye;duelLook()};

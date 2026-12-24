@@ -57,7 +57,7 @@ g_='g';w(30,357,87,365,'h');d(87,357,160,365,'h',{h:0,d:[0,-1],m:'fold'});w(160,
 }
 const NB=GLASS.length,BASE={w:[...WALLS],t:[...THRESH]};
 // what each removable wall divides, by place in ROOMS; the walls of a bathroom carry its tiles
-const SIDES=R3?{a:[0,6],b:[0,6],e:[5,6],f:[0,5],g:[5,3],h:[0,4],i:[3,4]}:{a:[0,7],b:[0,7],c:[6,7],d:[0,6],e:[5,6],f:[0,5],g:[5,3],h:[0,4],i:[3,4],j:[1,2]},WET='ghi',cleanOut=a=>Array.isArray(a)?[...new Set(a)].filter(g=>/^[a-j]$/.test(g)):[];
+const SIDES=R3?{a:[0,6],b:[0,6],e:[5,6],f:[0,5],g:[5,3],h:[0,4],i:[3,4]}:{a:[0,7],b:[0,7],c:[6,7],d:[0,6],e:[5,6],f:[0,5],g:[5,3],h:[0,4],i:[3,4],j:[1,2]},cleanOut=a=>Array.isArray(a)?[...new Set(a)].filter(g=>/^[a-j]$/.test(g)):[];
 // kitchen front: closed with a frosted sliding door (default), closed with a solid door, or open
 function setKitchen(mode){const gone=new Set(state.out);WALLS.length=THRESH.length=0;GLASS.length=NB;WALLS.push(...BASE.w.filter(w=>!gone.has(w.g)));THRESH.push(...BASE.t.filter(t=>!gone.has(t.g)));
  // where a wall is gone the floor runs through

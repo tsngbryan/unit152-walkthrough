@@ -15,7 +15,7 @@ const VCOL=[];const voidCols=(o)=>{const c=Math.cos(o.a),sn=Math.sin(o.a);const 
 const rectO=(x1,z1,x2,z2)=>({x:(x1+x2)/2,z:(z1+z2)/2,a:0,hl:(x2-x1)/2,hw:(z2-z1)/2});
 const segWall=(g,x1,z1,x2,z2,h,t,m,y0=0)=>{const L=Math.hypot(x2-x1,z2-z1);const b=box(g,L,h,t,m,(x1+x2)/2,y0+h/2,(z1+z2)/2,false);b.rotation.y=-Math.atan2(z2-z1,x2-x1);return b};
 // small repeated parts of the storey are collected here and drawn as one instanced mesh for each material
-let parts=null;const pq=new THREE.Quaternion(),pe=new THREE.Euler();
+let parts=null;const pe=new THREE.Euler();
 // a mirrored home would turn a box inside out, so its box is flipped back
 const pe3=new THREE.Vector3(-1,1,1);function part(m,w,h,d,x,y,z,ry=0,base,geo=BOX){const k=m.uuid+geo.type,a=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(pe.set(0,ry,0)),new THREE.Vector3(w,h,d));if(base){a.premultiply(base);if(a.determinant()<0)a.scale(pe3)}(parts[k]||(parts[k]={m,geo,l:[]})).l.push(a)}
 function flushParts(to){for(const k in parts){const{m,l,geo}=parts[k],im=new THREE.InstancedMesh(geo,m,l.length);l.forEach((a,i)=>im.setMatrixAt(i,a));im.receiveShadow=true;im.computeBoundingSphere();to.add(im)}parts=null}

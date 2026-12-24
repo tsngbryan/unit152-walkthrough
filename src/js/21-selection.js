@@ -33,8 +33,4 @@ $('rl').onclick=()=>rotateSel(-15);$('rr').onclick=()=>rotateSel(15);$('r90').on
 // bring a piece into view and pick it, without moving the person
 let look3=null;
 function find3d(o){if(view==='first')setView('third');if(view==='top'){topCam.x=o.x;topCam.z=o.z;topCam.dist=Math.min(topCam.dist,innerWidth<innerHeight?11:8)}else{look3={x:o.x,z:o.z,px:player.x,pz:player.z};player.dist=Math.min(player.dist,innerWidth<innerHeight?7.5:5.5);player.pitch=Math.max(player.pitch,.75);if(CAT[o.t].wall){player.yaw=o.r*D2R;player.pitch=.6}}select(o.id,true)}
-function addItem(t){const d=CAT[t];if(d.wall){placing=t;select(null);hint('Click a wall. Esc cancels.');toast('Tap a wall');return}
- const before=snapshot();let x,z;if(view==='top'){x=topCam.x;z=topCam.z}else{const f=player.face;x=player.x-Math.sin(f)*1.2;z=player.z-Math.cos(f)*1.2;if(view==='third'){x=player.x-Math.sin(player.yaw)*1.4;z=player.z-Math.cos(player.yaw)*1.4}}
- if(!inWalk(x,z)){x=player.x;z=player.z}
- const o={id:uid(),t,x:+x.toFixed(2),z:+z.toFixed(2),r:0};if(d.bi)snapToWall(o);state.items.push(o);buildItem(o);pushUndo(before);refreshColliders();refreshLights();select(o.id);persist()}
 

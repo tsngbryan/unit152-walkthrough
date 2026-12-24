@@ -2,6 +2,8 @@
 // the same list, in the same order, as app/callers.js
 const CALLS=[{k:'lion',w:'bless',i:'🦁',t:'Lion dance'},{k:'dragon',w:'bless',i:'🐉',t:'Dragon dance'},{k:'finance',w:'agent',i:'💼',t:'Financial agent'},{k:'housing',w:'agent',i:'🏠',t:'Housing agent'}];
 const doorAt=()=>[X(R3?705:906),Z(R3?262:268)];
+// which way somebody at (x, z) turns to look at the person in the doorway
+const toDoor=(x,z)=>{const[a,b]=doorAt();return Math.atan2(a-x,b-.12-z)};
 /* the way to the door: from the doorstep out along the corridor, keeping to the middle, in steps of 5 cm */
 function wayIn(far=9.5){const[dx,dz]=doorAt(),s=.15,n=161,h=80,ok=new Uint8Array(n*n),cost=new Float32Array(n*n),D=new Float32Array(n*n).fill(1e9),from=new Int32Array(n*n).fill(-1),at=i=>[dx+(i%n-h)*s,dz-.45+((i/n|0)-h)*s];
  for(let i=0;i<n*n;i++){const[x,z]=at(i);if(indoors(x,z)||!inWalk(x,z))continue;ok[i]=1;let c=0;for(const r of[.4,.6,.8,1])for(let a=0;a<8;a++)if(!onFloor(x+Math.cos(a*Math.PI/4)*r,z+Math.sin(a*Math.PI/4)*r)||indoors(x+Math.cos(a*Math.PI/4)*r,z+Math.sin(a*Math.PI/4)*r))c++;cost[i]=1+c*.12}
@@ -38,7 +40,7 @@ const ease=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},span=(t,a,b)=>eas
 /* the lion: walks in, looks about, plays, stands up for the greens, and lets a scroll fall from its mouth */
 async function lionScene(name){const way=wayIn(7),g=await makeLion(Math.floor(Math.random()*2)),U=g.userData,o=U.o,S=new THREE.Group(),near=2.3,far=Math.min(6.4,way.long-1.1);S.add(g);const gr=greens(),[dx,dz]=doorAt(),sc=scroll(name),cf=confetti(S,way.at(1.5));S.add(gr);gr.position.set(...(([x,z])=>[x,1.86,z])(way.at(near-.95)));U.head.add(sc.g);sc.g.position.set(0,-.07,.44);scene.add(S);
  let t=0,d=far,beat='walk',eaten=false;
- return{S,long:25,get beat(){return beat},get t(){return t},tick(dt){t+=dt;const goal=lerp(far,near,span(t,0,5.4)),v=Math.abs(goal-d)/Math.max(dt,.001);d=goal;const[x,z]=way.at(d),a=way.at(d-.6),b=way.at(d+.6);g.position.set(x,0,z);g.rotation.y=Math.atan2(a[0]-b[0],a[1]-b[1])*(1-span(t,3.9,5.4));
+ return{S,long:25,focus:()=>g.position,get beat(){return beat},get t(){return t},tick(dt){t+=dt;const goal=lerp(far,near,span(t,0,5.4)),v=Math.abs(goal-d)/Math.max(dt,.001);d=goal;const[x,z]=way.at(d),a=way.at(d-.6),b=way.at(d+.6);g.position.set(x,0,z);g.rotation.y=lerp(Math.atan2(a[0]-b[0],a[1]-b[1]),toDoor(x,z),span(t,3.9,5.4));
   const w=(f,p=0)=>Math.sin(t*f+p),on=(a,b,e=.4)=>span(t,a,a+e)*(1-span(t,b-e,b)),walk=1-span(t,4.8,5.4),look=on(5.4,8.4),play=on(8.4,11.6),up=on(12.6,17.6,.7),bow=on(20,24.6);
   o.speed=v>.05?Math.min(1.4,v*.9):play*.9;o.yaw=walk*.28*w(3)+look*.62*w(2.1)+play*.34*w(9)+up*.12*w(5);o.roll=walk*.16*w(3,1)+look*.2*w(4.2)+play*.3*w(9,1);o.pitch=walk*.1*w(6)+look*-.05+play*.22*w(6.5)-up*.18+bow*.62*Math.max(0,w(2.05*1.0,-t*0+1.2));o.up=play*.05*w(13)+walk*.03*w(6);
   o.low=.22+play*.42+bow*.42*Math.max(0,w(2.05,1.2));o.rear=up;o.sway=look*.12*w(2.1)+play*.16*w(4.5);
@@ -50,7 +52,7 @@ async function lionScene(name){const way=wayIn(7),g=await makeLion(Math.floor(Ma
 async function dragonScene(){const way=wayIn(9.5),g=await makeDragon(),S=new THREE.Group(),cf=confetti(S,way.at(1.5),90),lane=.36,turn=1.75,ring=Math.PI*lane;S.add(g);scene.add(S);let t=0,run=1.6;
  // one long line: in along one side, round in front of the door, out along the other
  const inn=Math.min(9,way.long),at=s=>{if(s<inn-turn)return way.at(inn-s,-lane);const e=s-(inn-turn);if(e<ring){const a=e/lane,[x,z]=way.at(turn-lane*Math.sin(a),-lane*Math.cos(a));return[x,z]}return way.at(turn+e-ring,lane)};
- return{S,long:17.5,get beat(){return t<17?(t%6<4?'walk':'high'):''},get t(){return t},tick(dt){t+=dt;const v=1.05*(1-.75*span(t,5.2,6)*(1-span(t,8.4,9.2)));run+=v*dt;g.userData.o.speed=v;g.userData.o.wave=.13+.05*Math.sin(t*.7);g.userData.o.high=1.92;g.userData.tick(dt,d=>at(run-d));if(t>5)cf.go(dt)},drop(){cf.drop();dropDragon(g);S.removeFromParent()}}}
+ return{S,long:17.5,focus:()=>g.userData.head.position,get beat(){return t<17?(t%6<4?'walk':'high'):''},get t(){return t},tick(dt){t+=dt;const v=1.05*(1-.75*span(t,5.2,6)*(1-span(t,8.4,9.2)));run+=v*dt;g.userData.o.speed=v;g.userData.o.wave=.13+.05*Math.sin(t*.7);g.userData.o.high=1.92;g.userData.tick(dt,d=>at(run-d));if(t>5)cf.go(dt)},drop(){cf.drop();dropDragon(g);S.removeFromParent()}}}
 /* agents: made-up people from made-up firms. Three questions, a few answers each, and the door can be closed at any time */
 const AGENTS={finance:{who:'man',look:[172,-20,1,7,0,-1],name:'Darren',firm:'Umbrella Buddies',hello:'Hello! Do you have two minutes?',yes:[['Two minutes','Wonderful. I brought a chart.'],['I am cooking','Smells good. I can wait.']],
  ask:[['If your sofa could retire, at what age?',[['55','Very wise. The sofa needs a plan.'],['It already has','Early retirement! Teach me.']]],['Is your cat insured against the curtains?',[['I have no cat','Then you are saving a lot already.'],['The curtains need it more','I will write that down.']]],['How many umbrellas do you own?',[['One','Risky. What if it rains twice?'],['I lost count','A diversified portfolio!']]],['Do you prefer pie charts or real pies?',[['Pie charts','A serious person. I like that.'],['Real pies','Same here, to be honest.']]]],
@@ -63,8 +65,8 @@ function kitOut(p,k){p.g.updateWorldMatrix(true,true);const w=b=>p.g.worldToLoca
  const h=p.B.hand_l,q=new THREE.Group();box(q,.2,.27,.012,M('#22262b',.35),0,0,0);const s=box(q,.18,.245,.002,M('#f4f6f7',.3),0,0,.007);s.castShadow=false;const bar=(x,y,c)=>box(q,.026,y,.002,M(c,.5),x,-.09+y/2,.009);[.05,.08,.07,.12,.16].forEach((v,i)=>bar(-.06+i*.03,v,i===4?m:'#9db4c8'));p.g.add(q);p.slate=q}
 async function agentScene(kind){const A=AGENTS[kind],way=wayIn(7),S=new THREE.Group(),p=await makePerson(A.who,A.look);dress(p,A.look);shoe(p,'#1b1512');kitOut(p,kind);p.body.traverse(m=>{m.frustumCulled=false});S.add(p.g);scene.add(S);let t=0,d=Math.min(6.5,way.long),w=0,mood='come',at=0,shake=0,nod=0;const near=1.3,H=new THREE.Vector3();
  const pick=[...A.ask].sort(()=>Math.random()-.5).slice(0,2);
- return{S,long:1e9,beat:'',A,pick,get t(){return t},get here(){return d<=near+.01},mood(m){mood=m;at=t;if(m==='nod')nod=t;if(m==='shut')shake=t},
- tick(dt){t+=dt;const go=mood==='leave'?1.25:mood==='come'&&d>near?1.15:0,was=d;d=mood==='leave'?Math.min(way.long+1,d+go*dt):Math.max(near,d-go*dt);const v=Math.abs(d-was)/Math.max(dt,1e-3);w+=dt*v*3.9;const[x,z]=way.at(d),a=way.at(d-.25),b=way.at(d+.25);p.g.position.set(x,0,z);const f=mood==='leave'?Math.atan2(b[0]-a[0],b[1]-a[1]):d<=near+.01?0:Math.atan2(a[0]-b[0],a[1]-b[1]);let e=f-p.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));p.g.rotation.y+=e*Math.min(1,dt*5);p.room=1;stride(dt,v,p,w);
+ return{S,long:1e9,focus:()=>p.g.position,beat:'',A,pick,get t(){return t},get here(){return d<=near+.01},mood(m){mood=m;at=t;if(m==='nod')nod=t;if(m==='shut')shake=t},
+ tick(dt){t+=dt;const go=mood==='leave'?1.25:mood==='come'&&d>near?1.15:0,was=d;d=mood==='leave'?Math.min(way.long+1,d+go*dt):Math.max(near,d-go*dt);const v=Math.abs(d-was)/Math.max(dt,1e-3);w+=dt*v*3.9;const[x,z]=way.at(d),a=way.at(d-.25),b=way.at(d+.25);p.g.position.set(x,0,z);const f=mood==='leave'?Math.atan2(b[0]-a[0],b[1]-a[1]):d<=near+.01?toDoor(x,z):Math.atan2(a[0]-b[0],a[1]-b[1]);let e=f-p.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));p.g.rotation.y+=e*Math.min(1,dt*5);p.room=1;stride(dt,v,p,w);
   const{B}=p,q=t-at,talk=mood==='talk'||mood==='nod';
   // the left arm carries the tablet, the right one knocks, waves or explains
   turnX(B.upperarm_l.quaternion,-.35);elbow(p,'l',-1.35);const kn=mood==='knock'?Math.abs(Math.sin(q*13))*(q<.75?1:0):0,wave=mood==='hello'?ease(q*3)*(1-ease((q-1.6)*3)):0,ex=talk?.5+.5*Math.sin(t*1.7):0;
@@ -80,7 +82,9 @@ async function letIn(q){if(!q||calling||VISIT||making||unboxing||duel)return;if(
  stroll=[];const c=calling=eventOn={tick:tickCall,end:()=>calling===c&&endCall(false),q,K,scene:null,was:{view,x:player.x,z:player.z,face:player.face,pitch:player.fpPitch,yaw:player.yaw}};document.body.classList.add('calling');$('call').hidden=false;$('callt').querySelector('span').textContent=K.i;$('callt').querySelector('b').textContent=q.name?'From '+q.name:K.t;$('calls').textContent=band.off?'🔇':'🔊';
  const[dx,dz]=doorAt();setView('first');player.target=null;player.x=dx;player.z=dz-.12;player.face=0;player.fpPitch=-.1;step.visible=false;
  try{const s=await(K.k==='lion'?lionScene(q.name||'Your neighbour'):K.k==='dragon'?dragonScene():agentScene(K.k));if(calling!==c){s.drop();return}c.scene=s;if(s.A)interview(c)}catch(e){if(calling===c){endCall();toast('Nobody came. Check your connection')}}}
-function tickCall(dt){const c=calling;player.target=null;busy();const s=c.scene;if(!s)return;s.tick(Math.min(dt,.12));playBand(s.beat);if(s.t>s.long&&!c.over){c.over=true;finish(c)}}
+// the owner's eyes follow whoever is there, until a finger or the mouse turns them
+function gaze(c,q,dt){if(c.free||c.turned!==undefined&&Math.abs(player.face-c.turned)>1e-6){c.free=true;return}const f=Math.max(-.75,Math.min(.75,Math.atan2(player.x-q.x,player.z-q.z)));player.face+=(f-player.face)*Math.min(1,dt*2.2);c.turned=player.face}
+function tickCall(dt){const c=calling;player.target=null;busy();const s=c.scene;if(!s)return;s.tick(Math.min(dt,.12));gaze(c,s.focus(),dt);playBand(s.beat);if(s.t>s.long&&!c.over){c.over=true;finish(c)}}
 // after a dance: thank the sender, or just close
 function finish(c){const q=c.q;talk(q.name||c.K.t,'Wishing you peace and joy in your home.',[...(q.id?[['💛 Thank you',()=>{home('say',{id:q.id,say:3}).then(()=>toast('Thank you sent')).catch(e=>toast(e.message));endCall(true)}]]:[]),['Close',()=>endCall(true)]])}
 const pause=ms=>new Promise(r=>setTimeout(r,ms));

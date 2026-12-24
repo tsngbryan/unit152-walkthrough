@@ -66,7 +66,10 @@ const MF=(c,o={})=>{const k='F'+c+JSON.stringify(o);if(!matCache.has(k))matCache
 const lightPic=(u,d,W,D)=>{u.value.dispose();const t=new THREE.DataTexture(d,W,D);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;u.value=t};
 // a shape from plain lists: points, normals (worked out when null), picture positions, colours and triangles
 const geoOf=(v,n,uv,c,ix)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));if(n)g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));if(c)g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));if(ix)g.setIndex(ix);if(!n)g.computeVertexNormals();return g};
-const geoC=new Map();const cg=(k,f)=>{if(!geoC.has(k))geoC.set(k,f());return geoC.get(k)};
+const geoC=new Map();
+// gives back the shapes made for this group alone; those kept by cg() stay for the next one
+const freeOwn=g=>{const kept=new Set(geoC.values());g.traverse(o=>{if(o.geometry&&!kept.has(o.geometry))o.geometry.dispose()})};
+const cg=(k,f)=>{if(!geoC.has(k))geoC.set(k,f());return geoC.get(k)};
 const rbox=(g,w,h,d,m,x=0,y=0,z=0,r=.03,sh=true)=>{r=Math.max(.002,Math.min(r,w/2-.002,h/2-.002,d/2-.002));const b=new THREE.Mesh(cg('r'+[w,h,d,r].map(v=>v.toFixed(3)),()=>new RoundedBoxGeometry(w,h,d,3,r)),m);b.position.set(x,y,z);b.castShadow=sh;b.receiveShadow=true;g.add(b);return b};
 const BOX=new THREE.BoxGeometry(1,1,1);
 const box=(g,w,h,d,m,x=0,y=0,z=0,sh=true)=>{const b=new THREE.Mesh(BOX,m);b.scale.set(w,h,d);b.position.set(x,y,z);b.castShadow=sh;b.receiveShadow=true;g.add(b);return b};

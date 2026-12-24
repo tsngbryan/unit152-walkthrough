@@ -61,7 +61,7 @@ async function smokeHunt(){const W=bigWindow(),mine=three(unit)?[705,262]:[906,2
  const lift=()=>{const h=toHome(LOB.x,LOB.z);return B5?h:toHome(LOB.x,LOB.z)};
  let goal=null;const l=doors().slice(0,4);const byLift=topOf(unit)>3&&Math.random()<.4;
  if(byLift&&lay(start,lift(),true)){E.lift=true;goal=lift()}else for(const q of l.sort(()=>Math.random()-.5))if(lay(start,[q.p.x,q.p.z],true)){goal=[q.p.x,q.p.z];E.u=q.u;break}
- E.end=()=>{[player.pitch,player.dist]=cam0;if(E.gate){$('gatebar').hidden=$('skip').hidden=true;document.body.classList.remove('scene');E.tag?.remove();ring.visible=!person?.chair;turn.visible=!!person?.chair;selfTag?.querySelector('p')?.remove();look3=null;E.gate.userData.drop();const q=porchOf(E.hide)?.userData.gate;if(q)q.visible=true}E.pins.forEach(dropPin);E.g.traverse(o=>{if(o.material?.map&&o.userData.own2)o.material.dispose()});scene.remove(E.g);if(E.man)scrap(E.man.g);if(!E.back&&storey!==from){ride(from,()=>{const h=lift();if(!inHome(player.x,player.z)){player.x=h[0];player.z=h[1]}})}};
+ E.end=()=>{[player.pitch,player.dist]=cam0;if(E.gate){$('gatebar').hidden=$('skip').hidden=true;document.body.classList.remove('scene');E.tag?.remove();ring.visible=!person?.chair;turn.visible=!!person?.chair;selfTag?.querySelector('p')?.remove();look3=null;E.gate.userData.drop();const q=porchOf(E.hide)?.userData.gate;if(q)q.visible=true}E.pins.forEach(dropPin);E.g.traverse(o=>{if(o.material?.map&&o.userData.own2){o.material.map.dispose();o.material.dispose()}});freeOwn(E.g);scene.remove(E.g);if(E.man)scrap(E.man.g);if(!E.back&&storey!==from){ride(from,()=>{const h=lift();if(!inHome(player.x,player.z)){player.x=h[0];player.z=h[1]}})}};
  if(!goal){stopEvent();return}
  task('💨','Smoke is coming in. Follow it!');
  const guide=addPin('👣',0,1.2,0,()=>{stroll=E.path.slice(E.i||0,(E.i||0)+16).filter((_,i,a)=>i%4===3||i===a.length-1)},'Walk along the smoke');guide.show=()=>E.step==='follow';E.pins.push(guide);
@@ -145,7 +145,7 @@ function rainIn(){const W=bigWindow();if(!W)return;const cam0=[player.pitch,play
  const near=state.items.map(q=>[q,objById.get(q.id),(q.x-W.x)*-o[0]+(q.z-W.z)*-o[1],Math.abs((q.x-W.x)*side[0]+(q.z-W.z)*side[1])]).filter(([q,g,d,s])=>g&&!CAT[q.t].wall&&!CAT[q.t].ceil&&!CAT[q.t].flat&&!CAT[q.t].e&&!CAT[q.t].pet&&!CAT[q.t].bi&&d>-.1&&d<3.4&&s<L+.6).sort((a,b)=>a[2]-b[2]).slice(0,3);
  for(const[q,g]of near){const s=soak(g);E.g.add(s.im);E.wet.push({...s,g,x:q.x,z:q.z,y:s.top+.25,k:0,n:CAT[q.t].n})}
  const fx=W.x-o[0]*.85,fz=W.z-o[1]*.85;E.wet.push({x:fx,z:fz,y:.35,k:0,n:'Floor',dry:k=>{pud.material.opacity=1-k},end(){pud.material.dispose()}});bringIn(E.g);
- E.end=()=>{[player.pitch,player.dist]=cam0;for(const w of E.wet){if(w.p)dropPin(w.p);w.end()}if(E.pin)dropPin(E.pin);E.hd?.removeFromParent();E.g.traverse(m=>{if(m.isLineSegments)m.geometry.dispose()});scene.remove(E.g);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
+ E.end=()=>{[player.pitch,player.dist]=cam0;for(const w of E.wet){if(w.p)dropPin(w.p);w.end()}if(E.pin)dropPin(E.pin);E.hd?.removeFromParent();freeOwn(E.g);scene.remove(E.g);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)};
  task('🌧️','Rain is coming in! Close the windows');stroll=[];
  E.pin=addPin('🪟',W.x-o[0]*.1,1.6,W.z-o[1]*.1,()=>{if(E.step!=='window')return;E.step='closing';dropPin(E.pin);E.pin=null;walkBy(W.x-o[0]*.7,W.z-o[1]*.7);task('🪟','Closing…')},'Close the windows');
  const up=()=>{E.hold=null};addEventListener('pointerup',up);addEventListener('pointercancel',up);

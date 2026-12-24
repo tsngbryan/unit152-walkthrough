@@ -15,7 +15,7 @@ function dragonHead(){const D=DRAGON,h=new THREE.Group(),lac=(c,r=.3)=>new THREE
  const tooth=(p,x,y,z,k,up)=>{const o=add(p,cg('fang',()=>new THREE.ConeGeometry(.5,1,10)),ivory,x,y,z);o.scale.set(.02*k,.05*k,.02*k);if(!up)o.rotation.x=Math.PI};
  for(const s of[-1,1]){tooth(h,s*.07,-.045,.505,1.3);for(let i=0;i<6;i++)tooth(h,s*(.105+.012*Math.sin(i)),-.035-.003*i,.45-i*.048,.62);tooth(jaw,s*.062,.02,.375,1.15,1);for(let i=0;i<5;i++)tooth(jaw,s*(.082+i*.004),.01,.32-i*.05,.55,1)}
  // eyes under gold brows
- const eyes=[];for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.103,.148,.172);e.rotation.set(-.12,s*.55,0);h.add(e);add(e,cg('dsock',()=>new THREE.TorusGeometry(.052,.013,12,32)),gold,0,0,.004);B(e,ivory,0,0,0,.05,.048,.045);B(e,lac('#d8481a',.1),0,-.002,.03,.027,.027,.019);B(e,black,0,-.002,.041,.012,.02,.011);const w=add(e,cg('spark',()=>new THREE.SphereGeometry(.004,8,6)),new THREE.MeshBasicMaterial({color:'#fff'}),.008,.01,.053);eyes.push(e);
+ const eyes=[];for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.103,.148,.172);e.rotation.set(-.12,s*.55,0);h.add(e);add(e,cg('dsock',()=>new THREE.TorusGeometry(.052,.013,12,32)),gold,0,0,.004);B(e,ivory,0,0,0,.05,.048,.045);B(e,lac('#d8481a',.1),0,-.002,.03,.027,.027,.019);B(e,black,0,-.002,.041,.012,.02,.011);add(e,cg('spark',()=>new THREE.SphereGeometry(.004,8,6)),new THREE.MeshBasicMaterial({color:'#fff'}),.008,.01,.053);eyes.push(e);
   fur(h,Array.from({length:18},(_,i)=>{const k=i/17;return[s*(.05+k*.14),.212+.035*Math.sin(k*2.6),.215-k*.15,s*(.35+k*.6),.9,.35-k]}),.10,D.fur,3,.2);
   // antlers with two tines, the ears, and a fan of flame-shaped fins on the cheek
   h.add(horn([[s*.09,.22,-.02],[s*.13,.34,-.10],[s*.16,.44,-.24],[s*.14,.55,-.34],[s*.19,.62,-.44]],.022,gold),horn([[s*.13,.35,-.11],[s*.20,.43,-.10],[s*.23,.52,-.13]],.015,gold,12),horn([[s*.155,.46,-.26],[s*.22,.53,-.30],[s*.24,.60,-.30]],.013,gold,12));
@@ -23,7 +23,7 @@ function dragonHead(){const D=DRAGON,h=new THREE.Group(),lac=(c,r=.3)=>new THREE
   for(let i=0;i<5;i++){const a=-.9+i*.42;h.add(horn([[s*.165,.03,.02],[s*(.23+.02*i),.03+Math.sin(a)*.10,-.08],[s*.25,.03+Math.sin(a)*.24,-.22]],.022-.002*i,i&1?gold:red,10))}
   fur(h,Array.from({length:22},(_,i)=>{const k=i/21;return[s*(.135+.05*k),-.03-.05*k,.10-.32*k,s*.7,-.5,-.7]}),.17,D.mane,4,.25)}
  // mane round the neck, beard under the chin
- for(const[z,l,c]of[[-.12,.2,D.mane],[-.24,.24,D.fur],[-.36,.26,D.mane]])fur(h,Array.from({length:40},(_,i)=>{const a=-.35+i/39*(Math.PI+.7),q=along(skull,(.56-z)/.98);return[Math.cos(a)*.18,.05+Math.sin(a)*.17,z,Math.cos(a)*.7,Math.sin(a)*.7+.15,-.9]}),l,c,3,.2);
+ for(const[z,l,c]of[[-.12,.2,D.mane],[-.24,.24,D.fur],[-.36,.26,D.mane]])fur(h,Array.from({length:40},(_,i)=>{const a=-.35+i/39*(Math.PI+.7);return[Math.cos(a)*.18,.05+Math.sin(a)*.17,z,Math.cos(a)*.7,Math.sin(a)*.7+.15,-.9]}),l,c,3,.2);
  fur(jaw,Array.from({length:24},(_,i)=>{const a=(i/23*2-1)*1.3;return[Math.sin(a)*.095,-.045,.12+Math.cos(a)*.24,Math.sin(a)*.3,-1,.1]}),.2,D.mane,4,.2);
  // whiskers
  const wh=[];for(const s of[-1,1]){const w=new THREE.Group();w.position.set(s*.10,.05,.50);w.add(horn([[0,0,0],[s*.10,.05,.06],[s*.20,.0,.03],[s*.28,-.12,-.05],[s*.36,-.14,-.2]],.012,gold,30));h.add(w);wh.push(w)}
@@ -40,7 +40,7 @@ function dragonBody(){const D=DRAGON,g=new THREE.Group(),P=new Float32Array(DROW
    for(let j=0;j<DCOL;j++){const t=j/(DCOL-1)*PI2-Math.PI/2,x=Math.cos(t)*r,y=Math.sin(t)*r*1.08,o=(i*DCOL+j)*3;for(let e=0;e<3;e++)P[o+e]=c[i][e]+R.getComponent(e)*x+N.getComponent(e)*y}
    for(const S of strips){const sx=Math.sin(S.ang),cy=Math.cos(S.ang),p=S.q.attributes.position,n=S.q.attributes.normal,l=S.len*(.8+.2*Math.sin(i*.9))*Math.min(1,(1-k)*9+.3);for(let h=0;h<3;h++){const f=h/2*l,w=i*3+h;let v=[0,0,0];for(let e=0;e<3;e++)v[e]=c[i][e]+(R.getComponent(e)*sx+N.getComponent(e)*cy*1.06)*(r+f)-T.getComponent(e)*f*(S.ang<1&&S.ang>-1?.7:.4);p.setXYZ(w,...v);n.setXYZ(w,R.x*sx+N.x*cy,R.y*sx+N.y*cy+.5,R.z*sx+N.z*cy)}}}
   for(const S of strips)S.q.attributes.position.needsUpdate=S.q.attributes.normal.needsUpdate=true;ge.attributes.position.needsUpdate=true;ge.computeVertexNormals()};return g}
-async function makeDragon(){const D=DRAGON,g=new THREE.Group(),h=dragonHead(),body=dragonBody(),men=await Promise.all(DHANDS.map(async(d,i)=>{const l=[166+(i*7)%13,-10+(i*13)%30,-1,-1,0,-1],p=await makePerson('man',l);dress(p,l);return p}));h.rotation.order='YXZ';h.scale.setScalar(1.25);
+async function makeDragon(){const g=new THREE.Group(),h=dragonHead(),body=dragonBody(),men=await Promise.all(DHANDS.map(async(d,i)=>{const l=[166+(i*7)%13,-10+(i*13)%30,-1,-1,0,-1],p=await makePerson('man',l);dress(p,l);return p}));h.rotation.order='YXZ';h.scale.setScalar(1.25);
  // the troupe: gold shirts, red trousers, a sash
  const poles=men.map(p=>{for(const m of p.soft)if(m.part==='top')m.material.color.set('#d99a1c');else if(m.part==='legs')m.material.color.set('#8e1018');p.body.traverse(o=>{o.frustumCulled=false});shoe(p,'#1b1512');const o=cyl(g,.016,.016,1,M('#8a1a1c',.5),0,0,0);o.userData.own=1;return o});
  // the pearl in its cage of flames
@@ -53,4 +53,4 @@ async function makeDragon(){const D=DRAGON,g=new THREE.Group(),h=dragonHead(),bo
   men.forEach((p,i)=>{const d=DHANDS[i],q=pt(d),n=at(d+.3),c=at(d-.2),yaw=Math.atan2(c[0]-n[0],c[1]-n[1]);p.g.position.set(q[0]-Math.sin(yaw)*.4,0,q[2]-Math.cos(yaw)*.4);p.g.rotation.y=yaw;p.room=1;stride(dt,o.speed,p,st.w+i*1.3);const up=(q[1]-1.95)*.9;for(const s of['l','r']){turnX(p.B['upperarm_'+s].quaternion,s==='r'?-1.75-up:-1.05-up*.6);p.B['upperarm_'+s].quaternion.premultiply(qx.setFromAxisAngle(v0.set(0,1,0),s==='r'?.42:-.42));elbow(p,s,s==='r'?-.75:-1.15)}
    const top=i?q[1]-(i===1?.05:.1):q[1]-.08,low=.95+up*.4;poles[i].position.set(q[0],(top+low)/2,q[2]);poles[i].scale.y=top-low});
   const q=pt(DHANDS[0]);pearl.position.set(...q);pearl.rotation.y=st.t*2.4};return g}
-const dropDragon=g=>{for(const p of g.userData.men)scrap(p.g);g.removeFromParent()};
+const dropDragon=g=>{for(const p of g.userData.men)scrap(p.g);freeOwn(g);g.removeFromParent()};

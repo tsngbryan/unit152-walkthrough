@@ -16,7 +16,7 @@ const SEED={
  limau:[6,'round','#e9e2d4',.42,.42,.8,(L,S,r,k)=>{const h=.08+k*.34;S([[0,0,0],[.008,h*.5,0],[0,h,0]],.004+k*.007,'#7a6448',.004);const n=Math.round(4+k*120);for(let i=0;i<n;i++){const u=1-1.7*(i+.5)/n,a=i*2.4,q=Math.sqrt(Math.max(0,1-u*u)),R=.03+k*.13,e=[Math.sin(a)*q*R,h+R*.5+u*R*.8,Math.cos(a)*q*R];if(i%5===0)S([[0,h*.8,0],e],.002,'#7a6448',.001);L('citrus').add(e,a,.5+u*.5,.05+k*.025,.026+k*.01,.6,.18,0,3)}},(g,y)=>{const r=rng(7);dots(g,'limau',()=>Array.from({length:19},(_,i)=>{const u=1-1.7*(i+.5)/19,a=i*2.4+1,q=Math.sqrt(1-u*u)*.175;return[Math.sin(a)*q,y+.5+u*.14,Math.cos(a)*q,.015+r()*.004]}),M('#e9a022',{roughness:.45}),2)}],
  bougain:[7,'cyl','#c9774f',.5,.5,.75,(L,S,r,k)=>{const n=Math.round(3+k*16);for(let i=0;i<n;i++){const a=i*2.4,l=.09+k*(.3+r()*.16),P=[[0,0,0],polar(.03+k*.05,a,l*.75),polar(.05+k*.13,a,l),polar(.06+k*.19,a,l*.88)];S(P,.002+k*.002,'#7d6a48',.0012);const m=3+Math.round(k*9);for(let j=0;j<m;j++){const t=.3+j/m*.7,u=t*3,q=Math.min(2,Math.floor(u)),f=u-q,e=P[q].map((v,w)=>v+(P[q+1][w]-v)*f),b=a+j*2.4;for(const w of[0,1.9])L('herb').add(e,b+w,.5,.055,.036,.7,.15,0,2);if(k===1&&t>.5)for(let w=0;w<3;w++)L('bract').add([e[0],e[1]+.008,e[2]],b+w*2.1,.75,.042,.034,.4,.3,0,2)}}}]};
 // how far along a placed seedling is, 0 to 1. A clock set back shows a sprout, never less
-const grownK=o=>{const d=SEED[o.st]?.[0]||1;return o.pl?Math.max(0,Math.min(1,(today8()-o.pl)/d)):1},daysLeft=o=>Math.max(0,Math.ceil((1-grownK(o))*(SEED[o.st]?.[0]||1)));
+const grownK=o=>{const d=SEED[o.st]?.[0]||1;return o.pl?Math.max(0,Math.min(1,(today8()-o.pl)/d)):1};
 drawnType('grow','Seedling','Plants','fab3',Object.entries(SEED).map(([k,[,,,w,d,h]])=>[k,w,d,h,()=>{}]),{gift:1});
 SMALL_MORE.push('grow');
 CAT.grow.b=(g,o,p,c)=>{

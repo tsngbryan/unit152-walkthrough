@@ -1,7 +1,7 @@
 /* ---------- drawing many small parts in one go ----------
    A wall, its painted face and a corridor parapet are all the same cube or sheet at another size. Each stays a mesh of its own, so that it can sink, change colour and be tapped, but it sits on a layer that no camera sees.
    Just before a picture is made, all that are visible and share a shape and a material go into one instanced mesh, which costs the phone one draw instead of dozens */
-const APART=30,flocks=new Map(),flockG=new THREE.Group(),flockM=new THREE.Matrix4();let flockOf=new Set();scene.add(flockG);
+const APART=30,flocks=new Map(),flockG=new THREE.Group();let flockOf=new Set();scene.add(flockG);
 for(const r of[ray,dropRay,eyeRay])r.layers.enable(APART);
 function gather(g){const S=[BOX,PL()];g.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&S.includes(m.geometry)&&!Array.isArray(m.material)&&!m.material.transparent&&!m.userData.mirror){m.layers.set(APART);flockOf.add(m)}});scene.updateMatrixWorld();flock()}
 // the kitchen and bathrooms stand still, so everything in a room is joined for drawing. The parts themselves stay where they are, for tapping, measuring and putting things on

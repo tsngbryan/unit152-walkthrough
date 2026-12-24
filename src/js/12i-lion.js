@@ -52,7 +52,7 @@ function lionHead(k=0){const L=LIONS[k],h=new THREE.Group(),n=60,m=48,P=new Floa
   fur(h,line(a=>{const t=a*1.35;return[s*.158+Math.sin(t)*.128,.135-Math.cos(t)*.112,.30-Math.abs(Math.sin(t)*.128+s*0+.158)*.14,Math.sin(t)*.9,-Math.cos(t),.5]},24),.05,F(),3,.2);
   // cheek balls and ears
   pompom(h,s*.315,-.005,.25,.062,'#d8232b');const ear=new THREE.Group();ear.position.set(s*.30,.235,-.03);ear.scale.setScalar(.82);ear.rotation.set(.1,s*.35,-s*1.0);h.add(ear);const EG=cg('earg',()=>{const n=16,m=14,P=new Float32Array(n*m*3),U=new Float32Array(n*m*2);for(let i=0;i<n;i++)for(let j=0;j<m;j++){const v=i/(n-1),a=j/(m-1)*2-1,w=.085*Math.sin(Math.PI*(.14+.86*v))**.8*(1-v*.25),o=i*m+j;P.set([a*w,v*.21,-(1-a*a)*.055*(1-v*.5)],o*3);U.set([.3+j/m*.4,.3+v*.5],o*2)}return grid(n,m,P,U)});add(ear,EG,paint);const inn=add(ear,EG,gloss('#e58c93',.7),0,.012,.006);inn.scale.set(.74,.8,.8);
-  fur(ear,line(a=>{const t=(a+1)/2,v=1-Math.abs(a),w=.085*Math.sin(Math.PI*(.14+.86*v))**.8*(1-v*.25);return[Math.sign(a)*w,v*.21,0,Math.sign(a)*.9,.5,.1]},30),.055,F(),3,.15);ears.push(ear);
+  fur(ear,line(a=>{const v=1-Math.abs(a),w=.085*Math.sin(Math.PI*(.14+.86*v))**.8*(1-v*.25);return[Math.sign(a)*w,v*.21,0,Math.sign(a)*.9,.5,.1]},30),.055,F(),3,.15);ears.push(ear);
   // balls on springs over the brow
   const sp=new THREE.Group();sp.position.set(s*.10,.45,.26);h.add(sp);add(sp,cg('spr'+s,()=>{const Q=[];for(let i=0;i<=90;i++){const t=i/90,a=t*PI2*9;Q.push(V3(s*t*.055+Math.cos(a)*.008,t*.15,t*.05+Math.sin(a)*.008))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Q),180,.0019,5)}),gold);pompom(sp,s*.058,.165,.053,.05,s>0?'#d8232b':'#f0b32c');springs.push(sp)}
  // the mirror on the forehead and the horn
@@ -93,7 +93,7 @@ function shoe(p,c){p.g.updateWorldMatrix(true,true);for(const s of['l','r']){con
 async function lionDancer(L){const p=await makePerson('man',[170,-10,7,7,0,-1]);dress(p,[170,-10,7,7,0,-1]);for(const m of p.soft)if(m.part==='legs')m.material.dispose(),m.material=lionTrousers(L);else if(m.part==='top')m.material.color.set(L.deep);
  // their arms are inside the costume
  for(const q of['l','r'])p.B['upperarm_'+q].scale.setScalar(.01);p.body.traverse(m=>{m.frustumCulled=false});
- const mk=(b,y,r,len,n=26)=>{const o=new THREE.Group(),c=1/p.k;fur(o,Array.from({length:n},(_,i)=>{const a=i/(n-1)*PI2;return[Math.sin(a)*r*c,0,Math.cos(a)*r*c,Math.sin(a),-.9,Math.cos(a)]}),len*c,L.fur,3,.1);const w=new THREE.Vector3(),q=new THREE.Quaternion();b.updateWorldMatrix(true,false);b.getWorldQuaternion(q);o.quaternion.copy(q.invert());const hang=b.children.find(q=>q.isBone)?.position.clone()||new THREE.Vector3();o.position.copy(hang).multiplyScalar(y);b.add(o)};
+ const mk=(b,y,r,len,n=26)=>{const o=new THREE.Group(),c=1/p.k;fur(o,Array.from({length:n},(_,i)=>{const a=i/(n-1)*PI2;return[Math.sin(a)*r*c,0,Math.cos(a)*r*c,Math.sin(a),-.9,Math.cos(a)]}),len*c,L.fur,3,.1);const q=new THREE.Quaternion();b.updateWorldMatrix(true,false);b.getWorldQuaternion(q);o.quaternion.copy(q.invert());const hang=b.children.find(q=>q.isBone)?.position.clone()||new THREE.Vector3();o.position.copy(hang).multiplyScalar(y);b.add(o)};
  for(const s of['l','r']){mk(p.B['calf_'+s],.1,.082,.1);mk(p.B['calf_'+s],.8,.068,.12)}
  shoe(p,'#8c1016');
  p.leg=[p.B.calf_l.position.length(),p.B.foot_l.position.length()];return p}
@@ -108,5 +108,5 @@ async function makeLion(k=0){const L=LIONS[k],g=new THREE.Group(),h=lionHead(k),
   const c=Math.cos(o.yaw),n=Math.sin(o.yaw),nx=h.position.x-n*.33,nz=hz-c*.33,ny=hy+.33-o.pitch*.3,by=1.2+o.rear*.28-(o.low)*.3;st.wag=Math.sin(t*7)*.09*(1+o.speed);
   cloth.userData.lay([[nx,ny,nz,.42,.3],[nx*.5,ny-.07-o.rear*.06,nz-.24,.52,.36],[o.sway*.25,lerp(ny,by,.45)-.02,lerp(nz,-.6,.4),.58,.35],[o.sway*.7,by+.05,-.42,.56,.32],[o.sway,by+.03,-.78,.52,.31],[o.sway,by-.12,-1.06,.4,.26],[o.sway+st.wag,by-.36,-1.22,.2,.12]],t)};
  g.userData.tick(0);return g}
-// gives the figures back; what the head and the cloth are made of stays for the next visit
-const dropLion=g=>{for(const p of[g.userData.A,g.userData.B])scrap(p.g);g.removeFromParent()};
+// gives the figures and the costume's shapes back; colours and pictures stay for the next visit
+const dropLion=g=>{for(const p of[g.userData.A,g.userData.B])scrap(p.g);freeOwn(g);g.removeFromParent()};

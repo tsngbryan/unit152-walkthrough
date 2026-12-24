@@ -87,9 +87,9 @@ body.edit #build{display:flex}
 #sel{position:fixed;z-index:3;right:12px;top:68px;width:250px;padding:12px;display:none}
 #sel.show{display:block}
 #sel h3{margin:0 0 8px;font-size:15px}
-#swapb{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}#swapb[hidden]{display:none}#swapb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#swapb[aria-pressed=true]{background:var(--chip);box-shadow:inset 0 0 0 2px currentColor}
+#swapb{width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}#swapb[hidden]{display:none}#swapb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#swapb[aria-pressed=true]{background:var(--chip);color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}
 #swaps{display:none}#sel.swap #swaps{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;max-height:min(420px,calc(100vh - 300px));overflow-y:auto;overscroll-behavior:contain}#sel.swap #dims,#sel.swap #swatches{display:none!important}
-#swaps button{position:relative;padding:4px;display:grid;gap:3px;align-content:start;font-size:12px;line-height:1.2;min-width:0}#swaps img{width:100%;aspect-ratio:4/3;object-fit:contain;pointer-events:none}#swaps .on{background:var(--chip);box-shadow:inset 0 0 0 2px currentColor}#swaps small{color:var(--soft);font-size:11px}
+#swaps button{position:relative;padding:4px;display:grid;gap:3px;align-content:start;font-size:12px;line-height:1.2;min-width:0}#swaps img{width:100%;aspect-ratio:4/3;object-fit:contain;pointer-events:none}#swaps span{overflow-wrap:anywhere;white-space:normal}#swaps .on{background:var(--chip);color:var(--ink);box-shadow:inset 0 0 0 2px currentColor}#swaps small{color:var(--soft);font-size:11px}
 #sel .grp button{flex:1}
 .faces button.on{box-shadow:inset 0 0 0 3px var(--acc)}.faces button.on img{border-radius:12px;outline:3px solid var(--acc);outline-offset:-3px}
 .faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.faces button{padding:0;overflow:hidden;border-radius:12px;min-height:0;line-height:0}.faces .wait img{opacity:.4;transition:opacity .2s .25s}.faces img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}

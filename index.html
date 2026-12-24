@@ -6,6 +6,10 @@
 <title>Unit 152 3D walkthrough</title>
 <meta name="claude:search" content="A 3D walkthrough of a four-room flat built from its floor plan. Walk through it in third person like a life-simulation game or in first person, and switch between furnished designs, layouts and colour palettes. Edit mode adds, moves, rotates, recolours and removes furniture and wall art, and designs can be saved and compared.">
 <script>/* private links to earlier plans */if(/^#p=[\w-]{32}$/.test(location.hash))location.replace("/planner/"+location.hash)</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
+<link rel="modulepreload" href="./vendor/three/three.module.min.js">
+<link rel="modulepreload" href="./vendor/three/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="./vendor/three/RoomEnvironment.js">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#22201d">
 <link rel="icon" href="icon-192.png">
@@ -254,13 +258,14 @@ body.visiting #editbtn,body.visiting #curd,body.visiting #wallb,body.visiting .m
 <div id="toast" class="ui"></div>
 <img id="carry" alt="">
 
-<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from './vendor/three/RoundedBoxGeometry.js';
 import {RoomEnvironment} from './vendor/three/RoomEnvironment.js';
 {
 const $=id=>document.getElementById(id);
+// models and map data keep their address until their contents change (tools/build.mjs writes the mark), so a browser that has them asks for nothing
+const asset=p=>window.claude?'./'+p:'./'+p+'?v=ASSETS';
 // metres per plan pixel, from the scale bar on HDB's storey plan (a four-room home is 12.9 m wide). FIT turns sizes from the earlier estimate into these
 const S=0.01297,FIT=S/.0125,OX=120,OY=100,H=2.6;
 const X=p=>(p-OX)*S,Z=p=>(p-OY)*S;
@@ -592,7 +597,7 @@ function buildShell(){
  // drawn into the shadow map only: it writes no colour or depth. A separate layer would not work, because three.js picks shadow casters by the viewer's layers
  const pm=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
  // shadow-only copies of every wall and the slab above: they keep daylight to the windows and doors, whatever the view shows
- const proxy=(sx,sy,sz,x,y,z)=>{const m=new THREE.Mesh(BOX,pm);m.scale.set(sx+.03,sy+.02,sz+.03);m.position.set(x,y,z);m.castShadow=true;shell.add(m)};
+ const proxy=(sx,sy,sz,x,y,z)=>{const m=new THREE.Mesh(BOX,pm);m.scale.set(sx+.03,sy+.02,sz+.03);m.position.set(x,y,z);m.castShadow=true;blinds.add(m)},blinds=new THREE.Group();
  WALLS.forEach(w=>{const[a,b,c,d]=w.r;const m=new THREE.Mesh(BOX,walling?wallTone(w):wm);const sx=(c-a)*S,sz=(d-b)*S;
   m.scale.set(sx+.003,w.b-w.a,sz+.003);m.position.set(X(a)+sx/2,(w.a+w.b)/2,Z(b)+sz/2);m.castShadow=false;m.receiveShadow=true;
   m.userData={wall:w,cur:w.b,box:[X(a),Z(b),X(c),Z(d)]};shell.add(m);wallMeshes.push(m);cladWall(m,w);proxy(sx,w.b-w.a,sz,m.position.x,m.position.y,m.position.z);
@@ -619,7 +624,7 @@ function buildShell(){
  dlM=M('#ffffff',{emissive:'#fff0d6',emissiveIntensity:0});
  ROOMS.forEach(r=>r.r.forEach(q=>{const m=floorRect(q,cm,H);m.rotation.x=Math.PI/2;ceiling.add(m);
 }));
- ceiling.visible=view==='first';shell.add(ceiling);
+ ceiling.visible=view==='first';shell.add(ceiling);bake(blinds);shell.add(blinds);trim.userData.baked.push(...blinds.userData.baked);
  // door frames and doors
  const df=M(p.wood2,{roughness:.6}),leafM=M(p.door||'#f1efe9',{roughness:.45}),steel=M('#7f8489',{roughness:.35,metalness:.6}),hm=M('#c9c9c9',{metalness:.85,roughness:.25}),
   gd=new THREE.MeshPhysicalMaterial({color:'#e9eef0',transparent:true,opacity:.55,roughness:.55,envMapIntensity:.6}),oak=M(p.wood,{roughness:.55});
@@ -724,7 +729,7 @@ let leaving=false;
 function setUnit(n,at){if(n===unit||!(in125(n)&&n%2===0||[144,146,148,150,152,154,156].includes(n)))return;if(!READY.includes(n)||three(n)!==R3){const u=unit,f=storey;unit=n;storey=Math.min(at||f,topOf(n));persistUI();unit=u;storey=f;leaving=true;location.reload();return}unit=n;mir=UNIT[n][3];document.body.classList.toggle('mir',mir<0);if(storey>topOf(n))setStorey(topOf(n));setWalk();player.target=null;if(!WALK.some(q=>inBox(player.x,player.z,q))){player.x=X(START[0]);player.z=Z(START[1])}standClear();rebuildOutside()}
 function placeOutside(){const[x,z]=toHome(0,0);for(const g of[ctx,site,town]){g.position.set(x,g===town?GY:0,z);g.rotation.y=UNIT[unit][2]*D2R*mir;g.scale.set(g===ctx?FIT:1,1,(g===ctx?FIT:1)*mir);g.updateMatrixWorld()}hallInv.value.copy(ctx.matrixWorld).invert()}
 placeOutside();
-function rebuildOutside(){placeOutside();paintClads();placeLabels();sunBlocks();if(!ctxBuilt&&!siteBuilt){applyLighting();return}for(const g of[ctx,site]){g.traverse(m=>{if(m.isInstancedMesh)m.dispose();if(m.geometry&&m.geometry!==BOX)m.geometry.dispose()});g.clear()}over.clear();
+function rebuildOutside(){placeOutside();paintClads();placeLabels();sunBlocks();if(!ctxBuilt&&!siteBuilt){applyLighting();return}for(const g of[ctx,site]){g.traverse(m=>{if(m.isInstancedMesh)m.dispose();if(m.geometry&&m.geometry!==BOX)m.geometry.dispose()});g.clear()}over.clear();signs.forEach(m=>m.map.dispose());signs.clear();
  ctxCut.length=VCOL.length=0;ctxBuilt=siteBuilt=false;if(showCtx){buildStorey();buildSite()}applyLighting()}
 const VCOL=[];const voidCols=(o)=>{const c=Math.cos(o.a),sn=Math.sin(o.a);const nu=Math.max(1,Math.round(o.hl*2/6)),nv=Math.max(1,Math.round(o.hw*2/6));for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){if(i>0&&i<nu&&j>0&&j<nv)continue;const u=(-o.hl+.4)+(o.hl*2-.8)*i/nu,v=(-o.hw+.4)+(o.hw*2-.8)*j/nv;VCOL.push([o.x+u*c-v*sn,o.z+u*sn+v*c])}};
 const rectO=(x1,z1,x2,z2)=>({x:(x1+x2)/2,z:(z1+z2)/2,a:0,hl:(x2-x1)/2,hw:(z2-z1)/2});
@@ -993,7 +998,7 @@ function groundTex(D,px,span,near){const t=texCanvasRaw(px,px,(x,w)=>{const k=w/
 function lampTex(D,px,span){return texCanvasRaw(px,px,(x,w)=>{const k=w/span;x.fillStyle='#000';x.fillRect(0,0,w,w);x.globalCompositeOperation='lighter';for(const a of D.r){if(a[0]<6)continue;let t=9;for(let i=1;i+3<a.length;i+=2){const X=a[i]/10,Y=a[i+1]/10,dx=a[i+2]/10-X,dy=a[i+3]/10-Y,l=Math.hypot(dx,dy);for(;t<l;t+=27){const u=(X+dx*t/l-HOOD[0]+span/2)*k,v=(span/2-(Y+dy*t/l-HOOD[1]))*k,s=15*k,g=x.createRadialGradient(u,v,0,u,v,s);g.addColorStop(0,'rgba(255,196,120,.42)');g.addColorStop(.4,'rgba(200,130,66,.18)');g.addColorStop(1,'rgba(120,70,30,0)');x.fillStyle=g;x.fillRect(u-s,v-s,2*s,2*s)}t-=l}}})}
 const HOOD=[5,-15];
 // the nearest blocks load with the page; the rest of the district (far) loads the first time the free view opens, and only shows there
-async function buildTown(far=false){const P=far?'far':'p';if(TOWN[P])return TOWN[P];return TOWN[P]=(async()=>{const q=await fetch(far?'surroundings-far.json':'surroundings.json');if(!q.ok)throw 0;const D=await q.json(),g=new THREE.Group(),rest=()=>new Promise(f=>setTimeout(f,30)),L=(o,lit)=>{const m=new THREE.MeshLambertMaterial(o);m.userData.town=1;TOWN.m.push(m);return m};
+async function buildTown(far=false){const P=far?'far':'p';if(TOWN[P])return TOWN[P];return TOWN[P]=(async()=>{const q=await fetch(asset(far?'surroundings-far.json':'surroundings.json'));if(!q.ok)throw 0;const D=await q.json(),g=new THREE.Group(),rest=()=>new Promise(f=>setTimeout(f,30)),L=(o,lit)=>{const m=new THREE.MeshLambertMaterial(o);m.userData.town=1;TOWN.m.push(m);return m};
  // the map's frame sits turned and shifted from the page's: found by fitting the modelled block over its mapped outline
  g.rotation.y=(B5?26.78:4.74)*D2R;if(B5)g.position.set(30.61,0,-34.84).applyAxisAngle(new THREE.Vector3(0,1,0),g.rotation.y);
  const flat=(size,y,tex)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),L({map:tex,emissiveMap:lampTex(D,size>999?1024:512,size),emissiveIntensity:3,emissive:'#000'}));m.rotation.x=-Math.PI/2;m.position.set(HOOD[0],y,-HOOD[1]);g.add(m)};
@@ -1153,7 +1158,7 @@ const LIM={w:[.3,5],d:[.2,3],h:[.2,H-.02]};
 // Each is fetched the first time a design needs it; until then the simple shape stands in for it
 const SCAN=new Map(),lampOn={value:0};let scanTimer=0;
 const scanTex=async(b,srgb)=>{const t=new THREE.Texture(await createImageBitmap(new Blob([b],{type:'image/webp'}),{premultiplyAlpha:'none',imageOrientation:'from-image'}));t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;return t};
-async function fetchScan(k){const r=await fetch('./furniture/'+k+'.bin');if(!r.ok)throw 0;const b=await r.arrayBuffer(),dv=new DataView(b);if(dv.getUint32(0)!==0x46555231)throw 0;const n=dv.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),get=(T,[o,l])=>new T(b.slice(8+n+o,8+n+o+l));
+async function fetchScan(k){const r=await fetch(asset('furniture/'+k+'.bin'));if(!r.ok)throw 0;const b=await r.arrayBuffer(),dv=new DataView(b);if(dv.getUint32(0)!==0x46555231)throw 0;const n=dv.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),get=(T,[o,l])=>new T(b.slice(8+n+o,8+n+o+l));
  const parts=await Promise.all(h.parts.map(async q=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(get(Int16Array,q.p),v=>v*q.s),3));g.setAttribute('normal',new THREE.BufferAttribute(get(Int8Array,q.n),3,true));g.setAttribute('uv',new THREE.BufferAttribute(Float32Array.from(get(Uint16Array,q.uv),v=>v*q.us/65535),2));g.setIndex(new THREE.BufferAttribute(get(Uint16Array,q.i),1));
   const[map,normalMap,rm]=await Promise.all([scanTex(get(Uint8Array,q.b),true),q.nm&&scanTex(get(Uint8Array,q.nm)),q.r&&scanTex(get(Uint8Array,q.r))]);return{g,q,map,normalMap:normalMap||null,rm:rm||null}}));return{size:h.size,parts}}
 const scanM=new Map();
@@ -1176,7 +1181,7 @@ const MIX={japandi:{sofa:'sofa6'},scandi:{shelf:'shelf2',sofa:'sofa10',lamp:'lam
 // each piece tries its scan first; f returns false while the scan is on its way
 const useScan=(t,f)=>{const old=CAT[t].b;CAT[t].b=(g,o,p,c)=>{f(g,o,p,c)||(g.clear(),old(g,o,p,c))}};
 // flat things: real rug patterns
-const flats=new Map();function flatTex(k){if(!flats.has(k)){flats.set(k,null);fetch('./furniture/'+k+'.webp').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>scanTex(b,true)).then(t=>{flats.set(k,t);clearTimeout(scanTimer);scanTimer=setTimeout(scansIn,60)},()=>{})}return flats.get(k)}
+const flats=new Map();function flatTex(k){if(!flats.has(k)){flats.set(k,null);fetch(asset('furniture/'+k+'.webp')).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>scanTex(b,true)).then(t=>{flats.set(k,t);clearTimeout(scanTimer);scanTimer=setTimeout(scansIn,60)},()=>{})}return flats.get(k)}
 const lookKey=p=>p.look||palKey(p),palKey=p=>Object.keys(PALS).find(k=>PALS[k]===p)||'japandi';
 function rugOn(g,k,w,d,round,c){const t=flatTex(k);if(!t)return false;const top=lift(cg('rugM'+k+(c||''),()=>new THREE.MeshStandardMaterial({map:t,color:c||'#fff',roughness:1,envMapIntensity:.25})),round?4:2),m=new THREE.Mesh(round?new THREE.CircleGeometry(w/2,48):new THREE.PlaneGeometry(d>w?d:w,d>w?w:d),top);m.rotation.set(-Math.PI/2,0,d>w?Math.PI/2:0);m.position.y=round?.022:.014;m.receiveShadow=true;g.add(m);const e=M('#cbbd9f',{roughness:1});if(round)cyl(g,w/2,w/2,.02,lift(e,3),0,.01,0,48).castShadow=false;else box(g,w,.012,d,lift(e,1),0,.006,0,false);return true}
 useScan('rug',(g,o,p,c)=>rugOn(g,'rug'+lookKey(p),o.w||2,o.d||1.6));
@@ -1519,7 +1524,7 @@ function dress(p,l){if(p.you)return dressYou(p,l);const h=(l[0]||p.usual)/100,k=
  p.body.scale.setScalar(k);p.k=k;p.eye=p.cat?h*1.1:p.crawl?h*.52:p.chair?SEAT+h*.935-p.y*k:h*.935-(p.elder?.05:0);
  for(const m of p.soft){const i=DYE.findIndex(d=>d[0]===(m.part==='brow'?'hair':m.part));if(i>=0)m.material.color.set(DYE[i][2][l[i+2]]||m.usual)}}
 const eyeY=()=>person?.eye??1.6;
-async function kitOf(name){const b=await(await fetch('./people/'+name+'.bin')).arrayBuffer(),dv=new DataView(b);if(dv.getUint32(0)!==0x50455231)throw Error('Not a figure');const n=dv.getUint32(4,true),at=8+n;return{h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),get:(T,[o,l])=>new T(b.slice(at+o,at+o+l))}}
+async function kitOf(name){const b=await(await fetch(asset('people/'+name+'.bin'))).arrayBuffer(),dv=new DataView(b);if(dv.getUint32(0)!==0x50455231)throw Error('Not a figure');const n=dv.getUint32(4,true),at=8+n;return{h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),get:(T,[o,l])=>new T(b.slice(at+o,at+o+l))}}
 const KIT=new Map(),keep=(k,f)=>{if(!KIT.has(k)){const p=f();p.catch(()=>KIT.delete(k));KIT.set(k,p);if(KIT.size>40)KIT.delete(KIT.keys().next().value)}return KIT.get(k)},youKit=n=>keep(n,()=>kitOf(n));
 // the shape changes of your avatar: each slider moves its own few points
 function mould(m,w){const a=m.geometry.attributes.position,q=a.array;q.set(m.base);for(const[k,v]of w){const x=v&&m.x[k];if(!x)continue;const[i,d]=x;for(let j=0;j<i.length;j++){const o=i[j]*3,e=j*3;q[o]+=d[e]*v;q[o+1]+=d[e+1]*v;q[o+2]+=d[e+2]*v}}a.needsUpdate=true}
@@ -1528,7 +1533,7 @@ function dressYou(p,l){const old=ageOf(p.name,l),sh=JSON.stringify([l[1],old,l.s
 function glasses(style,eyes,head){const g=new THREE.Group(),q=eyes.p,L=[0,0,0,0],R=[0,0,0,0];let front=-9;for(let i=0;i<q.length;i+=3){const s=q[i]>0?L:R;for(let j=0;j<3;j++)s[j]+=q[i+j];s[3]++;front=Math.max(front,q[i+2])}const m=stuff(style===2?'#5a4632':'#1c1b1d',.35,.2),lens=style===3?new THREE.MeshStandardMaterial({color:'#1a1c22',roughness:.08,envMapIntensity:1.2}):null,at=[];
  for(const s of[L,R]){const x=s[0]/s[3]-head[0],y=s[1]/s[3]-head[1]-.002,z=front-head[2]+.014,rx=style===1?.021:.025,ry=style===1?.021:.018,r=style===1?rx:.007,f=new THREE.Shape(),pts=[];for(let i=0;i<40;i++){const a=i/40*Math.PI*2,c=Math.cos(a),d=Math.sin(a),e=style===1?1:.45;pts.push(new THREE.Vector3(Math.sign(c)*Math.abs(c)**e*rx,Math.sign(d)*Math.abs(d)**e*ry,0))}
   const o=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),48,.0014+(style>1?.0006:0),6,true),m);o.position.set(x,y,z);g.add(o);if(lens){f.setFromPoints(pts.map(v=>new THREE.Vector2(v.x,v.y)));const n=new THREE.Mesh(new THREE.ShapeGeometry(f),lens);n.position.set(x,y,z);g.add(n)}const sd=Math.sign(x);g.add(tube([x+sd*rx,y+.006,z],[sd*.073,y+.003,z-.1],.0014,m));at.push([x-sd*rx,y+.004,z])}g.add(tube(at[0],at[1],.0014,m));g.traverse(o=>o.castShadow=false);return g}
-async function makePerson(name,look){const you=WHO[name].you,l=look,bd=you&&(l[5]?'you-m':'you-f'),kits=await Promise.all(you?[bd,...l[7]?[bd+'-'+YOU.hair[l[7]]]:[],bd+'-'+YOU[l[5]?'m':'f'][l[8]]].map(youKit):[kitOf(name)]),h=kits[0].h,cover=you&&kits.at(-1),tone=you&&(ageOf(name,l)>=60?'-old':l[6]>3?'-dark':''),alt=tone&&await keep(bd+tone,async()=>(await fetch('./people/'+bd+tone+'.webp')).blob());
+async function makePerson(name,look){const you=WHO[name].you,l=look,bd=you&&(l[5]?'you-m':'you-f'),kits=await Promise.all(you?[bd,...l[7]?[bd+'-'+YOU.hair[l[7]]]:[],bd+'-'+YOU[l[5]?'m':'f'][l[8]]].map(youKit):[kitOf(name)]),h=kits[0].h,cover=you&&kits.at(-1),tone=you&&(ageOf(name,l)>=60?'-old':l[6]>3?'-dark':''),alt=tone&&await keep(bd+tone,async()=>(await fetch(asset('people/'+bd+tone+'.webp'))).blob());
   const bones=h.bones.map((k,i)=>{const o=new THREE.Bone(),q=h.parent[i],a=h.at[i],c=q<0?[0,0,0]:h.at[q];o.name=k;o.position.set(a[0]-c[0],a[1]-c[1],a[2]-c[2]);return o});h.parent.forEach((q,i)=>q>=0&&bones[q].add(bones[i]));
   const soft=[],body=new THREE.Group(),g=body;let tall=0;g.add(bones[0]);g.updateMatrixWorld(true);const sk=new THREE.Skeleton(bones);
   let sight=null;for(const{h:kh,get}of kits)for(const q of kh.parts){const geo=new THREE.BufferGeometry(),A=(k,T,s,nm)=>geo.setAttribute(k,new THREE.BufferAttribute(T,s,nm));

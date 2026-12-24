@@ -164,12 +164,16 @@ const csp = html => {
   return `default-src 'none'; script-src 'self' ${hashes.join(' ')}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
 };
 const files = new Map();
-const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext === 'png' || ext === 'webp' ? null : zlib.gzipSync(b), type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
+// text travels as Brotli, about a tenth smaller than gzip; models hold packed numbers and pictures, where it gains nothing
+const brotli = b => zlib.brotliCompressSync(b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } });
+const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext === 'png' || ext === 'webp' ? null : zlib.gzipSync(b), br: ['html', 'js', 'json'].includes(ext) ? brotli(b) : null, type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
 // the 3D walkthrough is the site; /planner/ stays only so earlier plans and private links still open
 add('/planner/', 'app/public/index.html');
 add('/terms', 'app/public/terms.html');
 for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'surroundings.json', 'surroundings-far.json', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', ...SCANS.map(f => 'furniture/' + f), ...PEOPLE.filter(p => !p.startsWith('me')).flatMap(p => [`people/${p}.bin`, `people/${p}.webp`]), ...AVATAR.map(f => 'people/' + f)]) add('/' + f, f);
 add('/', 'index.html');
+// the page asks for models with a mark of their contents (tools/build.mjs), so a match can be kept for good
+const MARK = files.get('/').b.toString().match(/\?v=([0-9a-f]{12})/)?.[1];
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
 
 http.createServer(async (req, res) => {
@@ -195,9 +199,10 @@ http.createServer(async (req, res) => {
     if (p === '/walkthrough' || p === '/walkthrough/') return send(302, '', { Location: '/' });
     // old address: the planner page hands saved plans and designs over to the new one
     const f = files.get(SITE && host === OLD && p === '/' ? '/planner/' : p); if (!f) throw new Refuse(404, 'Not found.');
-    const h = { 'Content-Type': f.type, ETag: f.tag, Vary: 'Accept-Encoding', 'Cache-Control': f.long || f.type.startsWith('image/') ? 'public, max-age=86400' : 'no-cache' };
+    const h = { 'Content-Type': f.type, ETag: f.tag, Vary: 'Accept-Encoding', 'Cache-Control': MARK && url.searchParams.get('v') === MARK && !f.csp ? 'public, max-age=31536000, immutable' : f.long || f.type.startsWith('image/') ? 'public, max-age=86400' : 'no-cache' };
     if (f.csp) h['Content-Security-Policy'] = f.csp;
     if (req.headers['if-none-match'] === f.tag) return send(304, undefined, h);
+    if (f.br && /\bbr\b/.test(req.headers['accept-encoding'] || '')) { h['Content-Encoding'] = 'br'; return send(200, f.br, h); }
     if (f.z && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { h['Content-Encoding'] = 'gzip'; return send(200, f.z, h); }
     send(200, f.b, h);
   } catch (e) {

@@ -4,7 +4,7 @@ let objById=new Map();
 const baseY=o=>CAT[o.t].wall?(o.y||1.5):o.y||0;
 // small pieces that go on top of whatever they are dropped on
 const SMALL=new Set(SMALL_MORE);
-const canHold=q=>{const d=CAT[q.t];return !d.flat&&!d.ceil&&(!d.wall||q.t==='wshelf')&&!SMALL.has(q.t)};
+const canHold=q=>{const d=CAT[q.t];return !d.flat&&!d.soft&&!d.ceil&&(!d.wall||q.t==='wshelf')&&!SMALL.has(q.t)};
 const holders=()=>[...fixtures.children.filter(g=>g.visible),...furn.children.filter(g=>canHold(g.userData.item)&&!g.userData.off)];
 const dropRay=new THREE.Raycaster(),flatHit=h=>h.face&&Math.abs(v3.copy(h.face.normal).transformDirection(h.object.matrixWorld).y)>.7;
 // the height of the surface around a spot, looking down from `top`; five feelers, so that a book or a vase doesn't count as the table
@@ -58,7 +58,7 @@ function refreshColliders(){makeRoom();mirList=[];for(const g of[fixtures,furn])
  const bb=new THREE.Box3();fixtures.children.forEach(g=>{if(g.position.y<-1)return;bb.setFromObject(g);if(bb.max.y>.3&&bb.max.x-bb.min.x<5)colliders.push([bb.min.x,bb.min.z,bb.max.x,bb.max.z])});
  // the shelter door is drawn shut but lets people through
  doorLeaves.forEach(g=>{if(g.userData.pass)return;bb.setFromObject(g);colliders.push([bb.min.x,bb.min.z,bb.max.x,bb.max.z])});
- furn.children.forEach(g=>{const d=CAT[g.userData.item.t];if(d.wall||d.flat||d.ceil||g.userData.item.y>.25)return;colliders.push(...footBoxes(g))});roomLight()}
+ furn.children.forEach(g=>{const d=CAT[g.userData.item.t];if(d.wall||d.flat||d.soft||d.ceil||g.userData.item.y>.25)return;colliders.push(...footBoxes(g))});roomLight()}
 // builds the soft light picture: walls and windows once for each set of walls, furniture whenever it moves
 let roomKey='',roomWall=null,roomSky=null,roomIn=null;
 function blur(a,W,D,n){const b=new Float32Array(a.length),k=2*n+1;for(let pass=0;pass<2;pass++){for(let j=0;j<D;j++){let t=0;const o=j*W;for(let i=-n;i<=n;i++)t+=a[o+Math.min(W-1,Math.max(0,i))];for(let i=0;i<W;i++){b[o+i]=t/k;t+=a[o+Math.min(W-1,i+n+1)]-a[o+Math.max(0,i-n)]}}for(let i=0;i<W;i++){let t=0;for(let j=-n;j<=n;j++)t+=b[Math.min(D-1,Math.max(0,j))*W+i];for(let j=0;j<D;j++){a[j*W+i]=t/k;t+=b[Math.min(D-1,j+n+1)*W+i]-b[Math.max(0,j-n)*W+i]}}}return a}

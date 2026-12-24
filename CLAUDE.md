@@ -12,12 +12,12 @@
 | --- | --- |
 | 01 to 03 | the floor plan, palettes, layouts and ready-made designs |
 | 04 | three.js, shaders for indoor light, helpers (`box`, `M`, `cg`, `geoOf`) |
-| 06 | the flat's own walls, floors, doors and fixtures |
+| 06 | the flat's own walls, floors and doors |
 | 07, 08 | corridor, both blocks, the estate and the district; 08b night lamps, 08c the footbridge, 08d the festive garden below each block (`LOOKS`, `setDeck(look, step)`) |
-| 09 to 13 | the furniture catalogue `CAT`, scans, `bake`, soft light; 12a more scanned pieces and their sizes (`STYDIM`), 12b drawn plants, 12c drawn appliances, 12i the lion and 12j the dragon, 12f towers, beds and toys for pets |
+| 09 to 13 | the furniture catalogue `CAT`, scans, `bake`, soft light; 12a more scanned pieces and their sizes (`STYDIM`), 12b drawn plants, 12c drawn appliances, 12i the lion and 12j the dragon, 12f towers, beds and toys for pets, 12k kitchen, yard and bathroom pieces (first places: `STANDARD` in 03) |
 | 14 to 18 | people, walking, cameras, the frame loop, labels, minimap; 16a draws parts that share a shape or a room together |
 | 19 to 23 | pointer, measuring, placing, selecting, undo, keys; 19a is the free camera |
-| 24 to 26 | menus, seeds, designing with a partner; 24a is flooring, 24b daylight and dusk, 24c ceiling lights, 24d the shop (`AISLES`, names in `CALLED`, where a piece lands), 24e the colour wheel, 24f comparing two designs |
+| 24 to 26 | menus, seeds, designing with a partner; 24a is flooring, 24b daylight and dusk, 24c ceiling lights, 24d the shop (`AISLES`, names in `CALLED`, where a piece lands), 24e the colour wheel, 24f comparing two designs, 24g the sun's path and the hours it comes in, 24h main colours of scanned pieces (`SHADES`, from `tools/shades.py`), 24i Replace (`KIN`: kinds that stand in for each other) |
 | 27 to 30 | pets and their play, the button that swaps you with a pet, how people fidget; avatars, neighbours, plan sheets; 12h the collection pieces, 29g the book of collections (`BOOK`, same list in `app/collections.js`), 27a the small finds a pet brings (`app/petfinds.js`; pieces in 12g), 29a parcels (`FINDS`, same list in `app/parcels.js`), 29b the Design and Experience switch, 29c feedback and the founder's inbox, 29d levels, daily jobs and pins (`LEVELS`, `OPENS`, `WORTH`, also in `app/`), 29e smoke hunt and rain (`eventOn` holds the running scene; `scene` on it stops the player's input), 29k the smoker's outfit and moves, 29h residents seeing each other in a home (`folk`, with `app/together.js`), 29i the weekly theme, votes, boards and titles (`WEEKLY`, `TITLES1`, with `app/week.js`). 12e holds seedlings that grow by date (`o.pl`); 29f callers at the door (`CALLS`, same list in `app/callers.js`), 29j the block's goal and going down to see it (`app/blockgoal.js`) |
 
 ## Easy to break
@@ -30,9 +30,10 @@
 - Anything built again and again must give its shapes and pictures back: `unbake(group)` before removing a group that went through `bake`, `dispose()` for textures. A mesh whose colour or visibility changes by itself gets `userData.own=1` so that `bake` leaves it alone.
 - Adding or removing a piece: `putIn(o)`, `takeOut(o)`, then `saveChange()` (13). Little plans of the home come from `roomPlan()` or `planBox()` (24a), menu pictures from `cornerPic()` (24).
 - Phones: the loop runs at 30 pictures a second while nothing moves and shadows are redrawn only when `shadowMark()` changes (16). A new number of lights means new shaders for every material, so lights go on and off through `setLights()` and `hangLamps()` (24b), and a big new group comes in through `bringIn()`.
-- Walls, their painted faces and the corridor's cubes (`gather()`), and everything in the kitchen and bathrooms (`joinWares()`), are drawn by a stand-in (16a). The meshes themselves sit on layer `APART`: they can move, hide, change material and be hit by `ray`, `dropRay` and `eyeRay`; a new raycaster needs `layers.enable(APART)`. Build shaders with `buildShaders()`.
+- Walls, their painted faces and the corridor's cubes (`gather()`) are drawn by a stand-in (16a). The meshes themselves sit on layer `APART`: they can move, hide, change material and be hit by `ray`, `dropRay` and `eyeRay`; a new raycaster needs `layers.enable(APART)`. Build shaders with `buildShaders()`. Kitchen and bathroom pieces (`JOINT`) are joined room by room in `joinWares()` while they stand still.
 - `bake()` gives a piece one set of numbers that its materials share: count triangles with `drawRange`, not with the index.
 - Comparing two designs keeps a second home in the scene. Anything new at the top level that belongs to one home (a group, a list, a cache of its pieces) goes into `homeNow()`, `beHome()` and `emptyHome()` in 24f, and work every home needs goes through `eachHome()`.
+- Curtains and other wall pieces stay on their wall through `keepOnWall()` (20); curtains go to windows with `onWindow()`.
 - A new piece or style needs a name in `CALLED`, a shelf in `AISLES` and a picture: `node tools/shop-pictures.mjs <port> <folder>`, then `python3 tools/shop-pictures.py <folder> shop`.
 - Leaves sway in the vertex shader: `swayM(material, metres, height)` (04), no work per plant in the loop. Don't rebuild or redraw shadows for it.
 - As a pet (`stand` in 27) `person` is the pet's own figure and the human waits in `stand`. Call `beHuman()` before anything that replaces, scraps or moves `person`.
@@ -40,6 +41,8 @@
 - Every way of adding a piece asks `roomFor()` first (13). It reads the home meter: `homeLoad()` weighs pieces, parts, triangles and picture memory against `FULL`, measured at phone size. Homes that are already over it always open.
 - Nothing optional downloads by itself. A card shows its size and the tap is the permission: `needs()` lists a design's files, `toFetch()` gives the size still to come, `gotIt()` notes what has arrived. Sizes come from `src/sizes.json`, which the build makes; commit it.
 - Pictures drawn by `thumb()` cost a render each: draw them when their tab is open, not at the start.
+
+- Designs are at version `m:3`: kitchen, yard and bathroom pieces are ordinary items. `fit()` (05) and `fitMap()` (26) add them once to older ones, by fixed ids. Another layout for the rooms leaves them where they are (`isFixed`).
 
 ## Checks
 
@@ -50,4 +53,5 @@
 - `node tools/check/week.mjs . 4300 <folder>`: corners for the weekly theme, a vote and the board.
 - `node tools/check/live.mjs . 4300`: three phones in one home over https: moving, talking, a closed door.
 - `node tools/check/callers.mjs . 4300`: a lion, a dragon and agents at the door on a phone screen (about 6 minutes).
+- `node tools/check/fixtures.mjs . 4300 <folder>`: kitchen and bathroom pieces in older designs and seeds, double tap and Replace, on a phone screen.
 - `node tools/check/people.mjs . 4300`: joining, approving, visiting, the avatar maker and partner editing in a browser.

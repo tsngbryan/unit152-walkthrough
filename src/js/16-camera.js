@@ -32,7 +32,7 @@ function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);key
  camera.updateProjectionMatrix();
  tickLight(dt);cutaway(dt);if(!roam){bringBack();over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
  if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
- camera.updateMatrixWorld();drawLabels();drawPins();drawMini();drawMeasure();
+ camera.updateMatrixWorld();drawLabels();drawPins();drawMini();drawMeasure();placeArcs();
 }
 // what the camera needs out of its way: walls sink, and pieces and lights show or hide with them
 function cutaway(dt){
@@ -49,8 +49,8 @@ function cutaway(dt){
  // door frames sink with their walls instead of blinking out
  doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
  const wire=showWire||editing&&curCat==='Wiring';
- furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil)g.visible=!!(fp||lampLayer||mode==='up'&&!d.lk||d.e&&wire);if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
- ceiling.visible=lits.visible=fp;{const afar=roam&&free.whole>.98&&arm.dist>90;furn.visible=fixtures.visible=!afar;for(const g of PORCH)g.visible=!afar}tickLit(fp);over.visible=fp||whole;
+ furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil&&!d.hang)g.visible=!!(fp||lampLayer||mode==='up'&&!d.lk||d.e&&wire);if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
+ ceiling.visible=lits.visible=fp;{const afar=roam&&free.whole>.98&&arm.dist>90;furn.visible=!afar;for(const g of PORCH)g.visible=!afar}tickLit(fp);over.visible=fp||whole;
 }
 let running=true;
 /* mirrors: the nearest one in view shows the room for real, drawn into a small picture just before the main frame */

@@ -2,21 +2,21 @@
    There are two homes in the scene, and one of them is `here`: the names the rest of the script uses (state, furn, shell, colliders and so on) point at it. moveTo(i) changes places.
    Between frames home 0 is always the one that is here. Only one home is visible while its half of the picture is drawn. Nothing is saved until somebody keeps one */
 let duel=null;
-const homeNow=()=>({state,WALLS,GLASS,THRESH,WALK,shell,furn,fixtures,doorFrames,wallMeshes,glassMeshes,ceiling,colliders,floorMeshes,shellTex,trim,doorLeaves,clads,objById,autos,floorMats,shadeMs,lampLights,lits,halos,litKey,litMapKey,spins,litL,litDirty,mirList,room:roomMap.value,lit:litMap.value,shade:sun.shadow.map});
-function beHome(h){({state,WALLS,GLASS,THRESH,WALK,shell,furn,fixtures,doorFrames,wallMeshes,glassMeshes,ceiling,colliders,floorMeshes,shellTex,trim,doorLeaves,clads,objById,autos,floorMats,shadeMs,lampLights,lits,halos,litKey,litMapKey,spins,litL,litDirty,mirList}=h);roomMap.value=h.room;litMap.value=h.lit;sun.shadow.map=h.shade}
+const homeNow=()=>({state,WALLS,GLASS,THRESH,WALK,shell,furn,doorFrames,wallMeshes,glassMeshes,ceiling,colliders,floorMeshes,shellTex,trim,doorLeaves,clads,objById,autos,floorMats,shadeMs,lampLights,lits,halos,litKey,litMapKey,spins,litL,litDirty,mirList,room:roomMap.value,lit:litMap.value,shade:sun.shadow.map});
+function beHome(h){({state,WALLS,GLASS,THRESH,WALK,shell,furn,doorFrames,wallMeshes,glassMeshes,ceiling,colliders,floorMeshes,shellTex,trim,doorLeaves,clads,objById,autos,floorMats,shadeMs,lampLights,lits,halos,litKey,litMapKey,spins,litL,litDirty,mirList}=h);roomMap.value=h.room;litMap.value=h.lit;sun.shadow.map=h.shade}
 // an empty home, ready for buildHere()
 function emptyHome(){const g=()=>{const q=new THREE.Group();scene.add(q);return q},px=v=>{const t=new THREE.DataTexture(new Uint8Array(v),1,1);t.needsUpdate=true;return t};
- return{state:{...state,items:[]},WALLS:[],GLASS:GLASS.slice(0,NB),THRESH:[],WALK,shell:g(),furn:g(),fixtures:g(),doorFrames:[],wallMeshes:[],glassMeshes:[],ceiling:null,colliders:[],floorMeshes:[],shellTex:[],trim:null,doorLeaves:[],clads:[],objById:new Map(),autos:new Map(),floorMats:new Map(),shadeMs:new Set(),lampLights:[],lits:new THREE.Group(),halos:null,litKey:'',litMapKey:'',spins:[],litL:[],litDirty:false,mirList:[],room:px([0,255,0,128]),lit:px([0,255,0,128]),shade:null}}
-const showHere=on=>{for(const g of[shell,furn,fixtures,lits,halos])if(g)g.visible=on};
+ return{state:{...state,items:[]},WALLS:[],GLASS:GLASS.slice(0,NB),THRESH:[],WALK,shell:g(),furn:g(),doorFrames:[],wallMeshes:[],glassMeshes:[],ceiling:null,colliders:[],floorMeshes:[],shellTex:[],trim:null,doorLeaves:[],clads:[],objById:new Map(),autos:new Map(),floorMats:new Map(),shadeMs:new Set(),lampLights:[],lits:new THREE.Group(),halos:null,litKey:'',litMapKey:'',spins:[],litL:[],litDirty:false,mirList:[],room:px([0,255,0,128]),lit:px([0,255,0,128]),shade:null}}
+const showHere=on=>{for(const g of[shell,furn,lits,halos])if(g)g.visible=on};
 function moveTo(i){if(i===duel.at)return;showHere(false);duel.homes[duel.at]=homeNow();duel.at=i;beHome(duel.homes[i]);duel.homes[i]=null;showHere(true);
  // the lamps change places only with as many others, so that no shader has to be made again
  if(lit3.lamps!==lampLights&&lit3.lamps.length===lampLights.length)putLights({...lit3,lamps:lampLights})}
 // something every home needs: new scans, another time of day
 function eachHome(f){f();if(!duel?.homes)return;moveTo(1);f();moveTo(0);joinWalls()}
-function buildHere(d,src){Object.assign(state,{name:d.name,pal:d.pal,lay:d.lay||'',kitchen:d.kitchen||'slide',out:cleanOut(d.out),items:d.items.map(o=>({...o,id:o.id||uid()})),src});setKitchen(state.kitchen);buildShell();buildFixtures();rebuildAll();paintLight();glowHere()}
+function buildHere(d,src){Object.assign(state,{name:d.name,pal:d.pal,lay:d.lay||'',kitchen:d.kitchen||'slide',out:cleanOut(d.out),items:d.items.map(o=>({...o,id:o.id||uid()})),src});setKitchen(state.kitchen);buildShell();finishShell();rebuildAll();paintLight();glowHere()}
 // gives back everything of the home that is here
-function dropHere(){furn.children.forEach(unbake);fixtures.children.forEach(unbake);[trim,...doorFrames,...glassMeshes,lits].forEach(unbake);for(const m of[...floorMeshes,...ceiling?ceiling.children:[]])m.geometry.dispose();for(const t of shellTex)t.dispose();for(const m of floorMats.values()){m.map.dispose();m.dispose()}for(const m of shadeMs)m.dispose();
- halos?.geometry.dispose();for(const g of[shell,furn,fixtures,lits,halos])g?.removeFromParent();roomMap.value.dispose();litMap.value.dispose();sun.shadow.map?.dispose()}
+function dropHere(){furn.children.forEach(unbake);dropWares(furn);[trim,...doorFrames,...glassMeshes,lits].forEach(unbake);for(const m of[...floorMeshes,...ceiling?ceiling.children:[]])m.geometry.dispose();for(const t of shellTex)t.dispose();for(const m of floorMats.values()){m.map.dispose();m.dispose()}for(const m of shadeMs)m.dispose();
+ halos?.geometry.dispose();for(const g of[shell,furn,lits,halos])g?.removeFromParent();roomMap.value.dispose();litMap.value.dispose();sun.shadow.map?.dispose()}
 // walking stops at the furniture of both
 function joinWalls(){const a=duel.homes[1].colliders;colliders=[...colliders,...a]}
 
@@ -48,7 +48,7 @@ function duelNames(){for(const i of[0,1]){const s=$('duel').children[i],q=duel.p
 // puts a design into one of the halves. Its plan stands in until the home is built and its shaders are ready
 function duelSet(i,q){duel.pick[i]=q;duel.wait[i]=true;duelNames();const D=duel,s=$('duel').children[i],n=D.turn[i]=(D.turn[i]||0)+1;s.classList.add('wait');
  return new Promise(done=>setTimeout(()=>{if(duel!==D||D.turn[i]!==n)return done();
-  if(!D.homes){D.at=0;D.homes=[null,emptyHome()];for(const g of['shell','furn','fixtures'])D.homes[1][g].visible=false}
+  if(!D.homes){D.at=0;D.homes=[null,emptyHome()];for(const g of['shell','furn'])D.homes[1][g].visible=false}
   moveTo(i);if(!(i===0&&q.d===D.was&&state===D.mine)){if(state===D.mine)state={...state};buildHere(q.d,q.src)}for(const m of mirList)m.material.uniforms.on.value=0;buildShaders();moveTo(0);refreshColliders();joinWalls();
   whenBuilt(()=>{if(duel===D&&D.turn[i]===n){D.wait[i]=false;s.classList.remove('wait')}done()})},40))}
 async function startDuel(sent){if(duel||VISIT||making||unboxing)return;beHuman();if(editing)setEdit(false);if(measuring)setMeasure(false);if(roam)setView('third');setDrawer(false);select(null);placing=null;letGo();
@@ -76,7 +76,7 @@ $('dleve').onclick=()=>{toggleEvening();$('dleve').classList.toggle('on',dark())
 canvas.addEventListener('pointerdown',()=>{if(duel)$('dpick').hidden=true});
 
 /* a link that opens the same comparison somewhere else. Ready-made designs travel by name, own ones as seeds, all of it in the part of the address that never reaches the server */
-const duelRef=q=>/^p\d+$/.test(q.src)&&!work[q.src]?q.src:{m:2,name:q.d.name,pal:q.d.pal,kitchen:q.d.kitchen,...(q.d.out?.length?{out:q.d.out}:{}),items:q.d.items.map(({id,...o})=>o)};
+const duelRef=q=>/^p\d+$/.test(q.src)&&!work[q.src]?q.src:{m:3,name:q.d.name,pal:q.d.pal,kitchen:q.d.kitchen,...(q.d.out?.length?{out:q.d.out}:{}),items:q.d.items.map(({id,...o})=>o)};
 $('dlsend').onclick=async()=>{const url=location.origin+location.pathname+'#c='+await pack('DUO1-',{...(R3?{h:3}:{}),l:duel.pick.map(duelRef)})+'&h='+unit+'-'+storey;
  try{if(coarse&&navigator.share)await navigator.share({title:'Which one?',url});else{await navigator.clipboard.writeText(url);toast('Link copied')}}catch(e){if(e.name!=='AbortError')toast('This browser blocked the copy')}};
 async function openDuel(){if(VISIT)return;const m=location.hash.match(/^#c=(DUO1-[\w-]+)&h=(\d{3})-(\d{1,2})$/);if(!m)return;const from=+m[2],fl=+m[3],clean=()=>history.replaceState(null,'',location.pathname);
@@ -84,6 +84,6 @@ async function openDuel(){if(VISIT)return;const m=location.hash.match(/^#c=(DUO1
   // a newcomer lands in the sender's home; designs for a 3-room home can only be shown in one
   if(UNITS[+in125(from)][from]&&(guest||(o.h===3)!==R3)&&from!==unit){guest=false;setUnit(from,fl);if(leaving)return;setStorey(fl);drawStorey();persistUI()}
   clean();if((o.h===3)!==R3)throw Error('Those designs are for another kind of home');
-  startDuel(o.l.map(q=>{if(typeof q==='string'){const i=/^p(\d+)$/.exec(q)?.[1];if(!PRESETS[i])throw Error('That link is damaged');return{src:work[q]?'':q,d:presetDesign(+i,true)}}return{src:'',d:cleanDesign(q)}}))}
+  startDuel(o.l.map(q=>{if(typeof q==='string'){const i=/^p(\d+)$/.exec(q)?.[1];if(!PRESETS[i])throw Error('That link is damaged');return{src:work[q]?'':q,d:presetDesign(+i,true)}}return{src:'',d:cleanDesign({...q,...(R3?{h:3}:{})})}}))}
  catch(e){clean();toast(e.message)}}
 addEventListener('hashchange',openDuel);

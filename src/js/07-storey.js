@@ -11,7 +11,11 @@ function placeOutside(){const[x,z]=toHome(0,0);for(const g of[ctx,site,town]){g.
 placeOutside();
 function rebuildOutside(){placeOutside();paintClads();placeLabels();sunBlocks();if(!ctxBuilt&&!siteBuilt){applyLighting();return}for(const g of[ctx,site]){g.traverse(m=>{if(m.isInstancedMesh)m.dispose();if(m.geometry&&m.geometry!==BOX)m.geometry.dispose()});g.clear()}over.clear();signs.forEach(m=>m.map.dispose());signs.clear();
  ctxCut.length=VCOL.length=0;ctxBuilt=siteBuilt=false;if(showCtx){buildStorey();buildSite()}applyLighting()}
-const VCOL=[];const voidCols=(o)=>{const c=Math.cos(o.a),sn=Math.sin(o.a);const nu=Math.max(1,Math.round(o.hl*2/6)),nv=Math.max(1,Math.round(o.hw*2/6));for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){if(i>0&&i<nu&&j>0&&j<nv)continue;const u=(-o.hl+.4)+(o.hl*2-.8)*i/nu,v=(-o.hw+.4)+(o.hw*2-.8)*j/nv;VCOL.push([o.x+u*c-v*sn,o.z+u*sn+v*c])}};
+const VCOL=[];
+// pillars under one home: spread around its outline, each pulled in until it stands wholly under the building. None close to a ground wall or another pillar, where only a slit would be left
+function voidCols(u){const t3=three(u),F=FACE[+t3],w=t3?9.86:12.48,d=t3?8.8:9.36,r=.36,g=.85,m=([a,b,c,e])=>[X(a)/FIT,Z(b)/FIT,X(c)/FIT,Z(e)/FIT],body=F.body.map(m),solid=[...F.foot,...F.pier].map(m),nu=Math.round(w/6),nv=Math.round(d/6),clamp=(v,a,b)=>Math.min(b-r,Math.max(a+r,v));
+ for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){if(i>0&&i<nu&&j>0&&j<nv)continue;const u0=.4+(w-.8)*i/nu,v0=.4+(d-.8)*j/nv,[x,z]=body.map(([a,b,c,e])=>[clamp(u0,a,c),clamp(v0,b,e)]).sort((p,q)=>Math.hypot(p[0]-u0,p[1]-v0)-Math.hypot(q[0]-u0,q[1]-v0))[0];
+  if(solid.some(([a,b,c,e])=>x>a-g&&x<c+g&&z>b-g&&z<e+g))continue;const p=onStorey(u,x,z);if(!VCOL.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<1.6))VCOL.push([...p,UNIT[u][2]*D2R])}}
 const rectO=(x1,z1,x2,z2)=>({x:(x1+x2)/2,z:(z1+z2)/2,a:0,hl:(x2-x1)/2,hw:(z2-z1)/2});
 const segWall=(g,x1,z1,x2,z2,h,t,m,y0=0)=>{const L=Math.hypot(x2-x1,z2-z1);const b=box(g,L,h,t,m,(x1+x2)/2,y0+h/2,(z1+z2)/2,false);b.rotation.y=-Math.atan2(z2-z1,x2-x1);return b};
 // small repeated parts of the storey are collected here and drawn as one instanced mesh for each material
@@ -42,7 +46,8 @@ const putSign=(g,m,x,y,z,ry=0)=>{m.position.set(x,y,z);m.rotation.y=ry;g.add(m);
 // every floor people can walk on outside the homes, as turned boxes: corridors, lobby and the space before each front door
 function areas(){const o=HALL.filter((q,i)=>B5||(storey<29||i===2)).map(q=>rectO(...q));if(DIAG)o.push(DIAG);o.push({...LOB,hl:LOB.hl+.3,hw:LOB.hw+.05},LINK);for(const u of READY){if(storey>topOf(u))continue;const t=UNIT[u][2]*D2R,N=three(u)?[[6.57,.04,8.1,2.05],[8.1,.04,10,1.1]]:[[8.98,-.75,10.7,1.99],[10.7,-.75,12.7,1.15]];for(const[a,b,c,d]of N){const[x,z]=onStorey(u,(a+c)/2,(b+d)/2);o.push({x,z,a:t,hl:(c-a)/2,hw:(d-b)/2,home:u})}}return o}
 // everything standing on this storey that closes a side of the corridor: homes, stairs, refuse rooms and lifts
-const CORES=B5?[[.9,-2.5,6.4,-.05],[40.95,-.45,43.35,5.8]]:[[20.8,-10.4,23.1,-4.2]];
+const STAIRS=[[[20.8,-10.4,23.1,-4.2]],[[.9,-2.5,6.4,-.05],[40.95,-.45,43.35,5.8]]];
+const CORES=STAIRS[+B5];
 function solids(){const o=CORES.map(q=>rectO(...q));for(const u of READY){if(storey>topOf(u))continue;for(const[a,b,c,d]of[...footprint(three(u)),...three(u)?[]:[[815,262,860,300]]]){const hl=(c-a)*S/FIT/2,hw=(d-b)*S/FIT/2,[x,z]=onStorey(u,(X(a)+X(c))/2/FIT,(Z(b)+Z(d))/2/FIT);o.push({x,z,a:UNIT[u][2]*D2R,hl,hw,of:u})}}
  const c=Math.cos(LOB.a),n=Math.sin(LOB.a);for(const[t,v,w]of[[2.75,-2.9,2.76],[0,-2.9,2.76],[-2.75,-2.9,2.76],[-.4,2.9,2.52],[-2.9,2.9,2.52],[2.48,2.9,3.26]])o.push({x:LOB.x+c*t-n*v,z:LOB.z+n*t+c*v,a:LOB.a,hl:w/2,hw:1.15});
  for(const[a,b,x,z]of REFUSE)o.push(obb(a,b,x,z,.2));return o}

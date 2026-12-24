@@ -5,7 +5,7 @@ const baseY=o=>CAT[o.t].wall?(o.y||1.5):o.y||0;
 // small pieces that go on top of whatever they are dropped on
 const SMALL=new Set(SMALL_MORE);
 const canHold=q=>{const d=CAT[q.t];return !d.flat&&!d.soft&&!d.ceil&&(!d.wall||q.t==='wshelf')&&!SMALL.has(q.t)};
-const holders=()=>[...fixtures.children.filter(g=>g.visible),...furn.children.filter(g=>canHold(g.userData.item)&&!g.userData.off)];
+const holders=()=>furn.children.filter(g=>canHold(g.userData.item)&&!g.userData.off);
 const dropRay=new THREE.Raycaster(),flatHit=h=>h.face&&Math.abs(v3.copy(h.face.normal).transformDirection(h.object.matrixWorld).y)>.7;
 // the height of the surface around a spot, looking down from `top`; five feelers, so that a book or a vase doesn't count as the table
 function levelAt(x,z,list,top){const seen=[];for(const[a,b]of[[0,0],[.1,0],[-.1,0],[0,.1],[0,-.1]]){dropRay.set(v3.set(x+a,top,z+b).clone(),DOWN);dropRay.far=top;const h=dropRay.intersectObjects(list,true).find(flatHit);if(h&&h.point.y>.08)seen.push(h.point.y);else if(!a&&!b)return 0}
@@ -18,7 +18,7 @@ const setY=(o,y)=>{if(y>.01)o.y=+y.toFixed(3);else delete o.y};
 // what they stood on changed or went away: they come down to the next surface
 function settle(l,top){const list=holders();list.forEach(g=>g.updateMatrixWorld(true));for(const{q}of l){setY(q,levelAt(q.x,q.z,list,top||q.y+.04));place(q)}}
 // the vase or the books that belong to a table make room for what is put there
-const cleared=o=>canHold(o)&&!['desk','gdesk','tv'].includes(o.t)?state.items.filter(q=>q.y>.05&&SMALL.has(q.t)&&q!==o&&Math.hypot(q.x-o.x,q.z-o.z)<2):[];
+const cleared=o=>canHold(o)&&!['desk','gdesk','tv','kbase','basin'].includes(o.t)?state.items.filter(q=>q.y>.05&&SMALL.has(q.t)&&q!==o&&Math.hypot(q.x-o.x,q.z-o.z)<2):[];
 const clearKey=o=>cleared(o).map(q=>[q.id,q.x-o.x,q.z-o.z,q.y].join()).join(';');
 function clearFor(g,o){const l=cleared(o);g.userData.clear=clearKey(o);if(!l.length)return;g.updateMatrixWorld(true);const c=Math.cos((o.r||0)*D2R),n=Math.sin((o.r||0)*D2R),out=[],b=new THREE.Box3();g.traverse(m=>{if(!m.isMesh)return;b.setFromObject(m);const w=b.max.x-b.min.x,d=b.max.z-b.min.z;if(Math.max(w,d)>.4||b.max.y-b.min.y>.5)return;for(const q of l){const x=q.x-o.x,z=q.z-o.z,u=x*c-z*n,v=x*n+z*c,R=(CAT[q.t].d||.4)*.45,y=q.y-baseY(o);if(b.min.y>y-.03&&b.min.y<y+.5&&u>b.min.x-R&&u<b.max.x+R&&v>b.min.z-R&&v<b.max.z+R){out.push(m);break}}});out.forEach(m=>m.removeFromParent())}
 function makeRoom(){for(const g of[...furn.children]){const o=g.userData.item;if(clearKey(o)===(g.userData.clear||''))continue;const off=g.userData.off;unbuild(o.id);const n=buildItem(o);n.userData.off=off;}}
@@ -34,16 +34,18 @@ const loose=m=>m.geometry.attributes.position.count<600&&m.receiveShadow&&Object
 function bake(g){noteParts(g);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),by=new Map(),mt=new THREE.Matrix4();g.traverse(m=>{if(!fuses(m))return;const k=m.material.uuid+m.castShadow;(by.get(k)||by.set(k,[]).get(k)).push(m)});
  const made=[],list=[...by.values()].filter(l=>l.length>1||loose(l[0])).sort((a,b)=>b[0].castShadow-a[0].castShadow);if(!list.length){g.userData.baked=made;return}
  // everything goes into one set of numbers and each material draws its own stretch of it. What throws a shadow comes first, so that the whole piece throws it in a single draw
- let nv=0,ni=0;for(const l of list)for(const m of l){const a=m.geometry;nv+=a.attributes.position.count;ni+=a.index?a.index.count:a.attributes.position.count}
+ let nv=0,ni=0;// a part that was joined before draws a stretch of a larger set: v is where its corners are, drawRange which triangles
+ const cut=a=>{const[v0,v1]=a.userData.v||[0,a.attributes.position.count],n=a.index?a.index.count:v1-v0,i0=a.drawRange.start;return[v0,v1-v0,i0,Math.min(n-i0,a.drawRange.count)]};
+ for(const l of list)for(const m of l){const[,c,,k]=cut(m.geometry);nv+=c;ni+=k}
  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni),nm=new THREE.Matrix3(),plain=a=>a&&!a.isInterleavedBufferAttribute&&!a.normalized?a.array:null;let o=0,q=0;
  const at={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,3),uv:new THREE.BufferAttribute(U,2)},ix=new THREE.BufferAttribute(I,1),all=new THREE.Box3();let casts=0,caster=null;
- for(const l of list){const o0=o,q0=q;for(const m of l){const a=m.geometry,p=a.attributes.position,n=a.attributes.normal,u=a.attributes.uv,pa=plain(p),na=plain(n),ua=plain(u),c=p.count;mt.multiplyMatrices(inv,m.matrixWorld);nm.getNormalMatrix(mt);const flip=mt.determinant()<0,e=mt.elements,f=nm.elements;
-   for(let i=0,j=o*3;i<c;i++,j+=3){const x=pa?pa[i*3]:p.getX(i),y=pa?pa[i*3+1]:p.getY(i),z=pa?pa[i*3+2]:p.getZ(i);P[j]=e[0]*x+e[4]*y+e[8]*z+e[12];P[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];P[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
+ for(const l of list){const o0=o,q0=q;for(const m of l){const a=m.geometry,p=a.attributes.position,n=a.attributes.normal,u=a.attributes.uv,pa=plain(p),na=plain(n),ua=plain(u),[v0,c,i0,k]=cut(a);mt.multiplyMatrices(inv,m.matrixWorld);nm.getNormalMatrix(mt);const flip=mt.determinant()<0,e=mt.elements,f=nm.elements;
+   for(let i=v0,j=o*3;i<v0+c;i++,j+=3){const x=pa?pa[i*3]:p.getX(i),y=pa?pa[i*3+1]:p.getY(i),z=pa?pa[i*3+2]:p.getZ(i);P[j]=e[0]*x+e[4]*y+e[8]*z+e[12];P[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];P[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
     const r=na?na[i*3]:n.getX(i),s=na?na[i*3+1]:n.getY(i),t=na?na[i*3+2]:n.getZ(i),X=f[0]*r+f[3]*s+f[6]*t,Y=f[1]*r+f[4]*s+f[7]*t,Z=f[2]*r+f[5]*s+f[8]*t,L=1/(Math.sqrt(X*X+Y*Y+Z*Z)||1);N[j]=X*L;N[j+1]=Y*L;N[j+2]=Z*L}
-   if(u)for(let i=0,j=o*2;i<c;i++,j+=2){U[j]=ua?ua[i*2]:u.getX(i);U[j+1]=ua?ua[i*2+1]:u.getY(i)}
-   const x=a.index&&a.index.array,k=x?a.index.count:c,b1=flip?2:1,b2=flip?1:2;for(let i=0;i<k;i+=3){I[q++]=o+(x?x[i]:i);I[q++]=o+(x?x[i+b1]:i+b1);I[q++]=o+(x?x[i+b2]:i+b2)}o+=c}
-  const ge=new THREE.BufferGeometry();for(const k in at)ge.setAttribute(k,at[k]);ge.setIndex(ix);ge.setDrawRange(q0,q-q0);const bx=ge.boundingBox=new THREE.Box3(),v=new THREE.Vector3();for(let i=o0*3;i<o*3;i+=3)bx.expandByPoint(v.set(P[i],P[i+1],P[i+2]));ge.boundingSphere=bx.getBoundingSphere(new THREE.Sphere());
-  const m=new THREE.Mesh(ge,l[0].material);m.receiveShadow=true;m.castShadow=false;if(l[0].castShadow){casts=q;all.union(bx);caster||=m}made.push(m);for(const x of l)x.removeFromParent()}
+   if(u)for(let i=v0,j=o*2;i<v0+c;i++,j+=2){U[j]=ua?ua[i*2]:u.getX(i);U[j+1]=ua?ua[i*2+1]:u.getY(i)}
+   const x=a.index&&a.index.array,b1=flip?2:1,b2=flip?1:2,to=o-v0;for(let i=i0;i<i0+k;i+=3){I[q++]=to+(x?x[i]:i);I[q++]=to+(x?x[i+b1]:i+b1);I[q++]=to+(x?x[i+b2]:i+b2)}o+=c}
+  const ge=new THREE.BufferGeometry();for(const k in at)ge.setAttribute(k,at[k]);ge.setIndex(ix);ge.setDrawRange(q0,q-q0);ge.userData.v=[o0,o];const bx=ge.boundingBox=new THREE.Box3(),v=new THREE.Vector3();for(let i=o0*3;i<o*3;i+=3)bx.expandByPoint(v.set(P[i],P[i+1],P[i+2]));ge.boundingSphere=bx.getBoundingSphere(new THREE.Sphere());
+  const m=new THREE.Mesh(ge,l[0].material);m.receiveShadow=true;m.castShadow=false;m.userData.casts=l[0].castShadow;if(l[0].castShadow){casts=q;all.union(bx);caster||=m}made.push(m);for(const x of l)x.removeFromParent()}
  if(caster){const ge=caster.geometry,own=ge.drawRange.count;caster.castShadow=true;all.getBoundingSphere(ge.boundingSphere);caster.onBeforeShadow=()=>ge.setDrawRange(0,casts);caster.onAfterShadow=()=>ge.setDrawRange(0,own)}
  g.userData.baked=made;g.add(...made)}
 const unbake=g=>{for(const m of g?.userData.baked||[])m.geometry.dispose()};
@@ -51,10 +53,11 @@ const unbake=g=>{for(const m of g?.userData.baked||[])m.geometry.dispose()};
 const unbuild=id=>{const g=objById.get(id);if(g){unbake(g);furn.remove(g);objById.delete(id)}};
 /* how full the home is. A phone slows down with the number of parts it draws and the triangles in them, and gives up when the pictures on them take too much memory, so the meter follows whichever is closest to its end.
    Measured at phone size: a mixed home reaches the end at about 200 pieces, ten copies of a chair cost far less than ten different sofas. The same for every device, because homes are shared */
-const FULL={n:300,parts:1000,tris:1.3e6,mb:300},countable=o=>o.t!=='lit'&&o.t!=='floor';
+// the first pieces a kitchen and bathrooms need (GIVEN) don't count
+const GIVEN=30,FULL={n:300,parts:1000,tris:1.3e6,mb:300},countable=o=>o.t!=='lit'&&o.t!=='floor';
 function homeLoad(){let parts=0,tris=0,mb=0;const seen=new Set(),half=coarse?1:4,add=(t,k)=>{if(t?.image&&!seen.has(t)){seen.add(t);mb+=t.image.width*t.image.height*4*1.33/1e6/k}};
- for(const g of furn.children){if(!state.items.includes(g.userData.item))continue;g.traverse(m=>{if(!m.isMesh||m.material===gripM)return;parts++;tris+=Math.min(m.geometry.drawRange.count,m.geometry.index?.count||0)/3;for(const q of[m.material].flat()){add(q.map,1);add(q.normalMap,half);add(q.roughnessMap,half)}})}
- return Math.max(state.items.filter(countable).length/FULL.n,parts/FULL.parts,tris/FULL.tris,mb/FULL.mb)}
+ let given=GIVEN;for(const g of furn.children){if(!state.items.includes(g.userData.item)||FIXT.has(g.userData.item.t)&&given-->0)continue;g.traverse(m=>{if(!m.isMesh||m.material===gripM)return;parts++;tris+=Math.min(m.geometry.drawRange.count,m.geometry.index?.count||0)/3;for(const q of[m.material].flat()){add(q.map,1);add(q.normalMap,half);add(q.roughnessMap,half)}})}
+ return Math.max((state.items.filter(countable).length-GIVEN+Math.max(0,given))/FULL.n,parts/FULL.parts,tris/FULL.tris,mb/FULL.mb)}
 let homeFull=0;function drawMeter(){homeFull=homeLoad();const v=Math.min(1,homeFull);document.querySelectorAll('.meter').forEach(m=>{m.dataset.at=v<.7?'ok':v<1?'near':'full';m.querySelector('i').style.width=Math.max(3,v*100)+'%';m.setAttribute('aria-valuenow',Math.round(v*100));m.title='Home '+Math.round(v*100)+'% full';m.onclick=()=>toast(m.title)})}
 // every way of adding a piece asks here first. What is already in a home always stays
 function roomFor(){drawMeter();if(homeFull<1)return true;toast('Your home is full. Remove a piece to add another.');return false}
@@ -68,8 +71,8 @@ const ray=new THREE.Raycaster();
 function wallsSnapPending(){scene.updateMatrixWorld(true);state.items.forEach(o=>{if(!o.snap)return;delete o.snap;const n=new THREE.Vector3(Math.sin(o.r*D2R),0,Math.cos(o.r*D2R));const org=new THREE.Vector3(o.x,o.y||1.5,o.z).addScaledVector(n,.6);ray.set(org,n.clone().negate());ray.far=2;const hit=ray.intersectObjects(wallMeshes,false)[0];if(hit){o.x=+(hit.point.x+n.x*.005).toFixed(3);o.z=+(hit.point.z+n.z*.005).toFixed(3);const g=objById.get(o.id);g&&g.position.set(o.x,o.y||1.5,o.z)}})}
 // the floor a piece covers, as boxes along the room's axes; an L-shaped couch gives two so its inner corner stays open
 function footBoxes(g){const f=g.userData.foot,bb=new THREE.Box3();if(!f){bb.setFromObject(g);return[[bb.min.x,bb.min.z,bb.max.x,bb.max.z]]}g.updateMatrixWorld();return f.map(([a,b,c,d])=>{bb.makeEmpty();for(const[x,z]of[[a,b],[c,b],[c,d],[a,d]])bb.expandByPoint(new THREE.Vector3(x,.1,z).applyMatrix4(g.matrixWorld));return[bb.min.x,bb.min.z,bb.max.x,bb.max.z]})}
-function refreshColliders(){makeRoom();mirList=[];for(const g of[fixtures,furn]){g.updateMatrixWorld(true);g.traverse(m=>{if(m.userData.mirror)mirList.push(m)})}colliders=[];wallMeshes.forEach(m=>{if(m.userData.wall.a<1)colliders.push(m.userData.box)});
- const bb=new THREE.Box3();fixtures.children.forEach(g=>{if(g.position.y<-1)return;bb.setFromObject(g);if(bb.max.y>.3&&bb.max.x-bb.min.x<5)colliders.push([bb.min.x,bb.min.z,bb.max.x,bb.max.z])});
+function refreshColliders(){makeRoom();mirList=[];furn.updateMatrixWorld(true);furn.traverse(m=>{if(m.userData.mirror)mirList.push(m)});colliders=[];wallMeshes.forEach(m=>{if(m.userData.wall.a<1)colliders.push(m.userData.box)});
+ const bb=new THREE.Box3();
  // the shelter door is drawn shut but lets people through
  doorLeaves.forEach(g=>{if(g.userData.pass)return;bb.setFromObject(g);colliders.push([bb.min.x,bb.min.z,bb.max.x,bb.max.z])});
  furn.children.forEach(g=>{const d=CAT[g.userData.item.t];if(d.wall||d.flat||d.soft||d.ceil||g.userData.item.y>.25)return;colliders.push(...footBoxes(g))});roomLight()}
@@ -92,7 +95,7 @@ function roomLight(){const s=RL.s,W=Math.round(RL.w/s),D=Math.round(RL.d/s),pain
   roomSky=new Float32Array(W*D);for(let j=0;j<D;j++)for(let i=0;i<W;i++){const u=Math.max(0,Math.min(w2-1.001,(i+.5)/c-.5)),v=Math.max(0,Math.min(d2-1.001,(j+.5)/c-.5)),I=u|0,J=v|0,p=u-I,q=v-J,o=J*w2+I;roomSky[j*W+i]=1-Math.exp(-(a[o]*(1-p)*(1-q)+a[o+1]*p*(1-q)+a[o+w2]*(1-p)*q+a[o+w2+1]*p*q)*1.5)}
   roomWall=blur(wall,W,D,3);roomIn=blur(inn,W,D,2)}
  const f1=new Float32Array(W*D),f2=new Float32Array(W*D),bb=new THREE.Box3();
- for(const g of[...fixtures.children,...furn.children]){const d=g.userData.item&&CAT[g.userData.item.t];if(d&&(d.wall||d.flat||d.ceil)||g.userData.off)continue;
+ for(const g of furn.children){const d=g.userData.item&&CAT[g.userData.item.t];if(d&&(d.wall||d.flat||d.ceil)||g.userData.off)continue;
   // each part near the floor casts its own shade; higher parts add only to the wide one
   if(g.userData.foot){if(!(g.userData.item?.y>.25))for(const q of footBoxes(g))paint(f1,...q,.8);continue}
   g.updateMatrixWorld();const mv=new THREE.Matrix4().copy(g.userData.partsAt||g.matrixWorld).invert().premultiply(g.matrixWorld);for(const q of g.userData.parts||[]){bb.min.fromArray(q);bb.max.fromArray(q,3);bb.applyMatrix4(mv);if(bb.min.y>1||bb.max.y<.02)continue;const k=bb.max.y-bb.min.y>.3?.9:.5;paint(f1,bb.min.x,bb.min.z,bb.max.x,bb.max.z,k*(1-Math.min(1,bb.min.y)*.7))}}

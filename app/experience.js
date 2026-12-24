@@ -4,7 +4,7 @@ import { sgDay } from './parcels.js';
 import { blockgoal } from './blockgoal.js';
 
 // points for each thing, once a day. The page plays the scene, so the server only decides what it is worth and how often
-export const WORTH = { parcel: 5, water: 3, smoke: 20, rain: 15, bless: 5, agent: 5 };
+export const WORTH = { parcel: 5, water: 3, smoke: 20, rain: 15, visit: 10, host: 10, bless: 5, agent: 5 };
 // points needed for each level, the first being level 1; the page has the same list
 export const LEVELS = [0, 20, 50, 100, 170, 260, 380, 550];
 export const levelOf = n => LEVELS.filter(v => v <= n).length;
@@ -17,6 +17,7 @@ const KEEP = 90 * 86_400_000, HELD = 40;
 export function experience({ db, tx, Refuse, seal, unseal }) {
   db.exec(`CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS points(resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, day INTEGER NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(resident, day, what));
+    CREATE TABLE IF NOT EXISTS visits(home TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, guest TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, day INTEGER NOT NULL, PRIMARY KEY(home, guest, day)) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS feedback(n INTEGER PRIMARY KEY, resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, kind INTEGER NOT NULL, data BLOB NOT NULL, shot BLOB, at INTEGER NOT NULL, state INTEGER NOT NULL DEFAULT 0, reply INTEGER, done INTEGER);`);
   const block = blockgoal({ db, unseal });
   const open = () => db.prepare("SELECT v FROM settings WHERE k='experience'").get()?.v === 'all';
@@ -26,6 +27,8 @@ export function experience({ db, tx, Refuse, seal, unseal }) {
 
   // returns what was added: nothing the second time on the same day
   function earn(id, what, now = Date.now()) { return db.prepare('INSERT OR IGNORE INTO points VALUES(?,?,?,?)').run(id, sgDay(now), what, WORTH[what]).changes ? WORTH[what] : 0; }
+  // someone stayed a while in a neighbour's home: both gain, each once a day
+  const visited = (guest, home, now = Date.now()) => tx(() => { db.prepare('INSERT OR IGNORE INTO visits VALUES(?,?,?)').run(home, guest, sgDay(now)); return { [guest]: earn(guest, 'visit', now), [home]: earn(home, 'host', now) }; });
   const total = id => db.prepare('SELECT coalesce(sum(n), 0) n FROM points WHERE resident=?').get(id).n;
 
   const state = (id, now = Date.now()) => { const day = sgDay(now); return { points: total(id), today: db.prepare('SELECT what FROM points WHERE resident=? AND day=?').all(id, day).map(q => q.what), event: eventOf(id, day), block: block(id, now) }; };
@@ -54,5 +57,5 @@ export function experience({ db, tx, Refuse, seal, unseal }) {
   }
   const news = () => db.prepare('SELECT count(*) n FROM feedback WHERE state=0').get().n;
   const sweep = (now = Date.now()) => db.prepare('DELETE FROM feedback WHERE state=2 AND done<?').run(now - KEEP);
-  return { state, did, open, plays, need, openTo, earn, total, send, sent, inbox, shot, sort, news, sweep };
+  return { state, did, visited, open, plays, need, openTo, earn, total, send, sent, inbox, shot, sort, news, sweep };
 }

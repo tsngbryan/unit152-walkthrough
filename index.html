@@ -200,7 +200,12 @@ body.edit #task,body.drawer.narrow #task,body.writing #task,body.unboxing #task{
 .job.blk .bar{display:block;margin-top:5px;width:100%;height:7px}.job.blk small{display:block;font-weight:400;opacity:.75}
 #deckbar{z-index:6;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(430px,calc(100% - 24px));padding:12px 14px;display:grid;gap:8px}#deckbar[hidden]{display:none}#deckbar .row{display:flex;align-items:center;gap:10px}#deckbar .row b{flex:1;font-size:18px}#deckbar .bar{display:block;width:100%;height:9px}#deckbar button{min-height:44px}#deckbar .looks{gap:4px}#deckbar .looks button{flex:1;padding:0;font-size:20px}
 .lamps{display:flex;gap:6px}.lamps i{width:14px;height:18px;border-radius:7px;background:light-dark(#d6d0c6,#4a4640)}.lamps i.on{background:#ffc04a;box-shadow:0 0 10px #ffb02e}
-body.deck #joy,body.deck #games,body.deck #mode,body.deck #form,body.deck #stars,body.deck #pins{display:none!important}
+body.deck #joy,body.deck #games,body.deck #mode,body.deck #form,body.deck #stars,body.deck #pins,body.deck #folk,body.deck #chatb{display:none!important}
+#folk{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}.tag{position:absolute;left:0;top:0;display:none;width:0;height:0}.tag>div{position:absolute;left:0;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:max-content;max-width:200px}.tag b{padding:3px 10px;border-radius:12px;background:#fffdf8e6;color:#2b2722;font-size:13px;box-shadow:0 1px 5px #0003}.tag b.hosts::before{content:'🏠 '}.tag i{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:10px;background:#2f5f47;color:#fff}
+.tag p{margin:0;padding:8px 13px;border-radius:16px;background:#fffdf8;color:#2b2722;font-size:15px;box-shadow:0 2px 10px #0004;animation:pop .25s}.tag p.big{background:none;box-shadow:none;font-size:44px;line-height:1;animation:rise 2.4s forwards}@keyframes pop{from{transform:scale(.6);opacity:0}}@keyframes rise{0%{transform:translateY(14px) scale(.5);opacity:0}15%{transform:none;opacity:1}70%{opacity:1}to{transform:translateY(-34px);opacity:0}}
+#chatb{z-index:4;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;min-height:52px;padding:0 16px;border-radius:26px;font-size:22px}#chatb b{font-size:15px}#chat{z-index:5;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));width:min(330px,calc(100% - 24px));padding:10px}#chatb[hidden],#chat[hidden]{display:none}#emotes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}#emotes button{min-height:48px;padding:0;font-size:25px}#lines{display:flex;flex-wrap:wrap;gap:6px}#lines button{min-height:42px;font-size:14px}
+body.edit #folk,body.edit #chatb,body.edit #chat,body.drawer.narrow #chatb,body.drawer.narrow #chat,body.duel #folk,body.duel #chatb,body.unboxing #folk,body.unboxing #chatb,body.unboxing #chat,body.making #folk,body.making #chatb,body.making #chat,body.talking #chatb,body.talking #chat,body.writing #folk,body.writing #chatb{display:none}
+@media(prefers-reduced-motion:reduce){.tag p,.tag p.big{animation:none}}
 body.calling>.ui:not(#toast,#talk),body.calling #joy,body.calling #games,body.calling #labels,body.calling #dims,body.calling .rail,body.calling #aim,body.calling #pins,body.calling .petsay{display:none!important}
 #call{position:fixed;inset:0;pointer-events:none;z-index:6}#call[hidden],#callb[hidden]{display:none}#call>*{position:absolute;pointer-events:auto;left:50%;transform:translateX(-50%)}#callt{top:12px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;max-width:calc(100% - 24px)}#callt span{font-size:22px}#callt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#callt button{width:44px;height:44px;flex:none}
 #callb{display:flex;align-items:center;gap:6px;font-size:20px}#callb small{font-size:13px;font-weight:700}
@@ -343,7 +348,7 @@ body.calling>.ui:not(#toast,#talk),body.calling #joy,body.calling #games,body.ca
 <div id="maker" class="ui" hidden><div class="mtabs" role="tablist"><button data-m="body" aria-label="Body">🧍</button><button data-m="face" aria-label="Face">🙂</button><button data-m="hair" aria-label="Hair">💇</button><button data-m="fit" aria-label="Clothes">👕</button><button data-m="dice" aria-label="Surprise me">🎲</button><button data-m="done" class="go">Done</button></div><div id="mpane"></div></div>
 <div id="mode" class="ui seg" role="group" aria-label="Mode" hidden><button id="m-design">🛋️ Design</button><button id="m-play">🎈 Experience</button></div>
 <div id="games" hidden><button id="stars" class="ui" aria-label="Homemaker points"><span>⭐</span><b></b></button><button id="parcelb" class="ui" aria-label="Open the parcel at your door" title="A parcel is at your door" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 7.500 12 3l8.500 4.500v9L12 21l-8.500-4.500zM3.500 7.500 12 12l8.500-4.500M12 12v9M7.700 5.200l8.600 4.600"/></svg><b></b></button><button id="callb" class="ui" hidden><span></span><small></small></button><button id="fbb" class="ui" aria-label="Tell us what you think" title="Tell us what you think">💬</button></div>
-<div id="fade" hidden></div><div id="task" class="ui" hidden><b></b><button id="taskx" aria-label="Stop">✕</button></div><div id="talk" class="ui" role="dialog" aria-label="Talk" hidden><b></b><p></p><div id="talkc"></div></div><div id="today" class="ui" hidden></div><div id="deckbar" class="ui" hidden></div><div id="pins"></div>
+<div id="fade" hidden></div><div id="task" class="ui" hidden><b></b><button id="taskx" aria-label="Stop">✕</button></div><div id="talk" class="ui" role="dialog" aria-label="Talk" hidden><b></b><p></p><div id="talkc"></div></div><div id="today" class="ui" hidden></div><div id="deckbar" class="ui" hidden></div><div id="pins"></div><div id="folk"></div><button id="chatb" class="ui" aria-label="Say something" hidden><span>👋</span><b></b></button><div id="chat" class="ui" hidden><div id="emotes"></div><div id="lines"></div></div>
 <div id="lvup" class="ui" role="dialog" aria-label="New level" hidden><span>⭐</span><h2 id="lvn"></h2><b id="lvt"></b><small>Now in your parcels</small><div id="lvo"></div><button id="lvok">Lovely</button></div>
 <div id="fb" class="page" role="dialog" aria-label="Feedback" hidden><div class="in"><div class="bar"><h2>Tell us what you think</h2><button id="fbx" aria-label="Close">✕</button></div>
  <div id="fbform"><div id="fbshot"><canvas id="fbcv" aria-label="Draw on the picture"></canvas><button id="fbno" aria-label="Send without the picture">✕</button><button id="fbback" aria-label="Undo the last line" hidden>↶</button></div><p class="note">Draw on the picture to point at something.</p>
@@ -3723,8 +3728,10 @@ function showMate(o){if(!o||state.src!=='live'){if(mate)mate.g.visible=false;doc
  if(!mate){mate={g:new THREE.Group(),t:0,x:o.x,z:o.z,f:o.f};mate.g.position.set(o.x,0,o.z);scene.add(mate.g)}else if(!mate.g.visible)mate.g.position.set(o.x,0,o.z);
  if(!mate.g.visible||!mate.w){for(let i=0;i<12&&Math.hypot(player.x-o.x,player.z-o.z)<.6;i++){const a=Math.random()*6.3;tryMove(Math.cos(a)*.3,Math.sin(a)*.3)}}
  Object.assign(mate,{x:o.x,z:o.z,f:o.f});mate.g.visible=true;const w=Object.hasOwn(WHO,o.w)?o.w:'man',l=isLook(o.l,w)?o.l:WHO[w].you?newYou(0):null,lk=JSON.stringify(l);if(mate.lk!==lk){mate.lk=lk;mate.l=l;if(mate.p&&mate.w===w&&l){if(mate.p.parts===partsOf(w,l))dress(mate.p,l);else mate.w=''}}if(mate.w!==w){mate.w=w;makePerson(w,l).then(p=>{if(!p||mate.w!==w)return;dress(p,mate.l||lookOf(w).map((v,i)=>i?i>1?-1:0:WHO[w].h||0));if(mate.p){mate.g.remove(mate.p.g);scrap(mate.p.g)}mate.p=p;mate.g.add(p.g)}).catch(()=>{mate.w=''})}}
-function walkMate(dt){if(!mate?.g.visible)return;const g=mate.g,dx=mate.x-g.position.x,dz=mate.z-g.position.z,dd=Math.hypot(dx,dz),sp=dd<.03?0:dd>5?dd/dt:Math.min(4.4,Math.max(.6,dd*1.4)),st=Math.min(dd,sp*dt);if(dd){g.position.x+=dx/dd*st;g.position.z+=dz/dd*st}
- const f=dd>.15?Math.atan2(dx,dz):mate.f,df=Math.atan2(Math.sin(f-g.rotation.y),Math.cos(f-g.rotation.y));g.rotation.y+=df*Math.min(1,dt*8);mate.t+=dt*Math.min(sp,3)*3.6;stride(dt,Math.min(sp,3),mate.p,mate.t)}
+function walkMate(dt){if(mate?.g.visible)pace(mate,dt)}
+// a figure m {g, p, x, z, f, t} walks to the last place it was told
+function pace(m,dt){const g=m.g,dx=m.x-g.position.x,dz=m.z-g.position.z,dd=Math.hypot(dx,dz),sp=dd<.03?0:dd>5?dd/dt:Math.min(4.4,Math.max(.6,dd*1.4)),st=Math.min(dd,sp*dt);if(dd){g.position.x+=dx/dd*st;g.position.z+=dz/dd*st}
+ const f=dd>.15?Math.atan2(dx,dz):m.f,df=Math.atan2(Math.sin(f-g.rotation.y),Math.cos(f-g.rotation.y));g.rotation.y+=df*Math.min(1,dt*8);m.t+=dt*Math.min(sp,3)*3.6;stride(dt,Math.min(sp,3),m.p,m.t)}
 /* ---------- pets that live here: each has a bed, and spends the day as it likes. Also their toys, the button that swaps you with your pet, and how people fidget ---------- */
 const pals4=new Map(),CELL=.14;let petMap=null,petLook=0,wasIn=true;
 // how each kind likes to spend its time: walking, napping, sitting, company, running about; then pace
@@ -3950,7 +3957,7 @@ $('mpane').onkeydown=e=>{if(e.key==='Enter'&&e.target.type==='number')e.target.b
 /* ---------- the neighbourhood: sign in, one home on the server, visits, messages from a list ---------- */
 // the same list, in the same order, as app/residents.js
 const PHRASES=['Hello!','Want to come visit?','Love this!','Thank you!',"You're welcome",'Come again soon','On my way!','Not now, maybe later','Great idea!','Good night!'],REASONS=['Bad words made from objects','Rude or offensive','Bothering me','Private details shown'],KINFOLK=Object.keys(WHO),GROWN=k=>!!WHO[k]&&!WHO[k].you&&!['child','baby'].includes(k);
-let my=null,hood=[],notes=[],desk=null,joinCode='',more='',newCode='',homeSoon=0,homeBusy=false,heard=0,hoodV='';
+let my=null,hood=[],notes=[],desk=null,joinCode='',more='',newCode='',homeSoon=0,homeBusy=false,heard=0,hoodV='',awake=[];
 const unb=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),b64k=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function home(path,body,method){const r=await fetch('./api/home/'+path,{method:method||(body?'POST':'GET'),headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok){const e=Error(j.error||'Could not connect');e.code=r.status;throw e}return j}
 const youFrom=l=>Array.from({length:l.a25?26:25},(_,i)=>l['a'+i]);
@@ -3982,9 +3989,10 @@ async function openHood(){$('hoodt').hidden=false;const j=location.hash.match(/^
  if(my&&!VISIT){if(sessionStorage.getItem('openhome')){sessionStorage.removeItem('openhome');openHome().catch(e=>toast(e.message))}else if(state.src==='home'){if(my.rev>homeRev())openHome().catch(()=>{});else keepHome()}}
  await freshen(true);if(j&&!my)setDrawer(true,'hood')}
 const seen=v=>{try{if(v===undefined)return+localStorage.getItem('unit152.heard')||0;if(!VISIT)localStorage.setItem('unit152.heard',v)}catch(e){return 0}};
-async function freshen(first){if(my?.state==='in')try{{const h=await home('neighbours'+(hood.length?'?v='+hoodV:''));if(!h.same)hood=h.neighbours;hoodV=h.v}notes=(await home('notes')).notes;await fetchPost();await fetchCalls();if(my.founder)desk=await home('desk');const n=notes[0];if(n&&n.at>Math.max(heard,seen())){heard=n.at;toast(n.name+': '+PHRASES[n.say])}}catch(e){if(e.code===401||e.code===403)my=null}
+async function freshen(first){if(my?.state==='in')try{{const h=await home('neighbours'+(hood.length?'?v='+hoodV:''));if(!h.same)hood=h.neighbours;hoodV=h.v;awake=h.awake||[]}notes=(await home('notes')).notes;await fetchPost();await fetchCalls();if(my.founder)desk=await home('desk');const n=notes[0];if(n&&n.at>Math.max(heard,seen())){heard=n.at;toast(n.name+': '+PHRASES[n.say])}}catch(e){if(e.code===401||e.code===403)my=null}
  else if(my&&!first)try{my=await home('me')}catch(e){my=null}
  if(my?.state!=='in')fetchPost();
+ meetFolk();
  if(!$('hood').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')drawHoodTab()}
 let hoodTick=0;setInterval(()=>{if(!my||document.hidden)return;const open=document.body.classList.contains('drawer')&&tab==='hood';if(++hoodTick%(open?1:4)===0)freshen()},15000);
 const btn=(a,t,x='')=>`<button data-a="${a}"${x}>${t}</button>`,ago=t=>{const m=(Date.now()-t)/6e4;return m<1?'now':m<60?Math.round(m)+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
@@ -3992,13 +4000,13 @@ function drawHoodTab(){const h=$('hood');try{if(my)localStorage.setItem('unit152
  if(newCode){h.innerHTML=`<h2>Your recovery code</h2><p class="note">Keep it somewhere safe. It opens your home if you lose this phone, and it is shown only once.</p><div class="code">${esc(newCode)}</div><div class="grp">${btn('copycode','Copy')}${btn('gotcode','I have saved it')}</div>`;return}
  if(!my){h.innerHTML=(joinCode?`<h2>Join your neighbours</h2><div class="who">${faceOf(myLook())}<div><b>${$('mine').textContent}</b><small>Only friends you choose see this</small></div></div><div class="grp"><button data-a="avatar">${looks.me?'Change my look':'Make your avatar'}</button>${btn('move','Change home')}</div>
   <input type="text" id="alias" maxlength="20" autocomplete="off" placeholder="Your alias" aria-label="Your alias"><label><input type="checkbox" id="agree"><span>I am 18 or older, I own a home here, and I accept the <a href="/terms" target="_blank" rel="noopener" style="color:inherit">terms of use</a></span></label>${btn('join','Join with a passkey',' class="go"')}<h2>Already joined?</h2>`:'<h2>Neighbours</h2><p class="none">New here? Open the link from the group chat.</p>')+`<div class="grp">${btn('enter','Sign in')}${btn('lost','Lost phone')}</div><div id="lostbox" hidden><input type="text" id="lostcode" autocomplete="off" placeholder="Recovery code" aria-label="Recovery code"><div class="grp">${btn('recover','Open my home')}</div></div>`;return}
- const D=[['closed','🔒 Only me'],['some','🤝 Friends'],['all','🏘️ Everyone']],row=(n,b)=>`<div class="who">${faceOf(n.look)}<div><b>${esc(n.name)}</b><small>${n.waiting?'Knocked on your door':n.friend?'Your friend':''}</small></div>${b}</div>`;
+ const D=[['closed','🔒 Only me'],['some','🤝 Friends'],['all','🏘️ Everyone']],row=(n,b)=>`<div class="who">${faceOf(n.look)}<div><b>${esc(n.name)}</b><small>${n.waiting?'Knocked on your door':awake.includes(n.id)?'🟢 At home now':n.friend?'Your friend':''}</small></div>${b}</div>`;
  h.innerHTML=`<div class="who">${faceOf(my.look)}<div><b>${esc(my.name)}</b><small>${my.address?'#'+String(my.address.storey).padStart(2,'0')+'-'+my.address.unit:''}</small></div>${btn('leave','Sign out')}</div>`
  +(my.state==='waiting'?'<p class="note">Waiting for approval. You can design your home meanwhile.</p>':'')
  +(VISIT?'':`<h2>My home</h2><div class="grp">${state.src==='home'?'<button disabled>✓ Saving as you design</button>':btn('keep',my.rev?'Replace with this design':'Make this design my home')+(my.rev?btn('open','Open my home'):'')}</div>`)
  +((post.waiting.length||queue.length)&&!VISIT?`<h2>At your door</h2><div class="grp">${post.waiting.length?btn('unwrap','📦 Open a parcel ('+post.waiting.length+')'):''}${queue.map(q=>btn('greet',CALLS[q.kind].i+' From '+esc(q.name),` data-id="${q.n}"`)).join('')}</div>`:'')
  +`<h2>Who can come in</h2><div class="grp">${D.map(([k,t])=>`<button data-a="door" data-id="${k}" class="${my.door===k?'on':''}">${t}</button>`).join('')}</div>`
- +(my.state!=='in'?'':`<h2>Neighbours</h2>${[...hood].sort((a,b)=>b.waiting-a.waiting||b.open-a.open).map(n=>row(n,(n.waiting?btn('yes','Let in',` data-id="${n.id}"`):n.open?btn('visit','Visit',` data-id="${n.id}" class="on"`):`<button data-a="knock" data-id="${n.id}" ${n.knocked?'disabled':''}>${n.knocked?'Knocked':'Knock'}</button>`)+btn('more','⋯',` data-id="${n.id}" aria-label="More for ${esc(n.name)}"`))+(more===n.id?`<div class="more">${callRow(n.id)}<div class="grp">${PHRASES.map((t,i)=>`<button data-a="say" data-id="${n.id}" data-n="${i}">${t}</button>`).join('')}</div><div class="grp">${n.friend?btn('no','Remove friend',` data-id="${n.id}"`):btn('yes','Make friend',` data-id="${n.id}"`)}${btn('block','Block',` data-id="${n.id}"`)}</div><h2>Report</h2><div class="grp">${REASONS.map((t,i)=>`<button data-a="report" data-id="${n.id}" data-n="${i}">${t}</button>`).join('')}</div></div>`:'')).join('')||'<p class="none">Nobody else has moved in yet</p>'}`
+ +(my.state!=='in'?'':`<h2>Neighbours</h2>${[...hood].sort((a,b)=>b.waiting-a.waiting||awake.includes(b.id)-awake.includes(a.id)||b.open-a.open).map(n=>row(n,(n.waiting?btn('yes','Let in',` data-id="${n.id}"`):n.open?btn('visit','Visit',` data-id="${n.id}" class="on"`):`<button data-a="knock" data-id="${n.id}" ${n.knocked?'disabled':''}>${n.knocked?'Knocked':'Knock'}</button>`)+btn('more','⋯',` data-id="${n.id}" aria-label="More for ${esc(n.name)}"`))+(more===n.id?`<div class="more">${callRow(n.id)}<div class="grp">${PHRASES.map((t,i)=>`<button data-a="say" data-id="${n.id}" data-n="${i}">${t}</button>`).join('')}</div><div class="grp">${n.friend?btn('no','Remove friend',` data-id="${n.id}"`):btn('yes','Make friend',` data-id="${n.id}"`)}${btn('block','Block',` data-id="${n.id}"`)}</div><h2>Report</h2><div class="grp">${REASONS.map((t,i)=>`<button data-a="report" data-id="${n.id}" data-n="${i}">${t}</button>`).join('')}</div></div>`:'')).join('')||'<p class="none">Nobody else has moved in yet</p>'}`
  +(notes.length?`<h2>Messages</h2>${notes.slice(0,12).map(n=>`<div class="who"><div><b>${esc(n.name)}</b><small>${PHRASES[n.say]} · ${ago(n.at)}</small></div></div>`).join('')}`:''))
  +(desk?`<h2>Founder’s desk</h2><div class="grp">${btn('link','Copy group link')}${btn('inbox','📥 Inbox'+(desk.news?' ('+desk.news+')':''))}</div><div class="grp">${btn('open2',desk.open?'🎈 Experience is open to everyone':'🎈 Experience: only you',desk.open?' class="on"':'')}</div>${desk.waiting.map(n=>`<div class="who"><div><b>${esc(n.name)}</b><small>wants to join · ${ago(n.at)}</small></div>${btn('in','Approve',` data-id="${n.id}"`)}${btn('deny','✕',` data-id="${n.id}" aria-label="Decline"`)}</div>`).join('')}${desk.reports.map(q=>`<div class="who"><div><b>${esc(q.name)}</b><small>${REASONS[q.why]} · ${ago(q.at)}</small></div></div><div class="grp">${q.design?btn('look','See the home',` data-n="${q.n}"`):''}${btn('ban','Ban',` data-id="${q.id}"`)}${btn('drop','Dismiss',` data-n="${q.n}"`)}</div>`).join('')}${desk.banned.map(n=>`<div class="who"><div><b>${esc(n.name)}</b><small>Banned</small></div>${btn('in','Undo',` data-id="${n.id}"`)}</div>`).join('')}`:'')
  +`<h2>Account</h2><div class="grp">${btn('avatar','Change my look')}${btn('addkey','Add a passkey')}${my.play?btn('feedback','💬 Feedback')+btn('agents',agentsOk?'🚪 Agents may knock':'🚫 No agents, please',agentsOk?'':' class="on"'):''}${btn('erase','Delete account')}</div><p class="note"><a href="/terms" target="_blank" rel="noopener" style="color:inherit">Terms of use</a></p>`;
@@ -4137,7 +4145,7 @@ $('inlist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;co
 /* ---------- today: homemaker level, the day's small jobs, and pins that stand on things in the home ---------- */
 // the same list as in app/experience.js
 const LEVELS=[0,20,50,100,170,260,380,550],LEVEL_NAME=['New neighbour','Settling in','Homebody','Homemaker','Proud homemaker','Great host','Heart of the block','Top homemaker'];
-const WORTH={parcel:5,water:3,smoke:20,rain:15,bless:5,agent:5};
+const WORTH={parcel:5,water:3,smoke:20,rain:15,visit:10,host:10,bless:5,agent:5};
 // what a level lets parcels hold: places in FINDS, as in app/parcels.js
 const OPENS={2:[19,24],3:[3,25],4:[14,17,26],5:[2,27]};
 const levelOf=n=>LEVELS.filter(v=>v<=n).length,didToday=w=>!!post.today?.includes(w);
@@ -4152,13 +4160,14 @@ function drawToday(){const p=post.points||0,l=levelOf(p),b=LEVELS[l],ev=EVENT[po
  +(OPENS[l+1]?`<div class="opens"><small>Level ${l+1} opens</small>${OPENS[l+1].map(findPic).join('')}</div>`:'')
  +row('parcel','📦',post.waiting.length?'Open a parcel':'Next parcel tomorrow',didToday('parcel')&&!post.waiting.length,post.waiting.length)
  +row('water','💧',pl?'Water the plants':'Put a plant in your home',didToday('water'),pl)
+ +row('visit','🚪',hood.some(n=>n.open)?'Visit a neighbour':'Meet your neighbours',didToday('visit'),true)
  +queue.map(q=>`<button data-j="call" data-n="${q.n}" class="job"><span>${CALLS[q.kind].i}</span><b>From ${esc(q.name)}</b><em>+${WORTH[CALLS[q.kind].w]}</em></button>`).join('')
  +(ev?row(post.event,ev[0],ev[1],didToday(post.event),!!window.EVENTS_ON):'')
  +`<button data-j="book" class="job"><span>📖</span><b>Collections</b><em>${setCount().join(' / ')}</em></button>`+blockRow()
  +(my?.founder&&window.EVENTS_ON?`<div class="grp try"><button data-j="smoke!">Try 💨</button><button data-j="rain!">Try 🌧️</button><button data-j="pet!">Try 🐾</button><button data-j="deck!">Try 🏮</button>${CALLS.map((q,i)=>`<button data-j="try" data-n="${i}" aria-label="Try the ${q.t.toLowerCase()}">Try ${q.i}</button>`).join('')}</div>`:'')}
 function openToday(on){$('today').hidden=!on;if(on)drawToday()}
 $('stars').onclick=()=>openToday($('today').hidden);
-$('today').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const j=b.dataset.j;openToday(false);if(j==='parcel')openParcel();else if(j==='call')letIn(queue.find(q=>q.n===+b.dataset.n));else if(j==='try')letIn({kind:+b.dataset.n});else if(j==='water'){const t=thirsty()[0];if(t)walkBy(t.x,t.z);toast('Tap the 💧 on each plant')}else if(j==='book')openBook(true);else if(j==='pet!')tryFind();else if(j==='deck'||j==='deck!')seeDeck(j==='deck!');else if(j!=='x')startEvent?.(j.replace('!',''))};
+$('today').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const j=b.dataset.j;openToday(false);if(j==='parcel')openParcel();else if(j==='visit')setDrawer(true,'hood');else if(j==='call')letIn(queue.find(q=>q.n===+b.dataset.n));else if(j==='try')letIn({kind:+b.dataset.n});else if(j==='water'){const t=thirsty()[0];if(t)walkBy(t.x,t.z);toast('Tap the 💧 on each plant')}else if(j==='book')openBook(true);else if(j==='pet!')tryFind();else if(j==='deck'||j==='deck!')seeDeck(j==='deck!');else if(j!=='x')startEvent?.(j.replace('!',''))};
 $('lvok').onclick=()=>{$('lvup').hidden=true};
 let startEvent=null;
 /* pins: small round buttons that stay on a spot in the 3D view, with a ring that fills */
@@ -4166,7 +4175,7 @@ const pinList=[];
 function addPin(icon,x,y,z,fn,label=''){const el=document.createElement('button');el.className='pin';el.innerHTML=`<span>${icon}</span>`;if(label)el.setAttribute('aria-label',label);const p={el,x,y,z,fn,show:null};el.onclick=e=>{e.stopPropagation();p.fn?.(p)};$('pins').append(el);pinList.push(p);redraw=true;return p}
 const dropPin=p=>{const i=pinList.indexOf(p);if(i>=0)pinList.splice(i,1);p.el.remove()},fillPin=(p,k)=>p.el.style.setProperty('--k',Math.round(k*100)+'%');
 const inPlay=()=>canPlay()&&playing&&!editing&&!unboxing&&!making;
-function drawPins(){const on=inPlay()&&view!=='top'&&!document.body.classList.contains('writing');for(const p of pinList)pin(p.el,on&&(!p.show||p.show()),p.x,p.y,p.z)}
+function drawPins(){const on=inPlay()&&view!=='top'&&!document.body.classList.contains('writing');for(const p of pinList)pin(p.el,on&&(!p.show||p.show()),p.x,p.y,p.z);drawFolk()}
 // walk to a free spot near (x, z), or as near as the way there allows
 function walkBy(x,z){const w=wayTo(player,nearest(x,z));if(!w?.length)return false;stroll=w.slice(0,-1);const[a,b]=w[w.length-1];stroll.push([a,b]);return true}
 let stroll=[];
@@ -4180,7 +4189,7 @@ function watchPlants(){const want=inPlay()&&!didToday('water')&&!eventOn;if(!wan
  const l=thirsty(),k=l.map(o=>[o.id,o.x,o.z,o.y||0]).join('|');if(k===watchPlants.k&&waterPins.length===l.length)return;watchPlants.k=k;waterPins.forEach(dropPin);waterPins=l.map(o=>{const b=new THREE.Box3().setFromObject(objById.get(o.id));return addPin('💧',o.x,b.max.y+.12,o.z,p=>{sprinkle(o.x,b.max.y,o.z);soaked.add(o.id);dropPin(p);waterPins=waterPins.filter(q=>q!==p);if(!thirsty().length)doneJob('water','The plants say thank you').catch(e=>toast(e.message))},'Water the plant')})}
 let eventOn=null,daySeen=today8();
 function playFrame(dt){if(splash1.length){redraw=true;for(const d of[...splash1]){d.t+=dt;const p=d.o.geometry.attributes.position;for(let i=0;i<d.V.length;i++){const v=d.V[i];v[1]-=dt*4;p.setXYZ(i,p.getX(i)+v[0]*dt,p.getY(i)+v[1]*dt,p.getZ(i)+v[2]*dt)}p.needsUpdate=true;if(d.t>.9){scene.remove(d.o);d.o.geometry.dispose();splash1.splice(splash1.indexOf(d),1)}}}
- strollOn();eventOn?.tick(dt);maybeEvent(dt);if((playFrame.n=(playFrame.n||0)+1)%15===0){watchPlants();
+ strollOn();walkFolk(dt);eventOn?.tick(dt);maybeEvent(dt);if((playFrame.n=(playFrame.n||0)+1)%15===0){watchPlants();
   // past midnight the seedlings have grown
   if(daySeen!==today8()){daySeen=today8();for(const o of state.items)if(o.t==='grow')buildItem(o)}}}
 /* ---------- small events at home: smoke drifting in from a neighbour, and rain through an open window. One plays at a time, as eventOn; its tick() runs with the frame ---------- */
@@ -4405,6 +4414,58 @@ function wonPrizes(l){if(!l?.length)return;prizeQ.push(...l);nextPrize()}
 function nextPrize(){clearTimeout(prizeT);if(!prizeQ.length||!$('prize').hidden)return;if(unboxing||making||!$('petgift').hidden||!$('lvup').hidden){prizeT=setTimeout(nextPrize,700);return}const i=prizeQ.shift(),s=BOOK.find(q=>q.prize===i),[t,st]=FINDS[i];$('pzset').textContent=s.i+' '+s.n+' complete';$('pzimg').src=asset(`shop/${t}.${st}.webp`);$('pzname').textContent=calledOf(t,st);$('pzuse').dataset.i=i;$('prize').hidden=false}
 $('pzkeep').onclick=()=>{$('prize').hidden=true;toast('Kept in the shop, under Parcels');nextPrize()};
 $('pzuse').onclick=()=>{$('prize').hidden=true;placeFind(+$('pzuse').dataset.i);nextPrize()};
+/* ---------- walking together: residents inside the same home see each other move, wave and say things from the list ---------- */
+// the server (app/together.js) sends who comes, goes and moves. Where I am goes out only while somebody is there to see it
+const EMOTES=['👋','❤️','👏','😂','🎉','🙏'],folk=new Map();
+let line=null,lineOf='',ticket='',lineWait=0,sentAt='',sendingAt=false,sentAs='',selfTag=null,folkQ=Promise.resolve(),freshSoon=0,hiddenAt=0;
+const inside=()=>my?.state==='in'&&my.play&&!duel?VISIT?VISIT.id:state.src==='home'?my.id:'':'';
+/* looks travel as short names and whole numbers, as in myLook() */
+function asNow(){const w=KINFOLK.indexOf(who),l=lookOf(who);return WHO[who].you?{w,...Object.fromEntries(l.map((v,i)=>['a'+i,v]))}:{w,h:l[0],b:l[1],t:l[2],l:l[3],r:l[4],a:l[5]}}
+function figureOf(l){const w=WHO[KINFOLK[l?.w]]?KINFOLK[l.w]:'man';if(WHO[w].you){const a=youFrom(l);return[w,isYou(a)?a:newYou(0)]}const a=[l?.h,l?.b,l?.t,l?.l,l?.r,l?.a].map((v,i)=>v??(i>1?-1:0));return[w,isLook(a,w)?a:[0,0,-1,-1,-1,-1]]}
+function tagFor(name,o={}){const el=document.createElement('div');el.className='tag';const d=document.createElement('div');el.append(d);if(o.title){const i=document.createElement('i');i.textContent=o.title;d.append(i)}if(name){const b=document.createElement('b');b.textContent=name;if(o.host)b.className='hosts';d.append(b)}$('folk').append(el);return el}
+// one bubble at a time over each head
+function bubble(el,text,big){el.querySelector('p')?.remove();const p=document.createElement('p');p.textContent=text;if(big)p.className='big';el.firstChild.prepend(p);clearTimeout(el.soon);el.soon=setTimeout(()=>p.remove(),big?2400:5000)}
+function comeIn(o,here){goOut(o.k);const g=new THREE.Group(),[x,z,f,a]=o.at,m={k:o.k,name:o.name,g,p:null,x,z,f,a,t:0,el:tagFor(o.name,o)};g.position.set(x,0,z);g.rotation.y=f;g.visible=false;scene.add(g);folk.set(o.k,m);wearAs(m,o.look);if(!here)toast(o.name+' is here');countFolk()}
+// figures are made one after another, so a full house doesn't freeze a phone
+function wearAs(m,look){const[w,l]=figureOf(look);folkQ=folkQ.then(async()=>{if(folk.get(m.k)!==m)return;const p=await makePerson(w,l);if(folk.get(m.k)!==m){scrap(p.g);return}dress(p,l[0]?l:l.map((v,i)=>i?v:WHO[w].h));if(m.p){m.g.remove(m.p.g);scrap(m.p.g)}m.p=p;m.g.add(p.g);bringIn(p.g);redraw=true}).catch(()=>{})}
+function goOut(k){const m=folk.get(k);if(!m)return;folk.delete(k);scene.remove(m.g);if(m.p)scrap(m.p.g);clearTimeout(m.el.soon);m.el.remove();countFolk();redraw=true}
+function countFolk(){const n=folk.size;$('chatb').hidden=!n;$('chatb').lastElementChild.textContent=n?n+1:'';if(!n)$('chat').hidden=true}
+function hangUp(){line?.close();line=null;lineOf=ticket='';for(const k of[...folk.keys()])goOut(k)}
+function meetFolk(){const to=document.hidden&&Date.now()-hiddenAt>30000?'':inside();if(to===lineOf||to&&Date.now()<lineWait)return;hangUp();if(!to)return;
+ lineOf=to;const l=line=new EventSource('./api/home/live?id='+encodeURIComponent(to));
+ l.onmessage=e=>{if(l===line)hear(JSON.parse(e.data))};
+ // the browser joins again by itself after a dropped line, and gets the whole list anew. Refused (closed or full): try later
+ l.onerror=()=>{if(l!==line)return;for(const k of[...folk.keys()])goOut(k);ticket='';if(l.readyState===2){hangUp();lineWait=Date.now()+30000}}}
+function hear(d){
+ if(d.you){for(const k of[...folk.keys()])goOut(k);ticket=d.ticket;sentAt=sentAs='';arrive(d.all);for(const o of d.all)comeIn(o,true);if(VISIT&&d.all.length)toast(d.all.map(o=>o.name).join(', ')+(d.all.length>1?' are':' is')+' here');tellWhere()}
+ else if(d.in){comeIn(d.in);sentAt='';tellWhere()}
+ else if(d.out){const m=folk.get(d.out);if(m)toast(m.name+' left');goOut(d.out)}
+ else if(d.m){for(const[k,x,z,f,a]of d.m){const m=folk.get(k);if(m)Object.assign(m,{x,z,f,a})}}
+ else if(d.say){const m=folk.get(d.say[0]);if(m)bubble(m.el,PHRASES[d.say[1]])}
+ else if(d.do){const m=folk.get(d.do[0]);if(m){bubble(m.el,EMOTES[d.do[1]],true);act(m.p,d.do[1])}}
+ else if(d.as){const m=folk.get(d.as[0]);if(m)wearAs(m,d.as[1])}
+ else if(d.home)again();
+ else if(d.won){if(!VISIT)postDay=0;toast(d.from==='visit'?`+${d.won} ⭐ Thanks for visiting`:`+${d.won} ⭐ You had a visitor`);if(!VISIT)fetchPost().catch(()=>{})}
+ // moved: this account is in a home on another phone. It gets the line back when this one is picked up again
+ else if(d.bye){hangUp();lineWait=d.bye==='moved'?Infinity:Date.now()+30000;if(d.bye==='closed'&&VISIT){toast('This home has closed its door');setTimeout(goHome,1800)}}}
+// a guest starts just inside the front door, a step away from anybody already there
+let arrived=!VISIT;function arrive(all){if(!arrived){arrived=true;player.x=X(R3?705:906);player.z=Z(R3?262:268)+.9;player.target=null;player.yaw=2.5;player.face=0;standClear()}for(let i=0;i<12&&all.some(o=>Math.hypot(player.x-o.at[0],player.z-o.at[1])<.6);i++){const a=Math.random()*6.3;tryMove(Math.cos(a)*.3,Math.sin(a)*.3)}}
+const act=(p,n)=>{if(p&&!p.cat&&(n===0||n===4))p.wave=.7};
+// the owner moved something: look again, at most every few seconds
+function again(){clearTimeout(freshSoon);freshSoon=setTimeout(async()=>{const d=await seeHome();if(!d)return;const at=[player.x,player.z];loadDesign(d,'visit');[player.x,player.z]=at;standClear()},2500)}
+async function tell(o){if(!ticket)return;await home('move',{t:ticket,...o})}
+async function tellWhere(){if(!ticket||!folk.size||sendingAt)return;const as=JSON.stringify(asNow()),at=[+player.x.toFixed(2),+player.z.toFixed(2),+player.face.toFixed(1),liftHome||roam?1:0],o={};if(at+''!==sentAt)o.at=at;if(as!==sentAs)o.as=JSON.parse(as);if(!o.at&&!o.as)return;
+ sendingAt=true;try{await tell(o);if(o.at)sentAt=at+'';if(o.as)sentAs=as}catch(e){if(o.as&&e.code===400)sentAs=as;if(e.code===404&&line?.readyState!==0)hangUp()}finally{sendingAt=false}}
+setInterval(tellWhere,250);setInterval(meetFolk,3000);
+addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else{lineWait=Math.min(lineWait,Date.now());meetFolk()}});
+/* in the frame loop */
+const headOf=p=>(p?.eye||1.5)+(p?.cat?.25:.32);
+function walkFolk(dt){for(const m of folk.values()){m.g.visible=!m.a&&!duel&&!!m.p;if(m.g.visible){if(Math.abs(m.x-m.g.position.x)+Math.abs(m.z-m.g.position.z)>.03)redraw=true;pace(m,dt)}}}
+function drawFolk(){for(const m of folk.values())pin(m.el,m.g.visible,m.g.position.x,headOf(m.p),m.g.position.z);if(selfTag)pin(selfTag,view!=='first'&&!!selfTag.querySelector('p'),avatar.position.x,headOf(person),avatar.position.z)}
+/* saying something */
+$('emotes').innerHTML=EMOTES.map((e,i)=>`<button data-do="${i}">${e}</button>`).join('');$('lines').innerHTML=PHRASES.map((t,i)=>`<button data-say="${i}">${t}</button>`).join('');
+$('chatb').onclick=()=>{$('chat').hidden=!$('chat').hidden};
+$('chat').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.do,o=d?{do:+d}:{say:+b.dataset.say};$('chat').hidden=true;try{await tell(o);selfTag||=tagFor('');bubble(selfTag,d?EMOTES[d]:PHRASES[o.say],!!d);if(d)act(person,+d)}catch(x){toast(x.message)}};
 /* ---------- the block's goal: everyone's points light the festive garden (08d) together. post.block comes from app/blockgoal.js: { name, look, step } with part, a percentage, or few while too few neighbours take part ---------- */
 const DECK_ICON={cny:'🧧',raya:'🌙',town:'🏮',national:'🎆',moon:'🥮',deepavali:'🪔',christmas:'🎄'},hereBlock=()=>B5?'125A':'126A';
 // the garden stands dressed as far as the block has come, for those who play and live in this block

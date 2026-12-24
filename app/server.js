@@ -205,7 +205,7 @@ http.createServer(async (req, res) => {
       const f = api[req.method + ' ' + p]; if (!f) throw new Refuse(404, 'Not found.');
       if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin') throw new Refuse(403, 'Not allowed.');
       if (!db) throw new Refuse(503, 'Sharing is not set up on this site yet.');
-      const s = JSON.stringify(await f(req, url, res));
+      const s = JSON.stringify(await f(req, url, res)); if (res.headersSent) return; // an answer that stays open
       if (s.length < 2000 || !/\bgzip\b/.test(req.headers['accept-encoding'] || '')) return send(200, s, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       return send(200, await gzip(s, { level: 1 }), { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
     }

@@ -19,5 +19,15 @@ let miniKey='';document.fonts?.ready.then(()=>miniKey='');
 function drawMini(){if(document.body.classList.contains('nomini'))return;if(!miniBase){drawMiniBase();miniKey=''}
  const key=[player.x,player.z,player.face,view,topCam.yaw,player.yaw,mir,tilt()].join();if(key===miniKey)return;miniKey=key;mx.clearRect(0,0,400,314);mx.save();if(mir<0){mx.translate(400,0);mx.scale(-1,1)}mx.drawImage(miniBase,0,0);const px=player.x/S+OX,py=player.z/S+OY;const[u,v]=mp(px,py);mx.fillStyle='#c0532b';mx.beginPath();mx.arc(u,v,7,0,7);mx.fill();
  const ly=view==='first'?player.face:view==='top'?topCam.yaw:player.yaw;mx.strokeStyle='#c0532b';mx.lineWidth=3;mx.beginPath();mx.moveTo(u,v);mx.lineTo(u-Math.sin(ly)*22,v-Math.cos(ly)*22);mx.stroke();mx.restore();mx.save();mx.translate(376,26);mx.rotate((mir>0?-tilt():180-tilt())*D2R);mx.fillStyle='#c0532b';mx.beginPath();mx.moveTo(0,-20);mx.lineTo(7,-6);mx.lineTo(-7,-6);mx.fill();mx.restore();mx.fillStyle='#555';mx.font='bold 17px Manrope,sans-serif';mx.textAlign='center';mx.fillText('N',376,32)}
-mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect();const q=(e.clientX-r.left)/r.width,px=(mir<0?1-q:q)*400/mS+mO[0],py=(e.clientY-r.top)/r.height*314/mS+mO[1];const x=X(px),z=Z(py);if(inWalk(x,z)&&!hits(x,z)){player.x=x;player.z=z;player.target=null;topCam.x=x;topCam.z=z}else toast('Pick a spot inside a room')});
+// the map can be dragged. Its place is kept as shares of the free room, so it holds when the window changes, and it always stays above the row of furniture
+let miniAt=[1,1],miniDrag=null;
+const miniRoom=()=>[Math.max(0,innerWidth-$('mini').offsetWidth-24),Math.max(0,innerHeight-$('mini').offsetHeight-24)];
+function placeMini(){const m=$('mini');if(!m.offsetWidth)return;const[w,h]=miniRoom(),row=$('build'),top=row.offsetHeight?row.getBoundingClientRect().top-m.offsetHeight-8:1e9;
+ m.style.right=m.style.bottom='auto';m.style.left=12+miniAt[0]*w+'px';m.style.top=Math.max(12,Math.min(12+miniAt[1]*h,top))+'px'}
+{const m=$('mini'),seen=new ResizeObserver(placeMini);seen.observe(m);seen.observe($('build'));addEventListener('resize',placeMini);
+ m.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary)return;const b=m.getBoundingClientRect();miniDrag={x:e.clientX,y:e.clientY,l:b.left,t:b.top,moved:false,on:true};e.target.setPointerCapture(e.pointerId)});
+ m.addEventListener('pointermove',e=>{const d=miniDrag;if(!d?.on||!e.isPrimary)return;const x=e.clientX-d.x,y=e.clientY-d.y;if(!d.moved){if(Math.hypot(x,y)<6)return;d.moved=true;m.classList.add('held')}
+  const[w,h]=miniRoom(),part=(n,of)=>of?Math.min(1,Math.max(0,(n-12)/of)):1;miniAt=[part(d.l+x,w),part(d.t+y,h)];placeMini()});
+ const drop=()=>{const d=miniDrag;if(!d?.on)return;d.on=false;m.classList.remove('held');if(d.moved)persistUI()};for(const n of['pointerup','pointercancel'])m.addEventListener(n,drop)}
+mc.addEventListener('click',e=>{if(miniDrag?.moved)return;const r=mc.getBoundingClientRect();const q=(e.clientX-r.left)/r.width,px=(mir<0?1-q:q)*400/mS+mO[0],py=(e.clientY-r.top)/r.height*314/mS+mO[1];const x=X(px),z=Z(py);if(inWalk(x,z)&&!hits(x,z)){player.x=x;player.z=z;player.target=null;topCam.x=x;topCam.z=z}else toast('Pick a spot inside a room')});
 

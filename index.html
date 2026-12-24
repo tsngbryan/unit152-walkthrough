@@ -4212,9 +4212,11 @@ function strokePet(r){for(const p of pals4.values()){if(!p.b||p.me)continue;v0.c
 const toys=new Map(),spinQ=new THREE.Quaternion(),spinA=new THREE.Vector3();
 const toyOf=o=>{let t=toys.get(o.id);if(!t||t.ox!==o.x||t.oz!==o.z)toys.set(o.id,t={id:o.id,ox:o.x,oz:o.z,x:o.x,y:o.y||0,z:o.z,v:[0,0,0],r:TOYR[styOf(o)],round:!!ROLLS[styOf(o)],q:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),(o.r||0)*D2R),by:null,go:false});return t};
 const shove=(t,a,speed,up=0)=>{t.v=[Math.sin(a)*speed,up,Math.cos(a)*speed];t.go=true};
+// from open floor a toy stays on open floor; from under a piece it may roll out, never through a wall
+const shutOff=(m,x,z,nx,nz)=>!m.ok[cellOf(m,nx,nz)]&&(!!m.ok[cellOf(m,x,z)]||inHome(x,z)&&!inHome(nx,nz));
 function liveToys(dt){const m=toys.size&&floorMap();for(const[id,t]of toys){const g=objById.get(id),o=g?.userData.item;if(!g||o.x!==t.ox||o.z!==t.oz||carry?.o===o||drag?.item===o){if(t.by)t.by.toy=null;toys.delete(id);if(g)g.quaternion.setFromAxisAngle(v0.set(0,1,0),(o.r||0)*D2R);continue}
   if(t.by){const b=t.by.b;if(!b||t.by.toy!==t){t.by=null;t.go=true;continue}b.B.head.localToWorld(v0.set(0,-b.usual*.0009,b.usual*(b.dog?.0052:.0035)));t.x=v0.x;t.y=v0.y;t.z=v0.z;t.v=[0,0,0];t.q.setFromAxisAngle(spinA.set(0,1,0),t.by.face);g.position.set(t.x,t.y-t.r,t.z);g.quaternion.copy(t.q);continue}
-  if(t.go){const v=t.v;v[1]-=9.8*dt;let x=t.x+v[0]*dt,z=t.z+v[2]*dt;if(!m.ok[cellOf(m,x,t.z)]&&m.ok[cellOf(m,t.x,t.z)]){v[0]*=-.6;x=t.x}if(!m.ok[cellOf(m,x,z)]&&m.ok[cellOf(m,x,t.z)]){v[2]*=-.6;z=t.z}
+  if(t.go){const v=t.v;v[1]-=9.8*dt;let x=t.x+v[0]*dt,z=t.z+v[2]*dt;if(shutOff(m,t.x,t.z,x,t.z)){v[0]*=-.6;x=t.x}if(shutOff(m,x,t.z,x,z)){v[2]*=-.6;z=t.z}
    t.y+=v[1]*dt;if(t.y<=0){t.y=0;v[1]=v[1]<-.7?-v[1]*(t.round?.58:.25):0;const f=Math.exp(-dt*(t.round?.9:5));v[0]*=f;v[2]*=f}
    const d=Math.hypot(x-t.x,z-t.z);if(d>1e-5){spinA.set(t.round?z-t.z:0,t.round?0:1,t.round?t.x-x:0).normalize();t.q.premultiply(spinQ.setFromAxisAngle(spinA,t.round?d/t.r:d*3))}t.x=x;t.z=z;if(!t.y&&Math.hypot(v[0],v[2])<.06)t.go=false}
   // the middle of a round toy is what stays put while it turns

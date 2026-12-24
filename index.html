@@ -205,6 +205,11 @@ body.edit #folk,body.edit #chatb,body.edit #chat,body.drawer.narrow #chatb,body.
 body.calling>.ui:not(#toast,#talk),body.calling #joy,body.calling #games,body.calling #labels,body.calling #dims,body.calling .rail,body.calling #aim,body.calling #pins,body.calling .petsay{display:none!important}
 #call{position:fixed;inset:0;pointer-events:none;z-index:6}#call[hidden],#callb[hidden]{display:none}#call>*{position:absolute;pointer-events:auto;left:50%;transform:translateX(-50%)}#callt{top:12px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;max-width:calc(100% - 24px)}#callt span{font-size:22px}#callt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#callt button{width:44px;height:44px;flex:none}
 #callb{display:flex;align-items:center;gap:6px;font-size:20px}#callb small{font-size:13px;font-weight:700}
+.ttl{display:inline-block;margin-left:7px;padding:2px 9px;border-radius:10px;background:#2f5f47;color:#fff;font:700 11.5px/1.5 inherit;font-style:normal}
+#weekin section{padding:14px 0;border-bottom:1px solid var(--line,rgba(120,110,95,.25))}#weekin h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:17px}#weekin h3 em{margin-left:auto;font-style:normal;font-weight:600;font-size:13px;color:var(--soft)}#weekin .theme{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:var(--panel)}#weekin .theme span{font-size:44px;line-height:1}#weekin .theme b{display:block;font-size:20px}#weekin .theme small{color:var(--soft);font-size:14px}
+#weekin .shot{position:relative;display:block;width:100%;padding:0;border-radius:16px;overflow:hidden;aspect-ratio:4/3;background:var(--panel)}#weekin .shot img{display:block;width:100%;height:100%;object-fit:cover}#weekin .shot .mb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}#weekin .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:560px){#weekin .two{grid-template-columns:1fr}}#weekin .rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:8px}#weekin .rooms .shot b{position:absolute;left:8px;bottom:6px;padding:2px 9px;border-radius:9px;background:#fffdf8e6;color:#2b2722;font-size:12px}#weekin .grp{margin-top:8px}
+#weekin .win{display:flex;gap:10px;overflow-x:auto}#weekin .win div{flex:none;width:108px;text-align:center}#weekin .win img,#weekin .rank img{border-radius:50%;object-fit:cover;object-position:50% 12%;background:var(--panel)}#weekin .win img{width:76px;height:76px;box-shadow:0 0 0 3px #d9a93c}#weekin .win b,#weekin .win small{display:block;font-size:13px}#weekin .rank{display:flex;align-items:center;gap:10px;padding:5px 0}#weekin .rank i{width:20px;font-style:normal;font-weight:700;color:var(--soft);text-align:center}#weekin .rank img{width:38px;height:38px}#weekin .rank em{margin-left:auto;font-style:normal;font-weight:700}#weekin .rank.me b::after{content:' (you)';font-weight:400;color:var(--soft)}
+#weekin .go{background:#2f5f47;color:#fff}#weekin .shot .mb{padding:8px 14px;border-radius:14px;background:#fffdf8;color:#2b2722;font-size:14px;white-space:nowrap}
 </style>
 <link rel="modulepreload" href="./vendor/three/three.module.min.js">
 </head>
@@ -353,6 +358,7 @@ body.calling>.ui:not(#toast,#talk),body.calling #joy,body.calling #games,body.ca
 <div id="inbox" class="page" role="dialog" aria-label="Inbox" hidden><div class="in"><div class="bar"><h2>Inbox</h2><button id="inx" aria-label="Close">✕</button></div><div class="grp" id="intabs"></div><div id="inlist"></div></div></div>
 <div id="call" hidden><div id="callt" class="ui"><span></span><b></b><button id="calls" aria-label="Sound on or off">🔊</button><button id="callx" aria-label="Send them off">✕</button></div></div>
 <div id="unbox" hidden><button id="ubx" class="ui" aria-label="Close">✕</button><div id="ubhint" class="ui"></div><div id="ubfound" class="ui" hidden><h3 id="ubname"></h3><div class="row"><button id="ubkeep">Keep</button><button id="ubuse"></button></div><button id="ubnext" hidden></button></div></div>
+<div id="week" class="page" role="dialog" aria-label="This week" hidden><div class="in"><div class="bar"><h2>This week</h2><button id="weekx" aria-label="Close">✕</button></div><div id="weekin"></div></div></div>
 <div id="book" class="page" role="dialog" aria-label="Collections" hidden><div class="in"><div class="bar"><h2>Collections</h2><button id="bookx" aria-label="Close">✕</button></div><div id="booklist"></div></div></div>
 <div id="prize" class="ui" role="dialog" aria-label="Collection complete" hidden><small id="pzset"></small><img id="pzimg" alt="" width="240" height="180"><h2 id="pzname"></h2><div class="row"><button id="pzkeep">Keep</button><button id="pzuse">Place it</button></div></div>
 <div id="petgift" class="ui" hidden><img alt="" width="120" height="90"><b></b><div class="row"><button id="pgkeep">Keep</button><button id="pguse">Place it</button></div></div>
@@ -3883,7 +3889,7 @@ async function openHome(){const r=await home('design');if(!r.design)return;if((r
 async function visit(id){const v=await home('visit',{id}),h3=v.design.h===3,u=v.address&&three(v.address.unit)===h3?v.address:null;sessionStorage.setItem('visit',JSON.stringify({id,name:v.name,unit:u?.unit||(h3?150:152),storey:u?.storey||7,known:!!u}));leaving=true;location.reload()}
 const goHome=()=>{sessionStorage.removeItem('visit');leaving=true;location.reload()};
 async function seeHome(){try{const v=await home('visit',{id:VISIT.id});return cleanDesign(v.design)}catch(e){goHome();return null}}
-if(VISIT){document.body.classList.toggle('unknown',!VISIT.known);$('guestbar').hidden=false;$('guestbar').querySelector('b').textContent=VISIT.name+'’s home';$('gohome').onclick=goHome;$('guestbar').querySelector('[data-say]').setAttribute('aria-label','Say “Love this!”');$('guestbar').querySelector('[data-say]').onclick=async()=>{try{await home('say',{id:VISIT.id,say:2});toast('“Love this!” sent to '+VISIT.name)}catch(e){toast(e.message)}}}
+if(VISIT){document.body.classList.toggle('unknown',!VISIT.known);$('guestbar').hidden=false;$('guestbar').querySelector('b').textContent=VISIT.name+'’s home';$('gohome').onclick=goHome;$('guestbar').querySelector('[data-say]').setAttribute('aria-label','Say “Love this!”');$('guestbar').querySelector('[data-say]').onclick=async()=>{try{if(my?.play&&!(await home('heart',{id:VISIT.id})).given)return toast('You gave '+VISIT.name+' a heart this week');await home('say',{id:VISIT.id,say:2});toast('“Love this!” sent to '+VISIT.name)}catch(e){toast(e.message)}}}
 // an avatar made on another phone comes along with the account
 function wear(m){if(looks.me||VISIT||!m?.look||KINFOLK[m.look.w]!=='me')return;const a=youFrom(m.look);if(isYou(a)){looks.me=a;loadPerson('me');persistUI()}}
 /* the tab */
@@ -3904,13 +3910,13 @@ function drawHoodTab(){const h=$('hood');try{if(my)localStorage.setItem('unit152
  if(newCode){h.innerHTML=`<h2>Your recovery code</h2><p class="note">Keep it somewhere safe. It opens your home if you lose this phone, and it is shown only once.</p><div class="code">${esc(newCode)}</div><div class="grp">${btn('copycode','Copy')}${btn('gotcode','I have saved it')}</div>`;return}
  if(!my){h.innerHTML=(joinCode?`<h2>Join your neighbours</h2><div class="who">${faceOf(myLook())}<div><b>${$('mine').textContent}</b><small>Only friends you choose see this</small></div></div><div class="grp"><button data-a="avatar">${looks.me?'Change my look':'Make your avatar'}</button>${btn('move','Change home')}</div>
   <input type="text" id="alias" maxlength="20" autocomplete="off" placeholder="Your alias" aria-label="Your alias"><label><input type="checkbox" id="agree"><span>I am 18 or older, I own a home here, and I accept the <a href="/terms" target="_blank" rel="noopener" style="color:inherit">terms of use</a></span></label>${btn('join','Join with a passkey',' class="go"')}<h2>Already joined?</h2>`:'<h2>Neighbours</h2><p class="none">New here? Open the link from the group chat.</p>')+`<div class="grp">${btn('enter','Sign in')}${btn('lost','Lost phone')}</div><div id="lostbox" hidden><input type="text" id="lostcode" autocomplete="off" placeholder="Recovery code" aria-label="Recovery code"><div class="grp">${btn('recover','Open my home')}</div></div>`;return}
- const D=[['closed','🔒 Only me'],['some','🤝 Friends'],['all','🏘️ Everyone']],row=(n,b)=>`<div class="who">${faceOf(n.look)}<div><b>${esc(n.name)}</b><small>${n.waiting?'Knocked on your door':awake.includes(n.id)?'🟢 At home now':n.friend?'Your friend':''}</small></div>${b}</div>`;
+ const D=[['closed','🔒 Only me'],['some','🤝 Friends'],['all','🏘️ Everyone']],row=(n,b)=>`<div class="who">${faceOf(n.look)}<div><b>${esc(n.name)}</b>${n.title>=0?`<i class="ttl">${TITLES1[n.title]}</i>`:''}<small>${n.waiting?'Knocked on your door':awake.includes(n.id)?'🟢 At home now':n.friend?'Your friend':''}</small></div>${b}</div>`;
  h.innerHTML=`<div class="who">${faceOf(my.look)}<div><b>${esc(my.name)}</b><small>${my.address?'#'+String(my.address.storey).padStart(2,'0')+'-'+my.address.unit:''}</small></div>${btn('leave','Sign out')}</div>`
  +(my.state==='waiting'?'<p class="note">Waiting for approval. You can design your home meanwhile.</p>':'')
  +(VISIT?'':`<h2>My home</h2><div class="grp">${state.src==='home'?'<button disabled>✓ Saving as you design</button>':btn('keep',my.rev?'Replace with this design':'Make this design my home')+(my.rev?btn('open','Open my home'):'')}</div>`)
  +((post.waiting.length||queue.length)&&!VISIT?`<h2>At your door</h2><div class="grp">${post.waiting.length?btn('unwrap','📦 Open a parcel ('+post.waiting.length+')'):''}${queue.map(q=>btn('greet',CALLS[q.kind].i+' From '+esc(q.name),` data-id="${q.n}"`)).join('')}</div>`:'')
  +`<h2>Who can come in</h2><div class="grp">${D.map(([k,t])=>`<button data-a="door" data-id="${k}" class="${my.door===k?'on':''}">${t}</button>`).join('')}</div>`
- +(my.state!=='in'?'':`<h2>Neighbours</h2>${[...hood].sort((a,b)=>b.waiting-a.waiting||awake.includes(b.id)-awake.includes(a.id)||b.open-a.open).map(n=>row(n,(n.waiting?btn('yes','Let in',` data-id="${n.id}"`):n.open?btn('visit','Visit',` data-id="${n.id}" class="on"`):`<button data-a="knock" data-id="${n.id}" ${n.knocked?'disabled':''}>${n.knocked?'Knocked':'Knock'}</button>`)+btn('more','⋯',` data-id="${n.id}" aria-label="More for ${esc(n.name)}"`))+(more===n.id?`<div class="more">${callRow(n.id)}<div class="grp">${PHRASES.map((t,i)=>`<button data-a="say" data-id="${n.id}" data-n="${i}">${t}</button>`).join('')}</div><div class="grp">${n.friend?btn('no','Remove friend',` data-id="${n.id}"`):btn('yes','Make friend',` data-id="${n.id}"`)}${btn('block','Block',` data-id="${n.id}"`)}</div><h2>Report</h2><div class="grp">${REASONS.map((t,i)=>`<button data-a="report" data-id="${n.id}" data-n="${i}">${t}</button>`).join('')}</div></div>`:'')).join('')||'<p class="none">Nobody else has moved in yet</p>'}`
+ +(my.state!=='in'?'':`<h2>Neighbours</h2>${[...hood].sort((a,b)=>b.waiting-a.waiting||awake.includes(b.id)-awake.includes(a.id)||b.open-a.open).map(n=>row(n,(n.waiting?btn('yes','Let in',` data-id="${n.id}"`):n.open?btn('visit','Visit',` data-id="${n.id}" class="on"`):`<button data-a="knock" data-id="${n.id}" ${n.knocked?'disabled':''}>${n.knocked?'Knocked':'Knock'}</button>`)+btn('more','⋯',` data-id="${n.id}" aria-label="More for ${esc(n.name)}"`))+(more===n.id?`<div class="more">${callRow(n.id)}<div class="grp">${PHRASES.map((t,i)=>`<button data-a="say" data-id="${n.id}" data-n="${i}">${t}</button>`).join('')}</div><div class="grp">${n.friend?btn('no','Remove friend',` data-id="${n.id}"`):btn('yes','Make friend',` data-id="${n.id}"`)}${btn('block','Block',` data-id="${n.id}"`)}</div>${desk&&!desk.open?`<div class="grp">${btn('tester',desk.testers.includes(n.id)?'🎈 Is trying Experience with you':'🎈 Let them try Experience',` data-id="${n.id}"${desk.testers.includes(n.id)?' class="on"':''}`)}</div>`:''}<h2>Report</h2><div class="grp">${REASONS.map((t,i)=>`<button data-a="report" data-id="${n.id}" data-n="${i}">${t}</button>`).join('')}</div></div>`:'')).join('')||'<p class="none">Nobody else has moved in yet</p>'}`
  +(notes.length?`<h2>Messages</h2>${notes.slice(0,12).map(n=>`<div class="who"><div><b>${esc(n.name)}</b><small>${PHRASES[n.say]} · ${ago(n.at)}</small></div></div>`).join('')}`:''))
  +(desk?`<h2>Founder’s desk</h2><div class="grp">${btn('link','Copy group link')}${btn('inbox','📥 Inbox'+(desk.news?' ('+desk.news+')':''))}</div><div class="grp">${btn('open2',desk.open?'🎈 Experience is open to everyone':'🎈 Experience: only you',desk.open?' class="on"':'')}</div>${desk.waiting.map(n=>`<div class="who"><div><b>${esc(n.name)}</b><small>wants to join · ${ago(n.at)}</small></div>${btn('in','Approve',` data-id="${n.id}"`)}${btn('deny','✕',` data-id="${n.id}" aria-label="Decline"`)}</div>`).join('')}${desk.reports.map(q=>`<div class="who"><div><b>${esc(q.name)}</b><small>${REASONS[q.why]} · ${ago(q.at)}</small></div></div><div class="grp">${q.design?btn('look','See the home',` data-n="${q.n}"`):''}${btn('ban','Ban',` data-id="${q.id}"`)}${btn('drop','Dismiss',` data-n="${q.n}"`)}</div>`).join('')}${desk.banned.map(n=>`<div class="who"><div><b>${esc(n.name)}</b><small>Banned</small></div>${btn('in','Undo',` data-id="${n.id}"`)}</div>`).join('')}`:'')
  +`<h2>Account</h2><div class="grp">${btn('avatar','Change my look')}${btn('addkey','Add a passkey')}${my.play?btn('feedback','💬 Feedback')+btn('agents',agentsOk?'🚪 Agents may knock':'🚫 No agents, please',agentsOk?'':' class="on"'):''}${btn('erase','Delete account')}</div><p class="note"><a href="/terms" target="_blank" rel="noopener" style="color:inherit">Terms of use</a></p>`;
@@ -3918,6 +3924,7 @@ function drawHoodTab(){const h=$('hood');try{if(my)localStorage.setItem('unit152
  if(document.body.classList.contains('drawer')&&tab==='hood'&&notes[0])seen(notes[0].at)}
 const twice=(b,t)=>{if(b.dataset.sure)return true;const was=b.textContent;b.dataset.sure=1;b.textContent=t;setTimeout(()=>{delete b.dataset.sure;b.textContent=was},3000);return false};
 const DOES={
+ async tester(b){await home('desk',{id:b.dataset.id,tester:!desk.testers.includes(b.dataset.id)});desk=await home('desk')},
  unwrap(){openParcel();return 1},inbox(){openInbox();return 1},feedback(){openFeedback();return 1},async open2(b){if(!desk.open&&!twice(b,'Tap again to open'))return 1;await home('desk',{open:!desk.open});desk=await home('desk')},
  async join(){const name=$('alias').value.trim();if(!name)throw Error('Pick an alias first.');if(!$('agree').checked)throw Error('Please accept the terms of use first.');const q=await home('ask',{to:'join',invite:joinCode}),r=await home('join',{terms:1,name,address:{unit,storey},look:myLook(),passkey:await makeKey(q,name)});newCode=r.recovery;delete r.recovery;my=r;joinCode='';homeRev(0)},
  avatar(){openMaker();return 1},
@@ -4049,7 +4056,7 @@ $('inlist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;co
 /* ---------- today: homemaker level, the day's small jobs, and pins that stand on things in the home ---------- */
 // the same list as in app/experience.js
 const LEVELS=[0,20,50,100,170,260,380,550],LEVEL_NAME=['New neighbour','Settling in','Homebody','Homemaker','Proud homemaker','Great host','Heart of the block','Top homemaker'];
-const WORTH={parcel:5,water:3,smoke:20,rain:15,visit:10,host:10,bless:5,agent:5};
+const WORTH={parcel:5,water:3,smoke:20,rain:15,visit:10,host:10,bless:5,agent:5,enter:10,vote:3};
 // what a level lets parcels hold: places in FINDS, as in app/parcels.js
 const OPENS={2:[19,24],3:[3,25],4:[14,17,26],5:[2,27]};
 const levelOf=n=>LEVELS.filter(v=>v<=n).length,didToday=w=>!!post.today?.includes(w);
@@ -4067,11 +4074,12 @@ function drawToday(){const p=post.points||0,l=levelOf(p),b=LEVELS[l],ev=EVENT[po
  +row('visit','🚪',hood.some(n=>n.open)?'Visit a neighbour':'Meet your neighbours',didToday('visit'),true)
  +queue.map(q=>`<button data-j="call" data-n="${q.n}" class="job"><span>${CALLS[q.kind].i}</span><b>From ${esc(q.name)}</b><em>+${WORTH[CALLS[q.kind].w]}</em></button>`).join('')
  +(ev?row(post.event,ev[0],ev[1],didToday(post.event),!!window.EVENTS_ON):'')
+ +`<button data-j="week" class="job"><span>🏆</span><b>This week</b><em>${WEEKLY[weekNow()%WEEKLY.length][0]}</em></button>`
  +`<button data-j="book" class="job"><span>📖</span><b>Collections</b><em>${setCount().join(' / ')}</em></button>`
  +(my?.founder&&window.EVENTS_ON?`<div class="grp try"><button data-j="smoke!">Try 💨</button><button data-j="rain!">Try 🌧️</button><button data-j="pet!">Try 🐾</button>${CALLS.map((q,i)=>`<button data-j="try" data-n="${i}" aria-label="Try the ${q.t.toLowerCase()}">Try ${q.i}</button>`).join('')}</div>`:'')}
 function openToday(on){$('today').hidden=!on;if(on)drawToday()}
 $('stars').onclick=()=>openToday($('today').hidden);
-$('today').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const j=b.dataset.j;openToday(false);if(j==='parcel')openParcel();else if(j==='visit')setDrawer(true,'hood');else if(j==='call')letIn(queue.find(q=>q.n===+b.dataset.n));else if(j==='try')letIn({kind:+b.dataset.n});else if(j==='water'){const t=thirsty()[0];if(t)walkBy(t.x,t.z);toast('Tap the 💧 on each plant')}else if(j==='book')openBook(true);else if(j==='pet!')tryFind();else if(j!=='x')startEvent?.(j.replace('!',''))};
+$('today').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const j=b.dataset.j;openToday(false);if(j==='parcel')openParcel();else if(j==='visit')setDrawer(true,'hood');else if(j==='call')letIn(queue.find(q=>q.n===+b.dataset.n));else if(j==='try')letIn({kind:+b.dataset.n});else if(j==='water'){const t=thirsty()[0];if(t)walkBy(t.x,t.z);toast('Tap the 💧 on each plant')}else if(j==='week')openWeek(true);else if(j==='book')openBook(true);else if(j==='pet!')tryFind();else if(j!=='x')startEvent?.(j.replace('!',''))};
 $('lvok').onclick=()=>{$('lvup').hidden=true};
 let startEvent=null;
 /* pins: small round buttons that stay on a spot in the 3D view, with a ring that fills */
@@ -4326,7 +4334,7 @@ const inside=()=>my?.state==='in'&&my.play&&!duel?VISIT?VISIT.id:state.src==='ho
 /* looks travel as short names and whole numbers, as in myLook() */
 function asNow(){const w=KINFOLK.indexOf(who),l=lookOf(who);return WHO[who].you?{w,...Object.fromEntries(l.map((v,i)=>['a'+i,v]))}:{w,h:l[0],b:l[1],t:l[2],l:l[3],r:l[4],a:l[5]}}
 function figureOf(l){const w=WHO[KINFOLK[l?.w]]?KINFOLK[l.w]:'man';if(WHO[w].you){const a=youFrom(l);return[w,isYou(a)?a:newYou(0)]}const a=[l?.h,l?.b,l?.t,l?.l,l?.r,l?.a].map((v,i)=>v??(i>1?-1:0));return[w,isLook(a,w)?a:[0,0,-1,-1,-1,-1]]}
-function tagFor(name,o={}){const el=document.createElement('div');el.className='tag';const d=document.createElement('div');el.append(d);if(o.title){const i=document.createElement('i');i.textContent=o.title;d.append(i)}if(name){const b=document.createElement('b');b.textContent=name;if(o.host)b.className='hosts';d.append(b)}$('folk').append(el);return el}
+function tagFor(name,o={}){const el=document.createElement('div');el.className='tag';const d=document.createElement('div');el.append(d);if(o.title>=0){const i=document.createElement('i');i.textContent=TITLES1[o.title];d.append(i)}if(name){const b=document.createElement('b');b.textContent=name;if(o.host)b.className='hosts';d.append(b)}$('folk').append(el);return el}
 // one bubble at a time over each head
 function bubble(el,text,big){el.querySelector('p')?.remove();const p=document.createElement('p');p.textContent=text;if(big)p.className='big';el.firstChild.prepend(p);clearTimeout(el.soon);el.soon=setTimeout(()=>p.remove(),big?2400:5000)}
 function comeIn(o,here){goOut(o.k);const g=new THREE.Group(),[x,z,f,a]=o.at,m={k:o.k,name:o.name,g,p:null,x,z,f,a,t:0,el:tagFor(o.name,o)};g.position.set(x,0,z);g.rotation.y=f;g.visible=false;scene.add(g);folk.set(o.k,m);wearAs(m,o.look);if(!here)toast(o.name+' is here');countFolk()}
@@ -4339,9 +4347,9 @@ function meetFolk(){const to=document.hidden&&Date.now()-hiddenAt>30000?'':insid
  lineOf=to;const l=line=new EventSource('./api/home/live?id='+encodeURIComponent(to));
  l.onmessage=e=>{if(l===line)hear(JSON.parse(e.data))};
  // the browser joins again by itself after a dropped line, and gets the whole list anew. Refused (closed or full): try later
- l.onerror=()=>{if(l!==line)return;for(const k of[...folk.keys()])goOut(k);ticket='';if(l.readyState===2){hangUp();lineWait=Date.now()+30000}}}
+ l.onerror=()=>{if(l!==line)return;ticket='';if(l.readyState===2){hangUp();lineWait=Date.now()+30000}}}
 function hear(d){
- if(d.you){for(const k of[...folk.keys()])goOut(k);ticket=d.ticket;sentAt=sentAs='';arrive(d.all);for(const o of d.all)comeIn(o,true);if(VISIT&&d.all.length)toast(d.all.map(o=>o.name).join(', ')+(d.all.length>1?' are':' is')+' here');tellWhere()}
+ if(d.you){const now=new Map(d.all.map(o=>[o.k,o]));for(const[k,m]of[...folk])if(!d.back||now.get(k)?.name!==m.name)goOut(k);ticket=d.ticket;sentAt=sentAs='';arrive(d.all);for(const o of d.all)if(!folk.has(o.k))comeIn(o,true);if(VISIT&&d.all.length&&!d.back)toast(d.all.map(o=>o.name).join(', ')+(d.all.length>1?' are':' is')+' here');tellWhere()}
  else if(d.in){comeIn(d.in);sentAt='';tellWhere()}
  else if(d.out){const m=folk.get(d.out);if(m)toast(m.name+' left');goOut(d.out)}
  else if(d.m){for(const[k,x,z,f,a]of d.m){const m=folk.get(k);if(m)Object.assign(m,{x,z,f,a})}}
@@ -4359,7 +4367,7 @@ const act=(p,n)=>{if(p&&!p.cat&&(n===0||n===4))p.wave=.7};
 function again(){clearTimeout(freshSoon);freshSoon=setTimeout(async()=>{const d=await seeHome();if(!d)return;const at=[player.x,player.z];loadDesign(d,'visit');[player.x,player.z]=at;standClear()},2500)}
 async function tell(o){if(!ticket)return;await home('move',{t:ticket,...o})}
 async function tellWhere(){if(!ticket||!folk.size||sendingAt)return;const as=JSON.stringify(asNow()),at=[+player.x.toFixed(2),+player.z.toFixed(2),+player.face.toFixed(1),liftHome||roam?1:0],o={};if(at+''!==sentAt)o.at=at;if(as!==sentAs)o.as=JSON.parse(as);if(!o.at&&!o.as)return;
- sendingAt=true;try{await tell(o);if(o.at)sentAt=at+'';if(o.as)sentAs=as}catch(e){if(o.as&&e.code===400)sentAs=as;if(e.code===404&&line?.readyState!==0)hangUp()}finally{sendingAt=false}}
+ sendingAt=true;try{await tell(o);if(o.at)sentAt=at+'';if(o.as)sentAs=as}catch(e){if(o.as&&e.code===400)sentAs=as;if(e.code===404&&line?.readyState===1&&ticket)hangUp()}finally{sendingAt=false}}
 setInterval(tellWhere,250);setInterval(meetFolk,3000);
 addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else{lineWait=Math.min(lineWait,Date.now());meetFolk()}});
 /* in the frame loop */
@@ -4370,6 +4378,63 @@ function drawFolk(){for(const m of folk.values())pin(m.el,m.g.visible,m.g.positi
 $('emotes').innerHTML=EMOTES.map((e,i)=>`<button data-do="${i}">${e}</button>`).join('');$('lines').innerHTML=PHRASES.map((t,i)=>`<button data-say="${i}">${t}</button>`).join('');
 $('chatb').onclick=()=>{$('chat').hidden=!$('chat').hidden};
 $('chat').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.do,o=d?{do:+d}:{say:+b.dataset.say};$('chat').hidden=true;try{await tell(o);selfTag||=tagFor('');bubble(selfTag,d?EMOTES[d]:PHRASES[o.say],!!d);if(d)act(person,+d)}catch(x){toast(x.message)}};
+/* ---------- the week: a theme to furnish a corner for, votes between two corners, who is leading, and titles ---------- */
+// the same order as app/week.js, which keeps places in these lists: add at the end
+const WEEKLY=[['🌧️','Rainy day corner'],['📖','Reading nook'],['☕','Kopi corner'],['🪴','Indoor garden'],['💻','A desk to enjoy'],['🌙','Sleepy bedroom'],['🎲','Game night'],['🍜','Family dinner'],['🐾','Made for a pet'],['🎨','One bold colour'],['🧘','Quiet and bare'],['📻','Grandma’s living room']];
+const TITLES1=['🏅 Top Decorator','❤️ Most Popular Design','🤝 Good Neighbour','⭐ Top Homemaker','🏡 Home of the Month','🌟 Homemaker of the Month'];
+const weekNow=()=>Math.floor((today8()+3)/7);
+let wk=null,wkMonth=false,wkPick=null;
+/* a picture of one corner: its floor, the two walls behind it and its pieces, built aside and drawn once */
+let cScene=null;const cCam=new THREE.PerspectiveCamera(30,4/3,.1,60),cornerPics=new Map();
+const FLOORC={wood:p=>wood(p.floor),tile:p=>M(p.tile,{roughness:.4}),tile2:p=>M(p.tile2,{roughness:.4}),conc:()=>M('#b9b6b0',{roughness:.9})};
+function cleanCorner(e){const r=e.r.map(q=>q.map(Number)),items=e.items.map(cleanItem).filter(o=>o&&!CAT[o.t]?.pet).slice(0,60);return{pal:own(PALS,e.pal)?e.pal:'japandi',f:own(FLOORC,e.f)?e.f:'wood',a:e.a&3,r,items}}
+function cornerShot(e,W=480){W=Math.min(W,canvas.width>>2<<2);const k=JSON.stringify([e,W]);if(cornerPics.has(k))return cornerPics.get(k);const was=state.pal,p=PALS[e.pal],all=state.items;
+ if(!cScene){cScene=new THREE.Scene();cScene.environment=envTex;const l=new THREE.DirectionalLight('#fff3df',1.9);l.position.set(4,7,3);cScene.add(l,new THREE.HemisphereLight('#fff','#c9b79c',1.25))}
+ const g=new THREE.Group(),x0=Math.min(...e.r.map(q=>q[0])),z0=Math.min(...e.r.map(q=>q[1])),x1=Math.max(...e.r.map(q=>q[2])),z1=Math.max(...e.r.map(q=>q[3])),sx=e.a===1||e.a===2?-1:1,sz=e.a>1?-1:1,h=2.6,wall=M(p.wall,{roughness:.95});let u=null;
+ // kept as short as a finally allows: the pieces read the palette and the list of the home on screen
+ state.pal=e.pal;state.items=e.items;quiet=false;try{for(const q of e.r){const m=box(g,q[2]-q[0],.04,q[3]-q[1],FLOORC[e.f](p),(q[0]+q[2])/2,-.02,(q[1]+q[3])/2);m.receiveShadow=true}
+  box(g,.08,h,z1-z0+.08,wall,sx>0?x0-.04:x1+.04,h/2,(z0+z1)/2);box(g,x1-x0+.08,h,.08,wall,(x0+x1)/2,h/2,sz>0?z0-.04:z1+.04);
+  for(const o of e.items){const d=CAT[o.t],i=new THREE.Group();if(d.ceil&&!d.light)continue;d.b(i,o,p,catColor(o.t,o,p));stretch(i,o);i.position.set(o.x,baseY(o),o.z);i.rotation.y=(o.r||0)*D2R;
+   // what hangs on the two walls left out for the view would float
+   if(d.wall&&(sx>0?o.x>x1-.3:o.x<x0+.3)||d.wall&&(sz>0?o.z>z1-.3:o.z<z0+.3))continue;g.add(i)}
+  cScene.add(g);const c=new THREE.Vector3((x0+x1)/2,.75,(z0+z1)/2),R=Math.hypot(x1-x0,z1-z0,1.6)/2,v=new THREE.Vector3(sx*.8,.72,sz*.8).normalize();cCam.position.copy(c).addScaledVector(v,R/Math.sin(15*D2R)*.86);cCam.lookAt(c);u=cornerPic(cScene,cCam,W,W*.75,'#ece5da',.86)}
+ finally{state.pal=was;state.items=all;cScene.remove(g)}
+ // while a model is on its way a plain shape stands in for it, so that picture is not kept
+ if(!scanWait){if(cornerPics.size>30)cornerPics.clear();cornerPics.set(k,u)}return u}
+// one corner of a room: what stands there and the floor under it. A long room gives two, split where the gap between its pieces is widest
+function partsIn(i){const l=state.items.filter(o=>roomOf(o.x,o.z)===i&&!CAT[o.t]?.pet&&!CAT[o.t]?.e&&o.t!=='floor'&&o.t!=='lit');if(!l.length)return[];const span=k=>Math.max(...l.map(o=>o[k]))-Math.min(...l.map(o=>o[k])),k=span('x')>span('z')?'x':'z';if(span(k)<4||l.length<6)return[l];
+ const s=[...l].sort((a,b)=>a[k]-b[k]);let at=0,gap=0;for(let j=Math.ceil(s.length*.25);j<=s.length*.75;j++){const d=s[j][k]-s[j-1][k];if(d>gap){gap=d;at=j}}return[s.slice(0,at),s.slice(at)]}
+function cornerIn(i,a=0,part=0){const R=ROOMS[i],l=partsIn(i)[part]||[],m=.9,x0=Math.min(...l.map(o=>o.x))-m,x1=Math.max(...l.map(o=>o.x))+m,z0=Math.min(...l.map(o=>o.z))-m,z1=Math.max(...l.map(o=>o.z))+m;
+ return{pal:state.pal,f:R.f,a,r:R.r.map(q=>[Math.max(x0,X(q[0])),Math.max(z0,Z(q[1])),Math.min(x1,X(q[2])),Math.min(z1,Z(q[3]))].map(v=>+v.toFixed(3))).filter(q=>q[2]-q[0]>.05&&q[3]-q[1]>.05),items:l.slice(0,60).map(({id,...o})=>o)}}
+/* the page */
+async function openWeek(on){$('week').hidden=!on;if(!on){wkPick=null;return}if(!wk)$('weekin').innerHTML='<p class="none">One moment</p>';try{wk=await home('week');drawWeek()}catch(e){toast(e.message);$('week').hidden=true}}
+$('weekx').onclick=()=>openWeek(false);
+const BOARDS=[['❤️','Most loved home'],['🤝','Good neighbour'],['⭐','Homemaker']];
+function drawWeek(){const w=wk,[ic,nm]=WEEKLY[w.theme]||WEEKLY[0],days=w.days===1?'last day':w.days+' days left',box1=$('weekin');
+ const mb=l=>{const t=toFetch(l);return t?`<small class="mb">👀 See both · ${t}</small>`:''},shot=(id,e,x='')=>`<button class="shot" data-w="${id}"${x} aria-label="A corner">${mb([...new Set(w.pair.flatMap(q=>[...needs(q.pal,q.items)]))])}</button>`;
+ let h=`<section><div class="theme"><span>${ic}</span><div><b>${nm}</b><small>${days} · ${w.corners} ${w.corners===1?'corner':'corners'} in</small></div></div>`;
+ if(wkPick!==null){const can=ROOMS.flatMap((r,i)=>partsIn(i).map((l,p)=>[i,p,l]));h+=typeof wkPick==='object'?`<div class="grp" style="margin-bottom:8px">Your corner</div><button class="shot" data-w="turn" aria-label="Turn it"></button><div class="grp"><button data-w="turn">↻ Turn</button><button data-w="send" class="go">Enter it</button><button data-w="rooms">Back</button></div>`:can.length?`<div class="rooms">${can.map(([i,p,l])=>`<button class="shot" data-w="room" data-n="${i}" data-p="${p}"><b>${partsIn(i).length<2?ROOMS[i].n:l.some(o=>o.t==='sofa')?'Living':l.some(o=>/^dining/.test(o.t))?'Dining':ROOMS[i].n}</b></button>`).join('')}</div>`:'<p class="none">Put some furniture in a room first</p>'}
+ else h+=w.mine?`<button class="shot" style="margin-top:10px" data-w="again" aria-label="Your corner"></button><div class="grp"><button data-w="again">Change my corner</button><button data-w="withdraw">Take it out</button></div>`:`<div class="grp"><button data-w="again" class="go">Enter a corner of my home +${WORTH.enter} ⭐</button></div>`;
+ h+='</section>';
+ if(w.pair&&wkPick===null)h+=`<section><h3>Which one fits better?<em>${w.left} left today</em></h3><div class="two">${w.pair.map((e,i)=>shot('vote',e,` data-n="${i}"`)).join('')}</div><div class="grp"><button data-w="flag" data-n="0">⚑ First one breaks the rules</button><button data-w="flag" data-n="1">⚑ Second one</button></div></section>`;
+ if(w.won.length)h+=`<section><h3>Wearing a title now</h3><div class="win">${w.won.map(q=>`<div>${faceOf(q.look)}<b>${esc(q.name)}</b><small>${TITLES1[q.kind]}</small></div>`).join('')}</div></section>`;
+ if(w.titles.length)h+=`<section><h3>Over your head</h3><div class="grp">${w.titles.map(k=>`<button data-w="wear" data-n="${k}" class="${w.wear===k?'on':''}">${TITLES1[k]}</button>`).join('')}<button data-w="wear" data-n="-1" class="${w.wear<0?'on':''}">None</button></div></section>`;
+ const B=wkMonth?w.month:w.week;h+=`<section><h3>Leading<em class="seg"><button data-w="wk" class="${wkMonth?'':'on'}">Week</button><button data-w="mo" class="${wkMonth?'on':''}">Month</button></em></h3>${BOARDS.map(([i,t],k)=>`<h3 style="margin-top:12px">${i} ${t}</h3>${B[k].top.map((q,j)=>`<div class="rank${q.me?' me':''}"><i>${j+1}</i>${faceOf(q.look)}<b>${esc(q.name)}</b><em>${q.n}</em></div>`).join('')||'<p class="none">Nobody yet</p>'}${B[k].me?`<div class="rank me"><i>${B[k].me.at}</i>${faceOf(my.look)}<b>${esc(my.name)}</b><em>${B[k].me.n}</em></div>`:''}`).join('')}</section>`;
+ if(w.medals.length)h+=`<section><h3>Titles you have won</h3><div class="grp">${w.medals.map(([k,n])=>`<button disabled>${TITLES1[k]}${n>1?' × '+n:''}</button>`).join('')}</div></section>`;
+ const top=$('week').scrollTop;box1.innerHTML=h;$('week').scrollTop=top;for(const i of box1.querySelectorAll('img[data-you]'))portrait('me',i.dataset.you.split(',').map(Number)).then(u=>{i.src=u}).catch(()=>{});shootWeek()}
+// the pictures are drawn one per frame. One that still needs a download shows its size, and the tap fetches it
+let shootQ=0;function shootWeek(){const run=++shootQ,l=[];
+ for(const b of $('weekin').querySelectorAll('.shot')){const k=b.dataset.w,e=k==='vote'?wk.pair[b.dataset.n]:k==='room'?cornerIn(+b.dataset.n,0,+b.dataset.p):k==='turn'?cornerIn(wkPick.i,wkPick.a,wkPick.p):wk.mine;const c=cleanCorner(e);if(k==='vote'&&toFetch(needs(c.pal,c.items))&&!b.go&&!wkFetch)continue;l.push([b,c,k])}
+ const next=()=>{if(run!==shootQ||$('week').hidden||!l.length)return;const[b,c,k]=l.shift();const im=b.querySelector('img')||b.appendChild(new Image());im.alt='';im.src=cornerShot(c,k==='room'?240:480);b.querySelector('.mb')?.remove();b.classList.add('seen');requestAnimationFrame(next)};next();
+ if(l.length||wkFetch){clearTimeout(shootWeek.t);let n=0;const wait=()=>{if(run!==shootQ||$('week').hidden)return;if(scanWait&&n++<60){shootWeek.t=setTimeout(wait,500);return}if(n){wkFetch=false;shootWeek()}};shootWeek.t=setTimeout(wait,300)}}
+let wkFetch=false;
+$('weekin').onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const k=b.dataset.w,n=+b.dataset.n,post1=async(o,from)=>{const r=await home('week',o);wk=r;if(r.won)reward({...post,...r,waiting:post.waiting,finds:post.finds},from);drawWeek()};
+ try{if(k==='wk'||k==='mo'){wkMonth=k==='mo';drawWeek()}else if(k==='again'||k==='rooms'){wkPick='rooms';drawWeek()}else if(k==='room'){wkPick={i:n,a:0,p:+b.dataset.p};drawWeek()}else if(k==='turn'){wkPick.a=(wkPick.a+1)%4;drawWeek()}
+  else if(k==='send'){b.disabled=true;const o=cornerIn(wkPick.i,wkPick.a,wkPick.p);wkPick=null;await post1({enter:o},'Your corner is in')}
+  else if(k==='withdraw'){if(!twice(b,'Tap again to take it out'))return;await post1({withdraw:true})}
+  else if(k==='vote'){if(!b.classList.contains('seen')){wkFetch=true;shootWeek();return}b.disabled=true;await post1({yes:wk.pair[n].n,no:wk.pair[1-n].n},'Thanks for voting')}
+  else if(k==='flag'){if(!twice(b,'Tap again to report'))return;await home('week',{flag:wk.pair[n].n});toast('Reported. Thank you.')}
+  else if(k==='wear'){await home('wear',{kind:n});wk.wear=n;drawWeek()}}catch(x){toast(x.message);drawWeek()}};
 /* ---------- plan sheets for a contractor: one for building work, one for power and lights, drawn to scale from the design ---------- */
 const SHW=1654,SHH=2339;
 // a wall-mounted point's distance to the nearest corner along its wall

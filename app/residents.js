@@ -8,6 +8,7 @@ import { parcels } from './parcels.js';
 import { petfinds } from './petfinds.js';
 import { experience, levelOf } from './experience.js';
 import { together } from './together.js';
+import { weekly } from './week.js';
 import { callers } from './callers.js';
 
 const DAY = 86_400_000, MAX_HOME = 300_000, COOKIE = '__Host-home';
@@ -36,7 +37,9 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
   const pets = petfinds({ db, tx, Refuse, rand: n => crypto.randomInt(n) });
   const game = experience({ db, tx, Refuse, seal, unseal });
   const calls = callers({ db, tx, Refuse, earn: game.earn });
-  const sweep = () => { const t = Date.now(); game.sweep(t); calls.sweep(t); db.prepare('DELETE FROM sessions WHERE until<?').run(t); db.prepare('DELETE FROM invites WHERE until<?').run(t); for (const [k, v] of asked) if (v.until < t) asked.delete(k); };
+  const week = weekly({ db, tx, Refuse, seal, unseal, earn: game.earn, rand: n => crypto.randomInt(n) });
+  let changed = 0;
+  const sweep = () => { const t = Date.now(); game.sweep(t); week.sweep(t); if (week.settle(t)) changed++; calls.sweep(t); db.prepare('DELETE FROM sessions WHERE until<?').run(t); db.prepare('DELETE FROM invites WHERE until<?').run(t); for (const [k, v] of asked) if (v.until < t) asked.delete(k); };
   const asked = new Map(); sweep(); setInterval(sweep, 60_000).unref();
 
   // the resident's id is bound in, so an address copied onto another row does not open
@@ -126,7 +129,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
   const live = together({ Refuse, may, stayed: (guest, home) => game.visited(guest, home), phrases: PHRASES });
 
   // counts everything that can change what somebody sees in the list of neighbours
-  const boot = newId(); let changed = 0;
+  const boot = newId();
   const homes = {
     async 'POST /api/home/ask'(req) {
       limit(req, 'ask', 600, 10); const { to, invite } = await json(req, 1000) || {};
@@ -205,8 +208,9 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
       const me = who(req), v = `${sha(boot + me.id).toString('base64url').slice(0, 8)}-${changed}`, awake = live.awake().filter(id => id !== me.id && may(me.id, id)); if (url.searchParams.get('v') === v) return { v, same: true, awake };
       const rows = db.prepare(`SELECT r.id, r.name, r.look, r.door, (SELECT ok FROM friends WHERE home=r.id AND guest=?1) mine, (SELECT ok FROM friends WHERE home=?1 AND guest=r.id) theirs FROM residents r
         WHERE r.state='in' AND r.id<>?1 AND NOT EXISTS(SELECT 1 FROM blocks WHERE (by=r.id AND who=?1) OR (by=?1 AND who=r.id)) ORDER BY r.name`).all(me.id);
+      const holders = week.holders();
       // a closed door looks the same whether or not you are a friend
-      return { v, awake, neighbours: rows.map(r => ({ id: r.id, name: r.name, look: JSON.parse(r.look), open: r.door === 'all' || r.door === 'some' && r.mine === 1, knocked: r.mine !== null, friend: r.theirs === 1, waiting: r.theirs === 0 })) };
+      return { v, awake, neighbours: rows.map(r => ({ id: r.id, name: r.name, look: JSON.parse(r.look), title: holders.has(r.id) ? week.titleOf(r.id) : -1, open: r.door === 'all' || r.door === 'some' && r.mine === 1, knocked: r.mine !== null, friend: r.theirs === 1, waiting: r.theirs === 0 })) };
     },
     async 'POST /api/home/visit'(req) {
       const me = who(req), o = other(me, (await json(req, 1000))?.id); if (!opens(o, me)) throw new Refuse(404, GONE);
@@ -214,8 +218,19 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
       return { name: o.name, look: JSON.parse(o.look), design, address: isFriend(o.id, me.id) ? unseal(o.id, o.address) : null };
     },
     // walking together (together.js). The answer stays open, and the moves that follow carry its ticket
-    async 'GET /api/home/live'(req, url, res) { const me = game.need(who(req)), id = url.searchParams.get('id'); if (!may(me.id, id)) throw new Refuse(404, GONE); live.enter({ id: me.id, name: me.name, look: JSON.parse(me.look) }, id, res); },
+    async 'GET /api/home/live'(req, url, res) { const me = game.need(who(req)), id = url.searchParams.get('id'); if (!may(me.id, id)) throw new Refuse(404, GONE); live.enter({ id: me.id, name: me.name, look: JSON.parse(me.look), title: week.titleOf(me.id) }, id, res); },
     async 'POST /api/home/move'(req) { return live.move(await json(req, 1500), (id, l) => { const s = cleanLook(l); post.checkLook(id, l); return JSON.parse(s); }); },
+    // the week (week.js): theme, votes, hearts and titles
+    async 'GET /api/home/week'(req) { return week.view(game.need(who(req)).id); },
+    async 'POST /api/home/week'(req) {
+      const me = game.need(who(req)), b = await json(req, 40_000) || {}; let won = 0;
+      if (b.enter !== undefined) { room(); post.checkHome(me.id, Array.isArray(b.enter?.items) ? b.enter.items : []); won = week.enter(me.id, b.enter); } else if (b.withdraw === true) week.withdraw(me.id);
+      else if (b.flag !== undefined) { limit({ headers: { 'x-real-ip': me.id } }, 'report', 10, 60); const { about, design } = week.flagged(b.flag); db.prepare('INSERT INTO reports(about, by, why, home, at) VALUES(?,?,0,?,?)').run(about, me.id, seal(about, design), Date.now()); return { ok: true }; }
+      else won = week.vote(me.id, b.yes, b.no);
+      return { won, ...week.view(me.id), ...game.state(me.id) };
+    },
+    async 'POST /api/home/heart'(req) { const me = game.need(who(req)), o = other(me, (await json(req, 1000))?.id); if (!opens(o, me)) throw new Refuse(404, GONE); return week.heart(me.id, o.id); },
+    async 'POST /api/home/wear'(req) { const me = game.need(who(req)); return week.wear(me.id, (await json(req, 1000))?.kind); },
     async 'POST /api/home/knock'(req) { const me = who(req), o = other(me, (await json(req, 1000))?.id); db.prepare('INSERT OR IGNORE INTO friends VALUES(?,?,0)').run(o.id, me.id); return { ok: true }; },
     // only the owner decides who is a friend of the home
     async 'POST /api/home/friend'(req) {
@@ -242,20 +257,21 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     // the founder's desk: the group link, who is waiting, reports, closing accounts. It never shows units, nor homes nobody reported
     async 'POST /api/home/invite'(req) { founderOnly(req); const code = newId(); tx(() => { db.prepare('DELETE FROM invites').run(); db.prepare('INSERT INTO invites VALUES(?,?)').run(hash(code), Date.now() + 14 * DAY); }); return { invite: code }; },
     async 'GET /api/home/desk'(req) {
-      founderOnly(req); return { open: game.open(), news: game.news(), waiting: db.prepare("SELECT id, name, at FROM residents WHERE state='waiting' ORDER BY at").all(), banned: db.prepare("SELECT id, name FROM residents WHERE state='banned'").all(),
+      founderOnly(req); return { open: game.open(), testers: game.testers(), news: game.news(), waiting: db.prepare("SELECT id, name, at FROM residents WHERE state='waiting' ORDER BY at").all(), banned: db.prepare("SELECT id, name FROM residents WHERE state='banned'").all(),
         reports: db.prepare('SELECT n, about id, r.name, why, reports.at, home FROM reports JOIN residents r ON r.id=about ORDER BY n DESC LIMIT 100').all().map(({ home, ...q }) => ({ ...q, design: home ? unseal(q.id, home) : null })) };
     },
     async 'POST /api/home/desk'(req) {
-      const me = founderOnly(req), { id, to, report, open } = await json(req, 1000) || {};
+      const me = founderOnly(req), { id, to, report, open, tester } = await json(req, 1000) || {};
       if (typeof open === 'boolean') { game.openTo(open); return { ok: true }; }
       if (Number.isInteger(report)) { db.prepare('DELETE FROM reports WHERE n=?').run(report); return { ok: true }; }
+      if (typeof tester === 'boolean') { game.letTry(other(me, id).id, tester); return { ok: true }; }
       const o = typeof id === 'string' && id !== me.id && db.prepare('SELECT id, state FROM residents WHERE id=?').get(id); if (!o || !['in', 'banned', 'no'].includes(to) || to === 'no' && o.state !== 'waiting') throw new Refuse(400, 'The request could not be read.');
       tx(() => { if (to === 'no') db.prepare('DELETE FROM residents WHERE id=?').run(o.id); else db.prepare('UPDATE residents SET state=? WHERE id=?').run(to, o.id); if (to === 'banned') db.prepare('DELETE FROM sessions WHERE resident=?').run(o.id); }); return { ok: true };
     },
     async 'POST /api/home/leave'(req, url, res) { db.prepare('DELETE FROM sessions WHERE id=?').run(sessionOf(req)); cookie(res, '', 0); return { ok: true }; },
     async 'DELETE /api/home/me'(req, url, res) { db.prepare('DELETE FROM residents WHERE id=?').run(who(req, false).id); cookie(res, '', 0); return { ok: true }; },
   };
-  const QUIET = ['ask', 'enter', 'recover', 'add', 'design', 'visit', 'say', 'report', 'invite', 'leave', 'parcels', 'petfind', 'feedback', 'inbox', 'did', 'move', 'call', 'callers'].map(k => 'POST /api/home/' + k);
+  const QUIET = ['ask', 'enter', 'recover', 'add', 'design', 'visit', 'say', 'report', 'invite', 'leave', 'parcels', 'petfind', 'feedback', 'inbox', 'did', 'week', 'heart', 'move', 'call', 'callers'].map(k => 'POST /api/home/' + k);
   for (const [k, f] of Object.entries(homes)) if (!k.startsWith('GET ') && !QUIET.includes(k)) homes[k] = async (...a) => { try { return await f(...a); } finally { changed++; live.check(); } };
   return homes;
 }

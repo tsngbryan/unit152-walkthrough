@@ -3,7 +3,7 @@
 import { sgDay } from './parcels.js';
 
 // points for each thing, once a day. The page plays the scene, so the server only decides what it is worth and how often
-export const WORTH = { parcel: 5, water: 3, smoke: 20, rain: 15, visit: 10, host: 10, bless: 5, agent: 5 };
+export const WORTH = { parcel: 5, water: 3, smoke: 20, rain: 15, visit: 10, host: 10, bless: 5, agent: 5, enter: 10, vote: 3 };
 // points needed for each level, the first being level 1; the page has the same list
 export const LEVELS = [0, 20, 50, 100, 170, 260, 380, 550];
 export const levelOf = n => LEVELS.filter(v => v <= n).length;
@@ -17,9 +17,13 @@ export function experience({ db, tx, Refuse, seal, unseal }) {
   db.exec(`CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS points(resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, day INTEGER NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(resident, day, what));
     CREATE TABLE IF NOT EXISTS visits(home TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, guest TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, day INTEGER NOT NULL, PRIMARY KEY(home, guest, day)) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS testers(resident TEXT PRIMARY KEY REFERENCES residents(id) ON DELETE CASCADE);
     CREATE TABLE IF NOT EXISTS feedback(n INTEGER PRIMARY KEY, resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, kind INTEGER NOT NULL, data BLOB NOT NULL, shot BLOB, at INTEGER NOT NULL, state INTEGER NOT NULL DEFAULT 0, reply INTEGER, done INTEGER);`);
   const open = () => db.prepare("SELECT v FROM settings WHERE k='experience'").get()?.v === 'all';
-  const plays = r => !!r.founder || r.state === 'in' && open();
+  // people the founder let in early, to try it together
+  const tries = id => !!db.prepare('SELECT 1 FROM testers WHERE resident=?').get(id), testers = () => db.prepare('SELECT resident FROM testers').all().map(q => q.resident);
+  const letTry = (id, on) => db.prepare(on ? 'INSERT OR IGNORE INTO testers VALUES(?)' : 'DELETE FROM testers WHERE resident=?').run(id);
+  const plays = r => !!r.founder || r.state === 'in' && (open() || tries(r.id || ''));
   const need = r => { if (!plays(r)) throw new Refuse(404, 'Not found.'); return r; };
   const openTo = all => db.prepare("INSERT INTO settings VALUES('experience', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(all ? 'all' : 'founder');
 
@@ -55,5 +59,5 @@ export function experience({ db, tx, Refuse, seal, unseal }) {
   }
   const news = () => db.prepare('SELECT count(*) n FROM feedback WHERE state=0').get().n;
   const sweep = (now = Date.now()) => db.prepare('DELETE FROM feedback WHERE state=2 AND done<?').run(now - KEEP);
-  return { state, did, visited, open, plays, need, openTo, earn, total, send, sent, inbox, shot, sort, news, sweep };
+  return { testers, letTry, state, did, visited, open, plays, need, openTo, earn, total, send, sent, inbox, shot, sort, news, sweep };
 }

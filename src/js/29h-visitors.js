@@ -6,7 +6,7 @@ const inside=()=>my?.state==='in'&&my.play&&!duel?VISIT?VISIT.id:state.src==='ho
 /* looks travel as short names and whole numbers, as in myLook() */
 function asNow(){const w=KINFOLK.indexOf(who),l=lookOf(who);return WHO[who].you?{w,...Object.fromEntries(l.map((v,i)=>['a'+i,v]))}:{w,h:l[0],b:l[1],t:l[2],l:l[3],r:l[4],a:l[5]}}
 function figureOf(l){const w=WHO[KINFOLK[l?.w]]?KINFOLK[l.w]:'man';if(WHO[w].you){const a=youFrom(l);return[w,isYou(a)?a:newYou(0)]}const a=[l?.h,l?.b,l?.t,l?.l,l?.r,l?.a].map((v,i)=>v??(i>1?-1:0));return[w,isLook(a,w)?a:[0,0,-1,-1,-1,-1]]}
-function tagFor(name,o={}){const el=document.createElement('div');el.className='tag';const d=document.createElement('div');el.append(d);if(o.title){const i=document.createElement('i');i.textContent=o.title;d.append(i)}if(name){const b=document.createElement('b');b.textContent=name;if(o.host)b.className='hosts';d.append(b)}$('folk').append(el);return el}
+function tagFor(name,o={}){const el=document.createElement('div');el.className='tag';const d=document.createElement('div');el.append(d);if(o.title>=0){const i=document.createElement('i');i.textContent=TITLES1[o.title];d.append(i)}if(name){const b=document.createElement('b');b.textContent=name;if(o.host)b.className='hosts';d.append(b)}$('folk').append(el);return el}
 // one bubble at a time over each head
 function bubble(el,text,big){el.querySelector('p')?.remove();const p=document.createElement('p');p.textContent=text;if(big)p.className='big';el.firstChild.prepend(p);clearTimeout(el.soon);el.soon=setTimeout(()=>p.remove(),big?2400:5000)}
 function comeIn(o,here){goOut(o.k);const g=new THREE.Group(),[x,z,f,a]=o.at,m={k:o.k,name:o.name,g,p:null,x,z,f,a,t:0,el:tagFor(o.name,o)};g.position.set(x,0,z);g.rotation.y=f;g.visible=false;scene.add(g);folk.set(o.k,m);wearAs(m,o.look);if(!here)toast(o.name+' is here');countFolk()}
@@ -19,9 +19,9 @@ function meetFolk(){const to=document.hidden&&Date.now()-hiddenAt>30000?'':insid
  lineOf=to;const l=line=new EventSource('./api/home/live?id='+encodeURIComponent(to));
  l.onmessage=e=>{if(l===line)hear(JSON.parse(e.data))};
  // the browser joins again by itself after a dropped line, and gets the whole list anew. Refused (closed or full): try later
- l.onerror=()=>{if(l!==line)return;for(const k of[...folk.keys()])goOut(k);ticket='';if(l.readyState===2){hangUp();lineWait=Date.now()+30000}}}
+ l.onerror=()=>{if(l!==line)return;ticket='';if(l.readyState===2){hangUp();lineWait=Date.now()+30000}}}
 function hear(d){
- if(d.you){for(const k of[...folk.keys()])goOut(k);ticket=d.ticket;sentAt=sentAs='';arrive(d.all);for(const o of d.all)comeIn(o,true);if(VISIT&&d.all.length)toast(d.all.map(o=>o.name).join(', ')+(d.all.length>1?' are':' is')+' here');tellWhere()}
+ if(d.you){const now=new Map(d.all.map(o=>[o.k,o]));for(const[k,m]of[...folk])if(!d.back||now.get(k)?.name!==m.name)goOut(k);ticket=d.ticket;sentAt=sentAs='';arrive(d.all);for(const o of d.all)if(!folk.has(o.k))comeIn(o,true);if(VISIT&&d.all.length&&!d.back)toast(d.all.map(o=>o.name).join(', ')+(d.all.length>1?' are':' is')+' here');tellWhere()}
  else if(d.in){comeIn(d.in);sentAt='';tellWhere()}
  else if(d.out){const m=folk.get(d.out);if(m)toast(m.name+' left');goOut(d.out)}
  else if(d.m){for(const[k,x,z,f,a]of d.m){const m=folk.get(k);if(m)Object.assign(m,{x,z,f,a})}}
@@ -39,7 +39,7 @@ const act=(p,n)=>{if(p&&!p.cat&&(n===0||n===4))p.wave=.7};
 function again(){clearTimeout(freshSoon);freshSoon=setTimeout(async()=>{const d=await seeHome();if(!d)return;const at=[player.x,player.z];loadDesign(d,'visit');[player.x,player.z]=at;standClear()},2500)}
 async function tell(o){if(!ticket)return;await home('move',{t:ticket,...o})}
 async function tellWhere(){if(!ticket||!folk.size||sendingAt)return;const as=JSON.stringify(asNow()),at=[+player.x.toFixed(2),+player.z.toFixed(2),+player.face.toFixed(1),liftHome||roam?1:0],o={};if(at+''!==sentAt)o.at=at;if(as!==sentAs)o.as=JSON.parse(as);if(!o.at&&!o.as)return;
- sendingAt=true;try{await tell(o);if(o.at)sentAt=at+'';if(o.as)sentAs=as}catch(e){if(o.as&&e.code===400)sentAs=as;if(e.code===404&&line?.readyState!==0)hangUp()}finally{sendingAt=false}}
+ sendingAt=true;try{await tell(o);if(o.at)sentAt=at+'';if(o.as)sentAs=as}catch(e){if(o.as&&e.code===400)sentAs=as;if(e.code===404&&line?.readyState===1&&ticket)hangUp()}finally{sendingAt=false}}
 setInterval(tellWhere,250);setInterval(meetFolk,3000);
 addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else{lineWait=Math.min(lineWait,Date.now());meetFolk()}});
 /* in the frame loop */

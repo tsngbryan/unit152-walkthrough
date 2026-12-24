@@ -1,7 +1,7 @@
 /* ---------- today: homemaker level, the day's small jobs, and pins that stand on things in the home ---------- */
 // the same list as in app/experience.js
 const LEVELS=[0,20,50,100,170,260,380,550],LEVEL_NAME=['New neighbour','Settling in','Homebody','Homemaker','Proud homemaker','Great host','Heart of the block','Top homemaker'];
-const WORTH={parcel:5,water:3,smoke:20,rain:15,visit:10,host:10,bless:5,agent:5};
+const WORTH={parcel:5,water:3,smoke:20,rain:15,visit:10,host:10,bless:5,agent:5,enter:10,vote:3};
 // what a level lets parcels hold: places in FINDS, as in app/parcels.js
 const OPENS={2:[19,24],3:[3,25],4:[14,17,26],5:[2,27]};
 const levelOf=n=>LEVELS.filter(v=>v<=n).length,didToday=w=>!!post.today?.includes(w);
@@ -19,11 +19,12 @@ function drawToday(){const p=post.points||0,l=levelOf(p),b=LEVELS[l],ev=EVENT[po
  +row('visit','🚪',hood.some(n=>n.open)?'Visit a neighbour':'Meet your neighbours',didToday('visit'),true)
  +queue.map(q=>`<button data-j="call" data-n="${q.n}" class="job"><span>${CALLS[q.kind].i}</span><b>From ${esc(q.name)}</b><em>+${WORTH[CALLS[q.kind].w]}</em></button>`).join('')
  +(ev?row(post.event,ev[0],ev[1],didToday(post.event),!!window.EVENTS_ON):'')
+ +`<button data-j="week" class="job"><span>🏆</span><b>This week</b><em>${WEEKLY[weekNow()%WEEKLY.length][0]}</em></button>`
  +`<button data-j="book" class="job"><span>📖</span><b>Collections</b><em>${setCount().join(' / ')}</em></button>`
  +(my?.founder&&window.EVENTS_ON?`<div class="grp try"><button data-j="smoke!">Try 💨</button><button data-j="rain!">Try 🌧️</button><button data-j="pet!">Try 🐾</button>${CALLS.map((q,i)=>`<button data-j="try" data-n="${i}" aria-label="Try the ${q.t.toLowerCase()}">Try ${q.i}</button>`).join('')}</div>`:'')}
 function openToday(on){$('today').hidden=!on;if(on)drawToday()}
 $('stars').onclick=()=>openToday($('today').hidden);
-$('today').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const j=b.dataset.j;openToday(false);if(j==='parcel')openParcel();else if(j==='visit')setDrawer(true,'hood');else if(j==='call')letIn(queue.find(q=>q.n===+b.dataset.n));else if(j==='try')letIn({kind:+b.dataset.n});else if(j==='water'){const t=thirsty()[0];if(t)walkBy(t.x,t.z);toast('Tap the 💧 on each plant')}else if(j==='book')openBook(true);else if(j==='pet!')tryFind();else if(j!=='x')startEvent?.(j.replace('!',''))};
+$('today').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const j=b.dataset.j;openToday(false);if(j==='parcel')openParcel();else if(j==='visit')setDrawer(true,'hood');else if(j==='call')letIn(queue.find(q=>q.n===+b.dataset.n));else if(j==='try')letIn({kind:+b.dataset.n});else if(j==='water'){const t=thirsty()[0];if(t)walkBy(t.x,t.z);toast('Tap the 💧 on each plant')}else if(j==='week')openWeek(true);else if(j==='book')openBook(true);else if(j==='pet!')tryFind();else if(j!=='x')startEvent?.(j.replace('!',''))};
 $('lvok').onclick=()=>{$('lvup').hidden=true};
 let startEvent=null;
 /* pins: small round buttons that stay on a spot in the 3D view, with a ring that fills */

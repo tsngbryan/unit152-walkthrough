@@ -1,6 +1,7 @@
 # Unit 152 in 3D
 
-- `index.html`: the site. Walk through a 4-room flat, furnish it, add built-ins and wiring points, and see the real sun.
+- `src/`: the site's source. `npm run build` joins it into `index.html`; see `CLAUDE.md`.
+- `index.html`: the site, built from `src/`. Walk through a 4-room flat, furnish it, add built-ins and wiring points, and see the real sun.
 - `app/server.js`: serves the site. `/planner/` keeps an earlier planning page reachable for people with a saved plan or private link.
 
 ## Run it

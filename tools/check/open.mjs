@@ -1,0 +1,8 @@
+// opens the page with a fixed random seed. Needs Playwright installed for everyone: npm i -g playwright
+import {createRequire} from 'node:module';import {execSync} from 'node:child_process';const {chromium}=createRequire(execSync('npm root -g').toString().trim()+'/')('playwright');
+import {serve} from './serve.mjs';
+export async function open(root,{ui=null,ls={},w=1280,h=720,mobile=false,init=''}={}){const {s,url}=await serve(root);const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--js-flags=--expose-gc','--enable-precise-memory-info']});
+ const c=await b.newContext({viewport:{width:w,height:h},hasTouch:mobile,isMobile:mobile,reducedMotion:'no-preference'});const p=await c.newPage();const err=[],net=[];p.on('pageerror',e=>err.push(String(e)));p.on('console',m=>m.type()==='error'&&!/404/.test(m.text())&&err.push(m.text()));p.on('response',r=>net.push([r.status(),new URL(r.url()).pathname]));
+ await p.addInitScript(({ui,ls,init})=>{let a=12345;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};if(!sessionStorage.seeded){sessionStorage.seeded=1;if(ui)localStorage.setItem('unit152.ui',JSON.stringify(ui));for(const k in ls)localStorage.setItem(k,ls[k])}if(init)(0,eval)(init)},{ui,ls,init});
+ const t0=Date.now();await p.goto(url);await p.waitForFunction(()=>window.__ev&&!document.getElementById('load'),null,{timeout:120000});const shown=Date.now()-t0;
+ return {p,b,s,err,net,shown,ev:x=>p.evaluate(x=>window.__ev(x),x),close:async()=>{await b.close();s.close()}}}

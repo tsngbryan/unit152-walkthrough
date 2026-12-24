@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -58,4 +58,10 @@ test('designing together: batches, presence and limits', async t => {
   assert.deepEqual(await seen('chair', [150, 40, 2, -1, 3, -1]), ['chair', [150, 40, 2, -1, 3, -1]]);
   assert.deepEqual(await seen('../x', [150, 40, 2, -1, 3, '<b>']), ['man', undefined]);
   for (const f of ['chair.bin', 'cat.webp']) assert.equal((await fetch(a.u + '/people/' + f)).status, 200);
+});
+test('the page matches its source, and files marked with its contents are kept', async t => {
+  execFileSync(process.execPath, [path.join(import.meta.dirname, '../../tools/build.mjs'), '--check']);
+  const a = await boot(4104, {}); t.after(() => a.p.kill());
+  const v = (await (await fetch(a.u + '/')).text()).match(/\?v=([0-9a-f]{12})/)[1], keep = async q => (await fetch(a.u + q)).headers.get('cache-control');
+  assert.match(await keep('/furniture/sofa.bin?v=' + v), /immutable/); assert.equal(await keep('/furniture/sofa.bin?v=000000000000'), 'no-cache'); assert.equal(await keep('/furniture/sofa.bin'), 'no-cache'); assert.equal(await keep('/?v=' + v), 'no-cache');
 });

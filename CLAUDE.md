@@ -1,0 +1,35 @@
+# Working on this repository
+
+`index.html` is made from `src/`. Edit `src/`, then run `npm run build` and commit both. `npm test` fails when they differ.
+
+- `src/page.html`: the markup. `src/style.css`: the styles.
+- `src/js/NN-name.js`: the script, in order. The files are joined into one scope, so there are no imports between them; a later file's names can be used inside functions only. Give a new file a number that puts it after what it uses at load time.
+- Why one page at the end: the site, GitHub Pages and the Claude page all serve the same file, and the server allows scripts by their hash.
+
+## Where things are
+
+| Files | What |
+| --- | --- |
+| 01 to 03 | the floor plan, palettes, layouts and ready-made designs |
+| 04 | three.js, shaders for indoor light, helpers (`box`, `M`, `cg`) |
+| 06 | the flat's own walls, floors, doors and fixtures |
+| 07, 08 | corridor, both blocks, the estate and the district |
+| 09 to 13 | the furniture catalogue `CAT`, scans, `bake`, soft light |
+| 14 to 18 | people, walking, cameras, the frame loop, labels, minimap |
+| 19 to 23 | pointer, measuring, placing, selecting, undo, keys |
+| 24 to 26 | menus, seeds, designing with a partner |
+| 27 to 30 | pets, avatars, neighbours, plan sheets |
+
+## Easy to break
+
+- Saved designs, seeds, invite links and accounts must keep working. `PHRASES`, the keys of `WHO`, item types and avatar numbers are stored by position or name: add at the end, never reorder or rename.
+- While visiting (`VISIT`) nothing may be written to the browser.
+- A new static file needs a line in `app/server.js` and the `Dockerfile`. Fetch models with `asset()`.
+- Anything built again and again must give its shapes and pictures back: `unbake(group)` before removing a group that went through `bake`, `dispose()` for textures. A mesh whose colour or visibility changes by itself gets `userData.own=1` so that `bake` leaves it alone.
+- Pictures drawn by `thumb()` cost a render each: draw them when their tab is open, not at the start.
+
+## Checks
+
+- `npm test`: the server, accounts and the build (Node 24).
+- `bash tools/check/all.sh <older copy>`: about 100 pictures and saved states of five homes, compared with an older copy.
+- `node tools/check/people.mjs . 4300`: joining, approving, visiting, the avatar maker and partner editing in a browser.

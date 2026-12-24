@@ -10,7 +10,7 @@ function deckLamps(){const L=[],p=new THREE.Vector3();for(const k5 of[B5,!B5]){c
 // posts beside the footpaths near the home, and along the roads, whose pools are painted on the ground picture
 function streetLamps(D){const L=[],inn=(a,x,y)=>{let o=false;for(let i=2,j=a.length-2;i<a.length;j=i,i+=2){const xi=a[i]/10,yi=a[i+1]/10,xj=a[j]/10,yj=a[j+1]/10;if(yi>y!==yj>y&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)o=!o}return o};
  for(const a of D.r){const road=a[0]>=6,gap=road?27:a[0]>4?20:15;let t=gap*.4;for(let i=1;i+3<a.length;i+=2){const x=a[i]/10,y=a[i+1]/10,dx=a[i+2]/10-x,dy=a[i+3]/10-y,l=Math.hypot(dx,dy);if(!l)continue;for(;t<l;t+=gap){const s=a[0]/2+.7,u=x+dx*t/l-dy/l*s,v=y+dy*t/l+dx/l*s;if(Math.hypot(u-HOOD[0],v-HOOD[1])>(road?200:135)||L.some(q=>Math.hypot(q[0]-u,q[2]+v)<9)||D.b.some(b=>inn(b,u,v)))continue;L.push([u,0,-v,road?9:7.5,0])}t-=l}}
- // under the roof of the footbridge
- SPAN.way.slice(1).forEach((b,i)=>{const a=SPAN.way[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(l/7));for(let k=0;k<n;k++){const t=(k+.5)/n;L.push([a[0]+(b[0]-a[0])*t,SPAN.h-.1,-a[1]-(b[1]-a[1])*t,3,2.72])}});return L}
+ // the posts on the footbridge
+ bridgeLamps().forEach(([x,y,z])=>L.push([x,y-.1,-z,5,0]));return L}
 // corridors on the other storeys: the wall behind the parapet is lit from the ceiling, storey by storey
 const hallGlow=m=>{const base=m.onBeforeCompile;m.onBeforeCompile=function(o,r){base.call(this,o,r);o.fragmentShader=o.fragmentShader.replace('#include <opaque_fragment>','if(hallOn>.01){float f=fract((vHP.y+.3)/2.8),s=abs(fract((vHP.x+vHP.z)/3.4)-.5)*2.;outgoingLight+=vec3(1.,.86,.66)*hallOn*smoothstep(.3,.95,f)*(.34+.5*s*s);}\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'hallGlow';return m};

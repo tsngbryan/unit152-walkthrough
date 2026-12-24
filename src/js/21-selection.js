@@ -1,9 +1,9 @@
 /* ---------- selection and edit actions ---------- */
 let selected=null,selBox=null;
-function select(id,seek){selected=id;document.body.classList.toggle('seek',!!seek);if(editing)drawCount();if(selBox){scene.remove(selBox);selBox.geometry.dispose();selBox=null}const g=id&&objById.get(id);$('sel').classList.toggle('show',!!g);document.body.classList.toggle('picked',!!g);if(!g)return;
+function select(id,seek){if(id)touchLamp(id);selected=id;document.body.classList.toggle('seek',!!seek);if(editing)drawCount();if(selBox){scene.remove(selBox);selBox.geometry.dispose();selBox=null}const g=id&&objById.get(id);$('sel').classList.toggle('show',!!g);document.body.classList.toggle('picked',!!g);if(!g)return;
  if(editing&&CATS.includes(CAT[g.userData.item.t].c)&&curCat!==CAT[g.userData.item.t].c){curCat=CAT[g.userData.item.t].c;drawCats()}else if(editing)$('cat').querySelector('.on')?.scrollIntoView({inline:'nearest',block:'nearest'});
  selBox=new THREE.BoxHelper(g,'#e8622f');scene.add(selBox);const o=g.userData.item,d=CAT[o.t];$('selname').textContent=d.n;$('reroll').hidden=!(o.t.startsWith('art')||KINDS[o.t]);['rl','r90','rr'].forEach(k=>$(k).hidden=!!d.wall||!!d.e);$('swatches').style.display=d.e?'none':'';drawDims(o);
- const p=PAL();const cols=[...new Set([p.fab1,p.fab2,p.fab3,p.acc,p.wood,p.wood2,p.cab,p.metal,p.leaf,...p.art,'#f4f1ea','#2a2a2a','#7a8f9c','#b5413a'])].slice(0,21);
+ const p=PAL();const cols=d.lk?TEMPS:[...new Set([p.fab1,p.fab2,p.fab3,p.acc,p.wood,p.wood2,p.cab,p.metal,p.leaf,...p.art,'#f4f1ea','#2a2a2a','#7a8f9c','#b5413a'])].slice(0,21);
  $('swatches').innerHTML=cols.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join('')}
 $('swatches').addEventListener('click',e=>{const c=e.target.dataset.c;if(!c||!selected)return;const o=findItem(selected);pushUndo(snapshot());o.c=c;rebuildOne(o);persist()});
 const DI={w:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',h:'<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',d:'<path d="M5 19L19 5M5 12v7h7M12 5h7v7"/>',y:'<path d="M4 21h16M12 17V4M7 9l5-5 5 5"/>'},DN={w:'Width',h:'Height',d:'Depth',y:'Height from floor'};
@@ -23,7 +23,7 @@ function drawDims(o){const d=CAT[o.t],ks=[...sizesOf(o),...(d.y0||!d.wall&&!d.fl
  $('dims').addEventListener('change',e=>{if(!start())return;const v=parseFloat(e.target.value);if(isFinite(v)){set(e.target.dataset.k,v/100);done()}else show()});
  $('dims').addEventListener('keydown',e=>{if(!e.target.matches('input'))return;const by={ArrowUp:1,ArrowDown:-1}[e.key];if(by){e.preventDefault();if(start()){set(e.target.dataset.k,dimVal(o,e.target.dataset.k)+.05*by);done()}}else if(e.key==='Enter')e.target.blur()});
  for(const t of['pointerup','pointercancel'])addEventListener(t,stop)}
-const findItem=id=>state.items.find(o=>o.id===id);
+const findItem=id=>state.items.find(o=>o.id===id)||autos.get(id);
 function rotateSel(deg){const o=findItem(selected);if(!o)return;pushUndo(snapshot());if(CAT[o.t].wall)return;const on=ridersOf(o);o.r=((o.r||0)+deg+540)%360-180;place(o);carryAlong(o,on);refreshColliders();persist()}
 function delSel(){const o=findItem(selected);if(!o)return;pushUndo(snapshot());const on=ridersOf(o);state.items=state.items.filter(i=>i!==o);unbuild(o.id);settle(on);select(null);refreshColliders();refreshLights();persist()}
 function dupSel(){const o=findItem(selected);if(!o)return;pushUndo(snapshot());const n=JSON.parse(JSON.stringify(o));n.id=uid();if(CAT[o.t].wall){const a=o.r*D2R;n.x+=Math.cos(a)*((CAT[o.t].w||1)+.1);n.z-=Math.sin(a)*((CAT[o.t].w||1)+.1);if(n.s)n.s=Math.floor(Math.random()*1e5)}else{n.x+=.4;n.z+=.4;if(SMALL.has(n.t)&&n.y>0)setY(n,levelAt(n.x,n.z,holders(),n.y+.04))}state.items.push(n);buildItem(n);refreshColliders();refreshLights();select(n.id);persist()}

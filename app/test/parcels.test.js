@@ -8,9 +8,9 @@ import { parcels, draw, sgDay, FINDS } from '../parcels.js';
 class Refuse extends Error { constructor(s, m) { super(m); this.status = s; } }
 const DAY = 86_400_000, NOON = Date.UTC(2026, 11, 24, 4);
 function set() {
-  const db = new DatabaseSync(':memory:'); db.exec("PRAGMA foreign_keys=ON; CREATE TABLE residents(id TEXT PRIMARY KEY); INSERT INTO residents VALUES('a'),('b')");
+  const db = new DatabaseSync(':memory:'); db.exec("PRAGMA foreign_keys=ON; CREATE TABLE residents(id TEXT PRIMARY KEY, name TEXT); INSERT INTO residents VALUES('a','Mei'),('b','Raj')");
   const tx = f => { db.exec('BEGIN'); try { const r = f(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } };
-  let k = 0; return { db, p: parcels({ db, tx, Refuse, rand: n => k++ % n }) };
+  let k = 0; return { db, p: parcels({ db, tx, Refuse, rand: n => k++ % n, spare: () => false }) };
 }
 test('one parcel a day, three at most, and the day turns at midnight in Singapore', () => {
   const { p } = set(); assert.equal(p.round('a', NOON).waiting.length, 2); assert.equal(p.round('a', NOON + 3_600_000).waiting.length, 2);
@@ -40,4 +40,10 @@ test('the page knows every piece by the same name', () => {
   const page = fs.readFileSync(new URL('../../src/js/29d-today.js', import.meta.url), 'utf8'), opens = {}; FINDS.forEach((f, i) => { if (f[3]) (opens[f[3]] ||= []).push(i); });
   const said = Object.fromEntries([...page.match(/OPENS=\{([^}]+)\}/)[1].matchAll(/(\d+):\[([\d,]+)\]/g)].map(m => [m[1], m[2].split(',').map(Number)])); assert.deepEqual(said, opens);
   assert.deepEqual(page.match(/LEVELS=\[([\d,]+)\]/)[1].split(',').map(Number), LEVELS);
+});
+test('a spare goes to a neighbour, once a day, and never one that stands at home', () => {
+  const { p, db } = set(); db.exec("INSERT INTO finds VALUES('a',6,2),('a',41,2),('a',16,2),('a',8,1)"); const lava = { t: 'gifts', st: 'lava' };
+  for (const i of [8, 41, 16, 7, -1, 'x', undefined]) assert.throws(() => p.give('a', 'b', i, [], NOON), /no spare/); assert.throws(() => p.give('a', 'b', 6, [lava, lava], NOON), /Both are/);
+  assert.equal(p.give('a', 'b', 6, [lava], NOON).finds.find(q => q[0] === 6)[1], 1); const w = p.waiting('b')[0]; assert.equal(w.from, 'Mei'); assert.equal(w.sender, 'neighbour'); assert.equal(p.open('b', w.n, 1, NOON).item, 6);
+  db.exec("UPDATE finds SET count=3 WHERE resident='a' AND item=8"); assert.throws(() => p.give('a', 'b', 8, [], NOON), /One gift a day/); p.give('a', 'b', 8, [], NOON + DAY);
 });

@@ -9,7 +9,7 @@ import { SETS } from '../collections.js';
 class Refuse extends Error { constructor(s, m) { super(m); this.status = s; } }
 const NOON = Date.UTC(2026, 11, 24, 4), named = (...k) => k.map(q => FINDS.findIndex(f => f[1] === q)), PRIZES = named('kstall', 'dragon', 'curio', 'cart');
 function set() {
-  const db = new DatabaseSync(':memory:'); db.exec("PRAGMA foreign_keys=ON; CREATE TABLE residents(id TEXT PRIMARY KEY); INSERT INTO residents VALUES('a')");
+  const db = new DatabaseSync(':memory:'); db.exec("PRAGMA foreign_keys=ON; CREATE TABLE residents(id TEXT PRIMARY KEY, name TEXT); INSERT INTO residents(id) VALUES('a')");
   const tx = f => { db.exec('BEGIN'); try { const r = f(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } }, o = { db, tx, Refuse, rand: () => 0 };
   return { p: parcels(o), pet: petfinds(o), give: l => l.forEach(i => db.prepare('INSERT INTO finds VALUES(?,?,1)').run('a', i)) };
 }

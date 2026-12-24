@@ -30,7 +30,7 @@ export function weekly({ db, tx, Refuse, seal, unseal, earn, rand }) {
   // everybody's score from one day up to another, best first
   function board(kind, from, to) {
     if (kind === 1 || kind === 4) return db.prepare(`SELECT id, n FROM (SELECT home id, count(DISTINCT guest) n FROM hearts WHERE day>=? AND day<? GROUP BY home) q WHERE 1 ${IN} ORDER BY n DESC, id`).all(from, to);
-    if (kind === 2) return db.prepare(`SELECT id, n FROM (SELECT a id, count(*) n FROM (SELECT guest a, home b FROM visits WHERE day>=?1 AND day<?2 UNION SELECT sender, owner FROM callers WHERE kind<2 AND day>=?1 AND day<?2) GROUP BY a) q WHERE 1 ${IN} ORDER BY n DESC, id`).all(from, to);
+    if (kind === 2) return db.prepare(`SELECT id, n FROM (SELECT a id, count(*) n FROM (SELECT guest a, home b FROM visits WHERE day>=?1 AND day<?2 UNION SELECT sender, owner FROM callers WHERE kind<2 AND day>=?1 AND day<?2 UNION SELECT sender, receiver FROM gifts WHERE day>=?1 AND day<?2) GROUP BY a) q WHERE 1 ${IN} ORDER BY n DESC, id`).all(from, to);
     return db.prepare(`SELECT id, n FROM (SELECT resident id, sum(n) n FROM points WHERE day>=? AND day<? GROUP BY resident) q WHERE 1 ${IN} ORDER BY n DESC, id`).all(from, to);
   }
   // the share of votes won, pulled to the middle while there are few of them

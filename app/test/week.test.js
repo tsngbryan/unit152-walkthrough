@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { experience } from '../experience.js';
+import { parcels } from '../parcels.js';
 import { callers } from '../callers.js';
 import { weekly, weekOf, monday, THEMES } from '../week.js';
 
@@ -11,7 +12,7 @@ function place(ids) {
   const db = new DatabaseSync(':memory:'); db.exec("PRAGMA foreign_keys=ON; CREATE TABLE residents(id TEXT PRIMARY KEY, name TEXT, look TEXT DEFAULT '{}', state TEXT DEFAULT 'in', founder INTEGER DEFAULT 0); CREATE TABLE blocks(by TEXT, who TEXT)");
   const add = id => db.prepare('INSERT INTO residents(id, name) VALUES(?,?)').run(id, id.toUpperCase()); ids.forEach(add);
   const tx = f => { db.exec('SAVEPOINT s'); try { const r = f(); db.exec('RELEASE s'); return r; } catch (e) { db.exec('ROLLBACK TO s; RELEASE s'); throw e; } }, seal = (id, a) => Buffer.from(id + JSON.stringify(a)), unseal = (id, b) => JSON.parse(Buffer.from(b).toString().slice(id.length));
-  const g = experience({ db, tx, Refuse, seal, unseal }); callers({ db, tx, Refuse, earn: g.earn }); return { db, g, add, w: weekly({ db, tx, Refuse, seal, unseal, earn: g.earn, rand: () => 1 }) };
+  const g = experience({ db, tx, Refuse, seal, unseal }); callers({ db, tx, Refuse, earn: g.earn }); parcels({ db, tx, Refuse, rand: () => 0 }); return { db, g, add, w: weekly({ db, tx, Refuse, seal, unseal, earn: g.earn, rand: () => 1 }) };
 }
 const corner = (more = {}) => ({ pal: 'japandi', f: 'wood', a: 0, r: [[0, 0, 4, 3]], items: [{ t: 'sofa', x: 1, z: 1, st: 'sofa2', c: '#aabbcc', id: 'abc' }], ...more });
 

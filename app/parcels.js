@@ -28,14 +28,15 @@ export function draw(owned, month, rand, level = 1) {
   return pool[rand(pool.length)];
 }
 
-export function parcels({ db, tx, Refuse, rand }) {
+export function parcels({ db, tx, Refuse, rand, spare = () => rand(5) === 0 }) {
   db.exec(`CREATE TABLE IF NOT EXISTS parcels(n INTEGER PRIMARY KEY, resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, wrap INTEGER NOT NULL, at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS rounds(resident TEXT PRIMARY KEY REFERENCES residents(id) ON DELETE CASCADE, day INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS finds(resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, item INTEGER NOT NULL, count INTEGER NOT NULL, PRIMARY KEY(resident, item));`);
   // a parcel may already know its contents, and who sent it
   for (const c of ['item INTEGER', 'sender TEXT']) if (!db.prepare('SELECT 1 FROM pragma_table_info(\'parcels\') WHERE name=?').get(c.split(' ')[0])) db.exec('ALTER TABLE parcels ADD COLUMN ' + c);
+  db.exec('CREATE TABLE IF NOT EXISTS gifts(sender TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, receiver TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, day INTEGER NOT NULL, item INTEGER NOT NULL, PRIMARY KEY(sender, receiver, day)) WITHOUT ROWID; CREATE INDEX IF NOT EXISTS gifts_day ON gifts(day)');
   const mine = id => db.prepare('SELECT item, count FROM finds WHERE resident=? ORDER BY item').all(id).map(q => [q.item, q.count]);
-  const waiting = id => db.prepare('SELECT n, wrap, at, sender FROM parcels WHERE resident=? ORDER BY n').all(id);
+  const waiting = id => db.prepare('SELECT n, wrap, p.at, sender, r.name "from" FROM parcels p LEFT JOIN residents r ON r.id=sender WHERE resident=? ORDER BY n').all(id).map(({ from, ...q }) => from ? { ...q, sender: 'neighbour', from } : q);
   const reward = id => finish(db, id);
   // the courier comes when somebody looks: a parcel for every day since the last round, as many as the doorstep holds
   function round(id, now = Date.now()) {
@@ -54,9 +55,21 @@ export function parcels({ db, tx, Refuse, rand }) {
   function open(id, n, level = 1, now = Date.now()) {
     return tx(() => {
       const p = Number.isInteger(n) && db.prepare('DELETE FROM parcels WHERE n=? AND resident=? RETURNING item').get(n, id); if (!p) throw new Refuse(404, 'That parcel is already open.');
-      const item = p.item ?? draw(new Set(mine(id).map(q => q[0])), monthOf(now), rand, level);
+      const has = mine(id), twins = has.length > 3 && p.item === null && spare() ? has.map(q => q[0]).filter(i => !PRIZES.has(i) && !['wear', 'petfind'].includes(FINDS[i][0])) : [];
+      // now and then a second copy of something, to put up twice or give to a neighbour
+      const item = p.item ?? (twins.length ? twins[rand(twins.length)] : draw(new Set(has.map(q => q[0])), monthOf(now), rand, level));
       db.prepare('INSERT INTO finds VALUES(?,?,1) ON CONFLICT(resident, item) DO UPDATE SET count=count+1').run(id, item);
       const prize = reward(id); return { item, ...prize, waiting: waiting(id), finds: mine(id) };
+    });
+  }
+  // a spare goes to a neighbour's door, one a day for each neighbour. items is the giver's saved home: a copy that stands there is not spare
+  function give(id, to, item, items, now = Date.now()) {
+    return tx(() => {
+      const has = db.prepare('SELECT count FROM finds WHERE resident=? AND item=?').get(id, Number.isInteger(item) ? item : -1)?.count || 0; if (has < 2 || PRIZES.has(item) || FINDS[item][0] === 'wear') throw new Refuse(400, 'You have no spare one of those.');
+      const [t, st] = FINDS[item]; if (items.filter(o => o?.t === t && (o.st || BASE[t]) === st).length >= has) throw new Refuse(409, 'Both are in your home. Take one out first.');
+      if (db.prepare('SELECT count(*) n FROM parcels WHERE resident=?').get(to).n >= WAIT * 2) throw new Refuse(409, 'Their doorstep is full. Try again later.');
+      if (!db.prepare('INSERT OR IGNORE INTO gifts VALUES(?,?,?,?)').run(id, to, sgDay(now), item).changes) throw new Refuse(409, 'One gift a day for each neighbour. Try again tomorrow.');
+      db.prepare('UPDATE finds SET count=count-1 WHERE resident=? AND item=?').run(id, item); add(to, { item, sender: id, now }); return { waiting: waiting(id), finds: mine(id) };
     });
   }
   // a home holds no more parcel pieces than its owner has unwrapped, and an avatar wears only what came out of one
@@ -66,5 +79,5 @@ export function parcels({ db, tx, Refuse, rand }) {
     for (const k in n) if (n[k] > (has[k] || 0)) throw new Refuse(400, 'This home has a parcel piece you have not unwrapped.');
   }
   function checkLook(id, look) { const w = look?.a25; if (w && !mine(id).some(([i]) => FINDS[i][0] === 'wear' && FINDS[i][1] === w)) throw new Refuse(400, 'You have not unwrapped that yet.'); }
-  return { round, add, waiting, open, checkHome, checkLook };
+  return { give, round, add, waiting, open, checkHome, checkLook };
 }

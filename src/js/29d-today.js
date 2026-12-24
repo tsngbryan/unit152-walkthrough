@@ -1,7 +1,7 @@
 /* ---------- today: homemaker level, the day's small jobs, and pins that stand on things in the home ---------- */
 // the same list as in app/experience.js
 const LEVELS=[0,20,50,100,170,260,380,550],LEVEL_NAME=['New neighbour','Settling in','Homebody','Homemaker','Proud homemaker','Great host','Heart of the block','Top homemaker'];
-const WORTH={parcel:5,water:3,smoke:20,rain:15,visit:10,host:10,bless:5,agent:5,enter:10,vote:3};
+const WORTH={parcel:5,water:3,smoke:20,rain:15,visit:10,host:10,bless:5,agent:5,enter:10,vote:3,gift:5};
 // what a level lets parcels hold: places in FINDS, as in app/parcels.js
 const OPENS={2:[19,24],3:[3,25],4:[14,17,26],5:[2,27]};
 const levelOf=n=>LEVELS.filter(v=>v<=n).length,didToday=w=>!!post.today?.includes(w);

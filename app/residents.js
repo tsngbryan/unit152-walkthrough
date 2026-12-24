@@ -220,6 +220,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     // walking together (together.js). The answer stays open, and the moves that follow carry its ticket
     async 'GET /api/home/live'(req, url, res) { const me = game.need(who(req)), id = url.searchParams.get('id'); if (!may(me.id, id)) throw new Refuse(404, GONE); live.enter({ id: me.id, name: me.name, look: JSON.parse(me.look), title: week.titleOf(me.id) }, id, res); },
     async 'POST /api/home/move'(req) { return live.move(await json(req, 1500), (id, l) => { const s = cleanLook(l); post.checkLook(id, l); return JSON.parse(s); }); },
+    async 'POST /api/home/gift'(req) { const me = game.need(who(req)), { id, item } = await json(req, 1000) || {}, o = other(me, id), h = db.prepare('SELECT data FROM homes WHERE resident=?').get(me.id), r = post.give(me.id, o.id, item, h ? unseal(me.id, h.data).items : []); return { won: game.earn(me.id, 'gift'), ...r, ...game.state(me.id) }; },
     // the week (week.js): theme, votes, hearts and titles
     async 'GET /api/home/week'(req) { return week.view(game.need(who(req)).id); },
     async 'POST /api/home/week'(req) {
@@ -271,7 +272,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     async 'POST /api/home/leave'(req, url, res) { db.prepare('DELETE FROM sessions WHERE id=?').run(sessionOf(req)); cookie(res, '', 0); return { ok: true }; },
     async 'DELETE /api/home/me'(req, url, res) { db.prepare('DELETE FROM residents WHERE id=?').run(who(req, false).id); cookie(res, '', 0); return { ok: true }; },
   };
-  const QUIET = ['ask', 'enter', 'recover', 'add', 'design', 'visit', 'say', 'report', 'invite', 'leave', 'parcels', 'petfind', 'feedback', 'inbox', 'did', 'week', 'heart', 'move', 'call', 'callers'].map(k => 'POST /api/home/' + k);
+  const QUIET = ['ask', 'enter', 'recover', 'add', 'design', 'visit', 'say', 'report', 'invite', 'leave', 'parcels', 'petfind', 'feedback', 'inbox', 'did', 'gift', 'week', 'heart', 'move', 'call', 'callers'].map(k => 'POST /api/home/' + k);
   for (const [k, f] of Object.entries(homes)) if (!k.startsWith('GET ') && !QUIET.includes(k)) homes[k] = async (...a) => { try { return await f(...a); } finally { changed++; live.check(); } };
   return homes;
 }

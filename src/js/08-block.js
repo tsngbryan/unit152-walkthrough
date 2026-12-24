@@ -101,7 +101,7 @@ function matTex(k){return cg('mat'+k,()=>{const t=texCanvas(256,148,(x,a,b)=>{co
   else for(const[i,w]of[[18,6],[32,14],[56,4],[196,4],[210,14],[232,6]])x.fillRect(i,0,w,b);
   const q=rng(k+3);for(let i=0;i<9000;i++){x.fillStyle=q()<.5?'rgba(0,0,0,.16)':'rgba(255,255,255,.12)';x.fillRect(q()*a,q()*b,1.5,3)}});return new THREE.MeshStandardMaterial({map:t,roughness:1})})}
 function dressPorches(){PROPS.length=0;for(const q of PORCH){unbake(q);q.removeFromParent()}PORCH.length=0;const p=PAL();
- for(const u of READY){if(storey>topOf(u))continue;const t3=three(u),r=rng(u*7+5),[ox,oz,t,m]=UNIT[u],mine=u===unit,g=new THREE.Group(),x=X(t3?705:906),z=Z(t3?262:268);g.position.set(ox,0,oz);g.rotation.y=-t*D2R;g.scale.set(1/FIT,1,m/FIT);const e=new THREE.Group();e.position.set(x,0,z);g.add(e);ctx.add(g);PORCH.push(g);
+ for(const u of READY){if(storey>topOf(u))continue;const t3=three(u),r=rng(u*7+5),[ox,oz,t,m]=UNIT[u],mine=u===unit,g=new THREE.Group(),x=X(t3?705:906),z=Z(t3?262:268);g.position.set(ox,0,oz);g.rotation.y=-t*D2R;g.scale.set(1/FIT,1,m/FIT);const e=new THREE.Group();e.position.set(x,0,z);g.add(e);g.userData.u=u;ctx.add(g);PORCH.push(g);
   // the wall on the left runs further out than the one on the right
   const L=t3?-.76:-.87,Q=t3?.84:.87,k=u/2%6|0,stand=(cx,cz,w,d)=>{const[a,b]=onStorey(u,(x+cx)/FIT,(z+cz)/FIT);PROPS.push({x:a,z:b,a:UNIT[u][2]*D2R,hl:w/2/FIT,hw:d/2/FIT})};
   const pot=(cx,cz,h,n='plant')=>{if(!scan(e,n,{h,x:cx,z:cz,r:r()*6})){cyl(e,.13,.1,.24,M('#b5694a'),cx,.12,cz,20)}stand(cx,cz,.3,.3)};

@@ -113,16 +113,18 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
   const isFriend = (home, guest) => !!db.prepare('SELECT 1 FROM friends WHERE home=? AND guest=? AND ok=1').get(home, guest);
   const opens = (o, me) => o.door === 'all' || o.door === 'some' && isFriend(o.id, me.id);
 
-  return {
+  // counts everything that can change what somebody sees in the list of neighbours
+  const boot = newId(); let changed = 0;
+  const homes = {
     async 'POST /api/home/ask'(req) {
-      limit(req, 'ask', 60, 10); const { to, invite } = await json(req, 1000) || {};
+      limit(req, 'ask', 600, 10); const { to, invite } = await json(req, 1000) || {};
       if (to === 'enter') return { challenge: ask('enter'), rpId };
       if (to === 'join') { const id = invited(invite); if (!id) throw new Refuse(403, NOT_INVITED); const user = newId(); return { challenge: ask('join', { invite: id, user }), rpId, user }; }
       if (to === 'add') { const r = who(req, false); return { challenge: ask('add', { user: r.id }), rpId, user: r.id }; }
       throw new Refuse(400, 'The request could not be read.');
     },
     async 'POST /api/home/join'(req, url, res) {
-      limit(req, 'join', 20, 60); siteLimit('join', 100); room();
+      limit(req, 'join', 200, 60); siteLimit('join', 600); room();
       const b = await json(req, 20_000) || {}; if (b.terms !== TERMS) throw new Refuse(403, 'Please accept the terms of use first.');
       const name = cleanName(b.name), address = cleanAddress(b.address), look = cleanLook(b.look?.a25 ? { ...b.look, a25: 0 } : b.look), k = newKey('join', b.passkey), id = k.q.user, code = recovery();
       tx(() => {
@@ -134,7 +136,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
       return { ...show(db.prepare('SELECT * FROM residents WHERE id=?').get(id)), recovery: code };
     },
     async 'POST /api/home/enter'(req, url, res) {
-      limit(req, 'enter', 60, 10); const b = await json(req, 20_000) || {}, client = bin(b.client), auth = bin(b.auth), sig = bin(b.sig); answered('enter', client, auth);
+      limit(req, 'enter', 600, 10); const b = await json(req, 20_000) || {}, client = bin(b.client), auth = bin(b.auth), sig = bin(b.sig); answered('enter', client, auth);
       const k = typeof b.id === 'string' && db.prepare('SELECT * FROM passkeys WHERE id=?').get(b.id), n = auth.readUInt32BE(33);
       let ok = false; try { ok = !!k && crypto.verify('sha256', Buffer.concat([auth, sha(client)]), { key: Buffer.from(k.spki), format: 'der', type: 'spki' }, sig); } catch { /* a malformed signature */ }
       // a counter that goes backwards means the passkey was copied
@@ -179,11 +181,13 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     async 'POST /api/home/feedback'(req) { const me = game.need(who(req)); limit({ headers: { 'x-real-ip': me.id } }, 'feedback', 10, 60); room(); return game.send(me.id, await json(req, 450_000)); },
     async 'GET /api/home/inbox'(req, url) { founderOnly(req); const n = url.searchParams.get('n'); return n ? game.shot(n) : game.inbox(); },
     async 'POST /api/home/inbox'(req) { founderOnly(req); return game.sort(await json(req, 1000)); },
-    async 'GET /api/home/neighbours'(req) {
-      const me = who(req), rows = db.prepare(`SELECT r.id, r.name, r.look, r.door, (SELECT ok FROM friends WHERE home=r.id AND guest=?1) mine, (SELECT ok FROM friends WHERE home=?1 AND guest=r.id) theirs FROM residents r
+    // the list is long when many live here, so a phone that has this version already gets a short answer
+    async 'GET /api/home/neighbours'(req, url) {
+      const me = who(req), v = `${sha(boot + me.id).toString('base64url').slice(0, 8)}-${changed}`; if (url.searchParams.get('v') === v) return { v, same: true };
+      const rows = db.prepare(`SELECT r.id, r.name, r.look, r.door, (SELECT ok FROM friends WHERE home=r.id AND guest=?1) mine, (SELECT ok FROM friends WHERE home=?1 AND guest=r.id) theirs FROM residents r
         WHERE r.state='in' AND r.id<>?1 AND NOT EXISTS(SELECT 1 FROM blocks WHERE (by=r.id AND who=?1) OR (by=?1 AND who=r.id)) ORDER BY r.name`).all(me.id);
       // a closed door looks the same whether or not you are a friend
-      return { neighbours: rows.map(r => ({ id: r.id, name: r.name, look: JSON.parse(r.look), open: r.door === 'all' || r.door === 'some' && r.mine === 1, knocked: r.mine !== null, friend: r.theirs === 1, waiting: r.theirs === 0 })) };
+      return { v, neighbours: rows.map(r => ({ id: r.id, name: r.name, look: JSON.parse(r.look), open: r.door === 'all' || r.door === 'some' && r.mine === 1, knocked: r.mine !== null, friend: r.theirs === 1, waiting: r.theirs === 0 })) };
     },
     async 'POST /api/home/visit'(req) {
       const me = who(req), o = other(me, (await json(req, 1000))?.id); if (!opens(o, me)) throw new Refuse(404, GONE);
@@ -229,4 +233,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     async 'POST /api/home/leave'(req, url, res) { db.prepare('DELETE FROM sessions WHERE id=?').run(sessionOf(req)); cookie(res, '', 0); return { ok: true }; },
     async 'DELETE /api/home/me'(req, url, res) { db.prepare('DELETE FROM residents WHERE id=?').run(who(req, false).id); cookie(res, '', 0); return { ok: true }; },
   };
+  const QUIET = ['ask', 'enter', 'recover', 'add', 'design', 'visit', 'say', 'report', 'invite', 'leave', 'parcels', 'feedback', 'inbox', 'did'].map(k => 'POST /api/home/' + k);
+  for (const [k, f] of Object.entries(homes)) if (!k.startsWith('GET ') && !QUIET.includes(k)) homes[k] = async (...a) => { try { return await f(...a); } finally { changed++; } };
+  return homes;
 }

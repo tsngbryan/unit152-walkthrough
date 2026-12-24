@@ -99,9 +99,11 @@ def covered(uv, faces, w, h):
 def outfit(B, name, folder, size=640):
     C = DATA / 'clothes' / folder; p, uv, f, W, gone, mv = B.garment(C); img = Image.open(C / (folder + '_diffuse.png')).convert('RGBA'); img = img.resize((size, size), Image.LANCZOS); rgb = np.asarray(img).astype(float)[..., :3] / 255; g = rgb.mean(2); h, w = g.shape
     Y = p[f[:, :, 0]].mean(1); isl = islands(f[:, :, 1]); hip = B.J['thigh_l'][1]; foot = B.J['foot_l'][1]; kind = np.empty(len(f), object); arm = (np.abs(Y[:, 0]) > abs(B.J['upperarm_l'][0]) * 1.15) & (Y[:, 1] > hip)
+    # what hangs on the thighs and shins is trousers, whatever its shape; the rest goes by its height
+    on = W[:, [bi(b) for b in BONES if b.startswith(('thigh', 'calf'))]].sum(1)[f[:, :, 0]].mean(1)
     for i in np.unique(isl):
-        m = isl == i; y = Y[m][:, 1]; kind[m] = 'top' if arm[m].any() or np.median(y) > hip + .35 else 'shoes' if y.max() < foot + 1.6 and y.mean() < foot + .5 else 'legs'
-    if name in ('suit',): kind[(kind == 'top') & (Y[:, 1] < hip - .2) & ~arm] = 'legs'
+        m = isl == i; y = Y[m][:, 1]; kind[m] = 'shoes' if y.max() < foot + 1.6 and y.mean() < foot + .5 else 'legs' if on[m].mean() > .4 else 'top' if arm[m].any() or np.median(y) > hip + .35 else 'legs'
+    if name == 'overall': kind[(isl != np.bincount(isl[arm]).argmax()) & (kind == 'top')] = 'legs'   # the bib, straps and buckles belong to the overalls
     out = np.ones_like(rgb) * .8; colours = {}
     for k in ('top', 'legs', 'shoes'):
         m = kind == k
@@ -113,7 +115,9 @@ def outfit(B, name, folder, size=640):
     for k in ('top', 'legs', 'shoes'):
         if (kind == k).any(): parts.append((k, B.cut(p, uv, f[kind == k], W, mv), pic, colours.get(k))); 
     if not (kind == 'shoes').any():
-        s = SHOES.get(name, 'shoes03' if B.k == 'm' else 'shoes04'); S = DATA / 'clothes' / s; p, uv, f, W, d, mv = B.garment(S); gone |= d; tex = [x for x in S.iterdir() if 'diffuse' in x.name or x.suffix == '.png' and 'normal' not in x.name and 'ao' not in x.name]; parts.append(('shoes', B.cut(p, uv, f, W, mv), picture(sorted(tex)[0], 256), None))
+        s = SHOES.get(name, 'shoes03' if B.k == 'm' else 'shoes04'); S = DATA / 'clothes' / s; hem = Y[kind == 'legs'][:, 1].min(); p, uv, f, W, d, mv = B.garment(S); gone |= d; tex = [x for x in S.iterdir() if 'diffuse' in x.name or x.suffix == '.png' and 'normal' not in x.name and 'ao' not in x.name]; 
+        if hem < foot + 1.2: f = f[p[f[:, :, 0]][:, :, 1].min(1) < hem + .22]   # socks end inside the trouser leg, or they poke through it
+        parts.append(('shoes', B.cut(p, uv, f, W, mv), picture(sorted(tex)[0], 256), None))
     one = {}; [one.setdefault(id(q[2]), q[2]) for q in parts]; save(f'you-{B.k}-{name}', B, parts, hide=skin_of(B, gone)); return {q[0]: q[3] for q in parts}
 
 def scarf(B):

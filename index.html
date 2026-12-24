@@ -3074,7 +3074,7 @@ function endDuel(keep){if(!duel)return;const D=duel,q=keep===undefined?null:D.pi
  if(D.homes){const at=keep??[0,1].find(i=>D.pick[i].d===D.was)??0;moveTo(at?0:1);dropHere();D.at=at?0:1;const h=D.homes[at];beHome(h);showHere(true);if(lit3.lamps!==lampLights&&lit3.lamps.length===lampLights.length)putLights({...lit3,lamps:lampLights})}
  duel=null;for(const g of[mate?.g])if(g)g.visible=false;document.body.classList.remove('duel');$('duel').hidden=true;$('dpick').hidden=true;
  const o=D.back;evening=o.evening;real=o.real;drawTod();lampLayer=D.lamps;Object.assign(player,o.player);
- if(q&&!same){if(!D.was.src)keepCopy(D.was);undoS=[];redoS=[]}
+ if(q&&!same){if(!D.was.src)keepCopy(D.was);undoS=[];redoS=[];trimFinds()}
  else{if(state!==D.mine&&state.items!==D.mine.items){state=D.mine;setKitchen(state.kitchen);applyPalette()}else state=D.mine}
  setLights();applyLighting();refreshColliders();joinRooms();miniBase=null;lastSize='';resize();setView(o.view);Object.assign(topCam,o.top);standClear();drawSide();if(q)saveCurrent();persistUI();if(q)toast(state.name)}
 

@@ -9,6 +9,31 @@ function pathTo(a,b,near=.5){const s=.25,x0=Math.min(a[0],b[0])-14,z0=Math.min(a
 // the widest window of the living room: its middle, the way out of it, and its size
 function bigWindow(){const R0=ROOMS[0].r;let b=null;for(const g of GLASS){const[x1,z1,x2,z2]=g.r,w=Math.max(x2-x1,z2-z1),across=x2-x1>z2-z1,cx=(x1+x2)/2,cz=(z1+z2)/2;for(const s of[-1,1]){const px=cx+(across?0:s*30),pz=cz+(across?s*30:0);if(R0.some(q=>px>q[0]&&px<q[2]&&pz>q[1]&&pz<q[3])&&(!b||w>b.w))b={w,x:X(cx),z:Z(cz),out:across?[0,-s]:[-s,0],len:w*S,sill:g.a,head:g.b,across}}}return b}
 // a spot on the porch of a neighbour's door, in metres from the middle of the door; +z is into the home
+// a lit hall seen through an open door: floor, walls, a lamp and a picture at the far end
+function hallway(x){const q=(c,p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.fill()},g=(a,b,X0,Y0,X1,Y1)=>{const o=x.createLinearGradient(X0,Y0,X1,Y1);o.addColorStop(0,a);o.addColorStop(1,b);return o};
+ q('#f3e6cf',[[0,0],[200,0],[200,422],[0,422]]);q(g('#9c7448','#c79a66',0,422,0,300),[[0,422],[200,422],[142,296],[58,296]]);q(g('#cdbb9d','#eadbc0',0,0,58,0),[[0,0],[58,96],[58,296],[0,422]]);q(g('#eadbc0','#c6b391',142,0,200,0),[[200,0],[142,96],[142,296],[200,422]]);q('#fbf3e2',[[0,0],[200,0],[142,96],[58,96]]);q('#efe1c6',[[58,96],[142,96],[142,296],[58,296]]);
+ q('#6d5136',[[78,140],[122,140],[122,186],[78,186]]);q('#a9b89a',[[82,144],[118,144],[118,182],[82,182]]);q('#7a5a3c',[[70,262],[130,262],[130,296],[70,296]]);q('#fffbe9',[[84,40],[116,40],[110,54],[90,54]]);const r=x.createRadialGradient(100,48,4,100,48,130);r.addColorStop(0,'#fff6d8c0');r.addColorStop(1,'#fff6d800');x.fillStyle=r;x.fillRect(0,0,200,422);x.strokeStyle='#4b3828';x.lineWidth=6;x.strokeRect(0,0,200,428)}
+// down on the knees (k, 0 to 1) and forehead to the floor (b, 0 to 1). The lengths are measured once, standing
+function kowtow(p,k,b){const B=p.B,at=n=>B[n].getWorldPosition(new THREE.Vector3());const L=p.legs||=(()=>{const h=at('pelvis'),t=at('thigh_l'),c=at('calf_l'),f=at('foot_l');return{up:(h.y-t.y)/p.k,t:t.distanceTo(c)/p.k,c:c.distanceTo(f)/p.k,f:f.y/p.k}})();
+ const s=v=>v*v*(3-2*v);k=s(k);b=s(b)*k;const fi=1.12*k,shin=1.5*k,lean=.12*k+.95*b;
+ B.pelvis.position.y=L.up*Math.cos(lean)+L.t*Math.cos(fi)+Math.max(.055/p.k*k+L.f*(1-k)*0,L.c*Math.cos(shin)+L.f*(1-.45*k));B.pelvis.rotation.x=lean;B.spine_02.rotation.x=.12*b;B.spine_01.rotation.x=.3*b;B.spine_03.rotation.x=.3*b;B.neck_01.rotation.x=.12*k+.1*b;B.head.rotation.x=.15*k;
+ for(const d of['l','r']){const h=p.hang[d];bend(B['thigh_'+d],h[2],-fi-lean);bend(B['calf_'+d],h[3],fi+shin);bend(B['foot_'+d],h[4],.95*k);bend(B['upperarm_'+d],h[0],-.55*k-2.15*b);elbow(p,d,-.12-.45*k*(1-b))}}
+// the smoker's gate: a ribbed steel sheet that keeps a dent wherever it is hit. Its front is +z
+const HITS=20;
+function steelGate(){const g=new THREE.Group(),leaf=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:'#8d9fa8',metalness:.4,roughness:.38,envMapIntensity:1,side:THREE.DoubleSide}),fr=M('#3b474e',{metalness:.45,roughness:.42,envMapIntensity:.7}),W=.94,T=2,q=new THREE.PlaneGeometry(W,T,60,64),P=q.attributes.position,base=new Float32Array(P.count),dents=[];
+ for(let i=0;i<P.count;i++)base[i]=.007*Math.min(1,Math.max(-1,Math.sin(P.getX(i)*Math.PI*2/.117)*2.2));
+ const sheet=new THREE.Mesh(q,m);sheet.position.set(0,1.05,0);sheet.castShadow=sheet.receiveShadow=true;leaf.position.z=.115;leaf.add(sheet);g.add(leaf);for(const x of[-.485,.485])box(g,.045,2.08,.05,fr,x,1.05,.115);for(const y of[.03,2.07])box(g,1.015,.045,.05,fr,0,y,.115);const lk=new THREE.Group();lk.position.set(.4,1.05,.025);leaf.add(lk);box(lk,.07,.2,.03,fr,0,0,0);box(lk,.018,.13,.03,M('#c9ced1',{metalness:.8,roughness:.25}),0,0,.03);
+ // behind it: the home's own hall, lit, as a picture in the doorway
+ const hall=new THREE.Mesh(new THREE.PlaneGeometry(1,2.11),new THREE.MeshBasicMaterial({map:texCanvas(200,422,hallway)}));hall.position.set(0,1.055,.045);hall.visible=false;g.add(hall);
+ // each dent pushes the sheet in, with a small rim around it; together they stop short of the wooden door
+ const shape=()=>{for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i);let d=0;for(const e of dents){const r2=((x-e.x)**2+(y-e.y)**2)/(e.r*e.r);if(r2<9)d+=e.d*e.k*(Math.exp(-r2)-.22*Math.exp(-((Math.sqrt(r2)-1.7)**2)*3))}const edge=Math.min(1,(W/2-Math.abs(x))/.06,(T/2-Math.abs(y))/.06);P.setZ(i,base[i]*(1-Math.min(.6,Math.abs(d)*8))-edge*.095*Math.tanh(d/.095))}P.needsUpdate=true;q.computeVertexNormals()};
+ shape();let jolt=0,t=0;Object.assign(g.userData,{sheet,dents,hit(x,y){dents.push({x:Math.max(-.42,Math.min(.42,x)),y:Math.max(-.94,Math.min(.94,y)),r:.1+Math.random()*.05,d:.055+Math.random()*.02,k:.2,t:0});jolt=1},
+  tick(dt){t+=dt;let go=false;for(const e of dents)if(e.t<.3){e.t+=dt;go=true;e.k=e.t<.06?1.7*e.t/.06:1+.7*Math.exp(-(e.t-.06)*18)*Math.cos((e.t-.06)*50)}if(go)shape();jolt=Math.max(0,jolt-dt*3.5);g.position.x=g.userData.x+Math.sin(t*85)*.009*jolt;g.rotation.z=Math.sin(t*70)*.004*jolt},
+  // the hinges go on the side s (-1 or 1), the lock on the other
+  hang(s){leaf.position.x=s*.485;sheet.position.x=-s*.485;lk.position.x=-s*.885;g.userData.s=s},swing(a){hall.visible=a>0;leaf.rotation.y=g.userData.s*a},drop(){q.dispose();m.dispose();hall.geometry.dispose();hall.material.map.dispose();hall.material.dispose()}});return g}
+// where the camera can stand behind somebody in a narrow corridor: straight back if nothing is there, else the side with the most room, never inside your own home
+function openView(x,z,yaw,want,turns=[0,.35,-.35,.7,-.7,1,-1]){let best=[yaw,1.6],top=-9;for(const o of turns){const a=yaw+o,u=Math.sin(a),v=Math.cos(a);eyeAt.set(x,1.2,z);eyeTo.set(u,.2,v).normalize();eyeRay.set(eyeAt,eyeTo);eyeRay.far=want+.3;eyeRay.camera=camera;eyeHit.length=0;eyeRay.intersectObject(ctx,true,eyeHit);let d=eyeHit.length?Math.min(...eyeHit.map(h=>h.distance))-.3:want;for(let k=.4;k<d+.3;k+=.1){const X2=x+u*k,Z2=z+v*k;if(indoors(X2,Z2)||wallMeshes.some(({userData:{box:q}})=>X2>q[0]-.05&&X2<q[2]+.05&&Z2>q[1]-.05&&Z2<q[3]+.05)){d=k-.3;break}}
+  const n=d-Math.abs(o)*.6;if(n>top){top=n;best=[a,Math.max(1.6,d)]}if(d>=want)break}return best}
 const porchOf=u=>PORCH.find(g=>g.userData.u===u),atDoor=(u,x,y,z)=>{const t=three(u),g=porchOf(u);g.updateWorldMatrix(true,true);return g.localToWorld(new THREE.Vector3(X(t?705:906)+x,y,Z(t?262:268)+z))};
 /* what the owner is asked to do, and what people say */
 function task(icon,text){$('task').hidden=!text;if(text)$('task').firstElementChild.textContent=icon+' '+text}
@@ -25,7 +50,6 @@ function puffs(L,every,R){const g=new THREE.Group(),M0=smokeMs(),r=Math.random;f
 function drift(g,t){for(const s of g.children){const u=s.userData,d=Math.hypot(u.p.x-player.x,u.p.z-player.z);s.visible=d<15&&(d>.9||view==='third');s.position.set(u.p.x+Math.sin(t*.5+u.a)*.13,u.p.y+Math.sin(t*.7+u.a*2)*.09,u.p.z+Math.cos(t*.45+u.a)*.13);const k=u.k*(1+.13*Math.sin(t*.6+u.a));s.scale.set(k,k,1)}}
 const redPlate=()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.7,.27),new THREE.MeshStandardMaterial({map:texCanvas(384,148,x=>{x.fillStyle='#b3202a';x.fillRect(0,0,384,148);x.strokeStyle='#fff';x.lineWidth=5;x.strokeRect(9,9,366,130);x.fillStyle='#fff';x.font='700 72px Helvetica,Arial,sans-serif';x.textAlign='center';x.fillText('#99-999',192,100)}),roughness:.4}));if(mir<0)m.scale.x=-1;return m};
 // who opens the door: made-up people, [look, first words, sorry]
-const SMOKERS=[[[1,{7:2,8:1,3:7}],'Yes? Oh… is it my smoke?','So sorry! I didn’t know it went into your home.'],[[1,{7:4,8:4,0:176,1:1}],'Hello! Everything okay?','Aiyo, paiseh! I’ll put it out now.'],[[0,{7:3,8:5,2:3}],'Hi neighbour, can I help?','Sorry ah! I’ll stop, I promise.']];
 async function smokeHunt(){const W=bigWindow(),mine=three(unit)?[705,262]:[906,268],door=[X(mine[0]),Z(mine[1])-.7];
  const cam0=[player.pitch,player.dist];player.pitch=.3;player.dist=Math.min(player.dist,innerWidth<innerHeight?5:4.2);
  const E={t:0,step:'follow',g:new THREE.Group(),pins:[]};eventOn=E;scene.add(E.g);const from=storey,persona=pickOf(SMOKERS);
@@ -37,23 +61,65 @@ async function smokeHunt(){const W=bigWindow(),mine=three(unit)?[705,262]:[906,2
  const lift=()=>{const h=toHome(LOB.x,LOB.z);return B5?h:toHome(LOB.x,LOB.z)};
  let goal=null;const l=doors().slice(0,4);const byLift=topOf(unit)>3&&Math.random()<.4;
  if(byLift&&lay(start,lift(),true)){E.lift=true;goal=lift()}else for(const q of l.sort(()=>Math.random()-.5))if(lay(start,[q.p.x,q.p.z],true)){goal=[q.p.x,q.p.z];E.u=q.u;break}
- E.end=()=>{[player.pitch,player.dist]=cam0;E.pins.forEach(dropPin);E.g.traverse(o=>{if(o.material?.map&&o.userData.own2)o.material.dispose()});scene.remove(E.g);if(E.man)scrap(E.man.g);if(storey!==from){ride(from,()=>{const h=lift();if(!inHome(player.x,player.z)){player.x=h[0];player.z=h[1]}})}};
+ E.end=()=>{[player.pitch,player.dist]=cam0;if(E.gate){$('gatebar').hidden=$('skip').hidden=true;document.body.classList.remove('scene');E.tag?.remove();ring.visible=!person?.chair;turn.visible=!!person?.chair;selfTag?.querySelector('p')?.remove();look3=null;E.gate.userData.drop();const q=porchOf(E.hide)?.userData.gate;if(q)q.visible=true}E.pins.forEach(dropPin);E.g.traverse(o=>{if(o.material?.map&&o.userData.own2)o.material.dispose()});scene.remove(E.g);if(E.man)scrap(E.man.g);if(!E.back&&storey!==from){ride(from,()=>{const h=lift();if(!inHome(player.x,player.z)){player.x=h[0];player.z=h[1]}})}};
  if(!goal){stopEvent();return}
  task('💨','Smoke is coming in. Follow it!');
  const guide=addPin('👣',0,1.2,0,()=>{stroll=E.path.slice(E.i||0,(E.i||0)+16).filter((_,i,a)=>i%4===3||i===a.length-1)},'Walk along the smoke');guide.show=()=>E.step==='follow';E.pins.push(guide);
- const plateAt=u=>{const p=atDoor(u,0,2.39,-.14),f=atDoor(u,0,2.39,-3).sub(p),r=redPlate();r.position.copy(p);r.rotation.y=Math.atan2(f.x,f.z);r.userData.own2=1;E.g.add(r);E.ry=r.rotation.y;const b=atDoor(u,.3,1.35,-.5);const k=addPin('🔔',b.x,1.35,b.z,()=>knock(u),'Knock');k.show=()=>E.step==='door';E.pins.push(k)};
+ const plateAt=u=>{const p=atDoor(u,0,2.39,-.14),f=atDoor(u,0,2.39,-3).sub(p),r=redPlate();r.position.copy(p);r.rotation.y=Math.atan2(f.x,f.z);r.userData.own2=1;E.g.add(r);E.ry=r.rotation.y;const o=atDoor(u,0,0,0),sg=E.gate=steelGate();sg.position.copy(o);sg.userData.x=o.x;sg.rotation.y=E.ry;sg.scale.set(1/FIT,1,1/FIT);E.g.add(sg);E.hide=u;const b=atDoor(u,.3,1.35,-.5);const k=addPin('🔔',b.x,1.35,b.z,()=>bang(u),'Knock');k.show=()=>E.step==='door';E.pins.push(k)};
  if(!E.lift)plateAt(E.u);else{const k=addPin('🛗',goal[0],1.6,goal[1],()=>{const to=storey>=topOf(unit)?storey-1:storey+1;task('🛗',to>storey?'Going up…':'Going down…');E.step='ride';ride(to,()=>{if(eventOn!==E)return;const h=lift();player.x=h[0];player.z=h[1];dropPin(k);for(const q of doors().sort(()=>Math.random()-.5).slice(0,6))if(lay(h,[q.p.x,q.p.z])){E.u=q.u;goal=[q.p.x,q.p.z];plateAt(q.u);E.step='follow';E.lift=false;E.i=0;task('💨','It is on this floor!');return}stopEvent()})},'Take the lift');k.show=()=>E.step==='lift';E.pins.push(k)}
- async function knock(u){E.step='wait';task();const l=newYou(persona[0][0]);for(const k in persona[0][1])l[k]=persona[0][1][k];const p=await makePerson('me',l);if(eventOn!==E||!p){if(p)scrap(p.g);return}dress(p,l);const n=atDoor(u,-.16,0,-.42),g=new THREE.Group();g.add(p.g);g.position.set(n.x,0,n.z);g.rotation.y=E.ry;E.g.add(g);p.room=1;E.man=p;bringIn(g);E.say='lit';E.line.visible=false;const a=atDoor(u,-.42,1.2,-.62),up=Array.from({length:12},(_,i)=>[a.x,1.2+i*.11,a.z]);E.own=puffs(up,1,.26);E.g.add(E.own);
-  // stand in front of the door and look at each other
-  const me=atDoor(u,.42,0,-1.5),eye=atDoor(u,.75,0,-6);player.x=me.x;player.z=me.z;player.target=null;stroll=[];player.face=E.ry+Math.PI;player.yaw=Math.atan2(eye.x-me.x,eye.z-me.z);player.pitch=.2;player.dist=innerWidth<innerHeight?4.6:3.6;
-  const sorry=()=>{E.say='sorry';E.g.remove(E.own);const box1=wrapped(.3,.2,.24),b=atDoor(u,-.16,.98,-.8);box1.position.copy(b);box1.rotation.y=E.ry;E.g.add(box1);talk('Neighbour',persona[2]+' Please take this.',[['📦 Thank you!',async()=>{talk();try{const r=await doneJob('smoke','from your neighbour'),n=r.won?r.waiting.findLast(q=>q.sender==='smoke'):null;E.g.remove(box1);stopEvent();if(n)setTimeout(()=>openParcel(n.n),r.points&&!$('lvup').hidden?1800:500);else toast('The air is fresh again')}catch(e){toast(e.message);stopEvent()}},1]])};
-  talk('Neighbour',persona[1],[['🙏 Could you smoke somewhere else?',sorry,1],['💨 The smoke comes into my home',sorry]])}
- E.tick=dt=>{E.t+=dt;redraw=true;if(E.line?.visible)drift(E.line,E.t);if(E.own?.parent)drift(E.own,E.t*2);
-  if(E.man){stride(dt,0,E.man,0);if(E.say)for(const s of E.say==='sorry'?['l','r']:['r']){if(E.man.B['upperarm_'+s]){bend(E.man.B['upperarm_'+s],E.man.hang[s][0],-.45);elbow(E.man,s,E.say==='sorry'?-1.15:-1.5)}}}
+ // places measured from the middle of the smoker's doorway: x along the wall, z out into the corridor
+ const out=(x,z)=>{const o=atDoor(E.u2,0,0,0),c=Math.cos(E.ry),n=Math.sin(E.ry);return[o.x+x*c+z*n,o.z-x*n+z*c]};
+ const clear=([x,z])=>inWalk(x,z)&&!colliders.some(q=>inBox(x,z,q));
+ // look at (x, z) in front of the door, from a side that is open; s is the side away from the camera
+ const film=(z,want,turns)=>{const c=out(0,z);[player.yaw,player.dist]=openView(...c,E.ry,want,turns);look3={x:c[0],z:c[1],free:true,hold:true};return Math.sin(player.yaw-E.ry)>0?-1:1};
+ const stand=(l,face)=>{const q=l.find(clear)||l[0];[player.x,player.z]=q;player.face=face;player.target=null;stroll=[]};
+ // knocking: every tap on the gate counts, and the neighbour comes when the meter is full
+ function bang(u){E.step='gate';E.n=0;E.u2=u;task('👊','Tap the gate!');$('gatebar').hidden=false;meter();player.pitch=.1;const s=E.side=film(.25,innerWidth<innerHeight?4.2:3.4);E.gate.userData.hang(s);stand([[s*.66,1.1],[-s*.66,1.1],[s*.5,1.3],[0,1.5]].map(q=>out(...q)),E.ry+Math.PI+s*.5);
+  // the neighbour gets ready behind the door meanwhile
+  const l=smokerLook(persona);E.coming=makePerson('me',l).then(p=>{if(eventOn!==E||!p){if(p)scrap(p.g);return}dress(p,l);uncleWear(p);return p}).catch(()=>{})}
+ const meter=()=>{$('gatebar').querySelector('u').style.width=E.n/HITS*100+'%';$('gatebar').querySelector('b').textContent=Math.round(E.n/HITS*100)+'%'};
+ E.hit=(x,y)=>{if(E.step!=='gate')return;E.gate.userData.hit(x,y);E.n++;meter();if(person&&!person.cat)person.wave=.35;navigator.vibrate?.(18);if(E.n>=HITS){E.step='wait';setTimeout(confront,450)}};
+ // about 15 seconds: the gate opens, a ❗, a kowtow, and the owner walks off. Skip goes straight home
+ async function confront(){const p=await E.coming;if(eventOn!==E)return;$('gatebar').hidden=true;task();E.line.visible=false;if(!p)return homeAgain();
+  const g=new THREE.Group();g.add(p.g);p.room=1;E.man=p;E.manAt=g;g.rotation.y=E.ry;E.g.add(g);bringIn(g);const put=z=>{const q=out(0,z);g.position.set(q[0],0,q[1])};put(-.75);
+  player.pitch=.16;const s=film(1.3,innerWidth<innerHeight?5.2:4,[.55,-.55,.4,-.4,.75,-.75,1,-1,0]);E.gate.userData.hang(s);stand([[s*.15,2],[0,1.9],[0,1.75],[0,1.6]].map(q=>out(...q)),E.ry+Math.PI);
+  E.tag=tagFor('');E.head=()=>[g.position.x,E.up??headOf(p),g.position.z];selfTag||=tagFor('');const wide=[player.dist,look3.x,look3.z];E.scene=true;ring.visible=turn.visible=false;E.s=0;E.step='scene';document.body.classList.add('scene');$('skip').hidden=false;
+  const ease=(a,b)=>{const v=Math.max(0,Math.min(1,(E.s-a)/(b-a)));return v*v*(3-2*v)};
+  const cues=[[1.2,()=>mood(selfTag,'💢',2.6)],[2.7,()=>mood(E.tag,'!',2.2)],[3.3,drop],[5.6,()=>mood(E.tag,'🙇‍♂️',4.4)],[7.7,()=>mood(selfTag,'😠',1.9)],[9.8,()=>mood(selfTag,'😮‍💨',2.6)],
+   [11.8,()=>{const o=out(0,0),w=[...E.path].reverse(),i=w.findIndex(([x,z])=>Math.hypot(x-o[0],z-o[1])>2.8);if(i>=0)stroll=w.slice(i).filter((_,n)=>n%4===0).slice(0,9)}],[14.6,homeAgain]];
+  // the cigarette: its smoke follows it, then it falls in front of the right foot
+  const up=E.own=puffs(Array.from({length:12},(_,i)=>[0,i*.09,0]),1,.2);E.g.add(up);const tipAt=()=>p.cig.localToWorld(new THREE.Vector3(0,.04,0));let fall=null;
+  function drop(){const c=p.cig;fall={at:c.getWorldPosition(new THREE.Vector3()),t:0};E.g.attach(c);const q=p.B.foot_r.getWorldPosition(new THREE.Vector3()),n=.3;fall.to=new THREE.Vector3(q.x+Math.sin(E.ry)*n,.008,q.z+Math.cos(E.ry)*n)}
+  E.play=dt=>{E.s+=dt;for(const t of[E.tag,selfTag])if(E.s>t.off)t.querySelector('p')?.remove();while(cues.length&&E.s>=cues[0][0])cues.shift()[1]();if(!E.scene)return;E.gate.userData.swing(1.75*ease(.1,1.3));
+   const was=E.z??-.75,z=E.z=-.75+1.35*ease(.7,2);put(z);E.w=(E.w||0)+(z-was)*3.6;stride(dt,(z-was)/dt,p,E.w);
+   if(E.s<3.5)smoking(p,1-ease(2.6,2.95));
+   if(fall&&!fall.done){const f=Math.min(1,(fall.t+=dt)/.42),c=p.cig;c.position.lerpVectors(fall.at,fall.to,f);c.position.y=fall.at.y+(fall.to.y-fall.at.y)*f*f;c.rotation.set(Math.PI/2*f,f*5,0);if(f>=1){fall.done=true;c.rotation.set(Math.PI/2,E.ry+.6,0,'YXZ')}}
+   // one foot on it, turned left and right until it is out
+   const st=ease(3.8,4.15)*(1-ease(5.4,5.75));if(st>0)stubOut(p,st,Math.sin((E.s-4.15)*9.5)*ease(4.1,4.3)*(1-ease(5.2,5.4)));if(E.s>4.7&&p.cig.tip.visible){p.cig.tip.visible=false;p.cig.scale.set(1.5,.6,.5);up.visible=false}
+   if(up.visible){up.position.copy(tipAt());drift(up,E.t*2)}
+   // the camera leans in for the cigarette
+   const n=ease(3.2,3.7)*(1-ease(5.5,6));player.dist=wide[0]+(Math.min(wide[0],2.7)-wide[0])*n;player.pitch=.16+.24*n;look3.x=wide[1]+(g.position.x-wide[1])*n;look3.z=wide[2]+(g.position.z-wide[2])*n;
+   // down on the knees, then the forehead to the floor three times
+   const k=ease(5.8,6.8),b=Math.max(0,...[6.9,8.9,10.9].map((a,i)=>ease(a,a+.7)*(1-ease(a+1.2,a+1.9)*(i<2?1:0))));if(k>0)kowtow(p,k,b);
+   p.g.updateWorldMatrix(true,true);E.up=p.B.head.getWorldPosition(new THREE.Vector3()).y+.3;
+   // the owner shakes a head, then lets it go with a sigh
+   if(person&&!person.cat&&!person.crawl){const a=ease(7.8,8.1)*(1-ease(9.2,9.5)),c=ease(9.9,10.4)*(1-ease(11,11.7));person.B.head.rotation.y+=.35*Math.sin(E.s*7)*a;if(c){person.B.spine_03.rotation.x+=.16*c;person.B.head.rotation.x+=.25*c;person.nk=1}}}}
+ // a bubble with one picture in it, for s seconds of the scene
+ const mood=(el,t,s)=>{bubble(el,t);el.querySelector('p').className='mood';clearTimeout(el.soon);el.off=E.s+s};
+ // back through your own front door, where the neighbour's parcel is waiting
+ function homeAgain(){if(E.back)return;E.back=true;E.scene=E.play=null;const v=$('fade');v.hidden=false;v.textContent='🏠';$('skip').hidden=true;requestAnimationFrame(()=>v.classList.add('on'));setTimeout(()=>{stopEvent();liftHome=0;if(storey!==from)setStorey(from);player.x=X(mine[0]);player.z=Z(mine[1])+.45;player.face=avatar.rotation.y=0;player.yaw=Math.PI-.5;player.target=null;stroll=[[player.x,player.z+1.1]];Object.assign(glide,{x:player.x,z:player.z,t:0});
+   whenBuilt(()=>{v.classList.remove('on');setTimeout(()=>{v.hidden=true},500);setTimeout(thanks,1100)})},550)}
+ async function thanks(){try{const r=await doneJob('smoke','from your neighbour'),n=r.won?r.waiting.findLast(q=>q.sender==='smoke'):null;if(n)setTimeout(()=>openParcel(n.n),r.points&&!$('lvup').hidden?1800:500);else toast('The air is fresh again')}catch(e){toast(e.message)}}
+ $('skip').onclick=homeAgain;
+ E.tick=dt=>{E.t+=dt;redraw=true;if(E.gate){E.gate.userData.tick(dt);const q=porchOf(E.hide)?.userData.gate;if(q)q.visible=false}if(E.line?.visible)drift(E.line,E.t);
+  E.play?.(dt);
   if(E.step==='follow'){let b=1e9,i0=0;E.path.forEach(([x,z],i)=>{const d=(x-player.x)**2+(z-player.z)**2;if(d<b){b=d;i0=i}});E.i=i0;const n=Math.min(E.path.length-1,i0+10),[x,z]=E.path[n];guide.x+=(x-guide.x)*Math.min(1,dt*4);guide.z+=(z-guide.z)*Math.min(1,dt*4);if(!E.set){guide.x=x;guide.z=z;E.set=1}
    // the camera comes round behind whoever is walking
    if(!drag&&(player.target||joy.x||joy.y)){const a=Math.atan2(player.x-guide.x,player.z-guide.z)-player.yaw;player.yaw+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*1.4)}
    if(Math.hypot(goal[0]-player.x,goal[1]-player.z)<1.7){stroll=[];player.target=null;if(E.lift){E.step='lift';task('🛗','It goes to another floor')}else{E.step='door';task('🔔','Here it is. Knock!')}}}}}
+// a tap on the gate itself dents it there; a tap on the meter lands anywhere on it
+canvas.addEventListener('pointerdown',e=>{const E=eventOn;if(E?.scene){e.stopImmediatePropagation();e.preventDefault();return}if(E?.step!=='gate')return;setRay(e);const h=ray.intersectObject(E.gate.userData.sheet)[0];if(!h)return;e.stopImmediatePropagation();e.preventDefault();const q=E.gate.userData.sheet.worldToLocal(h.point);E.hit(q.x,q.y)},true);
+$('gatebar').onpointerdown=()=>eventOn?.hit?.((Math.random()-.5)*.7,(Math.random()-.4)*.9);$('gatebar').onclick=e=>{if(!e.detail)eventOn?.hit?.((Math.random()-.5)*.7,(Math.random()-.4)*.9)};
 // the lift: the picture fades while the storey outside is built again
 let liftHome=0;
 function ride(n,then){const v=$('fade');v.hidden=false;v.textContent='🛗 '+String(n).padStart(2,'0');requestAnimationFrame(()=>v.classList.add('on'));setTimeout(()=>{liftHome=liftHome&&n===liftHome?0:liftHome||storey;setStorey(n);then?.();whenBuilt(()=>{v.classList.remove('on');setTimeout(()=>{v.hidden=true},500)})},700)}

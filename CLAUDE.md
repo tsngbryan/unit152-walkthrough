@@ -18,7 +18,7 @@
 | 14 to 18 | people, walking, cameras, the frame loop, labels, minimap; 16a draws parts that share a shape or a room together |
 | 19 to 23 | pointer, measuring, placing, selecting, undo, keys; 19a is the free camera |
 | 24 to 26 | menus, seeds, designing with a partner; 24a is flooring, 24b daylight and dusk, 24c ceiling lights, 24d the shop (`AISLES`, names in `CALLED`, where a piece lands), 24e the colour wheel, 24f comparing two designs |
-| 27 to 30 | pets and their play, the button that swaps you with a pet, how people fidget; avatars, neighbours, plan sheets; 12h the collection pieces, 29g the book of collections (`BOOK`, same list in `app/collections.js`), 27a the small finds a pet brings (`app/petfinds.js`; pieces in 12g), 29a parcels (`FINDS`, same list in `app/parcels.js`), 29b the Design and Experience switch, 29c feedback and the founder's inbox, 29d levels, daily jobs and pins (`LEVELS`, `OPENS`, `WORTH`, also in `app/`), 29e smoke hunt and rain (`eventOn` holds the running scene), 29h residents seeing each other in a home (`folk`, with `app/together.js`), 29i the weekly theme, votes, boards and titles (`WEEKLY`, `TITLES1`, with `app/week.js`). 12e holds seedlings that grow by date (`o.pl`); 29f callers at the door (`CALLS`, same list in `app/callers.js`), 29j the block's goal and going down to see it (`app/blockgoal.js`) |
+| 27 to 30 | pets and their play, the button that swaps you with a pet, how people fidget; avatars, neighbours, plan sheets; 12h the collection pieces, 29g the book of collections (`BOOK`, same list in `app/collections.js`), 27a the small finds a pet brings (`app/petfinds.js`; pieces in 12g), 29a parcels (`FINDS`, same list in `app/parcels.js`), 29b the Design and Experience switch, 29c feedback and the founder's inbox, 29d levels, daily jobs and pins (`LEVELS`, `OPENS`, `WORTH`, also in `app/`), 29e smoke hunt and rain (`eventOn` holds the running scene; `scene` on it stops the player's input), 29k the smoker's outfit and moves, 29h residents seeing each other in a home (`folk`, with `app/together.js`), 29i the weekly theme, votes, boards and titles (`WEEKLY`, `TITLES1`, with `app/week.js`). 12e holds seedlings that grow by date (`o.pl`); 29f callers at the door (`CALLS`, same list in `app/callers.js`), 29j the block's goal and going down to see it (`app/blockgoal.js`) |
 
 ## Easy to break
 
@@ -46,7 +46,7 @@
 - `npm test`: the server, accounts, backups, the small form of models (`app/tight.js`) and the build (Node 24). `BACKUPS.md` says how to restore.
 - `bash tools/check/all.sh <older copy>`: about 100 pictures and saved states of five homes, compared with an older copy.
 - `node tools/check/parcels.mjs . 4300`: the first parcel, points and feedback on a phone screen.
-- `node tools/check/events.mjs 152 man 0 <folder>`: the rain and the smoke hunt, played through.
+- `node tools/check/events.mjs 152 man 0 <folder> [smoke|skip]`: the rain and the smoke hunt, played through (`smoke` leaves out the rain, `skip` also the scene at the door).
 - `node tools/check/week.mjs . 4300 <folder>`: corners for the weekly theme, a vote and the board.
 - `node tools/check/live.mjs . 4300`: three phones in one home over https: moving, talking, a closed door.
 - `node tools/check/callers.mjs . 4300`: a lion, a dragon and agents at the door on a phone screen (about 6 minutes).

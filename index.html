@@ -216,6 +216,8 @@ body.calling>.ui:not(#toast,#talk),body.calling #joy,body.calling #games,body.ca
 #weekin .go{background:#2f5f47;color:#fff}#weekin .shot .mb{padding:8px 14px;border-radius:14px;background:#fffdf8;color:#2b2722;font-size:14px;white-space:nowrap}
 .spares button{padding:4px 8px;min-height:56px;min-width:80px}.spares img{display:block;margin:auto}
 body.thanks #talk{padding:10px 12px}body.thanks #talk b,body.thanks #talk p{display:inline;margin:0 8px 0 0;font-size:15px}body.thanks #talkc{grid-auto-flow:column;grid-auto-columns:1fr;margin-top:8px}body.thanks #talkc button{text-align:center}
+#gatebar{z-index:5;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:min(360px,calc(100% - 24px));padding:12px 16px;border-radius:20px;touch-action:manipulation}#gatebar[hidden]{display:none}#gatebar span{font-size:26px}#gatebar .bar{flex:1;height:18px;border-radius:9px;overflow:hidden;background:#0002}#gatebar .bar u{display:block;height:100%;width:0;border-radius:9px;background:#eda51f;transition:width .12s}#gatebar b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}body:has(#gatebar:not([hidden])) #joy{display:none}
+#skip{z-index:7;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));min-height:48px;padding:0 20px;border-radius:24px;font-weight:700}#skip[hidden]{display:none}body.scene .ui:not(#skip),body.scene #joy{visibility:hidden}body.scene::before,body.scene::after{content:'';position:fixed;left:0;right:0;height:9vh;background:#14110e;z-index:2}body.scene::before{top:0}body.scene::after{bottom:0}.tag p.mood{font-size:36px;line-height:1;padding:9px 13px;font-weight:800;min-width:26px;text-align:center}
 </style>
 <link rel="modulepreload" href="./vendor/three/three.module.min.js">
 </head>
@@ -355,7 +357,7 @@ body.thanks #talk{padding:10px 12px}body.thanks #talk b,body.thanks #talk p{disp
 <div id="maker" class="ui" hidden><div class="mtabs" role="tablist"><button data-m="body" aria-label="Body">🧍</button><button data-m="face" aria-label="Face">🙂</button><button data-m="hair" aria-label="Hair">💇</button><button data-m="fit" aria-label="Clothes">👕</button><button data-m="dice" aria-label="Surprise me">🎲</button><button data-m="done" class="go">Done</button></div><div id="mpane"></div></div>
 <div id="mode" class="ui seg" role="group" aria-label="Mode" hidden><button id="m-design">🛋️ Design</button><button id="m-play">🎈 Experience</button></div>
 <div id="games" hidden><button id="stars" class="ui" aria-label="Homemaker points"><span>⭐</span><b></b></button><button id="parcelb" class="ui" aria-label="Open the parcel at your door" title="A parcel is at your door" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 7.500 12 3l8.500 4.500v9L12 21l-8.500-4.500zM3.500 7.500 12 12l8.500-4.500M12 12v9M7.700 5.200l8.600 4.600"/></svg><b></b></button><button id="callb" class="ui" hidden><span></span><small></small></button><button id="fbb" class="ui" aria-label="Tell us what you think" title="Tell us what you think">💬</button></div>
-<div id="fade" hidden></div><div id="task" class="ui" hidden><b></b><button id="taskx" aria-label="Stop">✕</button></div><div id="talk" class="ui" role="dialog" aria-label="Talk" hidden><b></b><p></p><div id="talkc"></div></div><div id="today" class="ui" hidden></div><div id="deckbar" class="ui" hidden></div><div id="pins"></div><div id="folk"></div><button id="chatb" class="ui" aria-label="Say something" hidden><span>👋</span><b></b></button><div id="chat" class="ui" hidden><div id="emotes"></div><div id="lines"></div></div>
+<div id="fade" hidden></div><div id="task" class="ui" hidden><b></b><button id="taskx" aria-label="Stop">✕</button></div><button id="skip" class="ui" hidden>Skip ⏭</button><button id="gatebar" class="ui" aria-label="Knock on the gate" hidden><span>👊</span><i class="bar"><u></u></i><b>0%</b></button><div id="talk" class="ui" role="dialog" aria-label="Talk" hidden><b></b><p></p><div id="talkc"></div></div><div id="today" class="ui" hidden></div><div id="deckbar" class="ui" hidden></div><div id="pins"></div><div id="folk"></div><button id="chatb" class="ui" aria-label="Say something" hidden><span>👋</span><b></b></button><div id="chat" class="ui" hidden><div id="emotes"></div><div id="lines"></div></div>
 <div id="lvup" class="ui" role="dialog" aria-label="New level" hidden><span>⭐</span><h2 id="lvn"></h2><b id="lvt"></b><small>Now in your parcels</small><div id="lvo"></div><button id="lvok">Lovely</button></div>
 <div id="fb" class="page" role="dialog" aria-label="Feedback" hidden><div class="in"><div class="bar"><h2>Tell us what you think</h2><button id="fbx" aria-label="Close">✕</button></div>
  <div id="fbform"><div id="fbshot"><canvas id="fbcv" aria-label="Draw on the picture"></canvas><button id="fbno" aria-label="Send without the picture">✕</button><button id="fbback" aria-label="Undo the last line" hidden>↶</button></div><p class="note">Draw on the picture to point at something.</p>
@@ -1039,7 +1041,8 @@ function dressPorches(){PROPS.length=0;for(const q of PORCH){unbake(q);q.removeF
   // the wall on the left runs further out than the one on the right
   const L=t3?-.76:-.87,Q=t3?.84:.87,k=u/2%6|0,stand=(cx,cz,w,d)=>{const[a,b]=onStorey(u,(x+cx)/FIT,(z+cz)/FIT);PROPS.push({x:a,z:b,a:UNIT[u][2]*D2R,hl:w/2/FIT,hw:d/2/FIT})};
   const pot=(cx,cz,h,n='plant')=>{if(!scan(e,n,{h,x:cx,z:cz,r:r()*6})){cyl(e,.13,.1,.24,M('#b5694a'),cx,.12,cz,20)}stand(cx,cz,.3,.3)};
-  if(!mine){const dc=DOORS[Math.floor(r()*DOORS.length)],w=wood(dc);rbox(e,1,2.11,.05,w,0,1.055,-.005,.004,false);for(const y of[.45,1.05,1.65])box(e,.96,.006,.004,M(shade(dc,.5)),0,y,-.032,false);gateOf(e,k%4,['#2f3236','#5a4632','#6d7277','#262a2d','#7b6a4c','#3d4a44'][k])}
+  if(!mine){const dc=DOORS[Math.floor(r()*DOORS.length)],w=wood(dc);rbox(e,1,2.11,.05,w,0,1.055,-.005,.004,false);for(const y of[.45,1.05,1.65])box(e,.96,.006,.004,M(shade(dc,.5)),0,y,-.032,false);// the gate stays a piece of its own, so that it can make way for another (29e)
+   const ga=new THREE.Group();gateOf(ga,k%4,['#2f3236','#5a4632','#6d7277','#262a2d','#7b6a4c','#3d4a44'][k]);g.userData.gate=ga}
   // doormat
   {const mt=new THREE.Mesh(cg('matg',()=>{const q=new RoundedBoxGeometry(.78,.018,.45,2,.008);const ps=q.attributes.position,uv=q.attributes.uv;for(let i=0;i<ps.count;i++)uv.setXY(i,.5-ps.getX(i)/.78,.5+ps.getZ(i)/.45);return q}),matTex((k+(mine?1:0))%4));mt.scale.z=1;mt.position.set(0,.004,mine?-.5:-.4);mt.receiveShadow=true;e.add(mt)}
   // a wall lamp beside the door, warm after dark
@@ -1055,7 +1058,8 @@ function dressPorches(){PROPS.length=0;for(const q of PORCH){unbake(q);q.removeF
   else if(k===4){rackAt(e,L+.13,-.7,1,M('#2c2f33',{metalness:.3,roughness:.5}),sc,r);stand(L+.13,-.7,.28,1.04);umbrellas(e,Q-.14,-.24,r);stand(Q-.14,-.24,.24,.24);pot(L+.17,-1.48,.85)}
   else{const wd=wood('#9c7046');rbox(e,.34,.04,.95,wd,L+.18,.44,-.68,.01);for(const zz of[-.28,-1.08])rbox(e,.3,.42,.035,wd,L+.18,.21,zz,.006);rbox(e,.3,.05,.86,weave('plain','#c9bda6','#b3a58b'),L+.18,.485,-.68,.022);stand(L+.18,-.68,.38,1);for(let i=0;i<3;i++)shoes(e,L+.2,0,-.45-i*.24,sc(),Math.PI/2,i%2);pot(L+.17,-1.42,.9,'tallplant')}
   // paper charms on some doors, a small shrine light on none
-  if(k%3===1&&!mine){const rd=M('#b3261e',{roughness:.8}),gd=M('#e0b04a',{metalness:.4,roughness:.45});for(const s of[-1,1]){box(e,.11,.72,.004,rd,s*.64,1.32,-.003,false);for(let i=0;i<4;i++){const o=box(e,.05,.05,.004,gd,s*.64,1.56-i*.16,-.006,false);o.rotation.z=Math.PI/4}}const o=box(e,.26,.26,.006,rd,0,1.62,-.1,false);o.rotation.z=Math.PI/4;const q=box(e,.17,.17,.006,gd,0,1.62,-.104,false);q.rotation.z=Math.PI/4;const w=box(e,.12,.12,.006,rd,0,1.62,-.108,false);w.rotation.z=Math.PI/4}
+  if(k%3===1&&!mine){const rd=M('#b3261e',{roughness:.8}),gd=M('#e0b04a',{metalness:.4,roughness:.45});for(const s of[-1,1]){box(e,.11,.72,.004,rd,s*.64,1.32,-.003,false);for(let i=0;i<4;i++){const o=box(e,.05,.05,.004,gd,s*.64,1.56-i*.16,-.006,false);o.rotation.z=Math.PI/4}}const o=box(g.userData.gate,.26,.26,.006,rd,0,1.62,-.1,false);o.rotation.z=Math.PI/4;const q=box(g.userData.gate,.17,.17,.006,gd,0,1.62,-.104,false);q.rotation.z=Math.PI/4;const w=box(g.userData.gate,.12,.12,.006,rd,0,1.62,-.108,false);w.rotation.z=Math.PI/4}
+  {const ga=g.userData.gate;if(ga){bake(ga);ga.traverse(m=>{if(m.isMesh)m.userData.own=1});e.add(ga)}}
   bake(g);g.traverse(o=>{if(o.isMesh)o.matrixAutoUpdate=true})}
  setWalk()}
 const PLAMP=new THREE.MeshStandardMaterial({color:'#fff4df',emissive:'#ffc987',emissiveIntensity:.25,roughness:.4});
@@ -2679,7 +2683,7 @@ function stride(dt,speed,p=person,t=player.walkT){if(!p)return;if(p.cat)return p
   B['thigh_'+s].quaternion.copy(hang[s][2]);turnX(B['thigh_'+s].quaternion,-th-.06*m);B['calf_'+s].quaternion.copy(hang[s][3]);turnX(B['calf_'+s].quaternion,kn);B['foot_'+s].quaternion.copy(hang[s][4]);turnX(B['foot_'+s].quaternion,.25*th-.12*kn);B['ball_'+s].rotation.x=-.35*Math.max(0,-Math.sin(t+o))*Math.max(0,.4+c)*m;
   B['upperarm_'+s].quaternion.copy(hang[s][0]);turnX(B['upperarm_'+s].quaternion,.4*Math.sin(t+o)*m+.012*br);
   B['lowerarm_'+s].quaternion.copy(hang[s][1]);const w=B['lowerarm_'+s];w.quaternion.premultiply(qx.setFromAxisAngle(new THREE.Vector3(1,0,0).applyQuaternion(hang[s][5].clone().invert()),-.12-.28*m+.22*Math.min(0,Math.sin(t+o))*m))}
- B.pelvis.position.y=p.y-.012*m+.018*Math.cos(2*t)*-m;B.pelvis.rotation.y=.07*Math.sin(t)*-m;B.spine_02.rotation.y=.12*Math.sin(t)*m;B.spine_01.rotation.x=.03*m;B.spine_03.rotation.x=.012*br;B.head.rotation.y=-.05*Math.sin(t)*m;B.neck_01.rotation.x=.01*br;if(!making)fidget(p,dt,m);
+ B.pelvis.position.y=p.y-.012*m+.018*Math.cos(2*t)*-m;B.pelvis.rotation.y=.07*Math.sin(t)*-m;B.spine_02.rotation.y=.12*Math.sin(t)*m;B.spine_01.rotation.x=.03*m;B.spine_03.rotation.x=.012*br;B.head.rotation.y=-.05*Math.sin(t)*m;B.neck_01.rotation.x=.01*br;if(!making&&!eventOn?.scene)fidget(p,dt,m);
  if(p.elder){B.spine_01.rotation.x=.14;B.spine_02.rotation.x=.1;B.spine_03.rotation.x=.12;B.neck_01.rotation.x=-.12;B.head.rotation.x=-.1;const a=Math.sin(t)*m;bend(B.upperarm_r,hang.r[0],-.42-.16*a);elbow(p,'r',-.45);p.g.updateWorldMatrix(true,true);const q=p.g.worldToLocal(B.middle_01_r?B.middle_01_r.getWorldPosition(v0):B.hand_r.getWorldPosition(v0)),c=p.elder,z=.1+.12*a,len=Math.hypot(q.y,z);c.position.copy(q);c.quaternion.setFromUnitVectors(DOWN,new THREE.Vector3(-.04,-q.y,z).normalize());c.shaft.scale.y=len;c.shaft.position.y=-len/2;c.end.position.y=-len+.015}}
 const ring=new THREE.Mesh(new THREE.RingGeometry(.28,.34,32),new THREE.MeshBasicMaterial({color:'#7fd36b',transparent:true,opacity:.8}));ring.rotation.x=-Math.PI/2;ring.position.y=.02;avatar.add(ring);
 // a wheelchair needs a clear circle 1.5 m across to turn: green when there is room, orange when there isn't,
@@ -2740,7 +2744,7 @@ function farWall(b,u,n){const cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2,k=b.join();if(u.
  return u.far.some(([x,z])=>(camera.position.x-cx)*x+(camera.position.z-cz)*z<0)}
 function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);keyWatch(dt);
  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
- if(calling||isText(document.activeElement))ix=iz=0;press.walked=ix||iz?.35:Math.max(0,press.walked-dt);ix*=mir;
+ if(calling||eventOn?.scene||isText(document.activeElement))ix=iz=0;press.walked=ix||iz?.35:Math.max(0,press.walked-dt);ix*=mir;
  const yaw=view==='first'?player.face:view==='top'?topCam.yaw:player.yaw;
  const run=(keys.ShiftLeft||keys.ShiftRight?2:1)*(WHO[who].v||1);let speed=0;
  if(view==='top'&&(ix||iz)){const sp=(roam?Math.max(6,topCam.dist*.6):6)*dt;topCam.x+=(Math.cos(yaw)*ix+Math.sin(yaw)*iz)*sp;topCam.z+=(-Math.sin(yaw)*ix+Math.cos(yaw)*iz)*sp}
@@ -2753,7 +2757,7 @@ function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);key
  // camera
  keepNear();if(view==='first'){camera.fov=camera.aspect<1?Math.min(100,wideFov+14):wideFov;camera.position.set(player.x,eye,player.z);const p=player.fpPitch;camera.lookAt(player.x-Math.sin(player.face)*Math.cos(p),eye+Math.sin(p),player.z-Math.cos(player.face)*Math.cos(p))}
  else if(roam)freeCam(dt);
- else{const c=view==='top'?topCam:player;if(look3&&(view!=='third'||!editing&&!look3.free||Math.hypot(player.x-look3.px,player.z-look3.pz)>.05))look3=null;const F=view==='top'?topCam:look3||player,tx=glide.x+=(F.x-glide.x)*(look3||glide.t>0?Math.min(1,dt*7):1),tz=glide.z+=(F.z-glide.z)*(look3||glide.t>0?Math.min(1,dt*7):1),ty=view==='top'?0:eye*.62;glide.t=look3?.6:Math.max(0,glide.t-dt);camera.fov=50;outside=view==='third'&&(!look3||look3.free)&&showCtx&&!indoors(player.x,player.z);climb+=(climbFor(c,player.x,player.z)-climb)*Math.min(1,dt*6);const pitch=c.pitch+(view==='third'?climb:0);
+ else{const c=view==='top'?topCam:player;if(look3&&(view!=='third'||!editing&&!look3.free||!look3.hold&&Math.hypot(player.x-look3.px,player.z-look3.pz)>.05))look3=null;const F=view==='top'?topCam:look3||player,tx=glide.x+=(F.x-glide.x)*(look3||glide.t>0?Math.min(1,dt*7):1),tz=glide.z+=(F.z-glide.z)*(look3||glide.t>0?Math.min(1,dt*7):1),ty=view==='top'?0:eye*.62;glide.t=look3?.6:Math.max(0,glide.t-dt);camera.fov=50;outside=view==='third'&&(!look3||look3.free)&&showCtx&&!indoors(player.x,player.z);climb+=(climbFor(c,look3?.hold?look3.x:player.x,look3?.hold?look3.z:player.z)-climb)*Math.min(1,dt*6);const pitch=c.pitch+(view==='third'?climb:0);
   // the camera hangs on an arm from what it looks at: turning and zooming ease the arm, so its length only changes when zooming
   const u=view==='top'?1:Math.min(1,dt*12),turned=c.yaw-arm.yaw;arm.yaw+=Math.atan2(Math.sin(turned),Math.cos(turned))*u;arm.pitch+=(pitch-arm.pitch)*u;arm.dist+=(c.dist-arm.dist)*u;
   camera.position.set(tx+Math.sin(arm.yaw)*Math.cos(arm.pitch)*arm.dist,ty+Math.sin(arm.pitch)*arm.dist,tz+Math.cos(arm.yaw)*Math.cos(arm.pitch)*arm.dist);camera.lookAt(tx,ty,tz)}
@@ -4271,6 +4275,31 @@ function pathTo(a,b,near=.5){const s=.25,x0=Math.min(a[0],b[0])-14,z0=Math.min(a
 // the widest window of the living room: its middle, the way out of it, and its size
 function bigWindow(){const R0=ROOMS[0].r;let b=null;for(const g of GLASS){const[x1,z1,x2,z2]=g.r,w=Math.max(x2-x1,z2-z1),across=x2-x1>z2-z1,cx=(x1+x2)/2,cz=(z1+z2)/2;for(const s of[-1,1]){const px=cx+(across?0:s*30),pz=cz+(across?s*30:0);if(R0.some(q=>px>q[0]&&px<q[2]&&pz>q[1]&&pz<q[3])&&(!b||w>b.w))b={w,x:X(cx),z:Z(cz),out:across?[0,-s]:[-s,0],len:w*S,sill:g.a,head:g.b,across}}}return b}
 // a spot on the porch of a neighbour's door, in metres from the middle of the door; +z is into the home
+// a lit hall seen through an open door: floor, walls, a lamp and a picture at the far end
+function hallway(x){const q=(c,p)=>{x.fillStyle=c;x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.fill()},g=(a,b,X0,Y0,X1,Y1)=>{const o=x.createLinearGradient(X0,Y0,X1,Y1);o.addColorStop(0,a);o.addColorStop(1,b);return o};
+ q('#f3e6cf',[[0,0],[200,0],[200,422],[0,422]]);q(g('#9c7448','#c79a66',0,422,0,300),[[0,422],[200,422],[142,296],[58,296]]);q(g('#cdbb9d','#eadbc0',0,0,58,0),[[0,0],[58,96],[58,296],[0,422]]);q(g('#eadbc0','#c6b391',142,0,200,0),[[200,0],[142,96],[142,296],[200,422]]);q('#fbf3e2',[[0,0],[200,0],[142,96],[58,96]]);q('#efe1c6',[[58,96],[142,96],[142,296],[58,296]]);
+ q('#6d5136',[[78,140],[122,140],[122,186],[78,186]]);q('#a9b89a',[[82,144],[118,144],[118,182],[82,182]]);q('#7a5a3c',[[70,262],[130,262],[130,296],[70,296]]);q('#fffbe9',[[84,40],[116,40],[110,54],[90,54]]);const r=x.createRadialGradient(100,48,4,100,48,130);r.addColorStop(0,'#fff6d8c0');r.addColorStop(1,'#fff6d800');x.fillStyle=r;x.fillRect(0,0,200,422);x.strokeStyle='#4b3828';x.lineWidth=6;x.strokeRect(0,0,200,428)}
+// down on the knees (k, 0 to 1) and forehead to the floor (b, 0 to 1). The lengths are measured once, standing
+function kowtow(p,k,b){const B=p.B,at=n=>B[n].getWorldPosition(new THREE.Vector3());const L=p.legs||=(()=>{const h=at('pelvis'),t=at('thigh_l'),c=at('calf_l'),f=at('foot_l');return{up:(h.y-t.y)/p.k,t:t.distanceTo(c)/p.k,c:c.distanceTo(f)/p.k,f:f.y/p.k}})();
+ const s=v=>v*v*(3-2*v);k=s(k);b=s(b)*k;const fi=1.12*k,shin=1.5*k,lean=.12*k+.95*b;
+ B.pelvis.position.y=L.up*Math.cos(lean)+L.t*Math.cos(fi)+Math.max(.055/p.k*k+L.f*(1-k)*0,L.c*Math.cos(shin)+L.f*(1-.45*k));B.pelvis.rotation.x=lean;B.spine_02.rotation.x=.12*b;B.spine_01.rotation.x=.3*b;B.spine_03.rotation.x=.3*b;B.neck_01.rotation.x=.12*k+.1*b;B.head.rotation.x=.15*k;
+ for(const d of['l','r']){const h=p.hang[d];bend(B['thigh_'+d],h[2],-fi-lean);bend(B['calf_'+d],h[3],fi+shin);bend(B['foot_'+d],h[4],.95*k);bend(B['upperarm_'+d],h[0],-.55*k-2.15*b);elbow(p,d,-.12-.45*k*(1-b))}}
+// the smoker's gate: a ribbed steel sheet that keeps a dent wherever it is hit. Its front is +z
+const HITS=20;
+function steelGate(){const g=new THREE.Group(),leaf=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:'#8d9fa8',metalness:.4,roughness:.38,envMapIntensity:1,side:THREE.DoubleSide}),fr=M('#3b474e',{metalness:.45,roughness:.42,envMapIntensity:.7}),W=.94,T=2,q=new THREE.PlaneGeometry(W,T,60,64),P=q.attributes.position,base=new Float32Array(P.count),dents=[];
+ for(let i=0;i<P.count;i++)base[i]=.007*Math.min(1,Math.max(-1,Math.sin(P.getX(i)*Math.PI*2/.117)*2.2));
+ const sheet=new THREE.Mesh(q,m);sheet.position.set(0,1.05,0);sheet.castShadow=sheet.receiveShadow=true;leaf.position.z=.115;leaf.add(sheet);g.add(leaf);for(const x of[-.485,.485])box(g,.045,2.08,.05,fr,x,1.05,.115);for(const y of[.03,2.07])box(g,1.015,.045,.05,fr,0,y,.115);const lk=new THREE.Group();lk.position.set(.4,1.05,.025);leaf.add(lk);box(lk,.07,.2,.03,fr,0,0,0);box(lk,.018,.13,.03,M('#c9ced1',{metalness:.8,roughness:.25}),0,0,.03);
+ // behind it: the home's own hall, lit, as a picture in the doorway
+ const hall=new THREE.Mesh(new THREE.PlaneGeometry(1,2.11),new THREE.MeshBasicMaterial({map:texCanvas(200,422,hallway)}));hall.position.set(0,1.055,.045);hall.visible=false;g.add(hall);
+ // each dent pushes the sheet in, with a small rim around it; together they stop short of the wooden door
+ const shape=()=>{for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i);let d=0;for(const e of dents){const r2=((x-e.x)**2+(y-e.y)**2)/(e.r*e.r);if(r2<9)d+=e.d*e.k*(Math.exp(-r2)-.22*Math.exp(-((Math.sqrt(r2)-1.7)**2)*3))}const edge=Math.min(1,(W/2-Math.abs(x))/.06,(T/2-Math.abs(y))/.06);P.setZ(i,base[i]*(1-Math.min(.6,Math.abs(d)*8))-edge*.095*Math.tanh(d/.095))}P.needsUpdate=true;q.computeVertexNormals()};
+ shape();let jolt=0,t=0;Object.assign(g.userData,{sheet,dents,hit(x,y){dents.push({x:Math.max(-.42,Math.min(.42,x)),y:Math.max(-.94,Math.min(.94,y)),r:.1+Math.random()*.05,d:.055+Math.random()*.02,k:.2,t:0});jolt=1},
+  tick(dt){t+=dt;let go=false;for(const e of dents)if(e.t<.3){e.t+=dt;go=true;e.k=e.t<.06?1.7*e.t/.06:1+.7*Math.exp(-(e.t-.06)*18)*Math.cos((e.t-.06)*50)}if(go)shape();jolt=Math.max(0,jolt-dt*3.5);g.position.x=g.userData.x+Math.sin(t*85)*.009*jolt;g.rotation.z=Math.sin(t*70)*.004*jolt},
+  // the hinges go on the side s (-1 or 1), the lock on the other
+  hang(s){leaf.position.x=s*.485;sheet.position.x=-s*.485;lk.position.x=-s*.885;g.userData.s=s},swing(a){hall.visible=a>0;leaf.rotation.y=g.userData.s*a},drop(){q.dispose();m.dispose();hall.geometry.dispose();hall.material.map.dispose();hall.material.dispose()}});return g}
+// where the camera can stand behind somebody in a narrow corridor: straight back if nothing is there, else the side with the most room, never inside your own home
+function openView(x,z,yaw,want,turns=[0,.35,-.35,.7,-.7,1,-1]){let best=[yaw,1.6],top=-9;for(const o of turns){const a=yaw+o,u=Math.sin(a),v=Math.cos(a);eyeAt.set(x,1.2,z);eyeTo.set(u,.2,v).normalize();eyeRay.set(eyeAt,eyeTo);eyeRay.far=want+.3;eyeRay.camera=camera;eyeHit.length=0;eyeRay.intersectObject(ctx,true,eyeHit);let d=eyeHit.length?Math.min(...eyeHit.map(h=>h.distance))-.3:want;for(let k=.4;k<d+.3;k+=.1){const X2=x+u*k,Z2=z+v*k;if(indoors(X2,Z2)||wallMeshes.some(({userData:{box:q}})=>X2>q[0]-.05&&X2<q[2]+.05&&Z2>q[1]-.05&&Z2<q[3]+.05)){d=k-.3;break}}
+  const n=d-Math.abs(o)*.6;if(n>top){top=n;best=[a,Math.max(1.6,d)]}if(d>=want)break}return best}
 const porchOf=u=>PORCH.find(g=>g.userData.u===u),atDoor=(u,x,y,z)=>{const t=three(u),g=porchOf(u);g.updateWorldMatrix(true,true);return g.localToWorld(new THREE.Vector3(X(t?705:906)+x,y,Z(t?262:268)+z))};
 /* what the owner is asked to do, and what people say */
 function task(icon,text){$('task').hidden=!text;if(text)$('task').firstElementChild.textContent=icon+' '+text}
@@ -4287,7 +4316,6 @@ function puffs(L,every,R){const g=new THREE.Group(),M0=smokeMs(),r=Math.random;f
 function drift(g,t){for(const s of g.children){const u=s.userData,d=Math.hypot(u.p.x-player.x,u.p.z-player.z);s.visible=d<15&&(d>.9||view==='third');s.position.set(u.p.x+Math.sin(t*.5+u.a)*.13,u.p.y+Math.sin(t*.7+u.a*2)*.09,u.p.z+Math.cos(t*.45+u.a)*.13);const k=u.k*(1+.13*Math.sin(t*.6+u.a));s.scale.set(k,k,1)}}
 const redPlate=()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.7,.27),new THREE.MeshStandardMaterial({map:texCanvas(384,148,x=>{x.fillStyle='#b3202a';x.fillRect(0,0,384,148);x.strokeStyle='#fff';x.lineWidth=5;x.strokeRect(9,9,366,130);x.fillStyle='#fff';x.font='700 72px Helvetica,Arial,sans-serif';x.textAlign='center';x.fillText('#99-999',192,100)}),roughness:.4}));if(mir<0)m.scale.x=-1;return m};
 // who opens the door: made-up people, [look, first words, sorry]
-const SMOKERS=[[[1,{7:2,8:1,3:7}],'Yes? Oh… is it my smoke?','So sorry! I didn’t know it went into your home.'],[[1,{7:4,8:4,0:176,1:1}],'Hello! Everything okay?','Aiyo, paiseh! I’ll put it out now.'],[[0,{7:3,8:5,2:3}],'Hi neighbour, can I help?','Sorry ah! I’ll stop, I promise.']];
 async function smokeHunt(){const W=bigWindow(),mine=three(unit)?[705,262]:[906,268],door=[X(mine[0]),Z(mine[1])-.7];
  const cam0=[player.pitch,player.dist];player.pitch=.3;player.dist=Math.min(player.dist,innerWidth<innerHeight?5:4.2);
  const E={t:0,step:'follow',g:new THREE.Group(),pins:[]};eventOn=E;scene.add(E.g);const from=storey,persona=pickOf(SMOKERS);
@@ -4299,23 +4327,65 @@ async function smokeHunt(){const W=bigWindow(),mine=three(unit)?[705,262]:[906,2
  const lift=()=>{const h=toHome(LOB.x,LOB.z);return B5?h:toHome(LOB.x,LOB.z)};
  let goal=null;const l=doors().slice(0,4);const byLift=topOf(unit)>3&&Math.random()<.4;
  if(byLift&&lay(start,lift(),true)){E.lift=true;goal=lift()}else for(const q of l.sort(()=>Math.random()-.5))if(lay(start,[q.p.x,q.p.z],true)){goal=[q.p.x,q.p.z];E.u=q.u;break}
- E.end=()=>{[player.pitch,player.dist]=cam0;E.pins.forEach(dropPin);E.g.traverse(o=>{if(o.material?.map&&o.userData.own2)o.material.dispose()});scene.remove(E.g);if(E.man)scrap(E.man.g);if(storey!==from){ride(from,()=>{const h=lift();if(!inHome(player.x,player.z)){player.x=h[0];player.z=h[1]}})}};
+ E.end=()=>{[player.pitch,player.dist]=cam0;if(E.gate){$('gatebar').hidden=$('skip').hidden=true;document.body.classList.remove('scene');E.tag?.remove();ring.visible=!person?.chair;turn.visible=!!person?.chair;selfTag?.querySelector('p')?.remove();look3=null;E.gate.userData.drop();const q=porchOf(E.hide)?.userData.gate;if(q)q.visible=true}E.pins.forEach(dropPin);E.g.traverse(o=>{if(o.material?.map&&o.userData.own2)o.material.dispose()});scene.remove(E.g);if(E.man)scrap(E.man.g);if(!E.back&&storey!==from){ride(from,()=>{const h=lift();if(!inHome(player.x,player.z)){player.x=h[0];player.z=h[1]}})}};
  if(!goal){stopEvent();return}
  task('💨','Smoke is coming in. Follow it!');
  const guide=addPin('👣',0,1.2,0,()=>{stroll=E.path.slice(E.i||0,(E.i||0)+16).filter((_,i,a)=>i%4===3||i===a.length-1)},'Walk along the smoke');guide.show=()=>E.step==='follow';E.pins.push(guide);
- const plateAt=u=>{const p=atDoor(u,0,2.39,-.14),f=atDoor(u,0,2.39,-3).sub(p),r=redPlate();r.position.copy(p);r.rotation.y=Math.atan2(f.x,f.z);r.userData.own2=1;E.g.add(r);E.ry=r.rotation.y;const b=atDoor(u,.3,1.35,-.5);const k=addPin('🔔',b.x,1.35,b.z,()=>knock(u),'Knock');k.show=()=>E.step==='door';E.pins.push(k)};
+ const plateAt=u=>{const p=atDoor(u,0,2.39,-.14),f=atDoor(u,0,2.39,-3).sub(p),r=redPlate();r.position.copy(p);r.rotation.y=Math.atan2(f.x,f.z);r.userData.own2=1;E.g.add(r);E.ry=r.rotation.y;const o=atDoor(u,0,0,0),sg=E.gate=steelGate();sg.position.copy(o);sg.userData.x=o.x;sg.rotation.y=E.ry;sg.scale.set(1/FIT,1,1/FIT);E.g.add(sg);E.hide=u;const b=atDoor(u,.3,1.35,-.5);const k=addPin('🔔',b.x,1.35,b.z,()=>bang(u),'Knock');k.show=()=>E.step==='door';E.pins.push(k)};
  if(!E.lift)plateAt(E.u);else{const k=addPin('🛗',goal[0],1.6,goal[1],()=>{const to=storey>=topOf(unit)?storey-1:storey+1;task('🛗',to>storey?'Going up…':'Going down…');E.step='ride';ride(to,()=>{if(eventOn!==E)return;const h=lift();player.x=h[0];player.z=h[1];dropPin(k);for(const q of doors().sort(()=>Math.random()-.5).slice(0,6))if(lay(h,[q.p.x,q.p.z])){E.u=q.u;goal=[q.p.x,q.p.z];plateAt(q.u);E.step='follow';E.lift=false;E.i=0;task('💨','It is on this floor!');return}stopEvent()})},'Take the lift');k.show=()=>E.step==='lift';E.pins.push(k)}
- async function knock(u){E.step='wait';task();const l=newYou(persona[0][0]);for(const k in persona[0][1])l[k]=persona[0][1][k];const p=await makePerson('me',l);if(eventOn!==E||!p){if(p)scrap(p.g);return}dress(p,l);const n=atDoor(u,-.16,0,-.42),g=new THREE.Group();g.add(p.g);g.position.set(n.x,0,n.z);g.rotation.y=E.ry;E.g.add(g);p.room=1;E.man=p;bringIn(g);E.say='lit';E.line.visible=false;const a=atDoor(u,-.42,1.2,-.62),up=Array.from({length:12},(_,i)=>[a.x,1.2+i*.11,a.z]);E.own=puffs(up,1,.26);E.g.add(E.own);
-  // stand in front of the door and look at each other
-  const me=atDoor(u,.42,0,-1.5),eye=atDoor(u,.75,0,-6);player.x=me.x;player.z=me.z;player.target=null;stroll=[];player.face=E.ry+Math.PI;player.yaw=Math.atan2(eye.x-me.x,eye.z-me.z);player.pitch=.2;player.dist=innerWidth<innerHeight?4.6:3.6;
-  const sorry=()=>{E.say='sorry';E.g.remove(E.own);const box1=wrapped(.3,.2,.24),b=atDoor(u,-.16,.98,-.8);box1.position.copy(b);box1.rotation.y=E.ry;E.g.add(box1);talk('Neighbour',persona[2]+' Please take this.',[['📦 Thank you!',async()=>{talk();try{const r=await doneJob('smoke','from your neighbour'),n=r.won?r.waiting.findLast(q=>q.sender==='smoke'):null;E.g.remove(box1);stopEvent();if(n)setTimeout(()=>openParcel(n.n),r.points&&!$('lvup').hidden?1800:500);else toast('The air is fresh again')}catch(e){toast(e.message);stopEvent()}},1]])};
-  talk('Neighbour',persona[1],[['🙏 Could you smoke somewhere else?',sorry,1],['💨 The smoke comes into my home',sorry]])}
- E.tick=dt=>{E.t+=dt;redraw=true;if(E.line?.visible)drift(E.line,E.t);if(E.own?.parent)drift(E.own,E.t*2);
-  if(E.man){stride(dt,0,E.man,0);if(E.say)for(const s of E.say==='sorry'?['l','r']:['r']){if(E.man.B['upperarm_'+s]){bend(E.man.B['upperarm_'+s],E.man.hang[s][0],-.45);elbow(E.man,s,E.say==='sorry'?-1.15:-1.5)}}}
+ // places measured from the middle of the smoker's doorway: x along the wall, z out into the corridor
+ const out=(x,z)=>{const o=atDoor(E.u2,0,0,0),c=Math.cos(E.ry),n=Math.sin(E.ry);return[o.x+x*c+z*n,o.z-x*n+z*c]};
+ const clear=([x,z])=>inWalk(x,z)&&!colliders.some(q=>inBox(x,z,q));
+ // look at (x, z) in front of the door, from a side that is open; s is the side away from the camera
+ const film=(z,want,turns)=>{const c=out(0,z);[player.yaw,player.dist]=openView(...c,E.ry,want,turns);look3={x:c[0],z:c[1],free:true,hold:true};return Math.sin(player.yaw-E.ry)>0?-1:1};
+ const stand=(l,face)=>{const q=l.find(clear)||l[0];[player.x,player.z]=q;player.face=face;player.target=null;stroll=[]};
+ // knocking: every tap on the gate counts, and the neighbour comes when the meter is full
+ function bang(u){E.step='gate';E.n=0;E.u2=u;task('👊','Tap the gate!');$('gatebar').hidden=false;meter();player.pitch=.1;const s=E.side=film(.25,innerWidth<innerHeight?4.2:3.4);E.gate.userData.hang(s);stand([[s*.66,1.1],[-s*.66,1.1],[s*.5,1.3],[0,1.5]].map(q=>out(...q)),E.ry+Math.PI+s*.5);
+  // the neighbour gets ready behind the door meanwhile
+  const l=smokerLook(persona);E.coming=makePerson('me',l).then(p=>{if(eventOn!==E||!p){if(p)scrap(p.g);return}dress(p,l);uncleWear(p);return p}).catch(()=>{})}
+ const meter=()=>{$('gatebar').querySelector('u').style.width=E.n/HITS*100+'%';$('gatebar').querySelector('b').textContent=Math.round(E.n/HITS*100)+'%'};
+ E.hit=(x,y)=>{if(E.step!=='gate')return;E.gate.userData.hit(x,y);E.n++;meter();if(person&&!person.cat)person.wave=.35;navigator.vibrate?.(18);if(E.n>=HITS){E.step='wait';setTimeout(confront,450)}};
+ // about 15 seconds: the gate opens, a ❗, a kowtow, and the owner walks off. Skip goes straight home
+ async function confront(){const p=await E.coming;if(eventOn!==E)return;$('gatebar').hidden=true;task();E.line.visible=false;if(!p)return homeAgain();
+  const g=new THREE.Group();g.add(p.g);p.room=1;E.man=p;E.manAt=g;g.rotation.y=E.ry;E.g.add(g);bringIn(g);const put=z=>{const q=out(0,z);g.position.set(q[0],0,q[1])};put(-.75);
+  player.pitch=.16;const s=film(1.3,innerWidth<innerHeight?5.2:4,[.55,-.55,.4,-.4,.75,-.75,1,-1,0]);E.gate.userData.hang(s);stand([[s*.15,2],[0,1.9],[0,1.75],[0,1.6]].map(q=>out(...q)),E.ry+Math.PI);
+  E.tag=tagFor('');E.head=()=>[g.position.x,E.up??headOf(p),g.position.z];selfTag||=tagFor('');const wide=[player.dist,look3.x,look3.z];E.scene=true;ring.visible=turn.visible=false;E.s=0;E.step='scene';document.body.classList.add('scene');$('skip').hidden=false;
+  const ease=(a,b)=>{const v=Math.max(0,Math.min(1,(E.s-a)/(b-a)));return v*v*(3-2*v)};
+  const cues=[[1.2,()=>mood(selfTag,'💢',2.6)],[2.7,()=>mood(E.tag,'!',2.2)],[3.3,drop],[5.6,()=>mood(E.tag,'🙇‍♂️',4.4)],[7.7,()=>mood(selfTag,'😠',1.9)],[9.8,()=>mood(selfTag,'😮‍💨',2.6)],
+   [11.8,()=>{const o=out(0,0),w=[...E.path].reverse(),i=w.findIndex(([x,z])=>Math.hypot(x-o[0],z-o[1])>2.8);if(i>=0)stroll=w.slice(i).filter((_,n)=>n%4===0).slice(0,9)}],[14.6,homeAgain]];
+  // the cigarette: its smoke follows it, then it falls in front of the right foot
+  const up=E.own=puffs(Array.from({length:12},(_,i)=>[0,i*.09,0]),1,.2);E.g.add(up);const tipAt=()=>p.cig.localToWorld(new THREE.Vector3(0,.04,0));let fall=null;
+  function drop(){const c=p.cig;fall={at:c.getWorldPosition(new THREE.Vector3()),t:0};E.g.attach(c);const q=p.B.foot_r.getWorldPosition(new THREE.Vector3()),n=.3;fall.to=new THREE.Vector3(q.x+Math.sin(E.ry)*n,.008,q.z+Math.cos(E.ry)*n)}
+  E.play=dt=>{E.s+=dt;for(const t of[E.tag,selfTag])if(E.s>t.off)t.querySelector('p')?.remove();while(cues.length&&E.s>=cues[0][0])cues.shift()[1]();if(!E.scene)return;E.gate.userData.swing(1.75*ease(.1,1.3));
+   const was=E.z??-.75,z=E.z=-.75+1.35*ease(.7,2);put(z);E.w=(E.w||0)+(z-was)*3.6;stride(dt,(z-was)/dt,p,E.w);
+   if(E.s<3.5)smoking(p,1-ease(2.6,2.95));
+   if(fall&&!fall.done){const f=Math.min(1,(fall.t+=dt)/.42),c=p.cig;c.position.lerpVectors(fall.at,fall.to,f);c.position.y=fall.at.y+(fall.to.y-fall.at.y)*f*f;c.rotation.set(Math.PI/2*f,f*5,0);if(f>=1){fall.done=true;c.rotation.set(Math.PI/2,E.ry+.6,0,'YXZ')}}
+   // one foot on it, turned left and right until it is out
+   const st=ease(3.8,4.15)*(1-ease(5.4,5.75));if(st>0)stubOut(p,st,Math.sin((E.s-4.15)*9.5)*ease(4.1,4.3)*(1-ease(5.2,5.4)));if(E.s>4.7&&p.cig.tip.visible){p.cig.tip.visible=false;p.cig.scale.set(1.5,.6,.5);up.visible=false}
+   if(up.visible){up.position.copy(tipAt());drift(up,E.t*2)}
+   // the camera leans in for the cigarette
+   const n=ease(3.2,3.7)*(1-ease(5.5,6));player.dist=wide[0]+(Math.min(wide[0],2.7)-wide[0])*n;player.pitch=.16+.24*n;look3.x=wide[1]+(g.position.x-wide[1])*n;look3.z=wide[2]+(g.position.z-wide[2])*n;
+   // down on the knees, then the forehead to the floor three times
+   const k=ease(5.8,6.8),b=Math.max(0,...[6.9,8.9,10.9].map((a,i)=>ease(a,a+.7)*(1-ease(a+1.2,a+1.9)*(i<2?1:0))));if(k>0)kowtow(p,k,b);
+   p.g.updateWorldMatrix(true,true);E.up=p.B.head.getWorldPosition(new THREE.Vector3()).y+.3;
+   // the owner shakes a head, then lets it go with a sigh
+   if(person&&!person.cat&&!person.crawl){const a=ease(7.8,8.1)*(1-ease(9.2,9.5)),c=ease(9.9,10.4)*(1-ease(11,11.7));person.B.head.rotation.y+=.35*Math.sin(E.s*7)*a;if(c){person.B.spine_03.rotation.x+=.16*c;person.B.head.rotation.x+=.25*c;person.nk=1}}}}
+ // a bubble with one picture in it, for s seconds of the scene
+ const mood=(el,t,s)=>{bubble(el,t);el.querySelector('p').className='mood';clearTimeout(el.soon);el.off=E.s+s};
+ // back through your own front door, where the neighbour's parcel is waiting
+ function homeAgain(){if(E.back)return;E.back=true;E.scene=E.play=null;const v=$('fade');v.hidden=false;v.textContent='🏠';$('skip').hidden=true;requestAnimationFrame(()=>v.classList.add('on'));setTimeout(()=>{stopEvent();liftHome=0;if(storey!==from)setStorey(from);player.x=X(mine[0]);player.z=Z(mine[1])+.45;player.face=avatar.rotation.y=0;player.yaw=Math.PI-.5;player.target=null;stroll=[[player.x,player.z+1.1]];Object.assign(glide,{x:player.x,z:player.z,t:0});
+   whenBuilt(()=>{v.classList.remove('on');setTimeout(()=>{v.hidden=true},500);setTimeout(thanks,1100)})},550)}
+ async function thanks(){try{const r=await doneJob('smoke','from your neighbour'),n=r.won?r.waiting.findLast(q=>q.sender==='smoke'):null;if(n)setTimeout(()=>openParcel(n.n),r.points&&!$('lvup').hidden?1800:500);else toast('The air is fresh again')}catch(e){toast(e.message)}}
+ $('skip').onclick=homeAgain;
+ E.tick=dt=>{E.t+=dt;redraw=true;if(E.gate){E.gate.userData.tick(dt);const q=porchOf(E.hide)?.userData.gate;if(q)q.visible=false}if(E.line?.visible)drift(E.line,E.t);
+  E.play?.(dt);
   if(E.step==='follow'){let b=1e9,i0=0;E.path.forEach(([x,z],i)=>{const d=(x-player.x)**2+(z-player.z)**2;if(d<b){b=d;i0=i}});E.i=i0;const n=Math.min(E.path.length-1,i0+10),[x,z]=E.path[n];guide.x+=(x-guide.x)*Math.min(1,dt*4);guide.z+=(z-guide.z)*Math.min(1,dt*4);if(!E.set){guide.x=x;guide.z=z;E.set=1}
    // the camera comes round behind whoever is walking
    if(!drag&&(player.target||joy.x||joy.y)){const a=Math.atan2(player.x-guide.x,player.z-guide.z)-player.yaw;player.yaw+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*1.4)}
    if(Math.hypot(goal[0]-player.x,goal[1]-player.z)<1.7){stroll=[];player.target=null;if(E.lift){E.step='lift';task('🛗','It goes to another floor')}else{E.step='door';task('🔔','Here it is. Knock!')}}}}}
+// a tap on the gate itself dents it there; a tap on the meter lands anywhere on it
+canvas.addEventListener('pointerdown',e=>{const E=eventOn;if(E?.scene){e.stopImmediatePropagation();e.preventDefault();return}if(E?.step!=='gate')return;setRay(e);const h=ray.intersectObject(E.gate.userData.sheet)[0];if(!h)return;e.stopImmediatePropagation();e.preventDefault();const q=E.gate.userData.sheet.worldToLocal(h.point);E.hit(q.x,q.y)},true);
+$('gatebar').onpointerdown=()=>eventOn?.hit?.((Math.random()-.5)*.7,(Math.random()-.4)*.9);$('gatebar').onclick=e=>{if(!e.detail)eventOn?.hit?.((Math.random()-.5)*.7,(Math.random()-.4)*.9)};
 // the lift: the picture fades while the storey outside is built again
 let liftHome=0;
 function ride(n,then){const v=$('fade');v.hidden=false;v.textContent='🛗 '+String(n).padStart(2,'0');requestAnimationFrame(()=>v.classList.add('on'));setTimeout(()=>{liftHome=liftHome&&n===liftHome?0:liftHome||storey;setStorey(n);then?.();whenBuilt(()=>{v.classList.remove('on');setTimeout(()=>{v.hidden=true},500)})},700)}
@@ -4530,7 +4600,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();
 /* in the frame loop */
 const headOf=p=>(p?.eye||1.5)+(p?.cat?.25:.32);
 function walkFolk(dt){for(const m of folk.values()){m.g.visible=!m.a&&!duel&&!!m.p;if(m.g.visible){if(Math.abs(m.x-m.g.position.x)+Math.abs(m.z-m.g.position.z)>.03)redraw=true;pace(m,dt)}}}
-function drawFolk(){for(const m of folk.values())pin(m.el,m.g.visible,m.g.position.x,headOf(m.p),m.g.position.z);if(selfTag)pin(selfTag,view!=='first'&&!!selfTag.querySelector('p'),avatar.position.x,headOf(person),avatar.position.z)}
+function drawFolk(){for(const m of folk.values())pin(m.el,m.g.visible,m.g.position.x,headOf(m.p),m.g.position.z);if(eventOn?.tag)pin(eventOn.tag,!!eventOn.tag.querySelector('p'),...eventOn.head());if(selfTag)pin(selfTag,view!=='first'&&!!selfTag.querySelector('p'),avatar.position.x,headOf(person),avatar.position.z)}
 /* saying something */
 $('emotes').innerHTML=EMOTES.map((e,i)=>`<button data-do="${i}">${e}</button>`).join('');$('lines').innerHTML=PHRASES.map((t,i)=>`<button data-say="${i}">${t}</button>`).join('');
 $('chatb').onclick=()=>{$('chat').hidden=!$('chat').hidden};
@@ -4613,6 +4683,41 @@ function drawDeck(){const E=eventOn;if(!E?.deck)return;const b=post.block,n=deck
  +(E.trying?`<div class="row looks">${Object.keys(LOOKS).map(k=>`<button data-d="${k}" class="${k===deckNow.look?'on':''}" aria-label="${k}">${DECK_ICON[k]}</button>`).join('')}<button data-d="+" aria-label="Next step">${n<4?'＋':'↺'}</button></div>`
  :b.few?`<small>Fills once ${b.few} neighbours play</small>`:`<i class="bar"><u style="width:${b.part}%"></u></i><small>${b.step>3?'All lit. Thank you, neighbours!':'Everyone’s ⭐ this month light it up'}</small>`)}
 $('deckbar').onclick=e=>{const k=e.target.closest('button')?.dataset.d,E=eventOn;if(!k||!E?.deck)return;if(k==='x')return stopEvent();clearTimeout(E.wait);if(k==='+')setDeck(deckNow.look,(deckNow.step+1)%5);else setDeck(k,deckNow.step);E.look=deckNow.look;E.step=deckNow.step;drawDeck()};
+/* ---------- the smoking neighbour: an uncle's red polo with chest bands, a belt, a watch, and a cigarette. All made up ---------- */
+// the looks: hair, height and build differ, the outfit is the same
+const SMOKERS=[{0:168,1:35,4:4,7:1,12:50},{0:171,1:20,4:0,7:2,10:2,12:45},{0:165,1:50,4:0,7:1,12:55}];
+const smokerLook=q=>Object.assign(newYou(1),{8:5},q);
+// the shirt is the loose tee, painted by where each point sits on the standing model (metres, arms held out): red, a white-black-white band
+// across the chest that dips in the middle, the same trim at the sleeve ends, buttons, a belt, and trousers below it
+const POLO=`float ax=abs(vAt.x),arm=dot(vec2(ax-.188,1.375-vAt.y),vec2(.658,.753));
+ vec3 red=vec3(.62,.012,.02),wht=vec3(.86,.85,.82),blk=vec3(.012,.012,.014),leg=vec3(.02,.025,.042),c=red;
+ float d=vAt.y-(1.262+ax*ax*2.6);bool sleeve=ax>.205&&arm>.02;
+ if(!sleeve){if(abs(d)<.046)c=wht;if(abs(d)<.024)c=blk;}
+ else{if(arm>.12)c=wht;if(arm>.136&&arm<.156)c=blk;}
+ if(vAt.z>.03&&ax<.017&&vAt.y>1.335){c=red*.72;for(int i=0;i<3;i++)if(distance(vec2(vAt.x,vAt.y),vec2(0.,1.355+float(i)*.035))<.006)c=wht;}
+ if(vAt.y<1.006&&!sleeve){c=blk;if(vAt.y<.974)c=leg;}
+ float fold=dot(diffuseColor.rgb,vec3(.333));diffuseColor.rgb=c*mix(1.15,1.7,smoothstep(.02,.3,fold));`;
+function uncleWear(p){const top=p.soft.find(m=>m.part==='top'),legs=p.soft.find(m=>m.part==='legs'),B=p.B,inv=p.soft[0].skeleton,rest=n=>new THREE.Vector3().setFromMatrixPosition(inv.boneInverses[inv.bones.indexOf(B[n])].clone().invert());
+ legs.material.color.set('#272b36');top.material.color.set('#fff');top.material.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAt=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vAt;').replace('#include <color_fragment>','#include <color_fragment>\n'+POLO)};top.material.customProgramCacheKey=()=>'polo';
+ const on=(bone,o,at)=>{o.position.copy(at).sub(rest(bone));o.traverse(m=>{if(m.isMesh)m.castShadow=true});B[bone].add(o);return o};
+ // how far forward the shirt comes at the belt, belly and all
+ const a=top.geometry.attributes.position;let z=.1;for(let i=0;i<a.count;i++)if(Math.abs(a.getX(i))<.05&&Math.abs(a.getY(i)-.99)<.03)z=Math.max(z,a.getZ(i));
+ const steel=stuff('#c9ced1',.25,.8),bk=new THREE.Mesh(new RoundedBoxGeometry(.045,.032,.008,2,.003),steel);on('spine_01',bk,new THREE.Vector3(0,.99,z+.002));
+ // a collar: a strip that stands round the neck and folds over, open at the front with two points
+ {const n=36,P=[],I=[],row=[[.092,1.452],[.088,1.494],[.128,1.442]];for(let i=0;i<=n;i++){const t=i/n*2-1,w=t*(Math.PI-.33),s=Math.sin(w),c=-Math.cos(w),front=Math.max(0,(Math.abs(t)-.72)/.28);row.forEach(([r,y],j)=>P.push(s*r*1.08,y-.052*Math.max(0,c+.25)*1.0-(j===2?.03*front:0),.012+c*r*(c>0?1.02:.95)+(j===2?.022*front:0)))}for(let i=0;i<n;i++)for(let j=0;j<2;j++){const k=i*3+j;I.push(k,k+1,k+3,k+1,k+4,k+3)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const m=stuff('#b3121b',.9);m.envMapIntensity=.35;m.side=THREE.DoubleSide;on('spine_03',new THREE.Mesh(g,m),new THREE.Vector3())}
+ // the watch, above the left hand
+ {const e=rest('lowerarm_l'),h=rest('hand_l'),d=h.clone().sub(e).normalize(),w=new THREE.Group(),band=new THREE.Mesh(new THREE.CylinderGeometry(.031,.031,.02,24,1,true),stuff('#1c1d20',.6));band.material.side=THREE.DoubleSide;const face=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.009,24),steel),dial=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.01,24),stuff('#101216',.2));for(const o of[face,dial]){o.rotation.x=Math.PI/2;o.position.z=-.033;w.add(o)}dial.position.z-=.001;w.add(band);w.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);on('lowerarm_l',w,e.lerp(h,.9))}
+ // the cigarette sits between two fingers of the right hand
+ const f=rest('hand_r').sub(rest('lowerarm_r')).normalize(),c=cigarette(),n=f.clone().cross(new THREE.Vector3(.35,.75,.55)).normalize();c.position.copy(f).multiplyScalar(.165).addScaledVector(n,.014);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),n);B.hand_r.add(c);p.cig=c}
+// 8 cm along y, the lit end up
+function cigarette(){const g=new THREE.Group(),c=(r,h,y,m)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,10),m);o.position.y=y;o.castShadow=true;g.add(o);return o};c(.0046,.055,.006,stuff('#f6f3ec',.8));c(.0047,.024,-.0335,stuff('#c98a45',.8));g.tip=c(.0044,.007,.037,new THREE.MeshBasicMaterial({color:'#ff7a2a'}));return g}
+// raise, turn inwards, elbow, wrist: found by trying them until the filter met the mouth
+const MOUTH=[-.6,1.1,-2.1,1.2];
+// one hand at the mouth (a, 0 to 1)
+function smoking(p,a){if(!p.B.upperarm_r)return;const B=p.B,f=p.fore||=B.hand_r.position.clone().normalize();const[r,y,e,t]=MOUTH;bend(B.upperarm_r,p.hang.r[0],-.3+(r+.3)*a);B.upperarm_r.quaternion.premultiply(qx.setFromAxisAngle(v0.set(0,1,0),y*a));elbow(p,'r',-1+(e+1)*a);B.hand_r.quaternion.setFromAxisAngle(f,t)}
+// the right foot comes down on the cigarette and turns on it (k, 0 to 1; w is the turn)
+function stubOut(p,k,w){const B=p.B;B.hand_r.quaternion.identity();const h=p.hang.r;bend(B.thigh_r,h[2],-.4*k);bend(B.calf_r,h[3],.42*k);bend(B.foot_r,h[4],.05*k);B.thigh_r.quaternion.premultiply(qx.setFromAxisAngle(v0.set(0,1,0),.5*w*k));B.pelvis.rotation.y=.22*w*k;B.spine_02.rotation.y=-.2*w*k;B.neck_01.rotation.x=.28*k;B.head.rotation.x=.3*k}
 /* ---------- plan sheets for a contractor: one for building work, one for power and lights, drawn to scale from the design ---------- */
 const SHW=1654,SHH=2339;
 // a wall-mounted point's distance to the nearest corner along its wall

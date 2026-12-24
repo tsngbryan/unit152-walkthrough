@@ -3243,7 +3243,7 @@ $('mpane').onkeydown=e=>{if(e.key==='Enter'&&e.target.type==='number')e.target.b
 /* ---------- the neighbourhood: sign in, one home on the server, visits, messages from a list ---------- */
 // the same list, in the same order, as app/residents.js
 const PHRASES=['Hello!','Want to come visit?','Love this!','Thank you!',"You're welcome",'Come again soon','On my way!','Not now, maybe later','Great idea!','Good night!'],REASONS=['Bad words made from objects','Rude or offensive','Bothering me','Private details shown'],KINFOLK=Object.keys(WHO),GROWN=k=>!!WHO[k]&&!WHO[k].you&&!['child','baby'].includes(k);
-let my=null,hood=[],notes=[],desk=null,joinCode='',more='',newCode='',homeSoon=0,homeBusy=false,heard=0;
+let my=null,hood=[],notes=[],desk=null,joinCode='',more='',newCode='',homeSoon=0,homeBusy=false,heard=0,hoodV='';
 const unb=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),b64k=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function home(path,body,method){const r=await fetch('./api/home/'+path,{method:method||(body?'POST':'GET'),headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok){const e=Error(j.error||'Could not connect');e.code=r.status;throw e}return j}
 const youFrom=l=>Array.from({length:l.a25?26:25},(_,i)=>l['a'+i]);
@@ -3255,10 +3255,11 @@ async function useKey(){if(!window.PublicKeyCredential)throw Error('This browser
 const homeRev=v=>{try{if(v===undefined)return+localStorage.getItem('unit152.homerev')||0;if(!VISIT)localStorage.setItem('unit152.homerev',v)}catch(e){return 0}};
 const homeDoc=()=>{const{lay,...d}=curDesign();return{...d,items:withinFinds(d.items),...(R3?{h:3}:{})}};
 function keepHome(){clearTimeout(homeSoon);if(my&&!VISIT)homeSoon=setTimeout(pushHome,1500)}
-async function pushHome(){if(homeBusy||!my||state.src!=='home')return;homeBusy=true;const sent=JSON.stringify(homeDoc());
+async function pushHome(){if(homeBusy||!my||state.src!=='home')return;homeBusy=true;const sent=JSON.stringify(homeDoc());let late=false;
  try{const r=await home('design',{rev:homeRev(),design:JSON.parse(sent)});my.rev=r.rev;homeRev(r.rev)}
- catch(e){if(e.code===409){keepCopy(curDesign());toast('Changed on another phone. Your copy is under Home Themes.');homeBusy=false;await openHome();return}else if(e.code===401)my=null;else toast(e.message)}finally{homeBusy=false}
- if(state.src==='home'&&JSON.stringify(homeDoc())!==sent)keepHome()}
+ catch(e){if(e.code===409){keepCopy(curDesign());toast('Changed on another phone. Your copy is under Home Themes.');homeBusy=false;await openHome();return}else if(e.code===401)my=null;else{toast(e.message);if(!e.code||e.code>=500||e.code===429)late=true}}finally{homeBusy=false}
+ // a save that could not get through is tried again
+ if(late){clearTimeout(homeSoon);homeSoon=setTimeout(pushHome,15000)}else if(state.src==='home'&&JSON.stringify(homeDoc())!==sent)keepHome()}
 async function openHome(){const r=await home('design');if(!r.design)return;if((r.design.h===3)!==R3){sessionStorage.setItem('openhome','1');setUnit(my.address&&three(my.address.unit)===(r.design.h===3)?my.address.unit:r.design.h===3?(B5?136:150):(B5?138:152));return}homeRev(r.rev);my.rev=r.rev;loadDesign(cleanDesign(r.design),'home')}
 /* visiting */
 async function visit(id){const v=await home('visit',{id}),h3=v.design.h===3,u=v.address&&three(v.address.unit)===h3?v.address:null;sessionStorage.setItem('visit',JSON.stringify({id,name:v.name,unit:u?.unit||(h3?150:152),storey:u?.storey||7,known:!!u}));leaving=true;location.reload()}
@@ -3274,7 +3275,7 @@ async function openHood(){$('hoodt').hidden=false;const j=location.hash.match(/^
  if(my&&!VISIT){if(sessionStorage.getItem('openhome')){sessionStorage.removeItem('openhome');openHome().catch(e=>toast(e.message))}else if(state.src==='home'){if(my.rev>homeRev())openHome().catch(()=>{});else keepHome()}}
  await freshen(true);if(j&&!my)setDrawer(true,'hood')}
 const seen=v=>{try{if(v===undefined)return+localStorage.getItem('unit152.heard')||0;if(!VISIT)localStorage.setItem('unit152.heard',v)}catch(e){return 0}};
-async function freshen(first){if(my?.state==='in')try{[hood,notes]=[(await home('neighbours')).neighbours,(await home('notes')).notes];await fetchPost();if(my.founder)desk=await home('desk');const n=notes[0];if(n&&n.at>Math.max(heard,seen())){heard=n.at;toast(n.name+': '+PHRASES[n.say])}}catch(e){if(e.code===401||e.code===403)my=null}
+async function freshen(first){if(my?.state==='in')try{{const h=await home('neighbours'+(hood.length?'?v='+hoodV:''));if(!h.same)hood=h.neighbours;hoodV=h.v}notes=(await home('notes')).notes;await fetchPost();if(my.founder)desk=await home('desk');const n=notes[0];if(n&&n.at>Math.max(heard,seen())){heard=n.at;toast(n.name+': '+PHRASES[n.say])}}catch(e){if(e.code===401||e.code===403)my=null}
  else if(my&&!first)try{my=await home('me')}catch(e){my=null}
  if(my?.state!=='in')fetchPost();
  if(!$('hood').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')drawHoodTab()}

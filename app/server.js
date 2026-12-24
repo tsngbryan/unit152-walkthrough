@@ -4,10 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
+import { promisify } from 'node:util';
+import { Worker } from 'node:worker_threads';
 import { DatabaseSync } from 'node:sqlite';
 import { residents } from './residents.js';
 import { daily, restore } from './backup.js';
-import { brotli, tight } from './tight.js';
+import { brotli } from './tight.js';
 
 const here = import.meta.dirname, root = path.join(here, '..');
 const onRailway = !!process.env.RAILWAY_ENVIRONMENT_ID || !!process.env.RAILWAY_ENVIRONMENT;
@@ -18,7 +20,8 @@ if (dir) {
   fs.mkdirSync(path.join(dir, 'photos'), { recursive: true });
   await restore({ dir, env: process.env });
   db = new DatabaseSync(path.join(dir, 'plans.db'));
-  db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;
+  // NORMAL: a save does not wait for the disk, which would hold up everybody. A crash of the server loses nothing; only a power cut could lose the last moments
+  db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS plans(id TEXT PRIMARY KEY, rev INTEGER NOT NULL, at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS docs(plan TEXT NOT NULL REFERENCES plans(id) ON DELETE CASCADE, path TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY(plan, path));
     CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY, plan TEXT NOT NULL REFERENCES plans(id) ON DELETE CASCADE);`);
@@ -38,8 +41,10 @@ const hash = s => crypto.createHash('sha256').update(s).digest('hex');
 class Refuse extends Error { constructor(code, msg) { super(msg); this.code = code; } }
 const hits = new Map();
 setInterval(() => { const t = Date.now(); for (const [k, v] of hits) if (v.until < t) hits.delete(k); }, 60_000).unref();
-function limit(req, kind, max, minutes) {
-  const k = kind + (req.headers['x-real-ip'] || req.socket.remoteAddress), t = Date.now();
+// many phones share one address on a mobile network, so an address gets room for a crowd and each design or resident has a limit of its own
+const limit = (req, kind, max, minutes) => count(kind + (req.headers['x-real-ip'] || req.socket.remoteAddress), max, minutes);
+function count(k, max, minutes) {
+  const t = Date.now();
   let h = hits.get(k); if (!h || h.until < t) hits.set(k, h = { n: 0, until: t + minutes * 60_000 });
   if (++h.n > max) throw new Refuse(429, 'Too many requests. Try again in a few minutes.');
 }
@@ -75,7 +80,7 @@ setInterval(() => { const t = Date.now(); for (const [k, m] of near) if (![...m.
 
 const api = {
   async 'POST /api/plans'(req) {
-    limit(req, 'new', 10, 60); siteLimit('new', 200); room();
+    limit(req, 'new', 60, 60); siteLimit('new', 200); room();
     const docs = Object.entries((await json(req, 2_000_000)).docs || {});
     if (docs.length > MAX.docs) throw new Refuse(413, 'This plan has too many items.');
     const rows = docs.map(([p, d]) => [p, check(p, d)]), key = newId(), id = hash(key);
@@ -115,8 +120,8 @@ const api = {
   },
   // the 3D page sends every changed piece of a shared design together, so a partner never sees half a change
   async 'POST /api/edit'(req) {
-    limit(req, 'write', 1200, 10);
-    const { set = {}, del = [] } = await json(req, 2_000_000) || {}, p = plan(req);
+    limit(req, 'edit', 6000, 10);
+    const { set = {}, del = [] } = await json(req, 2_000_000) || {}, p = plan(req); count('edit-' + p.id, 1200, 10);
     if (!set || typeof set !== 'object' || !Array.isArray(del) || del.length > MAX.docs || ![...Object.keys(set), ...del].every(q => typeof q === 'string' && LIVE.test(q))) throw new Refuse(400, 'That item could not be saved.');
     const rows = Object.entries(set).map(([q, d]) => [q, check(q, d)]);
     return tx(() => {
@@ -128,9 +133,10 @@ const api = {
   },
   // what changed, and where the other person is standing. Positions stay in memory and are gone after a few seconds
   async 'POST /api/sync'(req) {
-    limit(req, 'sync', 3000, 10);
+    limit(req, 'sync', 60_000, 10);
     const { rev, me } = await json(req, 1000) || {}, t = Date.now(); let p;
     try { p = plan(req); } catch (e) { if (e.code === 404) return { gone: true }; throw e; }
+    count('sync-' + p.id, 4500, 10);
     let here = near.get(p.id); if (!here) near.set(p.id, here = new Map());
     for (const [k, v] of here) if (t - v.t > 8000) here.delete(k);
     if (me && /^[a-z0-9]{8,16}$/.test(me.s) && [me.x, me.z, me.f].every(Number.isFinite) && (here.has(me.s) || here.size < 6)) here.set(me.s, { x: me.x, z: me.z, f: me.f, w: PEOPLE.includes(me.w) ? me.w : 'man', ...(isLook(me.l) && { l: me.l }), t });
@@ -181,6 +187,11 @@ add('/', 'index.html');
 const MARK = files.get('/').b.toString().match(/\?v=([0-9a-f]{12})/)?.[1];
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
 
+// models are packed one after another as soon as the server is up. Until its turn comes a model goes out as it is, which the page also reads
+const models = [...files].filter(([u]) => u.endsWith('.bin')).map(([u]) => [u, path.join(root, u)]);
+new Worker(new URL('./pack.js', import.meta.url), { workerData: models }).on('message', ([u, b]) => { if (b) files.get(u).tight = Buffer.from(b); }).on('error', e => console.error(e)).unref();
+const gzip = promisify(zlib.gzip);
+
 http.createServer(async (req, res) => {
   const send = (code, b, h = {}) => { res.writeHead(code, { ...SAFE, ...h }); res.end(req.method === 'HEAD' ? undefined : b); };
   const sendJson = (code, o) => send(code, JSON.stringify(o), { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -194,7 +205,9 @@ http.createServer(async (req, res) => {
       const f = api[req.method + ' ' + p]; if (!f) throw new Refuse(404, 'Not found.');
       if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin') throw new Refuse(403, 'Not allowed.');
       if (!db) throw new Refuse(503, 'Sharing is not set up on this site yet.');
-      return sendJson(200, await f(req, url, res));
+      const s = JSON.stringify(await f(req, url, res));
+      if (s.length < 2000 || !/\bgzip\b/.test(req.headers['accept-encoding'] || '')) return send(200, s, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      return send(200, await gzip(s, { level: 1 }), { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') throw new Refuse(405, 'Not allowed.');
     if (p.startsWith('/photo/')) {
@@ -208,11 +221,10 @@ http.createServer(async (req, res) => {
     if (f.csp) h['Content-Security-Policy'] = f.csp;
     if (req.headers['if-none-match'] === f.tag) return send(304, undefined, h);
     if (f.type === TYPES.bin && url.searchParams.has('tight') && /\bbr\b/.test(req.headers['accept-encoding'] || '')) {
-      if (f.tight === undefined) { const t = tight(f.b); f.tight = t && brotli(t); }
       if (f.tight) return send(200, f.tight, { ...h, ETag: f.tag.slice(0, -1) + 't"', 'Content-Encoding': 'br' });
     }
     if (f.br && /\bbr\b/.test(req.headers['accept-encoding'] || '')) { h['Content-Encoding'] = 'br'; return send(200, f.br, h); }
-    if (f.z && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { if (f.z === true) f.z = zlib.gzipSync(f.b); h['Content-Encoding'] = 'gzip'; return send(200, f.z, h); }
+    if (f.z && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { if (f.z === true) f.z = await gzip(f.b); h['Content-Encoding'] = 'gzip'; return send(200, f.z, h); }
     send(200, f.b, h);
   } catch (e) {
     if (!(e instanceof Refuse)) console.error(e);

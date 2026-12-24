@@ -105,7 +105,8 @@ function dressPorches(){PROPS.length=0;for(const q of PORCH){unbake(q);q.removeF
   // the wall on the left runs further out than the one on the right
   const L=t3?-.76:-.87,Q=t3?.84:.87,k=u/2%6|0,stand=(cx,cz,w,d)=>{const[a,b]=onStorey(u,(x+cx)/FIT,(z+cz)/FIT);PROPS.push({x:a,z:b,a:UNIT[u][2]*D2R,hl:w/2/FIT,hw:d/2/FIT})};
   const pot=(cx,cz,h,n='plant')=>{if(!scan(e,n,{h,x:cx,z:cz,r:r()*6})){cyl(e,.13,.1,.24,M('#b5694a'),cx,.12,cz,20)}stand(cx,cz,.3,.3)};
-  if(!mine){const dc=DOORS[Math.floor(r()*DOORS.length)],w=wood(dc);rbox(e,1,2.11,.05,w,0,1.055,-.005,.004,false);for(const y of[.45,1.05,1.65])box(e,.96,.006,.004,M(shade(dc,.5)),0,y,-.032,false);gateOf(e,k%4,['#2f3236','#5a4632','#6d7277','#262a2d','#7b6a4c','#3d4a44'][k])}
+  if(!mine){const dc=DOORS[Math.floor(r()*DOORS.length)],w=wood(dc);rbox(e,1,2.11,.05,w,0,1.055,-.005,.004,false);for(const y of[.45,1.05,1.65])box(e,.96,.006,.004,M(shade(dc,.5)),0,y,-.032,false);// the gate stays a piece of its own, so that it can make way for another (29e)
+   const ga=new THREE.Group();gateOf(ga,k%4,['#2f3236','#5a4632','#6d7277','#262a2d','#7b6a4c','#3d4a44'][k]);g.userData.gate=ga}
   // doormat
   {const mt=new THREE.Mesh(cg('matg',()=>{const q=new RoundedBoxGeometry(.78,.018,.45,2,.008);const ps=q.attributes.position,uv=q.attributes.uv;for(let i=0;i<ps.count;i++)uv.setXY(i,.5-ps.getX(i)/.78,.5+ps.getZ(i)/.45);return q}),matTex((k+(mine?1:0))%4));mt.scale.z=1;mt.position.set(0,.004,mine?-.5:-.4);mt.receiveShadow=true;e.add(mt)}
   // a wall lamp beside the door, warm after dark
@@ -121,7 +122,8 @@ function dressPorches(){PROPS.length=0;for(const q of PORCH){unbake(q);q.removeF
   else if(k===4){rackAt(e,L+.13,-.7,1,M('#2c2f33',{metalness:.3,roughness:.5}),sc,r);stand(L+.13,-.7,.28,1.04);umbrellas(e,Q-.14,-.24,r);stand(Q-.14,-.24,.24,.24);pot(L+.17,-1.48,.85)}
   else{const wd=wood('#9c7046');rbox(e,.34,.04,.95,wd,L+.18,.44,-.68,.01);for(const zz of[-.28,-1.08])rbox(e,.3,.42,.035,wd,L+.18,.21,zz,.006);rbox(e,.3,.05,.86,weave('plain','#c9bda6','#b3a58b'),L+.18,.485,-.68,.022);stand(L+.18,-.68,.38,1);for(let i=0;i<3;i++)shoes(e,L+.2,0,-.45-i*.24,sc(),Math.PI/2,i%2);pot(L+.17,-1.42,.9,'tallplant')}
   // paper charms on some doors, a small shrine light on none
-  if(k%3===1&&!mine){const rd=M('#b3261e',{roughness:.8}),gd=M('#e0b04a',{metalness:.4,roughness:.45});for(const s of[-1,1]){box(e,.11,.72,.004,rd,s*.64,1.32,-.003,false);for(let i=0;i<4;i++){const o=box(e,.05,.05,.004,gd,s*.64,1.56-i*.16,-.006,false);o.rotation.z=Math.PI/4}}const o=box(e,.26,.26,.006,rd,0,1.62,-.1,false);o.rotation.z=Math.PI/4;const q=box(e,.17,.17,.006,gd,0,1.62,-.104,false);q.rotation.z=Math.PI/4;const w=box(e,.12,.12,.006,rd,0,1.62,-.108,false);w.rotation.z=Math.PI/4}
+  if(k%3===1&&!mine){const rd=M('#b3261e',{roughness:.8}),gd=M('#e0b04a',{metalness:.4,roughness:.45});for(const s of[-1,1]){box(e,.11,.72,.004,rd,s*.64,1.32,-.003,false);for(let i=0;i<4;i++){const o=box(e,.05,.05,.004,gd,s*.64,1.56-i*.16,-.006,false);o.rotation.z=Math.PI/4}}const o=box(g.userData.gate,.26,.26,.006,rd,0,1.62,-.1,false);o.rotation.z=Math.PI/4;const q=box(g.userData.gate,.17,.17,.006,gd,0,1.62,-.104,false);q.rotation.z=Math.PI/4;const w=box(g.userData.gate,.12,.12,.006,rd,0,1.62,-.108,false);w.rotation.z=Math.PI/4}
+  {const ga=g.userData.gate;if(ga){bake(ga);ga.traverse(m=>{if(m.isMesh)m.userData.own=1});e.add(ga)}}
   bake(g);g.traverse(o=>{if(o.isMesh)o.matrixAutoUpdate=true})}
  setWalk()}
 const PLAMP=new THREE.MeshStandardMaterial({color:'#fff4df',emissive:'#ffc987',emissiveIntensity:.25,roughness:.4});

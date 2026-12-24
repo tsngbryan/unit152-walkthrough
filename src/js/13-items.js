@@ -3,7 +3,7 @@ const objById=new Map();
 // how far off the floor a piece is: wall pieces hang by their middle, everything else stands on its base, which can be the top of another piece
 const baseY=o=>CAT[o.t].wall?(o.y||1.5):o.y||0;
 // small pieces that go on top of whatever they are dropped on
-const SMALL=new Set(['plant','teddyb','amp']);
+const SMALL=new Set(SMALL_MORE);
 const canHold=q=>{const d=CAT[q.t];return !d.flat&&!d.ceil&&(!d.wall||q.t==='wshelf')&&!SMALL.has(q.t)};
 const holders=()=>[...fixtures.children.filter(g=>g.visible),...furn.children.filter(g=>canHold(g.userData.item)&&!g.userData.off)];
 const dropRay=new THREE.Raycaster(),flatHit=h=>h.face&&Math.abs(v3.copy(h.face.normal).transformDirection(h.object.matrixWorld).y)>.7;
@@ -73,7 +73,7 @@ let lampLights=[];
 function refreshLights(){buildLit();shadeMs.clear();const old=lampLights;lampLights=[];
  furn.children.forEach(g=>{g.traverse(m=>{if(m.userData.shade){if(!m.userData.lamp){m.material=m.material.clone();m.userData.lamp=1}m.material.emissive=new THREE.Color('#ffcf8a');m.material.emissiveIntensity=.9*lampK;shadeMs.add(m.material)}})});
  if(!dark())return hangLamps(old);const lamps=furn.children.filter(g=>CAT[g.userData.item.t].light||g.userData.item.t==='night').slice(0,6);
- lamps.forEach(g=>{const d=CAT[g.userData.item.t];const l=new THREE.PointLight('#ffb765',(d.ceil?4:6)*lampK,5,2);l.userData.full=d.ceil?4:6;l.position.set(g.position.x,(d.light||.85)+(d.ceil?0:g.position.y),g.position.z);lampLights.push(l)});
+ lamps.forEach(g=>{const d=CAT[g.userData.item.t];const l=new THREE.PointLight('#ffb765',(d.ceil?4:6)*lampK,5,2);l.userData.full=d.ceil?4:6;const off=d.wall?.28:0;l.position.set(g.position.x+Math.sin(g.rotation.y)*off,(d.light||.85)+(d.ceil?0:g.position.y),g.position.z+Math.cos(g.rotation.y)*off);lampLights.push(l)});
  // always six, so that one lamp more or less needs no new shaders
  while(lampLights.length%6){const l=new THREE.PointLight('#000',0,5,2);l.userData.full=0;lampLights.push(l)}hangLamps(old)}
 

@@ -76,7 +76,8 @@ let sizeN=0,sizeT=0,sizeWas=0,sizeLock=false;const SIZES=[1,.85,.72];let sizeI=0
 function fitSize(ms){if(sizeLock||ms>250||performance.now()-busyAt>300){return}sizeT+=ms;if(++sizeN<45)return;const a=sizeT/sizeN;sizeN=sizeT=0;
  if(sizeWas){if(a>sizeWas*.92){sizeI--;sizeLock=true;renderer.setPixelRatio(SIZES[sizeI]);return}sizeWas=0}
  if(a>26&&sizeI<SIZES.length-1){sizeWas=a;renderer.setPixelRatio(SIZES[++sizeI])}}
-function loop(t){if(running)requestAnimationFrame(loop);const ms=t-last;if(coarse&&ms<(performance.now()-busyAt>1500?30:9.5))return;last=t;resize();update(Math.min(.05,ms/1000));if(coarse){if(!camWas.equals(camera.matrixWorld)){camWas.copy(camera.matrixWorld);busy()}fitSize(ms)}draw()}
+let redraw=false;// a small picture was drawn on the canvas, so the next frame can't be skipped
+function loop(t){if(running)requestAnimationFrame(loop);const ms=t-last;if(coarse&&!redraw&&ms<(performance.now()-busyAt>1500?30:9.5))return;redraw=false;last=t;resize();update(Math.min(.05,ms/1000));if(coarse){if(!camWas.equals(camera.matrixWorld)){camWas.copy(camera.matrixWorld);busy()}fitSize(ms)}draw()}
 let lastSize='';
 function resize(){const w=innerWidth,h=innerHeight,k=w+'x'+h;if(k!==lastSize){lastSize=k;renderer.setSize(w,h,false);camera.aspect=w/h;document.body.classList.toggle('narrow',w<760||h<500)}}
 

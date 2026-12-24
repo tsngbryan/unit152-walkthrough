@@ -36,7 +36,7 @@
     <button id="v-free" title="Free view of the estate"><span class="lg">Free</span><span class="sm">Free</span></button>
   </div>
   <button id="undo" class="inedit" aria-label="Undo" title="Undo">↶</button><button id="redo" class="inedit" aria-label="Redo" title="Redo">↷</button>
-  <button id="editbtn" class="edonly" title="Edit (B)">Edit</button>
+  <button id="editbtn" class="edonly" title="Decorate (B)">Decorate</button>
 </div>
 
 <div id="hello" hidden><div class="ui"><button id="hx" aria-label="Close" hidden>✕</button><h1>Which home is yours?</h1>
@@ -141,8 +141,15 @@
   <div class="sw" id="swatches"></div>
 </div>
 
+<div id="shop" class="ui" hidden>
+  <div class="row"><input type="text" id="find" placeholder="Search the shop" aria-label="Search the shop" autocomplete="off" enterkeyhint="search"><button id="shopx" aria-label="Close the shop">✕</button></div>
+  <div id="aisles"></div>
+  <div id="goods"></div>
+  <div id="one"><button id="pkback" aria-label="Back to the shelf">‹</button><img id="pkimg" alt="" draggable="false"><div class="row"><h3 id="pkname"></h3><b id="pksize"></b></div><div id="pkkinds"></div><div id="pkdyes" class="dots"></div><div class="row"><button id="pkmine"></button><button id="pkgo">Place</button></div></div>
+</div>
+<div id="wheel" class="ui" hidden><div class="disc"><canvas id="wcv" width="440" height="440" aria-label="Colour wheel"></canvas><span id="wdrop" hidden><i></i></span></div><div class="row"><i id="wnow"></i><input type="text" id="whex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Colour code"><button id="wx" aria-label="Done">✓</button></div></div>
 <div id="build" class="ui">
-  <div id="cats"></div>
+  <div class="shelfbar"><button id="shopb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 9h15l-1.200 11H5.700zM8.500 9V7.500a3.500 3.500 0 0 1 7 0V9"/></svg>Shop</button><div id="cats"></div></div>
   <div id="cat"></div>
 </div>
 <div id="hint" class="ui"></div>

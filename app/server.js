@@ -154,6 +154,7 @@ const api = {
 };
 
 const SCANS = fs.readdirSync(path.join(root, 'furniture')).filter(f => /^[a-zA-Z0-9]+\.(bin|webp)$/.test(f));
+const SHOP = fs.readdirSync(path.join(root, 'shop')).filter(f => /^[a-zA-Z0-9.]+\.webp$/.test(f));
 const PEOPLE = ['man', 'woman', 'tall', 'elder', 'chair', 'child', 'cook', 'baby', 'cat', 'british', 'siamese', 'ragdoll', 'singapura', 'calico', 'poodle', 'shihtzu', 'pug', 'chihuahua', 'jack', 'pom', 'schnauzer', 'special', 'me', 'meold', 'mechair'], AVATAR = fs.readdirSync(new URL('../people/', import.meta.url)).filter(f => /^you-[a-z0-9-]+\.(bin|webp)$/.test(f));
 const homes = residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, newId, origin: 'https://' + (SITE || OLD), env: process.env });
 if (homes) Object.assign(api, homes);
@@ -167,13 +168,14 @@ const csp = html => {
   return `default-src 'none'; script-src 'self' ${hashes.join(' ')}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
 };
 const files = new Map();
+// a file is packed the first time somebody asks for it, so that the start stays quick
 // text travels as Brotli, about a tenth smaller than gzip; models hold packed numbers and pictures, where it gains nothing
 const brotli = b => zlib.brotliCompressSync(b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } });
-const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext === 'png' || ext === 'webp' ? null : zlib.gzipSync(b), br: ['html', 'js', 'json'].includes(ext) ? brotli(b) : null, type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
+const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext !== 'png' && ext !== 'webp', br: ['html', 'js', 'json'].includes(ext) ? brotli(b) : null, type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
 // the 3D walkthrough is the site; /planner/ stays only so earlier plans and private links still open
 add('/planner/', 'app/public/index.html');
 add('/terms', 'app/public/terms.html');
-for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'surroundings.json', 'surroundings-far.json', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', ...SCANS.map(f => 'furniture/' + f), ...PEOPLE.filter(p => !p.startsWith('me')).flatMap(p => [`people/${p}.bin`, `people/${p}.webp`]), ...AVATAR.map(f => 'people/' + f)]) add('/' + f, f);
+for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'surroundings.json', 'surroundings-far.json', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', ...SCANS.map(f => 'furniture/' + f), ...SHOP.map(f => 'shop/' + f), ...PEOPLE.filter(p => !p.startsWith('me')).flatMap(p => [`people/${p}.bin`, `people/${p}.webp`]), ...AVATAR.map(f => 'people/' + f)]) add('/' + f, f);
 add('/', 'index.html');
 // the page asks for models with a mark of their contents (tools/build.mjs), so a match can be kept for good
 const MARK = files.get('/').b.toString().match(/\?v=([0-9a-f]{12})/)?.[1];
@@ -206,7 +208,7 @@ http.createServer(async (req, res) => {
     if (f.csp) h['Content-Security-Policy'] = f.csp;
     if (req.headers['if-none-match'] === f.tag) return send(304, undefined, h);
     if (f.br && /\bbr\b/.test(req.headers['accept-encoding'] || '')) { h['Content-Encoding'] = 'br'; return send(200, f.br, h); }
-    if (f.z && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { h['Content-Encoding'] = 'gzip'; return send(200, f.z, h); }
+    if (f.z && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { if (f.z === true) f.z = zlib.gzipSync(f.b); h['Content-Encoding'] = 'gzip'; return send(200, f.z, h); }
     send(200, f.b, h);
   } catch (e) {
     if (!(e instanceof Refuse)) console.error(e);

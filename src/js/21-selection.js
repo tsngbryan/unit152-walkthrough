@@ -1,11 +1,12 @@
 /* ---------- selection and edit actions ---------- */
 let selected=null,selBox=null;
-function select(id,seek){if(id)touchLamp(id);selected=id;document.body.classList.toggle('seek',!!seek);if(editing)drawCount();if(selBox){scene.remove(selBox);selBox.geometry.dispose();selBox=null}const g=id&&objById.get(id);$('sel').classList.toggle('show',!!g);document.body.classList.toggle('picked',!!g);if(!g)return;
- if(editing&&CATS.includes(CAT[g.userData.item.t].c)&&curCat!==CAT[g.userData.item.t].c){curCat=CAT[g.userData.item.t].c;drawCats()}else if(editing)$('cat').querySelector('.on')?.scrollIntoView({inline:'nearest',block:'nearest'});
- selBox=new THREE.BoxHelper(g,'#e8622f');scene.add(selBox);const o=g.userData.item,d=CAT[o.t];$('selname').textContent=d.n;$('reroll').hidden=!(o.t.startsWith('art')||KINDS[o.t]);['rl','r90','rr'].forEach(k=>$(k).hidden=!!d.wall||!!d.e);$('swatches').style.display=d.e?'none':'';drawDims(o);
+function select(id,seek){if(id)touchLamp(id);selected=id;document.body.classList.toggle('seek',!!seek);if(editing)drawCount();if(selBox){scene.remove(selBox);selBox.geometry.dispose();selBox=null}const g=id&&objById.get(id);if(!g&&!wanted)closeWheel();$('sel').classList.toggle('show',!!g);document.body.classList.toggle('picked',!!g);if(!g)return;
+ if(shopOn)setShop(false);{const d=CAT[g.userData.item.t];if(curCat==='Lighting'&&d.c!=='Lighting'||curCat==='Wiring'&&!d.e)curCat=''}if(editing&&inRoom>=0&&CAT[g.userData.item.t].c&&roomWith(g.userData.item)!==inRoom){inRoom=roomWith(g.userData.item);drawRoom()}if(editing)$('cat').querySelector('.on')?.scrollIntoView({inline:'nearest',block:'nearest'});
+ selBox=new THREE.BoxHelper(g,'#e8622f');scene.add(selBox);const o=g.userData.item,d=CAT[o.t];$('selname').textContent=KINDS[o.t]?calledOf(o.t,kind(PAL(),o.t,o)):d.n;$('reroll').hidden=!(o.t.startsWith('art')||KINDS[o.t]);['rl','r90','rr'].forEach(k=>$(k).hidden=!!d.wall||!!d.e);$('swatches').style.display=d.e?'none':'';drawDims(o);
  const p=PAL();const cols=d.lk?TEMPS:[...new Set([p.fab1,p.fab2,p.fab3,p.acc,p.wood,p.wood2,p.cab,p.metal,p.leaf,...p.art,'#f4f1ea','#2a2a2a','#7a8f9c','#b5413a'])].slice(0,21);
- $('swatches').innerHTML=cols.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join('')}
-$('swatches').addEventListener('click',e=>{const c=e.target.dataset.c;if(!c||!selected)return;const o=findItem(selected);pushUndo(snapshot());o.c=c;rebuildOne(o);persist()});
+ $('swatches').innerHTML=(d.lk?'':wheelBtn+myDyes().map(c=>dot(c,o.c)).join(''))+cols.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Colour ${c}"></button>`).join('')}
+const dyeSel=c=>{const o=findItem(selected);if(!o)return;pushUndo(snapshot());o.c=c;rebuildOne(o);persist()};
+$('swatches').addEventListener('click',e=>{const c=e.target.dataset.c;if(!selected)return;if(e.target.dataset.wheel){const o=findItem(selected);openWheel(o.c||catColor(o.t,o,PAL()),c=>{keepDye(c);dyeSel(c)});return}if(c)dyeSel(c)});
 const DI={w:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',h:'<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',d:'<path d="M5 19L19 5M5 12v7h7M12 5h7v7"/>',y:'<path d="M4 21h16M12 17V4M7 9l5-5 5 5"/>'},DN={w:'Width',h:'Height',d:'Depth',y:'Height from floor'};
 const cm=v=>Math.round(v*100);
 const dimVal=(o,k)=>k!=='y'?o[k]||natural(o,k,objById.get(o.id)):!CAT[o.t].wall?o.y||0:CAT[o.t].e?o.y:o.y-dimVal(o,'h')/2;

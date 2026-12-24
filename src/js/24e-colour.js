@@ -1,0 +1,15 @@
+/* ---------- the colour wheel: white in the middle, full colour two thirds of the way out, dark at the rim. A small swatch follows the finger, and letting go picks its colour ---------- */
+const hsl2=(h,s,l)=>'#'+new THREE.Color().setHSL(h,s,l,THREE.SRGBColorSpace).getHexString();
+// the colour at an angle (0 to 1, red at the top, clockwise) and a distance from the middle (0 to 1)
+const wheelAt=(a,r)=>{const t=Math.max(0,Math.min(1,r));if(t<.05)return'#ffffff';return t<.7?hsl2(a,1-.2*(1-t/.7),.97-.45*(t-.05)/.65):hsl2(a,1-.6*(t-.7)/.3,.52-.44*(t-.7)/.3)};
+let wheelDone=null,wheelC='#ffffff';
+function openWheel(c,done){wheelDone=done;const w=$('wheel');w.hidden=false;const cv=$('wcv');if(!cv.dataset.on){cv.dataset.on=1;const n=cv.width,x=cv.getContext('2d'),im=x.createImageData(n,n),q=new THREE.Color(),R=n/2;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const dx=i+.5-R,dy=j+.5-R,r=Math.hypot(dx,dy)/(R-1);if(r>1.01)continue;q.set(wheelAt((Math.atan2(dx,-dy)/Math.PI/2+1)%1,r));const h=q.getHex(THREE.SRGBColorSpace),o=(j*n+i)*4;im.data[o]=h>>16;im.data[o+1]=h>>8&255;im.data[o+2]=h&255;im.data[o+3]=255*Math.min(1,Math.max(0,(1.005-r)*R))}x.putImageData(im,0,0)}showDye(c);$('wdrop').hidden=true}
+const showDye=c=>{wheelC=c;$('wnow').style.background=c;if(document.activeElement!==$('whex'))$('whex').value=c},closeWheel=()=>{$('wheel').hidden=true;wheelDone=null};
+const hexOf=t=>{const m=/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(t.trim());return m?'#'+(m[1].length===3?[...m[1]].map(v=>v+v).join(''):m[1]).toLowerCase():null};
+{const cv=$('wcv'),dr=$('wdrop');let on=false;const at=e=>{const b=cv.getBoundingClientRect(),R=b.width/2;let dx=e.clientX-b.left-R,dy=e.clientY-b.top-R;const r=Math.hypot(dx,dy),k=r>R?R/r:1;dx*=k;dy*=k;const c=wheelAt((Math.atan2(dx,-dy)/Math.PI/2+1)%1,Math.min(1,r/R));dr.hidden=false;dr.style.left=dx+R+'px';dr.style.top=dy+R+'px';dr.firstChild.style.background=c;showDye(c)};
+ cv.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();on=true;cv.setPointerCapture(e.pointerId);$('whex').blur();at(e)});cv.addEventListener('pointermove',e=>{if(on)at(e)});cv.addEventListener('pointerup',e=>{if(!on)return;at(e);on=false;wheelDone?.(wheelC);setTimeout(()=>dr.hidden=true,350)});cv.addEventListener('pointercancel',()=>{on=false;dr.hidden=true});
+ $('whex').oninput=e=>{const c=hexOf(e.target.value);e.target.classList.toggle('bad',!c);if(c){wheelC=c;$('wnow').style.background=c}};$('whex').onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur();if(e.key==='Escape')closeWheel()};
+ $('whex').onchange=e=>{const c=hexOf(e.target.value);if(c){showDye(c);wheelDone?.(c)}else{e.target.value=wheelC;e.target.classList.remove('bad')}};$('wx').onclick=closeWheel}
+// colours somebody mixed stay at hand, the newest first
+let dyes=[];try{dyes=JSON.parse(localStorage.getItem('unit152.dyes')||'[]').filter(c=>/^#[0-9a-f]{6}$/.test(c)).slice(0,8)}catch(e){}
+const myDyes=()=>dyes;function keepDye(c){dyes=[c,...dyes.filter(k=>k!==c)].slice(0,8);if(!VISIT)try{localStorage.setItem('unit152.dyes',JSON.stringify(dyes))}catch(e){}}

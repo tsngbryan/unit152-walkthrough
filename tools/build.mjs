@@ -11,7 +11,7 @@ const root = path.join(import.meta.dirname, '..'), read = f => fs.readFileSync(p
 const js = fs.readdirSync(path.join(root, 'src/js')).filter(f => f.endsWith('.js')).sort().map(f => read('src/js/' + f)).join('');
 // a mark of everything the page fetches with asset(): it changes when any of those files does
 const hash = crypto.createHash('sha256');
-for (const f of ['surroundings.json', 'surroundings-far.json', ...['furniture', 'people'].flatMap(d => fs.readdirSync(path.join(root, d)).filter(f => /\.(bin|webp)$/.test(f)).sort().map(f => d + '/' + f))]) hash.update(f).update(read(f));
+for (const f of ['surroundings.json', 'surroundings-far.json', ...['furniture', 'people', 'shop'].flatMap(d => fs.readdirSync(path.join(root, d)).filter(f => /\.(bin|webp)$/.test(f)).sort().map(f => d + '/' + f))]) hash.update(f).update(read(f));
 const html = read('src/page.html').toString()
   .replace('/*CSS*/\n', () => read('src/style.css').toString())
   .replace('/*JS*/\n', () => js.replace('?v=ASSETS', '?v=' + hash.digest('hex').slice(0, 12)));

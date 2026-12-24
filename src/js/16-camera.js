@@ -17,7 +17,7 @@ function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);key
  else if(player.target){const dx=player.target.x-player.x,dz=player.target.z-player.z,dd=Math.hypot(dx,dz);if(dd<.08){player.target=null;marker.visible=false}else{speed=Math.min(2.4*(WHO[who].v||1),dd*4);const st=Math.min(dd,speed*dt);const ox=player.x,oz=player.z;tryMove(dx/dd*st,dz/dd*st);if(view!=='first')player.face=Math.atan2(dx,dz);const went=Math.hypot(player.x-ox,player.z-oz)/(st||1);speed*=Math.min(1,went);if(went<.2){if((stuck+=dt)>.3){player.target=null;marker.visible=false;stuck=0}}else stuck=0}}
  // avatar
  const nd=nudge();lean[0]+=(nd[0]-lean[0])*Math.min(1,dt*10);lean[1]+=(nd[1]-lean[1])*Math.min(1,dt*10);avatar.position.set(player.x+lean[0],0,player.z+lean[1]);const cur=avatar.rotation.y;let df=player.face-cur;df=Math.atan2(Math.sin(df),Math.cos(df));avatar.rotation.y=cur+df*Math.min(1,dt*12);
- player.walkT+=dt*speed*3.6;if(person)person.room=speed>.05?roomAhead():1;stride(dt,speed);walkMate(dt);livePets(dt);
+ player.walkT+=dt*speed*3.6;if(person)person.room=speed>.05?roomAhead():1;stride(dt,speed);walkMate(dt);livePets(dt);playFrame(dt);
  avatar.visible=view!=='first';if(turn.visible)room();const eye=eyeY();
  // camera
  keepNear();if(view==='first'){camera.fov=camera.aspect<1?Math.min(100,wideFov+14):wideFov;camera.position.set(player.x,eye,player.z);const p=player.fpPitch;camera.lookAt(player.x-Math.sin(player.face)*Math.cos(p),eye+Math.sin(p),player.z-Math.cos(player.face)*Math.cos(p))}
@@ -44,7 +44,7 @@ function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);key
  furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil)g.visible=!!(fp||lampLayer||mode==='up'&&!d.lk||d.e&&wire);if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
  ceiling.visible=lits.visible=fp;{const afar=roam&&free.whole>.98&&arm.dist>90;furn.visible=fixtures.visible=!afar;for(const g of PORCH)g.visible=!afar}tickLight(dt);tickLit(fp);over.visible=fp||whole;if(!roam){bringBack();over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
  if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
- camera.updateMatrixWorld();drawLabels();drawMini();drawMeasure();
+ camera.updateMatrixWorld();drawLabels();drawPins();drawMini();drawMeasure();
 }
 let running=true;
 /* mirrors: the nearest one in view shows the room for real, drawn into a small picture just before the main frame */

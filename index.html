@@ -307,7 +307,6 @@ sw(540,312,588,455);
 // yard and kitchen
 g_='j';sw(568,125,575,200,'h');dr(568,200,575,265,'h',{h:0,d:[-1,0],m:'glass'});sw(568,265,575,312,'h');g_=null;
 wn(452,103,462,300,1.0,H,false);
-sw(182,228,452,236);sw(176,228,184,300);
 }else{
 // the 3-room plan, traced from the brochure with its own corner at 0,0
 const at3=f=>(a,b,c,d,...o)=>f(a+120,b+113,c+120,d+113,...o),w=at3(sw),d=at3(dr),g=at3(wn);
@@ -326,7 +325,6 @@ w(0,222,30,690);w(30,677,72,690);g(72,677,218,690,.55);g_='f';w(235,365,243,370,
 // bathrooms and aircon ledge
 w(0,214,67,222);g(67,214,127,222,1.6,2.2);w(127,214,203,222);g(203,214,250,222,1.6,2.2);w(250,214,338,222);w(338,214,378,365);g_='i';w(189,222,196,357,'h');g_=null;
 g_='g';w(30,357,87,365,'h');d(87,357,160,365,'h',{h:0,d:[0,-1],m:'fold'});w(160,357,196,365,'h');g_='h';w(196,357,258,365,'h');d(258,357,333,365,'h',{h:1,d:[0,-1],m:'fold'});w(333,357,338,365,'h');g_=null;
-w(0,145,200,151);w(0,151,6,214);
 }
 const NB=GLASS.length,BASE={w:[...WALLS],t:[...THRESH]};
 // what each removable wall divides, by place in ROOMS; the walls of a bathroom carry its tiles
@@ -580,7 +578,9 @@ function buildShell(){
  const fm={wood,tile,tile2,conc};
  ROOMS.forEach(r=>r.r.forEach(q=>{const m=floorRect(q,fm[r.f],0,r.f==='wood'?1.6:1.2);m.userData.floor=1;shell.add(m);floorMeshes.push(m)}));
  THRESH.forEach(q=>{if(q.nofloor)return;const m=q.open&&'ij'.includes(q.open)?floorRect(q,q.open==='i'?tile2:tile,.002):floorRect(q,wood,.004,1.6);shell.add(m);floorMeshes.push(m)});
- LEDGE.forEach(q=>shell.add(floorRect(q,conc,-.15)));
+ // the aircon ledge is an open slab with black rails on its three outer sides, as on every storey
+ LEDGE.forEach(q=>{shell.add(floorRect(q,conc,-.15));const[a,b,c,d]=q,k=M(PAINT.k,{roughness:.6}),t=3*S,w=(c-a)*S,l=(d-b)*S;box(shell,w,.14,l,extM('w'),X((a+c)/2),-.23,Z((b+d)/2),false);for(const y of[.25,.55,.85]){box(shell,w,.035,.035,k,X((a+c)/2),y+.018,Z(b)+t/2);for(const x of[X(a)+t/2,X(c)-t/2])box(shell,.035,.035,l,k,x,y+.018,Z((b+d)/2))}
+  const post=(x,z)=>box(shell,t,1.06,t,k,x,.37,z);for(let i=0;i<5;i++)post(X(a)+t/2+(w-t)*i/4,Z(b)+t/2);for(const x of[X(a)+t/2,X(c)-t/2])post(x,Z(d)-t)});
  CORRIDOR.forEach(q=>{const m=floorRect(q,hallTile(),-.004,2.4);m.userData.floor=1;shell.add(m);floorMeshes.push(m)});
  // the edge of the floor follows the walls
  for(const[a,b,c,d]of[...FACE[+R3].body,...FACE[+R3].pier])box(shell,(c-a)*S,.27,(d-b)*S,extM('w'),(X(a)+X(c))/2,-.166,(Z(b)+Z(d))/2,false);
@@ -798,7 +798,7 @@ function storeyGeo(k,mz,A,top,kind){return cg('sg'+[k,mz,A,top,kind],()=>{const 
  for(const[x1,x2,z,s,h,dk]of F.win){const c=dk?hood:w,z0=z-1;W(x1-3,x2+3,z0,z0+(dk?(k?40:58):40),h+.06,c);if(!far)B(x1,z0,x2,z0+9,s-.09,s-.03,dk?d:w,null,null,null,dk?shade(d,1.25):w)}
  for(const[x1,x2,z]of F.blue)B(x1,z,x2,z+e,lo,hi,b,null,null,null);B(...F.party,lo,hi,null,null,w,null,far?null:g);
  if(!far){for(const[x1,x2,z]of F.small)B(x1,z-e,x2,z,1.6,2.2,null,null,null,kk);{const[x,z1,z2]=F.yard;B(x-e,z1,x,z2,1,2.4,null,kk,null,null)}
- {const[x1,z1,x2,z2]=F.ledge;B(x1,z1,x2,z2,-.3,-.16,w,w,w,w,w,shade(w,.8));for(const y of[.25,.55,.85]){B(x1,z1,x2,z1+3,y,y+.035,null,null,null,kk);B(x1,z1,x1+3,z2,y,y+.035,null,kk,null,null)}for(let i=0;i<=4;i++){const x=x1+(x2-x1-3)*i/4;B(x,z1,x+3,z1+3,-.16,.9,kk,kk,kk,kk)}}
+ {const[x1,z1,x2,z2]=F.ledge;B(x1,z1,x2,z2,-.3,-.16,w,w,w,w,w,shade(w,.8));for(const y of[.25,.55,.85]){B(x1,z1,x2,z1+3,y,y+.035,null,null,null,kk);B(x1,z1,x1+3,z2,y,y+.035,null,kk,null,null);B(x2-3,z1,x2,z2,y,y+.035,null,kk,kk,null)}for(let i=0;i<=4;i++){const x=x1+(x2-x1-3)*i/4;B(x,z1,x+3,z1+3,-.16,.9,kk,kk,kk,kk)}}
  {const[x,z1,z2]=F.yard,a=X(x),o=X(x-44),f=Z(z1+4),h=Z(z2-4);Q([o,-.12,f],[o,-.12,h],[a,-.12,h],[a,-.12,f],[0,1,0],w);Q([o,-.2,f],[o,-.2,h],[o,-.12,h],[o,-.12,f],[-1,0,0],w);Q([a,-.62,f],[a,-.62,h],[o,-.2,h],[o,-.2,f],[-.7,-.7,0],shade(w,.86));for(const[zz,q]of[[f,-1],[h,1]])Q([a,-.62,zz],[o,-.2,zz],[o,-.12,zz],[a,-.12,zz],[0,0,q],w);for(let i=0;i<6;i++){const t=i/5,x0=a-.06-t*.44,y=1.02-t*.34;Q([x0-.03,y,f],[x0-.03,y,h],[x0,y+.05,h],[x0,y+.05,f],[-.7,.7,0],'#b9c0c6')}}}}
  const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(v,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));o.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));o.setIndex(ix);return o})}
 // outside walls stay bright in the shade, as white paint does under an open sky
@@ -1621,7 +1621,7 @@ function update(dt){keyWatch(dt);
  avatar.visible=view!=='first';if(turn.visible)room();const eye=eyeY();
  // camera
  if(view==='first'){camera.fov=70;camera.position.set(player.x,eye,player.z);const p=player.fpPitch;camera.lookAt(player.x-Math.sin(player.face)*Math.cos(p),eye+Math.sin(p),player.z-Math.cos(player.face)*Math.cos(p))}
- else{const c=view==='top'?topCam:player;if(look3&&(view!=='third'||!editing||Math.hypot(player.x-look3.px,player.z-look3.pz)>.05))look3=null;const F=view==='top'?topCam:look3||player,tx=glide.x+=(F.x-glide.x)*(look3||glide.t>0?Math.min(1,dt*7):1),tz=glide.z+=(F.z-glide.z)*(look3||glide.t>0?Math.min(1,dt*7):1),ty=view==='top'?0:eye*.62;glide.t=look3?.6:Math.max(0,glide.t-dt);camera.fov=50;outside=view==='third'&&!look3&&showCtx&&!indoors(player.x,player.z);climb+=(climbFor(c,player.x,player.z)-climb)*Math.min(1,dt*6);const pitch=c.pitch+(view==='third'?climb:0);
+ else{const c=view==='top'?topCam:player;if(look3&&(view!=='third'||!editing&&!look3.free||Math.hypot(player.x-look3.px,player.z-look3.pz)>.05))look3=null;const F=view==='top'?topCam:look3||player,tx=glide.x+=(F.x-glide.x)*(look3||glide.t>0?Math.min(1,dt*7):1),tz=glide.z+=(F.z-glide.z)*(look3||glide.t>0?Math.min(1,dt*7):1),ty=view==='top'?0:eye*.62;glide.t=look3?.6:Math.max(0,glide.t-dt);camera.fov=50;outside=view==='third'&&!look3&&showCtx&&!indoors(player.x,player.z);climb+=(climbFor(c,player.x,player.z)-climb)*Math.min(1,dt*6);const pitch=c.pitch+(view==='third'?climb:0);
   const want=new THREE.Vector3(tx+Math.sin(c.yaw)*Math.cos(pitch)*c.dist,ty+Math.sin(pitch)*c.dist,tz+Math.cos(c.yaw)*Math.cos(pitch)*c.dist);camera.position.lerp(want,view==='top'?1:Math.min(1,dt*8));camera.lookAt(tx,ty,tz)}
  camera.near=view==='first'?.1:view==='top'?Math.max(.5,topCam.dist*.04):.25;camera.far=view==='top'?Math.max(1500,topCam.dist*12):1500;
  camera.updateProjectionMatrix();
@@ -1729,6 +1729,13 @@ function drawMeasure(){const hide=()=>{mBars.forEach(m=>m.visible=false);mEls.fo
   d.style.display='block';d.textContent=(k===3?'↥ ':'')+(t.about||k===3?'≈ ':'')+Math.round(m*100)+' cm';d.style.left=Math.max(40,Math.min(innerWidth-40,(v3.x*mir+1)/2*innerWidth))+'px';d.style.top=Math.max(76,Math.min(innerHeight-20,(1-v3.y)/2*innerHeight+(k===3?0:k===1?0:k===2?-12:12)))+'px'});
  if(view==='first'&&said.length){const d=mEls[0];d.style.display='block';d.textContent=(t.about?'≈ ':'')+said.join('   ')+' cm';d.style.left='50%';d.style.top=innerHeight/2+30+'px'}}
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
+// with a mouse the left button slides the view and the right button turns it around whatever is under the cursor. In third person the view returns to the figure once it walks
+const slide=(x,z)=>{if(view==='top'){topCam.x+=x;topCam.z+=z;return}const f=look3||player,far=v=>Math.max(-25,Math.min(25,v));look3={x:player.x+far(f.x+x-player.x),z:player.z+far(f.z+z-player.z),px:player.x,pz:player.z,free:1};glide.x=look3.x;glide.z=look3.z};
+const rig=new THREE.PerspectiveCamera(),rigAt=c=>{const top=view==='top',F=top?topCam:look3||player,p=c.pitch+(top?0:climb),y=top?0:eyeY()*.62;rig.fov=50;rig.aspect=camera.aspect;rig.position.set(F.x+Math.sin(c.yaw)*Math.cos(p)*c.dist,y+Math.sin(p)*c.dist,F.z+Math.cos(c.yaw)*Math.cos(p)*c.dist);rig.lookAt(F.x,y,F.z);rig.updateProjectionMatrix();rig.updateMatrixWorld();return rig};
+function gripAt(e){setRay(e);const at=ray.ray.origin.clone(),h=ray.intersectObjects([...floorMeshes,...wallMeshes.filter(m=>m.visible),...furn.children.filter(g=>g.visible)],true)[0],p=h?h.point.clone():new THREE.Vector3(),c=view==='top'?topCam:player;if(!h&&!ray.ray.intersectPlane(floorPlane,p)||p.distanceTo(at)>c.dist*4||at.y-p.y<.4)return null;return{p,n:p.clone().project(rigAt(c))}}
+function turnView(d,dx,dy){const c=view==='top'?topCam:player;c.yaw-=dx*.006;c.pitch=Math.max(.12,Math.min(1.5,c.pitch+dy*.005));if(!d.grip||view==='third'&&(press.walked||player.target))return;
+ // slide the view so the gripped point stays where it was on screen
+ const cam=rigAt(c),o=cam.position,v=new THREE.Vector3(d.grip.n.x,d.grip.n.y,.5).unproject(cam).sub(o).normalize(),k=(d.grip.p.y-o.y)/v.y;if(!(k>0)||v.y>-.06||k>c.dist*5)return;slide(d.grip.p.x-o.x-v.x*k,d.grip.p.z-o.z-v.z*k)}
 // two fingers zoom, turn and pan; holding a finger on furniture picks it up for editing
 const fingers=new Map();let two=null,hold=0;
 const pinch=()=>{const[a,b]=[...fingers.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2,a:Math.atan2(b.y-a.y,b.x-a.x)}};
@@ -1737,22 +1744,22 @@ const zoomBy=k=>{const c=view==='top'?topCam:player;c.dist=Math.max(view==='top'
 function endDrag(d){clearTimeout(hold);if(d?.item&&d.moved){if(CAT[d.item.t].bi)snapToWall(d.item);const g=objById.get(d.item.id);g.position.x=d.item.x;g.position.z=d.item.z;g.rotation.y=d.item.r*D2R;pushUndo(d.before);refreshColliders();persist()}}
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){document.body.classList.add('touch');fingers.set(e.pointerId,{x:px(e),y:e.clientY});if(fingers.size===2){endDrag(drag);drag=null;two=pinch();return}if(fingers.size>2)return}canvas.focus();canvas.setPointerCapture(e.pointerId);
  clearTimeout(hold);if(e.pointerType==='touch'&&!editing&&!present&&!placing){const at={clientX:e.clientX,clientY:e.clientY};hold=setTimeout(()=>{if(!drag||drag.moved)return;const g=pickItem(at);if(g){drag=null;navigator.vibrate?.(15);setEdit(true);select(g.userData.item.id)}},450)}
- drag={x:px(e),y:e.clientY,sx:px(e),sy:e.clientY,btn:e.button,moved:false,item:null};
+ drag={x:px(e),y:e.clientY,sx:px(e),sy:e.clientY,btn:e.button,moved:false,item:null,mouse:e.pointerType==='mouse'};if(drag.mouse&&drag.btn===2&&view!=='first')drag.grip=gripAt(e);
  if(placing){return}
  if(editing&&e.button===0){const g=pickItem(e);if(g){const o=g.userData.item;select(o.id);drag.item=o;drag.before=snapshot();if(!CAT[o.t].wall){const p=new THREE.Vector3();ray.ray.intersectPlane(floorPlane,p);drag.off=[o.x-p.x,o.z-p.z]}}}});
 canvas.addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set(e.pointerId,{x:px(e),y:e.clientY});
  if(two&&fingers.size===2){const n=pinch(),dx=n.x-two.x,dy=n.y-two.y;if(view==='first'){player.face-=dx*.005}else{zoomBy(two.d/n.d);if(view==='top'){pan(dx,dy);let t=n.a-two.a;t=Math.atan2(Math.sin(t),Math.cos(t));topCam.yaw+=t}else{player.yaw-=dx*.006;player.pitch=Math.max(.12,Math.min(1.5,player.pitch+dy*.005))}}two=n;return}
  if(!drag)return;const dx=px(e)-drag.x,dy=e.clientY-drag.y;drag.x=px(e);drag.y=e.clientY;if(Math.hypot(px(e)-drag.sx,e.clientY-drag.sy)>5)drag.moved=true;
  if(drag.item){if(!drag.moved)return;const o=drag.item,g=objById.get(o.id);if(CAT[o.t].wall){const h=pickWall(e);if(h){const n=h.face.normal.clone();{const y=o.y;placeWall(o,h.point,n,!e.shiftKey);if(CAT[o.t].y0){o.y=y}}}}else{setRay(e);const p=new THREE.Vector3();if(ray.ray.intersectPlane(floorPlane,p)){const snap=e.shiftKey?.001:.05;o.x=+(Math.round((p.x+drag.off[0])/snap)*snap).toFixed(3);o.z=+(Math.round((p.z+drag.off[1])/snap)*snap).toFixed(3)}}g.position.set(o.x,CAT[o.t].wall?o.y:0,o.z);g.rotation.y=o.r*D2R;return}
- const panning=drag.btn===2||view==='top'&&(e.shiftKey||e.pointerType==='touch');
  if(view==='first'){player.face-=dx*.005;player.fpPitch=Math.max(-1.2,Math.min(1.2,player.fpPitch-dy*.004))}
- else if(panning&&view==='top')pan(dx,dy)
- else{const c=view==='top'?topCam:player;c.yaw-=dx*.006;c.pitch=Math.max(.12,Math.min(1.5,c.pitch+dy*.005))}});
+ else if(drag.mouse?drag.btn===2||e.shiftKey:view!=='top')turnView(drag,dx,dy)
+ else if(view==='top')pan(dx,dy)
+ else if(!press.walked&&!player.target){const k=player.dist*.0016,c=Math.cos(player.yaw),n=Math.sin(player.yaw);slide(-(c*dx+n*dy)*k,-(-n*dx+c*dy)*k)}});
 canvas.addEventListener('pointercancel',e=>{fingers.delete(e.pointerId);two=null;endDrag(drag);drag=null});
 canvas.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);clearTimeout(hold);if(two){if(!fingers.size)two=null;return}const d=drag;drag=null;if(!d)return;
  if(placing){if(!d.moved)finishPlace(e);return}
  if(d.item){endDrag(d);return}
- if(d.moved)return;
+ if(d.moved||d.btn===2)return;
  if(walling&&!editing){tapWall(e);return}
  if(measuring&&!editing){held=lookAt(e);looked=view==='first'?performance.now()+4000:0;return}
  if(editing){select(null);return}
@@ -1827,7 +1834,7 @@ function handleKey(e){const k=e.code;if(k==='Digit4'){setMeasure(!measuring);ret
 
 /* ---------- UI ---------- */
 function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2600)}
-function hint(t){$('hint').textContent=t||(view==='first'?'WASD or arrows to walk, drag to look around, Shift to run.':view==='top'?'Drag to orbit, right-drag or Shift-drag to pan, scroll to zoom out to the estate.':editing?'Click to select, drag to move, Q and E rotate, Delete removes, F duplicates, Ctrl+Z undoes.':'Click the floor to walk there, or use WASD. Walk out of the front door to reach the lifts.')}
+function hint(t){$('hint').textContent=t||(view==='first'?'WASD or arrows to walk, drag to look around, Shift to run.':view==='top'?'Drag to move, right-drag to turn, scroll to zoom out to the estate.':editing?'Click to select, drag to move, Q and E rotate, Delete removes, F duplicates, Ctrl+Z undoes.':'Click the floor to walk there, or use WASD. Drag to move the view, right-drag to turn it.')}
 function setView(v){const view0=view;view=v;document.body.classList.toggle('top',v==='top');['third','first','top'].forEach(n=>$('v-'+n).classList.toggle('on',n===v));if(v==='top'){topCam.x=CEN.x;topCam.z=CEN.z;topCam.dist=Math.max(15,Math.min(40,7/(.466*innerWidth/innerHeight)));topCam.pitch=innerWidth<innerHeight?1.45:1.05}if(v==='first'){player.fpPitch=-.05}if(v==='third'&&view0==='first'){player.yaw=player.face}camera.position.set(player.x+3,5,player.z+3);hint();persistUI()}
 function setWalls(m){wallMode=m;$('wallsg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===m));persistUI()}
 function cycleWalls(){setWalls({cut:'down',down:'up',up:'cut'}[wallMode]);toast('Walls: '+{cut:'cutaway',down:'down',up:'up'}[wallMode])}

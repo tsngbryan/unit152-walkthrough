@@ -18,7 +18,7 @@ const corner = (more = {}) => ({ pal: 'japandi', f: 'wood', a: 0, r: [[0, 0, 4, 
 
 test('weeks start on Monday and themes go round', () => { assert.equal(weekOf(day), weekOf(day + 6)); assert.equal(weekOf(day + 7), weekOf(day) + 1); assert.equal(monday(weekOf(day)), day); assert.equal(new Date(day * DAY).getUTCDay(), 1); assert.ok(THEMES > 4); });
 test('a corner holds only numbers and short names', () => {
-  const { w } = place(['a']); assert.equal(w.enter('a', corner(), T), 10); assert.equal(w.enter('a', corner({ a: 2 }), T), 0); const m = w.view('a', T).mine; assert.equal(m.a, 2); assert.deepEqual(m.items, [{ t: 'sofa', x: 1, z: 1, st: 'sofa2', c: '#aabbcc' }]);
+  const { w } = place(['a']); const art = { t: 'artL', x: 1, z: 1, y: 1.55, s: 85582 }, plant = { t: 'grow', st: 'pandan', x: 1, z: 1, pl: 20811 }; w.enter('a', corner({ items: [art, plant] }), T); assert.deepEqual(w.view('a', T).mine.items, [art, plant]); w.withdraw('a'); assert.equal(w.enter('a', corner(), T), 0); assert.equal(w.enter('a', corner({ a: 2 }), T), 0); const m = w.view('a', T).mine; assert.equal(m.a, 2); assert.deepEqual(m.items, [{ t: 'sofa', x: 1, z: 1, st: 'sofa2', c: '#aabbcc' }]);
   for (const e of [null, {}, corner({ items: [] }), corner({ a: 9 }), corner({ r: [[0, 0, 'x', 3]] }), corner({ items: [{ t: 'sofa', note: 'call me' }] }), corner({ items: [{ t: '<b>' }] }), corner({ items: Array(61).fill({ t: 'sofa' }) }), corner({ pal: 'my number is' })]) assert.throws(() => w.enter('a', e, T), { code: 400 });
 });
 test('votes between two corners, a title for the winner the week after, worn or not', () => {

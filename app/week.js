@@ -13,7 +13,7 @@ const monthOf = day => { const d = new Date(day * 86_400_000); return d.getUTCFu
 export function cleanEntry(e, Refuse) {
   const bad = () => { throw new Refuse(400, 'That corner could not be sent.'); }, num = v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 400, word = v => typeof v === 'string' && /^[a-z0-9_]{1,16}$/i.test(v);
   if (!e || !word(e.pal) || !word(e.f) || ![0, 1, 2, 3].includes(e.a) || !Array.isArray(e.r) || !e.r.length || e.r.length > 8 || !e.r.every(q => Array.isArray(q) && q.length === 4 && q.every(num)) || !Array.isArray(e.items) || !e.items.length || e.items.length > 60) bad();
-  const items = e.items.map(o => { if (!o || !word(o.t)) bad(); const v = { t: o.t }; for (const [k, x] of Object.entries(o)) { if (k === 't' || k === 'id') continue; if (!/^[a-z]{1,4}$/.test(k)) bad(); if (num(x)) v[k] = Math.round(x * 1000) / 1000; else if (typeof x === 'string' && /^(#[0-9a-f]{3,8}|[a-z0-9]{1,12})$/i.test(x)) v[k] = x; else bad(); } return v; });
+  const items = e.items.map(o => { if (!o || !word(o.t)) bad(); const v = { t: o.t }; for (const [k, x] of Object.entries(o)) { if (k === 't' || k === 'id') continue; if (!/^[a-z]{1,4}$/.test(k)) bad(); if (['s', 'pl'].includes(k) && Number.isInteger(x) && x >= 0 && x < 1e6) v[k] = x; /* which picture, and the day a seedling was planted */ else if (num(x)) v[k] = Math.round(x * 1000) / 1000; else if (typeof x === 'string' && /^(#[0-9a-f]{3,8}|[a-z0-9]{1,12})$/i.test(x)) v[k] = x; else bad(); } return v; });
   return { pal: e.pal, f: e.f, a: e.a, r: e.r.map(q => q.map(v => Math.round(v * 1000) / 1000)), items };
 }
 

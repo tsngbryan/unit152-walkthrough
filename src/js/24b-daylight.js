@@ -25,9 +25,9 @@ function tickLight(dt){const G=[nightGoal(),lampGoal(),hallGoal()],N=[nightK,lam
 let lit3={sun:true,lamps:[]},shadersFor='';const shaderSets=new Set(),built=()=>renderer.info.programs.every(p=>p.isReady()),lightKey=q=>q.sun+'/'+q.lamps.length;
 function putLights(q){for(const l of lit3.lamps)if(!q.lamps.includes(l))scene.remove(l);for(const l of q.lamps)if(l.parent!==scene)scene.add(l);sun.visible=q.sun;scene.environment=q.sun?envTex:null;lit3=q}
 const whenBuilt=(f,t0=performance.now())=>built()||performance.now()-t0>8000?f():setTimeout(whenBuilt,30,f,t0);
-function shadersReady(key,on,off){if(!drawn||shaderSets.has(key))return true;if(shadersFor)return false;shadersFor=key;on();renderer.compile(scene,camera);off();setTimeout(whenBuilt,30,()=>{shadersFor='';shaderSets.add(key);setLights()});return false}
+function shadersReady(key,on,off){if(!drawn||shaderSets.has(key))return true;if(shadersFor)return false;shadersFor=key;on();buildShaders();off();setTimeout(whenBuilt,30,()=>{shadersFor='';shaderSets.add(key);setLights()});return false}
 function setLights(){const q={sun:nightK<=.99,lamps:lampLights},was=lit3;if(q.sun===was.sun&&q.lamps===was.lamps)return;const k=lightKey(q);if(k===lightKey(was)||shadersReady(k,()=>putLights(q),()=>putLights(was)))putLights(q)}
 // lamps that take the place of others at once: only the first ones after dark wait for their shaders
 function hangLamps(old){if(old.length&&lampLights.length&&lit3.lamps===old){putLights({...lit3,lamps:lampLights});if(drawn)shaderSets.add(lightKey(lit3))}else setLights()}
 // shows a group once its shaders are ready
-function bringIn(g,show=()=>true){g.visible=false;renderer.compile(scene,camera);whenBuilt(()=>{g.visible=show()})}
+function bringIn(g,show=()=>true){g.visible=false;buildShaders();whenBuilt(()=>{g.visible=show()})}

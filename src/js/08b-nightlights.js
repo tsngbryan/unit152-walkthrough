@@ -1,7 +1,7 @@
 /* ---------- lights outside after dark: void deck, covered walkways, footpaths and streets. Lamps are [x, ground, z, radius of the pool, height of the lamp under a roof, or 0 for a lamp post] ---------- */
 const poolM=new THREE.MeshBasicMaterial({map:texCanvasRaw(128,128,(x,w)=>{const g=x.createRadialGradient(64,64,0,64,64,64);[[0,1],[.25,.62],[.55,.22],[.8,.05],[1,0]].forEach(([p,a])=>g.addColorStop(p,`rgba(255,255,255,${a})`));x.fillStyle=g;x.fillRect(0,0,w,w)}),color:'#ffb873',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),
  bulbM=new THREE.MeshBasicMaterial({color:'#d9dde0'}),mastM=M('#6d747a',{roughness:.6,metalness:.3}),bulbDay=new THREE.Color('#d9dde0'),bulbNight=new THREE.Color('#ffe9c6').multiplyScalar(1.6);
-function streetLight(k){poolM.opacity=.62*k;poolM.visible=k>.01;bulbM.color.copy(bulbDay).lerp(bulbNight,k)}
+function streetLight(k){poolM.opacity=.62*k;poolM.visible=k>.01;bulbM.color.copy(bulbDay).lerp(bulbNight,k);festLight(k)}
 function nightLamps(to,L){const o=new THREE.Object3D(),mk=(ge,m,l,order=0)=>{if(!l.length)return;const im=new THREE.InstancedMesh(ge,m,l.length);l.forEach((q,i)=>im.setMatrixAt(i,q));im.computeBoundingSphere();im.renderOrder=order;to.add(im)},at=(x,y,z,a,b,c,rx=0)=>{o.position.set(x,y,z);o.rotation.set(rx,0,0);o.scale.set(a,b,c);o.updateMatrix();return o.matrix.clone()},posts=[],heads=[],pools=[];
  for(const[x,y,z,r,h]of L){pools.push(at(x,y+.13,z,r*2,r*2,1,-Math.PI/2));if(h)heads.push(at(x,y+h,z,.9,.05,.16));else{posts.push(at(x,y+2.1,z,.1,4.2,.1));heads.push(at(x,y+4.22,z,.5,.12,.5))}}
  mk(BOX,mastM,posts);mk(BOX,bulbM,heads);mk(cg('pane1',()=>new THREE.PlaneGeometry(1,1)),poolM,pools,3)}

@@ -46,7 +46,7 @@ const CORES=B5?[[.9,-2.5,6.4,-.05],[40.95,-.45,43.35,5.8]]:[[20.8,-10.4,23.1,-4.
 function solids(){const o=CORES.map(q=>rectO(...q));for(const u of READY){if(storey>topOf(u))continue;for(const[a,b,c,d]of[...footprint(three(u)),...three(u)?[]:[[815,262,860,300]]]){const hl=(c-a)*S/FIT/2,hw=(d-b)*S/FIT/2,[x,z]=onStorey(u,(X(a)+X(c))/2/FIT,(Z(b)+Z(d))/2/FIT);o.push({x,z,a:UNIT[u][2]*D2R,hl,hw,of:u})}}
  const c=Math.cos(LOB.a),n=Math.sin(LOB.a);for(const[t,v,w]of[[2.75,-2.9,2.76],[0,-2.9,2.76],[-2.75,-2.9,2.76],[-.4,2.9,2.52],[-2.9,2.9,2.52],[2.48,2.9,3.26]])o.push({x:LOB.x+c*t-n*v,z:LOB.z+n*t+c*v,a:LOB.a,hl:w/2,hw:1.15});
  for(const[a,b,x,z]of REFUSE)o.push(obb(a,b,x,z,.2));return o}
-const inObb=(o,x,z,g=0)=>{const c=Math.cos(o.a),n=Math.sin(o.a),dx=x-o.x,dz=z-o.z;return Math.abs(dx*c+dz*n)<=o.hl+g&&Math.abs(dz*c-dx*n)<=o.hw+g};
+const inObb=(o,x,z,g=0)=>{const c=o.co??=Math.cos(o.a),n=o.si??=Math.sin(o.a),dx=x-o.x,dz=z-o.z;return Math.abs(dx*c+dz*n)<=o.hl+g&&Math.abs(dz*c-dx*n)<=o.hw+g};
 // every side of the floor with no more floor and no wall beyond it is an open drop: these get a parapet, whatever the home and storey
 function drops(){const A=areas(),W=solids(),out=[],st=.05;for(const o of A){const c=Math.cos(o.a),n=Math.sin(o.a),at=(u,v)=>[o.x+c*u-n*v,o.z+n*u+c*v];
  for(const[l,h,side,cross]of[[o.hl,o.hw,1,0],[o.hl,o.hw,-1,0],[o.hw,o.hl,1,1],[o.hw,o.hl,-1,1]]){const P=(t,e)=>cross?at(side*(h+e),t):at(t,side*(h+e)),N=Math.round(l*2/st);let run=null;const end=()=>{if(run!==null&&last-run>.12){const a=P(Math.max(-l,run)-.06,.07),b=P(Math.min(l,last)+.06,.07);out.push([...a,...b])}run=null};let last=0;

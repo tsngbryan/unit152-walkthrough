@@ -47,6 +47,6 @@ function freeCam(dt){mapSolids();free.fly=Math.max(0,free.fly-dt);
  const ease=still.matches?1:1-Math.exp(-dt*(9-4.6*free.fly)),y=topCam.yaw-arm.yaw;glide.x+=(topCam.x-glide.x)*ease;glide.z+=(topCam.z-glide.z)*ease;free.y+=(topCam.y-free.y)*ease;arm.yaw+=y*ease;arm.pitch+=(topCam.pitch-arm.pitch)*ease;arm.dist+=(topCam.dist-arm.dist)*ease;
  const c=Math.cos(arm.pitch)*arm.dist,x=glide.x+Math.sin(arm.yaw)*c,z=glide.z+Math.cos(arm.yaw)*c,y0=free.y+Math.sin(arm.pitch)*arm.dist,low=GY+3.5,cy=y0<low?GY+1.7+1.8*Math.exp((y0-low)/1.8):y0;
  // close to the home, or inside its block, the storeys above fold down; from further off the block stands complete
- const g=free.open?10:6;free.open=Math.hypot(glide.x-CEN.x,glide.z-CEN.z)<16&&free.y<9&&arm.dist<(free.open?50:42)||mineF.some(o=>cy<o.top+g&&nearTo(o.P,x,z,g));free.whole+=((free.open?0:1)-free.whole)*(1-Math.exp(-dt*(free.open?9:5)));if(Math.abs(free.whole-(free.open?0:1))<.004)free.whole=free.open?0:1;
+ const g=free.open?10:6;free.open=!eventOn?.deck&&(Math.hypot(glide.x-CEN.x,glide.z-CEN.z)<16&&free.y<9&&arm.dist<(free.open?50:42)||mineF.some(o=>cy<o.top+g&&nearTo(o.P,x,z,g)));free.whole+=((free.open?0:1)-free.whole)*(1-Math.exp(-dt*(free.open?9:5)));if(Math.abs(free.whole-(free.open?0:1))<.004)free.whole=free.open?0:1;
  clearWay(x,cy,z);camera.position.set(x,cy,z);camera.lookAt(glide.x,free.y,glide.z);camera.fov=50;
  sky.position.copy(camera.position);over.scale.y=Math.max(.001,free.whole)}

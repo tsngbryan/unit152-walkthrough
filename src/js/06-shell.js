@@ -68,7 +68,7 @@ function buildShell(){
    lg.children.forEach(m=>m.position.x+=.03);
    const hx=horiz?(lf.h?c:a):(a+c)/2,hz=horiz?(b+d)/2:(lf.h?d:b);lg.position.set(X(hx),0,Z(hz));lg.rotation.y=Math.atan2(-lf.d[1],lf.d[0])}
   lg.userData.box=g.userData.box;lg.userData.pass=lf.m==='steel';lg.traverse(m=>{if(m.isMesh){m.castShadow=true}});bake(lg);shell.add(lg);doorFrames.push(lg);doorLeaves.push(lg)});
- 
+ gather(shell); 
 }
 let doorLeaves=[];
 // tiles on the walls of the kitchen, yard and bathrooms: the wall material works out from its own position which room each face looks into
@@ -87,7 +87,7 @@ function joinRooms(){const up=ROOMS.map((r,i)=>i),top=i=>up[i]===i?i:top(up[i]);
 const unhung=o=>CAT[o.t].wall&&state.out.length&&BASE.w.some(w=>w.a<1&&state.out.includes(w.g)&&o.x>X(w.r[0])-.12&&o.x<X(w.r[2])+.12&&o.z>Z(w.r[1])-.12&&o.z<Z(w.r[3])+.12);
 function buildFixtures(){
  fixtures.children.forEach(unbake);fixtures.clear();const p=PAL();const steel=M('#c9ccce',{roughness:.3,metalness:.7}),chrome=M('#dfe2e4',{roughness:.12,metalness:.95,envMapIntensity:1.1}),white=M('#f7f7f5',{roughness:.22,envMapIntensity:.6}),blk=M('#202020',{roughness:.4}),glass=M('#101113',{roughness:.08,envMapIntensity:1.1}),topM=M(p.top,{roughness:.28,envMapIntensity:.6}),handle=['japandi','scandi','coastal'].includes(palKey(p))?'#8b8d8f':p.metal,ink=M('#3a3d40',{roughness:.5});
- const at=(g,x,y,r=0)=>{g.position.set(X(x),0,Z(y));g.rotation.y=r*D2R;fixtures.add(g);bake(g);return g},ring=(g,r,t,m,x,y,z,flat=true)=>{const q=new THREE.Mesh(cg('ring'+r+'_'+t,()=>new THREE.TorusGeometry(r,t,8,32)),m);q.position.set(x,y,z);if(flat)q.rotation.x=Math.PI/2;q.castShadow=true;g.add(q);return q},lathe=(k,pts)=>cg('la'+k,()=>new THREE.LatheGeometry(pts.map(q=>new THREE.Vector2(...q)),36));
+ const at=(g,x,y,r=0)=>{g.position.set(X(x),0,Z(y));g.rotation.y=r*D2R;fixtures.add(g);noteParts(g);return g},ring=(g,r,t,m,x,y,z,flat=true)=>{const q=new THREE.Mesh(cg('ring'+r+'_'+t,()=>new THREE.TorusGeometry(r,t,8,32)),m);q.position.set(x,y,z);if(flat)q.rotation.x=Math.PI/2;q.castShadow=true;g.add(q);return q},lathe=(k,pts)=>cg('la'+k,()=>new THREE.LatheGeometry(pts.map(q=>new THREE.Vector2(...q)),36));
  const tap=(g,x,y,z,h=.24,m=chrome)=>{cyl(g,.022,.024,.02,m,x,y+.01,z);cyl(g,.011,.011,h,m,x,y+h/2,z,12);const a=new THREE.Mesh(cg('spout',()=>new THREE.TorusGeometry(.07,.0105,10,20,Math.PI)),m);a.position.set(x,y+h,z+.07);a.rotation.y=-Math.PI/2;a.castShadow=true;g.add(a);cyl(g,.0105,.0105,.05,m,x,y+h-.025,z+.14,12);const l=cyl(g,.006,.006,.07,m,x+.04,y+.05,z,10);l.rotation.z=-1.1};
  // a run of base cabinets w wide: a worktop with a real sink cut into it, an oven under the hob
  const run=(w,d,{sink=null,hob=null}={})=>{const g=new THREE.Group(),f=d/2,c=M(p.cab,{roughness:.5});box(g,w-.02,.09,d-.1,M(shade(p.cab,.4)),0,.045,-.04);box(g,w,.56,d-.03,c,0,.37,-.015);for(const q of[-1,1])box(g,.018,.77,d-.03,c,q*(w/2-.009),.475,-.015);box(g,w,.77,.012,c,0,.475,-f+.006);
@@ -139,7 +139,7 @@ function buildFixtures(){
  at(tl(),419,418,90);at(bs(),523,350,-90);at(shw(),447,349,0);
  mat(332,398,90);mat(486,352,90);at(shelves(),1043,232,0);at(fan(),260,268,0);at(fan(),340,268,0)
  }
- paintClads();
+ joinWares(fixtures);paintClads();
  scene.fog=new THREE.Fog('#dfe7ec',roam?90:55,roam?1250:300);
 }
 

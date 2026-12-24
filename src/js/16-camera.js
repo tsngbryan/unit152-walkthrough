@@ -32,7 +32,7 @@ function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);key
  camera.updateProjectionMatrix();
  tickLight(dt);cutaway(dt);if(!roam){bringBack();over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
  if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
- camera.updateMatrixWorld();drawLabels();drawPins();drawMini();drawMeasure();
+ camera.updateMatrixWorld();drawLabels();drawPins();drawMini();drawMeasure();placeArcs();
 }
 // what the camera needs out of its way: walls sink, and pieces and lights show or hide with them
 function cutaway(dt){

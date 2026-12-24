@@ -114,7 +114,7 @@ body.drawer #rule{left:354px}body.drawer.narrow #rule{display:none}
 #ctr{left:12px;top:176px;width:44px;height:44px;min-height:0;padding:9px;border-radius:12px}#ctr svg{display:block;width:100%;height:100%}body.drawer #ctr{left:354px}body.first #ctr,body.drawer.narrow #ctr,body.making #ctr{display:none}@media(max-height:500px){#ctr{left:64px;top:72px}body:has(#sunbar:not([hidden])) #ctr{display:none}}
 #lamp{left:12px;top:228px;width:44px;height:44px;min-height:0;padding:9px;border-radius:12px}#lamp svg{display:block;width:100%;height:100%}#lamp.on{background:#f2b53c;color:#3a2600}body.drawer #lamp{left:354px}body.first #lamp,body.drawer.narrow #lamp,body.making #lamp{display:none}@media(max-height:500px){#lamp{left:64px;top:124px}body:has(#sunbar:not([hidden])) #lamp{display:none}}
 #sun{left:12px;top:124px;width:44px;height:44px;min-height:0;padding:9px;border-radius:12px}#sun svg{display:block;width:100%;height:100%}#sun.on{background:#f2b53c;color:#3a2600}
-#sunbar{left:64px;top:124px;width:min(340px,calc(100% - 76px));padding:2px 12px;display:grid;grid-template-columns:1fr 4.6em;align-items:center;column-gap:10px;border-radius:12px}#sunbar[hidden]{display:none}#sunbar b{text-align:right;font-size:14px}
+#sunbar{left:64px;top:124px;width:min(340px,calc(100% - 76px));padding:2px 12px;display:grid;grid-template-columns:1fr 4.6em;align-items:center;column-gap:10px;border-radius:12px}#sunbar[hidden]{display:none}#rst,#rsd{grid-column:1}#rsi,#rsy{grid-column:1/-1;width:calc(100% - 4.6em - 10px);pointer-events:none}#rsi{height:8px;margin:-8px 0 0;border:0 solid transparent;border-width:0 13px;background-origin:padding-box!important;background-clip:padding-box!important}#rsy{height:16px;width:calc((100% - 4.6em - 36px)*12/11);margin:0 0 -8px calc(13px - (100% - 4.6em - 36px)/22);fill:#d9c9a4}#rsy .on{fill:#e98a15}#sund{grid-column:1/-1;display:flex;gap:12px;align-items:center;padding:2px 0 8px}#rsc{flex:none;width:92px;height:92px}@media(max-height:500px){#sunbar{width:min(560px,calc(100% - 76px));grid-template-columns:1fr 4.6em 236px}#rsi,#rsy{grid-column:1/3}#sund{grid-area:1/3/5/4;padding:4px 0}#rsh{white-space:nowrap}}#rsh{display:grid;gap:2px;font-size:13px;color:var(--soft)}#sunbar #rsh b{text-align:left;font-size:16px;color:var(--ink)}#sunbar b{text-align:right;font-size:14px}
 #sunbar input{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:42px;margin:0;background:none;cursor:pointer}#sunbar input::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:var(--t)}#sunbar input::-moz-range-track{height:10px;border-radius:5px;background:var(--t)}#sunbar input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:#ffd257;border:3px solid #fff;box-shadow:0 1px 5px #0006}#sunbar input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#ffd257;border:3px solid #fff}
 #rst{--t:linear-gradient(90deg,#1d2547,#2b3563 24%,#f0a35e 30%,#a9d3ee 37%,#7fc0ee 54%,#a9d3ee 70%,#ee8a4e 78%,#2b3563 82%,#1d2547)}#rsd{--t:var(--chip)}
 body.drawer #sun{left:354px}body.drawer #sunbar{left:406px}body.drawer.narrow #sun,body.drawer.narrow #sunbar,body.edit #sun,body.edit #sunbar{display:none}
@@ -327,7 +327,7 @@ body.thanks #talk{padding:10px 12px}body.thanks #talk b,body.thanks #talk p{disp
 <button id="ctr" class="ui" aria-label="Back to your character" title="Back to your character (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4.500A1.500 1.500 0 0 1 4.500 3H8M16 3h3.500A1.500 1.500 0 0 1 21 4.500V8M21 16v3.500a1.500 1.500 0 0 1-1.500 1.500H16M8 21H4.500A1.500 1.500 0 0 1 3 19.500V16"/><circle cx="12" cy="9.300" r="2.300"/><path d="M7.800 17c.4-2.600 2-4 4.200-4s3.800 1.400 4.200 4"/></svg></button>
 <button id="form" class="ui" aria-label="Get a pet" title="Get a pet"><img alt="" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" hidden><circle cx="12" cy="7.500" r="4"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 11.500c-2.700 0-5.600 3.100-5.600 5.700 0 1.700 1.200 2.500 2.600 2.500 1.200 0 1.900-.6 3-.6s1.800.6 3 .6c1.400 0 2.600-.8 2.600-2.500 0-2.600-2.900-5.700-5.600-5.700z"/><ellipse cx="4.700" cy="11.700" rx="1.900" ry="2.500"/><ellipse cx="9" cy="6.700" rx="2" ry="2.700"/><ellipse cx="15" cy="6.700" rx="2" ry="2.700"/><ellipse cx="19.300" cy="11.700" rx="1.900" ry="2.500"/></svg></button><div id="petpick" class="ui" hidden></div>
 <div id="sheet" role="dialog" aria-label="Plan sheets" hidden><div class="bar"><button id="shsend">Share</button><button id="shsave">Save</button><span></span><button id="shx" aria-label="Close">✕</button></div><div id="shpics"></div></div>
-<div id="sunbar" class="ui" hidden><input type="range" id="rst" min="0" max="1435" step="5" aria-label="Time of day"><b id="rsn"></b><input type="range" id="rsd" min="0" max="11" step="1" aria-label="Month"><b id="rsm"></b></div><div id="aim"></div>
+<div id="sunbar" class="ui" hidden><input type="range" id="rst" min="0" max="1435" step="5" aria-label="Time of day"><b id="rsn"></b><i id="rsi"></i><svg id="rsy" viewBox="0 0 120 20" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="rsd" min="0" max="11" step="1" aria-label="Month"><b id="rsm"></b><div id="sund"><canvas id="rsc" width="216" height="216" aria-hidden="true"></canvas><div id="rsh"></div></div></div><div id="aim"></div>
 <div id="sel" class="ui" aria-live="polite">
   <div class="row"><h3 id="selname"></h3><b id="dimt"></b><button id="seldone" aria-label="Done">✓</button></div>
   <div class="tools">
@@ -2761,7 +2761,7 @@ function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);key
  camera.updateProjectionMatrix();
  tickLight(dt);cutaway(dt);if(!roam){bringBack();over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
  if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
- camera.updateMatrixWorld();drawLabels();drawPins();drawMini();drawMeasure();
+ camera.updateMatrixWorld();drawLabels();drawPins();drawMini();drawMeasure();placeArcs();
 }
 // what the camera needs out of its way: walls sink, and pieces and lights show or hide with them
 function cutaway(dt){
@@ -3360,11 +3360,10 @@ let sunTo=1;
 function placeSun(){sunTo=1;
  if(!real){sun.position.set(CEN.x-11,12.5,CEN.z+11);sun.color.set('#fff0d8');sunDay=4.2;hemiDay=1.05;hemiC='#fff9f0';skyMix.uS.value=1;skyMix.uD.value=0;return}
  const{al,az}=solar(rsDate,rsMin),up=al>.01,a=az-tilt()*D2R,dx=Math.sin(a),dz=-Math.cos(a)*mir;
- // share of the south windows the sun can reach past the neighbouring blocks
- const pts=R3?[[720,688],[810,688],[230,790],[300,790],[460,790],[540,790]]:[[930,690],[1030,690],[690,800],[740,800],[450,800],[540,800],[220,800],[310,800]],open=[-16,-8,0,8,16].reduce((n,k)=>{const q=solar(rsDate,rsMin+k),b=q.az-tilt()*D2R,X1=Math.sin(b),Z1=-Math.cos(b)*mir,t1=Math.tan(Math.max(q.al,.01));return n+pts.filter(p=>!hides(X(p[0]),Z(p[1]),X1,Z1,t1)).length},0)/(5*pts.length),c=Math.cos(al)*25;
+ const open=[-16,-8,0,8,16].reduce((n,k)=>n+sunShare(rsDate,rsMin+k),0)/5,c=Math.cos(al)*25;
  sun.position.set(CEN.x+dx*c,Math.sin(al)*25,CEN.z+dz*c);sunTo=open;sunDay=5*ramp(al,-.01,.4);sun.color.set('#ffa468').lerp(LB.set('#fff0d8'),ramp(al,.02,.5));hemiDay=.3+(.45+.4*Math.min(1,Math.max(0,al)))*ramp(al,-.12,.15);hemiC='#f4f2ec';skyMix.uS.value=.45+.55*ramp(al,-.05,.2);skyMix.uD.value=.92*ramp(al,-.17,-.03)*(1-ramp(al,.02,.24))
- const wins=up&&dz>.02&&open>0;$('rsn').textContent=clock(rsMin);$('rst').setAttribute('aria-valuetext',clock(rsMin)+'. '+(!up?'The sun is down.':wins?(open<1?'Sun reaches some of the '+facing()+' windows, and other blocks hide it from the rest.':'Sun reaches the '+facing()+' windows.'):dz>.02?'Other blocks hide the sun from the '+facing()+' windows.':'The sun is on the corridor side, so only sky light comes in.'))}
-function applyLighting(){placeSun();if(nightK<0){nightK=nightGoal();lampK=lampGoal();hallK=hallGoal();wasDark=dark()}paintLight()}
+ const wins=up&&dz>.02&&open>0,into=sunIndoors(rsDate,rsMin)>0;$('rsn').textContent=clock(rsMin);$('rst').setAttribute('aria-valuetext',clock(rsMin)+'. '+(!up?'The sun is down.':wins&&!into?'The sun is too high or too far to the side, so the hoods and walls shade the '+facing()+' windows.':wins?(open<1?'Sun reaches some of the '+facing()+' windows, and other blocks hide it from the rest.':'Sun reaches the '+facing()+' windows.'):dz>.02?'Other blocks hide the sun from the '+facing()+' windows.':'The sun is on the corridor side, so only sky light comes in.'))}
+function applyLighting(){placeSun();drawSunPath();if(nightK<0){nightK=nightGoal();lampK=lampGoal();hallK=hallGoal();wasDark=dark()}paintLight()}
 function paintLight(){const n=nightK,l=lampK,h=hallK;hallOn.value=h;litOn.value=lampOn.value=l;fill.value=mix(FILL,1,n);skyK.value=envK.value=1-n;
  sun.intensity=sunDay*(1-n);setLights();hemi.intensity=mix(hemiDay,.2,n);blend(hemi.color,hemiC,'#6878a0',n);blend(hemi.groundColor,'#efe6da','#a08c74',n);
  skyMix.uN.value=n;renderer.toneMappingExposure=mix(.85,1.15,n);const u=skyMix.uD.value;if(scene.background?.isColor)blend(scene.background,'#cfdde6','#0f1424',n);if(scene.fog)blend(scene.fog.color,'#dfe7ec','#141a2a',n).lerp(LB.set('#d9a58a'),u*.55*(1-n*.75));
@@ -3719,6 +3718,48 @@ async function openDuel(){if(VISIT)return;const m=location.hash.match(/^#c=(DUO1
   startDuel(o.l.map(q=>{if(typeof q==='string'){const i=/^p(\d+)$/.exec(q)?.[1];if(!PRESETS[i])throw Error('That link is damaged');return{src:work[q]?'':q,d:presetDesign(+i,true)}}return{src:'',d:cleanDesign(q)}}))}
  catch(e){clean();toast(e.message)}}
 addEventListener('hashchange',openDuel);
+/* ---------- the sun's path: an arc over the home, a small dial, and when sun comes in ---------- */
+// where the sun stands on screen axes of the home, at length 1: x and z along the floor, y up
+function sunDir(date,min){const{al,az}=solar(date,min),a=az-tilt()*D2R,c=Math.cos(al);return{al,x:Math.sin(a)*c,y:Math.sin(al),z:-Math.cos(a)*mir*c}}
+// share of the south windows the sun reaches past the other blocks. 0 when it is down or on the corridor side
+const SUNPTS=R3?[[720,688],[810,688],[230,790],[300,790],[460,790],[540,790]]:[[930,690],[1030,690],[690,800],[740,800],[450,800],[540,800],[220,800],[310,800]];
+function sunShare(date,min){const q=sunDir(date,min),c=Math.hypot(q.x,q.z);if(q.al<=.01||q.z/c<=.02)return 0;const t=Math.tan(q.al);return SUNPTS.filter(p=>!hides(X(p[0]),Z(p[1]),q.x/c,q.z/c,t)).length/SUNPTS.length}
+// share of the south windows' area where sun really comes in: past the other blocks, the hoods over the windows and the walls beside them
+let sunIn3=null;
+function sunIndoors(date,min){const q=sunDir(date,min),c=Math.hypot(q.x,q.z);if(q.al<=.01||q.z/c<=.02)return 0;
+ if(!sunIn3){const box=(x1,y1,z1,x2,y2,z2)=>[[x1,y1,z1],[x2,y2,z2]],W=GLASS.filter(g=>g.n?.[1]===-1&&g.b-g.a>1),z0=Math.min(...W.map(g=>Z(g.r[1])));
+  sunIn3={of:W.map(g=>{const x1=X(g.r[0]),x2=X(g.r[2]);return{x:(x1+x2)/2,z:Z(g.r[3]),pts:[.125,.375,.625,.875].flatMap(u=>[.125,.375,.625,.875].map(v=>[x1+(x2-x1)*u,g.a+(g.b-g.a)*v,Z(g.r[1])]))}}),
+   by:[...WALLS.map(({r,a,b})=>box(X(r[0]),a,Z(r[1]),X(r[2]),b,Z(r[3]))),box(X(100),H+.05,Z(20),X(1150),H+.35,Z(870)),...W.map(g=>{const o=Z(g.r[3]);return box(X(g.r[0])-.15,g.b+.15,o,X(g.r[2])+.15,g.b+.25,o+.44)})].filter(b=>b[1][2]>z0-.05)}}
+ const D=[q.x,q.y,q.z],t=Math.tan(q.al),shut=p=>sunIn3.by.some(([a,b])=>{let lo=.001,hi=9;for(let i=0;i<3;i++){const u=(a[i]-p[i])/D[i],v=(b[i]-p[i])/D[i];lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v))}return hi>lo});
+ let n=0,all=0;for(const w of sunIn3.of){all+=w.pts.length;if(!hides(w.x,w.z,q.x/c,q.z/c,t))n+=w.pts.filter(p=>!shut(p)).length}n/=all;return n<.04?0:n}
+const SUN0=390,SUN1=1170,SUNSTEP=10,on21=m=>new Date(rsDate.getFullYear(),m,21),sunDay1=d=>{const l=[];for(let m=SUN0;m<=SUN1;m+=SUNSTEP)l.push(sunIndoors(d,m));return l};
+let sunYear=null,sunYearKey='',sunNow=null,sunNowKey='',arcs=null;
+const sunHere=()=>[unit,GY,mir,tilt(),rsDate.getFullYear()].join();
+// for one day: a yellow stretch for each time sun comes in, stronger when it reaches more windows
+function sunStrip(l){const p=i=>((SUN0+(i-.5)*SUNSTEP)/1435*100).toFixed(2)+'%',s=['#0000 0'];let was=-1;l.forEach((v,i)=>{const q=v?v>.3?3:v>.15?2:1:0;if(q===was)return;if(was>=0)s.push(`${TINT[was]} ${p(i)}`);s.push(`${TINT[q]} ${p(i)}`);was=q});s.push(`${TINT[was]} ${p(l.length)}`,`#0000 ${p(l.length)}`);return`linear-gradient(90deg,${s})`}
+const TINT=['#0000','#f7c948aa','#f5b52edd','#f2a100'],spell=m=>(m>=60?Math.floor(m/60)+' h ':'')+(m%60?m%60+' min':'');
+function sunSpans(l){const s=[];l.forEach((v,i)=>{const a=SUN0+i*SUNSTEP;if(!v)return;const e=s.at(-1);e&&a-e[1]<=20?e[1]=a+SUNSTEP:s.push([a,a+SUNSTEP])});return s}
+function drawSunPath(){if(!real){if(arcs)arcs.g.visible=false;return}const here=sunHere(),day=here+dayStr(rsDate);
+ if(sunYearKey!==here){sunYearKey=here;sunYear=[...Array(12).keys()].map(m=>sunDay1(on21(m)).filter(Boolean).length*SUNSTEP);
+  const top=Math.max(60,...sunYear);$('rsy').innerHTML=sunYear.map((v,m)=>`<rect x="${m*10+2}" width="6" y="${(20-Math.max(1.5,v/top*20)).toFixed(1)}" height="${Math.max(1.5,v/top*20).toFixed(1)}" rx="1"/>`).join('')}
+ if(sunNowKey!==day){sunNowKey=day;sunNow=sunDay1(rsDate);$('rsi').style.background=sunStrip(sunNow);const n=sunNow.filter(Boolean).length*SUNSTEP,s=sunSpans(sunNow);$('rsh').innerHTML=n?`<b>☀ ${spell(n)}</b>${s.slice(0,3).map(q=>`<span>${clock(q[0])} to ${clock(q[1])}</span>`).join('')}`:`<b>No direct sun</b><span>through the ${facing()} windows</span>`}
+ $('rsy').querySelectorAll('rect').forEach((r,m)=>r.classList.toggle('on',m===rsDate.getMonth()));drawDial();drawArcs(day)}
+// seen from above, turned like the little map: the home in the middle, the horizon as the rim
+function drawDial(){const cv=$('rsc'),x=cv.getContext('2d'),W=cv.width,R=W/2-15,C=W/2,at=q=>[C+q.x*mir*R,C+q.z*R],line=(d,w,c)=>{x.beginPath();let on=false;for(let m=330;m<=1230;m+=10){const q=sunDir(d,m);if(q.al<0){on=false;continue}on?x.lineTo(...at(q)):x.moveTo(...at(q));on=true}x.lineWidth=w;x.strokeStyle=c;x.stroke()};
+ x.clearRect(0,0,W,W);x.lineCap=x.lineJoin='round';x.beginPath();x.arc(C,C,R,0,7);x.fillStyle='#cfe3f0';x.fill();
+ const F=WALK.slice(0,-1),k=R*.05,mx0=(Math.min(...F.map(q=>q[0]))+Math.max(...F.map(q=>q[2])))/2,mz0=(Math.min(...F.map(q=>q[1]))+Math.max(...F.map(q=>q[3])))/2;x.fillStyle='#fff';for(const[a,b,c,d]of F){const l=(a-mx0)*k*mir,r=(c-mx0)*k*mir;x.fillRect(C+Math.min(l,r)-1,C+(b-mz0)*k-1,Math.abs(r-l)+2,(d-b)*k+2)}
+ line(on21(5),2,'#7d95a8');line(on21(11),2,'#7d95a8');line(rsDate,7,'#e98a15');
+ const n=-tilt()*D2R,nx=Math.sin(n)*mir,nz=-Math.cos(n)*mir;x.fillStyle='#8f8579';x.font='bold 21px Manrope,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('N',C+nx*(R+3),C+nz*(R+3));
+ const q=sunDir(rsDate,rsMin);if(q.al>0){const[a,b]=at(q);if(sunIndoors(rsDate,rsMin)){x.strokeStyle='#f2a100';x.lineWidth=3;x.setLineDash([5,6]);for(const p of[SUNPTS[0],SUNPTS.at(-1)]){x.beginPath();x.moveTo(a,b);x.lineTo(C+(X(p[0])-mx0)*k*mir,C+(Z(p[1])-mz0)*k);x.stroke()}x.setLineDash([])}x.beginPath();x.arc(a,b,11,0,7);x.fillStyle='#ffd257';x.fill();x.lineWidth=4;x.strokeStyle='#fff';x.stroke()}}
+// the same arcs in the scene, on a dome of size 1 that placeArcs() sizes for each view
+// drawn after the window glass, which would grey them out
+const arcM=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,depthWrite:false,opacity:o,fog:false,toneMapped:false});
+function arcShape(d,r){const l=[];for(let m=330;m<=1230;m+=15){const q=sunDir(d,m);if(q.al>0)l.push(new THREE.Vector3(q.x,q.y,q.z))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l),64,r,6)}
+function drawArcs(day){if(!arcs){const g=new THREE.Group(),pale=arcM('#ffffff',.55),mesh=m=>{const q=new THREE.Mesh(new THREE.BufferGeometry(),m);q.frustumCulled=false;g.add(q);return q};arcs={g,ends:[mesh(pale),mesh(pale)],now:mesh(arcM('#f08c1a',.95)),ball:new THREE.Mesh(new THREE.SphereGeometry(.035,20,14),arcM('#ffd257',1)),key:'',day:''};g.add(arcs.ball);g.children.forEach((m,i)=>m.renderOrder=5+i);scene.add(g)}
+ const here=sunHere(),shape=(m,d,r)=>{m.geometry.dispose();m.geometry=arcShape(d,r)};if(arcs.key!==here){arcs.key=here;shape(arcs.ends[0],on21(5),.003);shape(arcs.ends[1],on21(11),.003)}if(arcs.day!==day){arcs.day=day;shape(arcs.now,rsDate,.0075)}
+ const q=sunDir(rsDate,rsMin);arcs.ball.position.set(q.x,q.y,q.z);arcs.ball.visible=q.al>0}
+// Third person stands inside that dome, so there the dial does the job. First person sees it out in the sky, where other blocks hide it; from above it is a dome over the home
+function placeArcs(){if(!arcs)return;const g=arcs.g;g.visible=real&&view!=='third'&&!editing&&!duel&&!eventOn&&!VISIT;if(!g.visible)return;if(view==='first'){g.position.copy(camera.position);g.scale.setScalar(240)}else{g.position.copy(CEN);g.scale.setScalar(roam?Math.max(6.5,arm.dist*.3):6.5)}}
 /* ---------- seeds: a design packed into text. Reading one never trusts it: size is capped and every field is checked ---------- */
 const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 async function pack(tag,o){const z=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return tag+b64(new Uint8Array(await new Response(z).arrayBuffer()))}

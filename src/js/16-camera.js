@@ -7,7 +7,7 @@ let last=performance.now(),stuck=0;
 // an outer wall seen from its inner side can't hide any of the home, so it stays up wherever you stand. u.far holds the ways out through it with no home beyond; n is the way a piece on the wall faces
 function farWall(b,u,n){const cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2,k=b.join();if(u.farK!==k){u.farK=k;const w=b[2]-b[0],d=b[3]-b[1],L=Math.max(w,d)/2-.05,F=WALK.slice(0,-1);u.far=(n?[[-n[0],-n[1]]]:w<d?[[1,0],[-1,0]]:[[0,1],[0,-1]]).filter(([x,z])=>{for(const t of L>.1?[-.9,-.45,0,.45,.9]:[0]){const X0=cx+Math.abs(z)*t*L,Z0=cz+Math.abs(x)*t*L;for(let e=.25;e<14;e+=.25){const X1=X0+x*e,Z1=Z0+z*e;if(F.some(([a,c,f,g])=>X1>a&&X1<f&&Z1>c&&Z1<g))return false}}return true})}
  return u.far.some(([x,z])=>(camera.position.x-cx)*x+(camera.position.z-cz)*z<0)}
-function update(dt){if(making)return pose(dt);keyWatch(dt);
+function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);keyWatch(dt);
  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
  if(isText(document.activeElement))ix=iz=0;press.walked=ix||iz?.35:Math.max(0,press.walked-dt);ix*=mir;
  const yaw=view==='first'?player.face:view==='top'?topCam.yaw:player.yaw;
@@ -71,7 +71,7 @@ function reflect(){for(const m of mirList)m.material.uniforms.on.value=0;if(!mir
 let shN=0,shWas=0,shAt=-99;const shadowMark=()=>{let h=sun.position.x*3+sun.position.y*5+sun.position.z*7;const w=o=>{if(!o.visible||o.isBone)return;if(o.castShadow){const e=o.matrixWorld.elements;h=(h*1.3+e[0]+e[2]*1.7+e[5]*2.3+e[12]*3.1+e[13]*5.3+e[14]*7.7+o.id)%1e6}for(const c of o.children)w(c)};w(scene);return h};
 function shadowsDue(){if(!lit3.sun||sun.intensity<.001)return false;if(!coarse)return true;if(shN++%3)return false;const h=shadowMark();if(h===shWas&&shN-shAt<30)return false;shWas=h;shAt=shN;return true}
 renderer.shadowMap.autoUpdate=false;
-function draw(){if(making){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;const k=envK.value;envK.value=1;renderer.render(stage,stageCam);envK.value=k;renderer.toneMappingExposure=x;return}if(duel)return drawDuel();reflect();renderer.shadowMap.needsUpdate=shadowsDue();const calm=tremble();renderer.render(scene,camera);calm?.()}
+function draw(){if(making||unboxing){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;const k=envK.value;envK.value=1;making?renderer.render(stage,stageCam):renderer.render(boxStage,boxCam);envK.value=k;renderer.toneMappingExposure=x;return}if(duel)return drawDuel();reflect();renderer.shadowMap.needsUpdate=shadowsDue();const calm=tremble();renderer.render(scene,camera);calm?.()}
 // Phones: at most about 90 pictures a second, and 30 while nothing but breathing and pets moves, which keeps the phone cool. Any touch, key or camera movement brings back full speed at once
 let drawn=false,busyAt=0;const camWas=new THREE.Matrix4(),busy=()=>{busyAt=performance.now()};if(coarse)for(const e of['pointerdown','pointermove','pointerup','wheel','keydown','input'])addEventListener(e,busy,{capture:true,passive:true});
 // and when pictures still come slowly, they are drawn a little smaller. If that doesn't help (a phone saving battery caps the rate by itself) the size goes back

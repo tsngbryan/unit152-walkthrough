@@ -4,6 +4,8 @@
 // the people its owner chose, or to every resident if the owner said so; the unit shows only to chosen friends. Not even the founder can open a closed home here.
 // Residents never type to each other: messages are numbers in the list below.
 import crypto from 'node:crypto';
+import { parcels } from './parcels.js';
+import { experience } from './experience.js';
 
 const DAY = 86_400_000, MAX_HOME = 300_000, COOKIE = '__Host-home';
 const TOKEN = /^[A-Za-z0-9_-]{32}$/, B64 = /^[A-Za-z0-9_-]{1,4000}$/;
@@ -27,7 +29,9 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     CREATE TABLE IF NOT EXISTS notes(n INTEGER PRIMARY KEY, owner TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, sender TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, say INTEGER NOT NULL, at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS reports(n INTEGER PRIMARY KEY, about TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, by TEXT NOT NULL, why INTEGER NOT NULL, home BLOB, at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS homes(resident TEXT PRIMARY KEY REFERENCES residents(id) ON DELETE CASCADE, rev INTEGER NOT NULL, data BLOB NOT NULL);`);
-  const sweep = () => { const t = Date.now(); db.prepare('DELETE FROM sessions WHERE until<?').run(t); db.prepare('DELETE FROM invites WHERE until<?').run(t); for (const [k, v] of asked) if (v.until < t) asked.delete(k); };
+  const post = parcels({ db, tx, Refuse, rand: n => crypto.randomInt(n) });
+  const game = experience({ db, tx, Refuse, seal, unseal });
+  const sweep = () => { const t = Date.now(); game.sweep(t); db.prepare('DELETE FROM sessions WHERE until<?').run(t); db.prepare('DELETE FROM invites WHERE until<?').run(t); for (const [k, v] of asked) if (v.until < t) asked.delete(k); };
   const asked = new Map(); sweep(); setInterval(sweep, 60_000).unref();
 
   // the resident's id is bound in, so an address copied onto another row does not open
@@ -89,7 +93,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     // counted per resident: many phones share one address on a mobile network
     limit({ headers: { 'x-real-ip': r.id } }, 'resident', 600, 10); if (inside && r.state !== 'in') throw new Refuse(403, 'You can design your home now. Visiting opens once you are approved.'); return r;
   }
-  const show = r => ({ id: r.id, name: r.name, look: JSON.parse(r.look), door: r.door, state: r.state, founder: !!r.founder, address: unseal(r.id, r.address), rev: db.prepare('SELECT rev FROM homes WHERE resident=?').get(r.id)?.rev || 0 });
+  const show = r => ({ id: r.id, name: r.name, look: JSON.parse(r.look), door: r.door, state: r.state, founder: !!r.founder, ...(game.plays(r) && { play: true }), address: unseal(r.id, r.address), rev: db.prepare('SELECT rev FROM homes WHERE resident=?').get(r.id)?.rev || 0 });
   // the founder's code works only while nobody lives here
   const invited = code => {
     if (typeof code !== 'string' || !TOKEN.test(code)) return null; const id = hash(code);
@@ -120,7 +124,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     async 'POST /api/home/join'(req, url, res) {
       limit(req, 'join', 20, 60); siteLimit('join', 100); room();
       const b = await json(req, 20_000) || {}; if (b.terms !== TERMS) throw new Refuse(403, 'Please accept the terms of use first.');
-      const name = cleanName(b.name), address = cleanAddress(b.address), look = cleanLook(b.look), k = newKey('join', b.passkey), id = k.q.user, code = recovery();
+      const name = cleanName(b.name), address = cleanAddress(b.address), look = cleanLook(b.look?.a25 ? { ...b.look, a25: 0 } : b.look), k = newKey('join', b.passkey), id = k.q.user, code = recovery();
       tx(() => {
         // checked again here, so two people cannot both become the founder
         const first = k.q.invite === founder && !db.prepare('SELECT 1 FROM residents').get();
@@ -152,18 +156,27 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     async 'POST /api/home/me'(req) {
       const r = who(req, false), b = await json(req, 5000) || {}, name = b.name === undefined ? r.name : cleanName(b.name), address = b.address === undefined ? unseal(r.id, r.address) : cleanAddress(b.address), look = b.look === undefined ? r.look : cleanLook(b.look), door = b.door === undefined ? r.door : b.door;
       if (!['closed', 'some', 'all'].includes(door)) throw new Refuse(400, 'The request could not be read.');
+      if (b.look !== undefined) post.checkLook(r.id, b.look);
       db.prepare('UPDATE residents SET name=?, address=?, look=?, door=? WHERE id=?').run(name, seal(r.id, address), look, door, r.id); return show({ ...r, name, look, door, address: seal(r.id, address) });
     },
     async 'GET /api/home/design'(req) { const r = who(req, false), h = db.prepare('SELECT rev, data FROM homes WHERE resident=?').get(r.id); return h ? { rev: h.rev, design: unseal(r.id, h.data) } : { rev: 0 }; },
     // rev is the copy this phone started from, so an older phone cannot overwrite newer work
     async 'POST /api/home/design'(req) {
       const r = who(req, false), { rev, design: d } = await json(req, MAX_HOME) || {}; room();
-      if (!d || typeof d !== 'object' || !Array.isArray(d.items) || d.items.length > 1000 || !Number.isInteger(rev)) throw new Refuse(400, 'That design could not be saved.');
+      if (!d || typeof d !== 'object' || !Array.isArray(d.items) || d.items.length > 1000 || !Number.isInteger(rev)) throw new Refuse(400, 'That design could not be saved.'); post.checkHome(r.id, d.items);
       return tx(() => {
         const now = db.prepare('SELECT rev FROM homes WHERE resident=?').get(r.id)?.rev || 0; if (now !== rev) throw new Refuse(409, 'This home was changed on another phone.');
         db.prepare('INSERT INTO homes VALUES(?,?,?) ON CONFLICT(resident) DO UPDATE SET rev=excluded.rev, data=excluded.data').run(r.id, rev + 1, seal(r.id, d)); return { rev: rev + 1 };
       });
     },
+    // parcels are for approved residents. Opening one is what decides its contents
+    async 'GET /api/home/parcels'(req) { const me = game.need(who(req)); return { ...post.round(me.id), points: game.total(me.id) }; },
+    async 'POST /api/home/parcels'(req) { const me = game.need(who(req)), r = post.open(me.id, (await json(req, 1000))?.n); return { ...r, won: game.earn(me.id, 'parcel'), points: game.total(me.id) }; },
+    // feedback goes to the founder alone, so residents still never read each other's typed words
+    async 'GET /api/home/feedback'(req) { return game.sent(game.need(who(req)).id); },
+    async 'POST /api/home/feedback'(req) { const me = game.need(who(req)); limit({ headers: { 'x-real-ip': me.id } }, 'feedback', 10, 60); room(); return game.send(me.id, await json(req, 450_000)); },
+    async 'GET /api/home/inbox'(req, url) { founderOnly(req); const n = url.searchParams.get('n'); return n ? game.shot(n) : game.inbox(); },
+    async 'POST /api/home/inbox'(req) { founderOnly(req); return game.sort(await json(req, 1000)); },
     async 'GET /api/home/neighbours'(req) {
       const me = who(req), rows = db.prepare(`SELECT r.id, r.name, r.look, r.door, (SELECT ok FROM friends WHERE home=r.id AND guest=?1) mine, (SELECT ok FROM friends WHERE home=?1 AND guest=r.id) theirs FROM residents r
         WHERE r.state='in' AND r.id<>?1 AND NOT EXISTS(SELECT 1 FROM blocks WHERE (by=r.id AND who=?1) OR (by=?1 AND who=r.id)) ORDER BY r.name`).all(me.id);
@@ -201,11 +214,12 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     // the founder's desk: the group link, who is waiting, reports, closing accounts. It never shows units, nor homes nobody reported
     async 'POST /api/home/invite'(req) { founderOnly(req); const code = newId(); tx(() => { db.prepare('DELETE FROM invites').run(); db.prepare('INSERT INTO invites VALUES(?,?)').run(hash(code), Date.now() + 14 * DAY); }); return { invite: code }; },
     async 'GET /api/home/desk'(req) {
-      founderOnly(req); return { waiting: db.prepare("SELECT id, name, at FROM residents WHERE state='waiting' ORDER BY at").all(), banned: db.prepare("SELECT id, name FROM residents WHERE state='banned'").all(),
+      founderOnly(req); return { open: game.open(), news: game.news(), waiting: db.prepare("SELECT id, name, at FROM residents WHERE state='waiting' ORDER BY at").all(), banned: db.prepare("SELECT id, name FROM residents WHERE state='banned'").all(),
         reports: db.prepare('SELECT n, about id, r.name, why, reports.at, home FROM reports JOIN residents r ON r.id=about ORDER BY n DESC LIMIT 100').all().map(({ home, ...q }) => ({ ...q, design: home ? unseal(q.id, home) : null })) };
     },
     async 'POST /api/home/desk'(req) {
-      const me = founderOnly(req), { id, to, report } = await json(req, 1000) || {};
+      const me = founderOnly(req), { id, to, report, open } = await json(req, 1000) || {};
+      if (typeof open === 'boolean') { game.openTo(open); return { ok: true }; }
       if (Number.isInteger(report)) { db.prepare('DELETE FROM reports WHERE n=?').run(report); return { ok: true }; }
       const o = typeof id === 'string' && id !== me.id && db.prepare('SELECT id, state FROM residents WHERE id=?').get(id); if (!o || !['in', 'banned', 'no'].includes(to) || to === 'no' && o.state !== 'waiting') throw new Refuse(400, 'The request could not be read.');
       tx(() => { if (to === 'no') db.prepare('DELETE FROM residents WHERE id=?').run(o.id); else db.prepare('UPDATE residents SET state=? WHERE id=?').run(to, o.id); if (to === 'banned') db.prepare('DELETE FROM sessions WHERE resident=?').run(o.id); }); return { ok: true };

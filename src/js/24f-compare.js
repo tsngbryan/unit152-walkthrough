@@ -51,7 +51,7 @@ function duelSet(i,q){duel.pick[i]=q;duel.wait[i]=true;duelNames();const D=duel,
   if(!D.homes){D.at=0;D.homes=[null,emptyHome()];for(const g of['shell','furn','fixtures'])D.homes[1][g].visible=false}
   moveTo(i);if(!(i===0&&q.d===D.was&&state===D.mine)){if(state===D.mine)state={...state};buildHere(q.d,q.src)}for(const m of mirList)m.material.uniforms.on.value=0;renderer.compile(scene,camera);moveTo(0);refreshColliders();joinWalls();
   whenBuilt(()=>{if(duel===D&&D.turn[i]===n){D.wait[i]=false;s.classList.remove('wait')}done()})},40))}
-async function startDuel(sent){if(duel||VISIT||making)return;if(editing)setEdit(false);if(measuring)setMeasure(false);if(roam)setView('third');setDrawer(false);select(null);placing=null;letGo();
+async function startDuel(sent){if(duel||VISIT||making||unboxing)return;if(editing)setEdit(false);if(measuring)setMeasure(false);if(roam)setView('third');setDrawer(false);select(null);placing=null;letGo();
  const lamps=lampLayer;lampLayer=false;const was={...curDesign(),src:state.src};
  duel={was,mine:state,at:0,homes:null,pick:[],wait:[false,true],turn:[],stop:-1,eye:false,sent,lamps,back:{view,player:{x:player.x,z:player.z,face:player.face,yaw:player.yaw,pitch:player.pitch,dist:player.dist,fpPitch:player.fpPitch},top:{...topCam},evening,real}};
  for(const m of mirList)m.material.uniforms.on.value=0;document.body.classList.add('duel');$('duel').hidden=false;$('dpick').hidden=true;lastSize='';resize();

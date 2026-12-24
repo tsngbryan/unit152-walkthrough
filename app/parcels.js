@@ -8,14 +8,15 @@ export const FINDS = [
   ['giftw', 'wreath', [11, 12]], ['giftw', 'lanterns', [1, 2, 9]], ['giftw', 'ketupat', [2, 3]], ['giftw', 'crackers', [1, 2]], ['giftw', 'neon', , 4],
   ['wear', 1, [11, 12]], ['wear', 2], ['wear', 3, , 4], ['wear', 4], ['wear', 5, , 2], ['wear', 6], ['wear', 7, [11, 12]],
   ['grow', 'marigold'], ['grow', 'pandan'], ['grow', 'sunflower', , 2], ['grow', 'chilli', , 3], ['grow', 'limau', , 4], ['grow', 'bougain', , 5],
+  ['petfind', 'saga'], ['petfind', 'feather'], ['petfind', 'shell'], ['petfind', 'marbles'], ['petfind', 'stones'], ['petfind', 'frangipani'], ['petfind', 'gasing'], ['petfind', 'bell'], // never in a parcel: a pet brings these (petfinds.js)
 ];
-const WAIT = 3, WRAPS = 5, BASE = { gift: 'tree', gifts: 'ginger', giftw: 'wreath', grow: 'marigold' }, WELCOME = FINDS.findIndex(f => f[1] === 'marigold');
+const WAIT = 3, WRAPS = 5, BASE = { gift: 'tree', gifts: 'ginger', giftw: 'wreath', grow: 'marigold', petfind: 'saga' }, WELCOME = FINDS.findIndex(f => f[1] === 'marigold');
 export const sgDay = (t = Date.now()) => Math.floor((t + 8 * 3_600_000) / 86_400_000);
 const monthOf = t => new Date(t + 8 * 3_600_000).getUTCMonth() + 1;
 
 // something new first, and half of the time something of the season; a second copy of furniture only once everything has been found
 export function draw(owned, month, rand, level = 1) {
-  const open = FINDS.map((f, i) => i).filter(i => (!FINDS[i][2] || FINDS[i][2].includes(month)) && (FINDS[i][3] || 1) <= level), fresh = open.filter(i => !owned.has(i));
+  const open = FINDS.map((f, i) => i).filter(i => FINDS[i][0] !== 'petfind' && (!FINDS[i][2] || FINDS[i][2].includes(month)) && (FINDS[i][3] || 1) <= level), fresh = open.filter(i => !owned.has(i));
   const season = fresh.filter(i => FINDS[i][2]), pool = season.length && rand(2) ? season : fresh.length ? fresh : open.filter(i => FINDS[i][0] !== 'wear');
   return pool[rand(pool.length)];
 }

@@ -22,7 +22,7 @@ test('opening works once, for the owner only, and gives something in season that
   const { p } = set(), seen = new Set(); let t = NOON; const [q] = p.round('a', t).waiting;
   assert.throws(() => p.open('b', q.n, 8, t), /already open/); assert.throws(() => p.open('a', '1', 8, t), /already open/);
   const f = p.open('a', q.n, 8, t); assert.deepEqual(f.finds, [[f.item, 1]]); assert.throws(() => p.open('a', q.n, 8, t), /already open/); seen.add(f.item);
-  const season = FINDS.filter(f => !f[2] || f[2].includes(12)).length;
+  const season = FINDS.filter(f => f[0] !== 'petfind' && (!f[2] || f[2].includes(12))).length;
   for (let i = 1; i < season; i++) { t += 60_000; seen.add(p.open('a', p.round('a', NOON + i * DAY).waiting[0].n, 8, NOON).item); }
   assert.equal(seen.size, season); const again = p.open('a', p.round('a', NOON + 40 * DAY).waiting[0].n, 8, NOON); assert.notEqual(FINDS[again.item][0], 'wear'); assert.equal(again.finds.find(x => x[0] === again.item)[1], 2);
   for (let i = 0; i < 40; i++) assert.ok(!FINDS[draw(new Set(), 6, n => i % n)][2]);
@@ -35,7 +35,7 @@ test('a home and an avatar hold only what was unwrapped', () => {
 });
 test('the page knows every piece by the same name', () => {
   const js = fs.readFileSync(new URL('../../src/js/12d-gifts.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../../src/js/12e-seedlings.js', import.meta.url), 'utf8'), worn = js.match(/WORN=\[([^\]]+)\]/)[1].split(',').length;
-  for (const [k, n] of FINDS) k === 'wear' ? assert.ok(n > 0 && n < worn) : assert.ok(js.includes(k === 'grow' ? ` ${n}:[` : `['${n}',`), n);
+  for (const [k, n] of FINDS) if (k !== 'petfind') k === 'wear' ? assert.ok(n > 0 && n < worn) : assert.ok(js.includes(k === 'grow' ? ` ${n}:[` : `['${n}',`), n);
   // the page shows what each level opens, so its lists have to match
   const page = fs.readFileSync(new URL('../../src/js/29d-today.js', import.meta.url), 'utf8'), opens = {}; FINDS.forEach((f, i) => { if (f[3]) (opens[f[3]] ||= []).push(i); });
   const said = Object.fromEntries([...page.match(/OPENS=\{([^}]+)\}/)[1].matchAll(/(\d+):\[([\d,]+)\]/g)].map(m => [m[1], m[2].split(',').map(Number)])); assert.deepEqual(said, opens);

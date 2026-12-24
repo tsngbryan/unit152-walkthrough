@@ -4,10 +4,10 @@ let live=null,pushSoon=0,sending=false,pressing=false,mate=null;const me=Array.f
 try{const l=JSON.parse(localStorage.getItem(LS+'live')||'null');if(l&&/^[\w-]{32}$/.test(l.key)&&l.cur&&l.base)live=l}catch(e){}
 function saveLive(){if(VISIT)return;try{live?localStorage.setItem(LS+'live',JSON.stringify(live)):localStorage.removeItem(LS+'live')}catch(e){}}
 const tidy=(id,o)=>{const v=cleanItem(o);if(!v)return null;v.id=id;return v};
-function docsOf(d){const m={'design/main':JSON.stringify({m:2,...(R3?{h:3}:{}),name:d.name,pal:d.pal,kitchen:d.kitchen,...(d.out?.length?{out:d.out}:{})})};for(const o of d.items){const v=tidy(o.id,o);if(v)m['item/'+o.id]=JSON.stringify(v)}return m}
+function docsOf(d){const m={'design/main':JSON.stringify({m:3,...(R3?{h:3}:{}),name:d.name,pal:d.pal,kitchen:d.kitchen,...(d.out?.length?{out:d.out}:{})})};for(const o of d.items){const v=tidy(o.id,o);if(v)m['item/'+o.id]=JSON.stringify(v)}return m}
 function designOf(m){let main={};try{main=JSON.parse(m['design/main'])}catch(e){}const d=cleanDesign({...main,items:[]});d.items=Object.entries(m).filter(([k])=>k.startsWith('item/')).map(([k,v])=>JSON.parse(v));return d}
-function fromServer(docs){const m={};for(const[k,v]of Object.entries(docs)){if(k==='design/main'){const d=cleanDesign({...v,items:[]});m[k]=JSON.stringify({...(v.m===2?{m:2}:{}),...(d.h?{h:3}:{}),name:d.name,pal:d.pal,kitchen:d.kitchen,...(d.out?.length?{out:d.out}:{})})}else if(/^item\/[a-z0-9]{1,24}$/.test(k)){const o=tidy(k.slice(5),v);if(o)m[k]=JSON.stringify(o)}}return m}
-function fitMap(m){let d={};try{d=JSON.parse(m['design/main'])}catch(e){}if(d.m===2)return m;const n={'design/main':JSON.stringify({m:2,name:d.name,pal:d.pal,kitchen:d.kitchen})};for(const k in m)if(k!=='design/main'){const o=JSON.parse(m[k]);n[k]=JSON.stringify(tidy(o.id,fitItem(o)))}return n}
+function fromServer(docs){const m={};for(const[k,v]of Object.entries(docs)){if(k==='design/main'){const d=cleanDesign({...v,items:[]});m[k]=JSON.stringify({...(v.m?{m:v.m}:{}),...(d.h?{h:3}:{}),name:d.name,pal:d.pal,kitchen:d.kitchen,...(d.out?.length?{out:d.out}:{})})}else if(/^item\/[a-z0-9]{1,24}$/.test(k)){const o=tidy(k.slice(5),v);if(o)m[k]=JSON.stringify(o)}}return m}
+function fitMap(m){let d={};try{d=JSON.parse(m['design/main'])}catch(e){}if(d.m>=3)return m;const n={'design/main':JSON.stringify({...d,m:3})};for(const o of withFixtures(Object.keys(m).filter(k=>k!=='design/main').map(k=>{const o=JSON.parse(m[k]);return d.m===2?o:fitItem(o)}),d.h===3||R3))n['item/'+o.id]=JSON.stringify(tidy(o.id,o));return n}
 if(live)live.cur=fitMap(live.cur);
 async function call(path,body,key,method='POST'){const r=await fetch('./api/'+path,{method,headers:{'Content-Type':'application/json',...(key?{'x-plan':key}:{})},body:body&&JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok||j.gone){const e=Error(j.error||'Could not connect');e.code=j.gone?404:r.status;throw e}return j}
 const changes=()=>{const set={},del=[];for(const k in live.cur)if(live.cur[k]!==live.base[k])set[k]=live.cur[k];for(const k in live.base)if(!(k in live.cur))del.push(k);return{set,del,any:del.length||Object.keys(set).length}};
@@ -18,7 +18,7 @@ async function pushLive(){if(!live||sending)return;const l=live,c=changes();if(!
 function takeIn(docs){const got=fromServer(docs),undoFix=[];let main=false,items=false;
  for(const k of new Set([...Object.keys(live.base),...Object.keys(got)])){const was=live.base[k],now=got[k];if(was===now)continue;const mine=live.cur[k]===was;if(now===undefined)delete live.base[k];else live.base[k]=now;
   if(!mine)continue;if(now===undefined)delete live.cur[k];else live.cur[k]=now;if(k==='design/main')main=true;else{items=true;undoFix.push([k.slice(5),now])}}
- if((main||items)&&state.src==='live'){const d=designOf(live.cur);state.items=d.items;
+ if(main)live.cur=fitMap(live.cur);if((main||items)&&state.src==='live'){const d=designOf(live.cur);state.items=d.items;
   const fix=t=>{const[was,out,lay]=JSON.parse(t),m=new Map(was.map(o=>[o.id,o]));for(const[id,v]of undoFix)v===undefined?m.delete(id):m.set(id,JSON.parse(v));return JSON.stringify([[...m.values()],main?d.out||[]:out,lay])};undoS=undoS.map(fix);redoS=redoS.map(fix);
   if(main){state.name=d.name;state.pal=d.pal;state.kitchen=d.kitchen;state.out=cleanOut(d.out);setKitchen(d.kitchen);applyPalette()}else rebuildAll();
   const keep=selected;if(keep&&objById.has(keep))select(keep);miniBase=null;drawSide();saveCurrent()}

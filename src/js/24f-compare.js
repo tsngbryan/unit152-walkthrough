@@ -79,7 +79,7 @@ canvas.addEventListener('pointerdown',()=>{if(duel)$('dpick').hidden=true});
 const duelRef=q=>/^p\d+$/.test(q.src)&&!work[q.src]?q.src:{m:2,name:q.d.name,pal:q.d.pal,kitchen:q.d.kitchen,...(q.d.out?.length?{out:q.d.out}:{}),items:q.d.items.map(({id,...o})=>o)};
 $('dlsend').onclick=async()=>{const url=location.origin+location.pathname+'#c='+await pack('DUO1-',{...(R3?{h:3}:{}),l:duel.pick.map(duelRef)})+'&h='+unit+'-'+storey;
  try{if(coarse&&navigator.share)await navigator.share({title:'Which one?',url});else{await navigator.clipboard.writeText(url);toast('Link copied')}}catch(e){if(e.name!=='AbortError')toast('This browser blocked the copy')}};
-async function openDuel(){if(VISIT)return;const m=location.hash.match(/^#c=(DUO1-[\w-]+)&h=(\d{3})-(\d{1,2})$/);if(!m)return;const from=+m[2],fl=+m[3],back=m[0],clean=()=>history.replaceState(null,'',location.pathname);
+async function openDuel(){if(VISIT)return;const m=location.hash.match(/^#c=(DUO1-[\w-]+)&h=(\d{3})-(\d{1,2})$/);if(!m)return;const from=+m[2],fl=+m[3],clean=()=>history.replaceState(null,'',location.pathname);
  try{const o=await unpack('DUO1-',m[1]);if(!Array.isArray(o.l)||o.l.length!==2)throw Error('That link is damaged');
   // a newcomer lands in the sender's home; designs for a 3-room home can only be shown in one
   if(UNITS[+in125(from)][from]&&(guest||(o.h===3)!==R3)&&from!==unit){guest=false;setUnit(from,fl);if(leaving)return;setStorey(fl);drawStorey();persistUI()}

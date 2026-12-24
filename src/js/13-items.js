@@ -45,6 +45,10 @@ let homeFull=0;function drawMeter(){homeFull=homeLoad();const v=Math.min(1,homeF
 // every way of adding a piece asks here first. What is already in a home always stays
 function roomFor(){drawMeter();if(homeFull<1)return true;toast('Your home is full. Remove a piece to add another.');return false}
 function rebuildAll(){furn.children.forEach(unbake);furn.clear();objById.clear();state.items.forEach(o=>{if(!o.id)o.id=uid();buildItem(o);const g=objById.get(o.id);if(g)g.userData.off=unhung(o)});wallsSnapPending();layFloors();refreshColliders();refreshLights();if(selected&&!objById.has(selected))select(null);drawMeter()}
+// one piece in, one piece out, and what every change ends with: where people can walk, the light, and saving
+function putIn(o){state.items.push(o);buildItem(o)}
+function takeOut(o){state.items=state.items.filter(q=>q!==o);unbuild(o.id)}
+function saveChange(){refreshColliders();refreshLights();persist()}
 function rebuildOne(o){unbuild(o.id);buildItem(o);refreshColliders();refreshLights();if(selected===o.id)select(o.id)}
 const ray=new THREE.Raycaster();
 function wallsSnapPending(){scene.updateMatrixWorld(true);state.items.forEach(o=>{if(!o.snap)return;delete o.snap;const n=new THREE.Vector3(Math.sin(o.r*D2R),0,Math.cos(o.r*D2R));const org=new THREE.Vector3(o.x,o.y||1.5,o.z).addScaledVector(n,.6);ray.set(org,n.clone().negate());ray.far=2;const hit=ray.intersectObjects(wallMeshes,false)[0];if(hit){o.x=+(hit.point.x+n.x*.005).toFixed(3);o.z=+(hit.point.z+n.z*.005).toFixed(3);const g=objById.get(o.id);g&&g.position.set(o.x,o.y||1.5,o.z)}})}
@@ -77,7 +81,7 @@ function roomLight(){const s=RL.s,W=Math.round(RL.w/s),D=Math.round(RL.d/s),pain
   if(g.userData.foot){if(!(g.userData.item?.y>.25))for(const q of footBoxes(g))paint(f1,...q,.8);continue}
   g.updateMatrixWorld();const mv=new THREE.Matrix4().copy(g.userData.partsAt||g.matrixWorld).invert().premultiply(g.matrixWorld);for(const q of g.userData.parts||[]){bb.min.fromArray(q);bb.max.fromArray(q,3);bb.applyMatrix4(mv);if(bb.min.y>1||bb.max.y<.02)continue;const k=bb.max.y-bb.min.y>.3?.9:.5;paint(f1,bb.min.x,bb.min.z,bb.max.x,bb.max.z,k*(1-Math.min(1,bb.min.y)*.7))}}
  f2.set(f1);blur(f1,W,D,2);blur(f2,W,D,8);const d=new Uint8Array(W*D*4),u=v=>Math.max(0,Math.min(255,v*255));for(let o=0;o<W*D;o++){const inside=roomIn[o]>.02||roomWall[o]>.35;d[o*4]=u(f1[o]);d[o*4+1]=inside?u(f2[o]*.8):255;d[o*4+2]=u(roomWall[o]);d[o*4+3]=u(roomSky[o])}
- roomMap.value.dispose();const t=new THREE.DataTexture(d,W,D);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;roomMap.value=t}
+ lightPic(roomMap,d,W,D)}
 let lampLights=[];
 function refreshLights(){buildLit();shadeMs.clear();const old=lampLights;lampLights=[];
  furn.children.forEach(g=>{g.traverse(m=>{if(m.userData.shade){if(!m.userData.lamp){m.material=m.material.clone();m.userData.lamp=1}m.material.emissive=new THREE.Color('#ffcf8a');m.material.emissiveIntensity=.9*lampK;shadeMs.add(m.material)}})});

@@ -35,7 +35,16 @@ function bake(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.
 const unbake=g=>{for(const m of g?.userData.baked||[])m.geometry.dispose()};
 // takes a piece off the scene, in one place so that nothing it held is left behind
 const unbuild=id=>{const g=objById.get(id);if(g){unbake(g);furn.remove(g);objById.delete(id)}};
-function rebuildAll(){furn.children.forEach(unbake);furn.clear();objById.clear();state.items.forEach(o=>{if(!o.id)o.id=uid();buildItem(o);const g=objById.get(o.id);if(g)g.userData.off=unhung(o)});wallsSnapPending();layFloors();refreshColliders();refreshLights();if(selected&&!objById.has(selected))select(null)}
+/* how full the home is. A phone slows down with the number of parts it draws and the triangles in them, and gives up when the pictures on them take too much memory, so the meter follows whichever is closest to its end.
+   Measured at phone size: a mixed home reaches the end at about 200 pieces, ten copies of a chair cost far less than ten different sofas. The same for every device, because homes are shared */
+const FULL={n:300,parts:1000,tris:1.3e6,mb:300},countable=o=>o.t!=='lit'&&o.t!=='floor';
+function homeLoad(){let parts=0,tris=0,mb=0;const seen=new Set(),half=coarse?1:4,add=(t,k)=>{if(t?.image&&!seen.has(t)){seen.add(t);mb+=t.image.width*t.image.height*4*1.33/1e6/k}};
+ for(const g of furn.children){if(!state.items.includes(g.userData.item))continue;g.traverse(m=>{if(!m.isMesh||m.material===gripM)return;parts++;tris+=(m.geometry.index?.count||0)/3;for(const q of[m.material].flat()){add(q.map,1);add(q.normalMap,half);add(q.roughnessMap,half)}})}
+ return Math.max(state.items.filter(countable).length/FULL.n,parts/FULL.parts,tris/FULL.tris,mb/FULL.mb)}
+let homeFull=0;function drawMeter(){homeFull=homeLoad();const v=Math.min(1,homeFull);document.querySelectorAll('.meter').forEach(m=>{m.dataset.at=v<.7?'ok':v<1?'near':'full';m.querySelector('i').style.width=Math.max(3,v*100)+'%';m.setAttribute('aria-valuenow',Math.round(v*100));m.title='Home '+Math.round(v*100)+'% full';m.onclick=()=>toast(m.title)})}
+// every way of adding a piece asks here first. What is already in a home always stays
+function roomFor(){drawMeter();if(homeFull<1)return true;toast('Your home is full. Remove a piece to add another.');return false}
+function rebuildAll(){furn.children.forEach(unbake);furn.clear();objById.clear();state.items.forEach(o=>{if(!o.id)o.id=uid();buildItem(o);const g=objById.get(o.id);if(g)g.userData.off=unhung(o)});wallsSnapPending();layFloors();refreshColliders();refreshLights();if(selected&&!objById.has(selected))select(null);drawMeter()}
 function rebuildOne(o){unbuild(o.id);buildItem(o);refreshColliders();refreshLights();if(selected===o.id)select(o.id)}
 const ray=new THREE.Raycaster();
 function wallsSnapPending(){scene.updateMatrixWorld(true);state.items.forEach(o=>{if(!o.snap)return;delete o.snap;const n=new THREE.Vector3(Math.sin(o.r*D2R),0,Math.cos(o.r*D2R));const org=new THREE.Vector3(o.x,o.y||1.5,o.z).addScaledVector(n,.6);ray.set(org,n.clone().negate());ray.far=2;const hit=ray.intersectObjects(wallMeshes,false)[0];if(hit){o.x=+(hit.point.x+n.x*.005).toFixed(3);o.z=+(hit.point.z+n.z*.005).toFixed(3);const g=objById.get(o.id);g&&g.position.set(o.x,o.y||1.5,o.z)}})}

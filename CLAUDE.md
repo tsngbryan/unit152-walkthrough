@@ -30,6 +30,8 @@
 - Phones: the loop runs at 30 pictures a second while nothing moves and shadows are redrawn only when `shadowMark()` changes (16). A new number of lights means new shaders for every material, so lights go on and off through `setLights()` and `hangLamps()` (24b), and a big new group comes in through `bringIn()`.
 - Comparing two designs keeps a second home in the scene. Anything new at the top level that belongs to one home (a group, a list, a cache of its pieces) goes into `homeNow()`, `beHome()` and `emptyHome()` in 24f, and work every home needs goes through `eachHome()`.
 - A new piece or style needs a name in `CALLED`, a shelf in `AISLES` and a picture: `node tools/shop-pictures.mjs <port> <folder>`, then `python3 tools/shop-pictures.py <folder> shop`.
+- Every way of adding a piece asks `roomFor()` first (13). It reads the home meter: `homeLoad()` weighs pieces, parts, triangles and picture memory against `FULL`, measured at phone size. Homes that are already over it always open.
+- Nothing optional downloads by itself. A card shows its size and the tap is the permission: `needs()` lists a design's files, `toFetch()` gives the size still to come, `gotIt()` notes what has arrived. Sizes come from `src/sizes.json`, which the build makes; commit it.
 - Pictures drawn by `thumb()` cost a render each: draw them when their tab is open, not at the start.
 
 ## Checks

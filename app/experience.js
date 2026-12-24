@@ -3,7 +3,7 @@
 import { sgDay } from './parcels.js';
 
 // points for each thing, once a day. The page plays the scene, so the server only decides what it is worth and how often
-export const WORTH = { parcel: 5, water: 3, smoke: 20, rain: 15, visit: 10, host: 10 };
+export const WORTH = { parcel: 5, water: 3, smoke: 20, rain: 15, visit: 10, host: 10, bless: 5, agent: 5 };
 // points needed for each level, the first being level 1; the page has the same list
 export const LEVELS = [0, 20, 50, 100, 170, 260, 380, 550];
 export const levelOf = n => LEVELS.filter(v => v <= n).length;

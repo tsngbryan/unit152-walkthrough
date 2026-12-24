@@ -33,17 +33,17 @@ function leaves(){const P=[],N=[],U=[],I=[],v=new THREE.Vector3(),q=new THREE.Ve
      // sideways, along and up, turned to the heading
      const f=px+nx*lift,h=py+ny*lift+w*Math.sin(k?roll:0),sd=w*Math.cos(roll);P.push(x+sa*f+ca*sd,y+h,z+ca*f-sa*sd);v.set(sa*nx-ca*s*cup*.8,ny,ca*nx+sa*s*cup*.8).normalize();N.push(v.x,v.y,v.z);U.push((s+1)/2,i/n)}
     if(i<n){const o=b+i*3;I.push(o,o+1,o+3,o+1,o+4,o+3,o+1,o+2,o+4,o+2,o+5,o+4)}t-=bend/n;px+=Math.cos(t)*step;py+=Math.sin(t)*step}return q.set(x+sa*px,y+py,z+ca*px).toArray()},
-  geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g},get n(){return I.length}}}
+  geo:()=>geoOf(P,N,U,null,I),get n(){return I.length}}}
 // a thing grown once and kept: f fills one set of leaves per picture and a list of stems
 function grown(g,key,f,y=0,x=0,z=0){const e=cg('grown'+key,()=>{const L={},S=[];f(k=>L[k]||=leaves(),(pts,r,c='#5c8a45',r2=r)=>S.push({pts,r,c,r2}),rng(key.length*17+key.charCodeAt(1)));const by={};for(const s of S)(by[s.c]||=[]).push(s);return{L:Object.entries(L).map(([k,l])=>[k,l.geo()]),S:Object.entries(by).map(([c,l])=>[c,stems(l)])}});
  for(const[k,ge]of e.L){const[n,c]=k.split('|');put(g,ge,LEAF[n](c),x,y,z)}for(const[c,ge]of e.S)put(g,ge,M(c,{roughness:.8}),x,y,z)}
 const put=(g,ge,m,x,y,z)=>{const o=new THREE.Mesh(ge,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
 // tapering tubes joined into one shape
 function stems(l){const P=[],N=[],U=[],I=[],K=6;for(const{pts,r,r2}of l){const cv=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),n=Math.max(2,Math.min(14,pts.length*3)),fr=cv.computeFrenetFrames(n,false),b=P.length/3;for(let i=0;i<=n;i++){const p=cv.getPointAt(i/n),R=r+(r2-r)*i/n;for(let j=0;j<K;j++){const a=j/K*Math.PI*2,x=fr.normals[i].clone().multiplyScalar(Math.cos(a)).addScaledVector(fr.binormals[i],Math.sin(a));P.push(p.x+x.x*R,p.y+x.y*R,p.z+x.z*R);N.push(x.x,x.y,x.z);U.push(j/K,i/n)}}for(let i=0;i<n;i++)for(let j=0;j<K;j++){const o=b+i*K+j,q=b+i*K+(j+1)%K;I.push(o,q,o+K,q,q+K,o+K)}}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return g}
+ return geoOf(P,N,U,null,I)}
 const lat=(g,k,p,m,x=0,y=0,z=0,seg=36)=>{const o=new THREE.Mesh(cg('lat'+k,()=>new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(...q)),seg)),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
 // many little balls joined into one light shape: list of [x, y, z, radius]; fine is how round each one is
-function dots(g,key,l,m,fine=0,sq=1){const e=cg('dots'+key,()=>{const B=new THREE.IcosahedronGeometry(1,fine),pp=B.attributes.position,P=[],N=[],U=[];for(const[x,y,z,r]of l())for(let i=0;i<pp.count;i++){P.push(x+pp.getX(i)*r,y+pp.getY(i)*r,z+pp.getZ(i)*r*sq);N.push(pp.getX(i),pp.getY(i),pp.getZ(i));U.push(0,0)}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));return q});return put(g,e,m,0,0,0)}
+function dots(g,key,l,m,fine=0,sq=1){const e=cg('dots'+key,()=>{const B=new THREE.IcosahedronGeometry(1,fine),pp=B.attributes.position,P=[],N=[],U=[];for(const[x,y,z,r]of l())for(let i=0;i<pp.count;i++){P.push(x+pp.getX(i)*r,y+pp.getY(i)*r,z+pp.getZ(i)*r*sq);N.push(pp.getX(i),pp.getY(i),pp.getZ(i));U.push(0,0)}return geoOf(P,N,U)});return put(g,e,m,0,0,0)}
 /* pots: R across the rim, returns the height of the soil */
 const soilM=()=>M('#3a2c22',{roughness:1});
 const POT={

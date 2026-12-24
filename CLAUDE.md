@@ -11,7 +11,7 @@
 | Files | What |
 | --- | --- |
 | 01 to 03 | the floor plan, palettes, layouts and ready-made designs |
-| 04 | three.js, shaders for indoor light, helpers (`box`, `M`, `cg`) |
+| 04 | three.js, shaders for indoor light, helpers (`box`, `M`, `cg`, `geoOf`) |
 | 06 | the flat's own walls, floors, doors and fixtures |
 | 07, 08 | corridor, both blocks, the estate and the district; 08b night lamps, 08c the footbridge |
 | 09 to 13 | the furniture catalogue `CAT`, scans, `bake`, soft light; 12a more scanned pieces and their sizes (`STYDIM`), 12b drawn plants, 12c drawn appliances |

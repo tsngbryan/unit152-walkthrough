@@ -5,7 +5,7 @@
 // Residents never type to each other: messages are numbers in the list below.
 import crypto from 'node:crypto';
 import { parcels } from './parcels.js';
-import { experience } from './experience.js';
+import { experience, levelOf } from './experience.js';
 import { callers } from './callers.js';
 
 const DAY = 86_400_000, MAX_HOME = 300_000, COOKIE = '__Host-home';
@@ -174,12 +174,14 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
       });
     },
     // parcels are for approved residents. Opening one is what decides its contents
-    async 'GET /api/home/parcels'(req) { const me = game.need(who(req)); return { ...post.round(me.id), points: game.total(me.id) }; },
-    async 'POST /api/home/parcels'(req) { const me = game.need(who(req)), r = post.open(me.id, (await json(req, 1000))?.n); return { ...r, won: game.earn(me.id, 'parcel'), points: game.total(me.id) }; },
+    async 'GET /api/home/parcels'(req) { const me = game.need(who(req)); return { ...post.round(me.id), ...game.state(me.id) }; },
+    async 'POST /api/home/parcels'(req) { const me = game.need(who(req)), r = post.open(me.id, (await json(req, 1000))?.n, levelOf(game.total(me.id))), won = game.earn(me.id, 'parcel'); return { ...r, won, ...game.state(me.id) }; },
+    // the day's small jobs. The smoking neighbour says sorry with a parcel
+    async 'POST /api/home/did'(req) { const me = game.need(who(req)), { what } = await json(req, 1000) || {}, won = game.did(me, what); if (won && what === 'smoke') post.add(me.id, { sender: 'smoke', wrap: 4 }); return { won, ...post.round(me.id), ...game.state(me.id) }; },
     // a dance or an agent for a neighbour's door
     async 'GET /api/home/callers'(req) { return calls.list(game.need(who(req)).id); },
     async 'POST /api/home/call'(req) { const me = game.need(who(req)), { id, kind } = await json(req, 1000) || {}; limit({ headers: { 'x-real-ip': me.id } }, 'call', 20, 10); return calls.send(me.id, other(me, id).id, kind); },
-    async 'POST /api/home/callers'(req) { const me = game.need(who(req)), { n, done, agents } = await json(req, 1000) || {}; if (typeof agents === 'boolean') { calls.allow(me.id, agents); return calls.list(me.id); } return { ...calls.greet(me.id, n, done), points: game.total(me.id) }; },
+    async 'POST /api/home/callers'(req) { const me = game.need(who(req)), { n, done, agents } = await json(req, 1000) || {}; if (typeof agents === 'boolean') { calls.allow(me.id, agents); return calls.list(me.id); } return { ...calls.greet(me.id, n, done), ...post.round(me.id), ...game.state(me.id) }; },
     // feedback goes to the founder alone, so residents still never read each other's typed words
     async 'GET /api/home/feedback'(req) { return game.sent(game.need(who(req)).id); },
     async 'POST /api/home/feedback'(req) { const me = game.need(who(req)); limit({ headers: { 'x-real-ip': me.id } }, 'feedback', 10, 60); room(); return game.send(me.id, await json(req, 450_000)); },
@@ -237,7 +239,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     async 'POST /api/home/leave'(req, url, res) { db.prepare('DELETE FROM sessions WHERE id=?').run(sessionOf(req)); cookie(res, '', 0); return { ok: true }; },
     async 'DELETE /api/home/me'(req, url, res) { db.prepare('DELETE FROM residents WHERE id=?').run(who(req, false).id); cookie(res, '', 0); return { ok: true }; },
   };
-  const QUIET = ['ask', 'enter', 'recover', 'add', 'design', 'visit', 'say', 'report', 'invite', 'leave', 'parcels', 'feedback', 'inbox', 'call', 'callers'].map(k => 'POST /api/home/' + k);
+  const QUIET = ['ask', 'enter', 'recover', 'add', 'design', 'visit', 'say', 'report', 'invite', 'leave', 'parcels', 'feedback', 'inbox', 'did', 'call', 'callers'].map(k => 'POST /api/home/' + k);
   for (const [k, f] of Object.entries(homes)) if (!k.startsWith('GET ') && !QUIET.includes(k)) homes[k] = async (...a) => { try { return await f(...a); } finally { changed++; } };
   return homes;
 }

@@ -57,6 +57,7 @@ guitarw|Acoustic guitar on wall,Electric guitar on wall,Bass guitar on wall
 petcat|Tabby cat,British shorthair,Siamese,Ragdoll,Singapura,Calico
 gift|Festive tree,Kumquat tree,Arcade machine,Gumball machine
 gifts|Gingerbread house,Snow globe,Lava lamp,Oil lamps,Nyonya tingkat,Kopi and toast
+grow|Marigold,Pandan,Sunflower,Chilli,Limau tree,Bougainvillea
 giftw|Festive wreath,Paper lanterns,Ketupat garland,Lucky firecrackers,Neon sign
 pettree|Oak cat tower,Cat tower with house,Low cat tree,Scratching post
 petbed|Fluffy round bed,Wicker basket bed,Cushion mat,Felt cave,Pet sofa
@@ -112,7 +113,8 @@ function floorSpot(o,x0,z0){const z=size(o),R=Math.hypot(z.w,z.d)/2,free=(x,q,si
  return wall||look(4.5,open)||{x:x0,z:z0}}
 function putDown(w){if(!roomFor())return;const d=CAT[w.t],o={id:uid(),t:w.t,x:0,z:0,r:0,...(w.t.startsWith('art')?{s:Math.floor(Math.random()*1e5)}:{}),...wish(w)},before=snapshot();placing=null;select(null);if(isFind(w.t)&&atHome(w.t,w.st).length>=hasOf(w.t,w.st)){toast('All of yours are placed already');find3d(atHome(w.t,w.st)[0]||player);return}
  if(d.wall){o.y=1.5;const h=wallSpot(o);if(!h){placing=w.t;placeWish=wish(w);hint('Tap a wall. Esc cancels.');toast('Tap a wall');return}placeWall(o,h.point,h.face.normal,true);if(w.t.startsWith('art'))o.y=1.55}
- else{let x,z;if(view==='top'){x=topCam.x;z=topCam.z}else{const f=view==='third'?player.yaw:player.face;x=player.x-Math.sin(f)*1.5;z=player.z-Math.cos(f)*1.5}if(!indoors(x,z)){x=indoors(player.x,player.z)?player.x:CEN.x;z=indoors(player.x,player.z)?player.z:CEN.z}
+ else{let x,z;if(view==='top'){x=topCam.x;z=topCam.z}else{const f=view==='third'?player.yaw+.5:player.face;// a little to the side, where the character does not hide it
+  x=player.x-Math.sin(f)*1.5;z=player.z-Math.cos(f)*1.5}if(!indoors(x,z)){x=indoors(player.x,player.z)?player.x:CEN.x;z=indoors(player.x,player.z)?player.z:CEN.z}
   const s=SMALL.has(w.t)&&tableSpot(x,z)||(d.flat||d.ceil?{x,z}:floorSpot(o,x,z));o.x=+s.x.toFixed(2);o.z=+s.z.toFixed(2);if(s.r)o.r=s.r;if(s.y)o.y=s.y;if(d.bi)snapToWall(o)}
  putIn(o);pushUndo(before);saveChange();select(o.id);
  const v=v3.copy(objById.get(o.id).position).project(camera);if(Math.abs(v.x)>.8||Math.abs(v.y)>.7||v.z>1){find3d(o);document.body.classList.remove('seek')}}

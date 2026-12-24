@@ -46,7 +46,7 @@ function lionHead(k=0){const L=LIONS[k],h=new THREE.Group(),n=60,m=48,P=new Floa
   // a painted socket, the ball, and a lid that can close
   const so=add(e,cg('sock',()=>new THREE.TorusGeometry(.088,.02,14,40)),gold,0,0,.012);so.scale.set(1.08,.96,1);const s2=add(e,cg('sock2',()=>new THREE.TorusGeometry(.112,.017,12,40)),gloss('#1c7d4d',.35),0,.002,-.012);s2.scale.set(1.08,.97,1);
   S(e,white,0,0,.0,.084,.08,.075);S(e,gloss('#c77a17',.12),0,-.004,.052,.046,.046,.028);S(e,gloss('#0c0908',.06),0,-.004,.068,.028,.028,.016);S(e,new THREE.MeshBasicMaterial({color:'#fff'}),.012,.012,.083,.006);
-  const lid=new THREE.Group();e.add(lid);const lm=add(lid,cg('lidg',()=>new THREE.SphereGeometry(1,32,14,0,PI2,0,Math.PI*.5)),new THREE.MeshPhysicalMaterial({color:L.swirl[0],roughness:.35,clearcoat:.4}));lm.scale.set(.091,.088,.088);fur(lid,line(a=>{const t=a*1.25;return[Math.sin(t)*.088,.004,Math.cos(t)*.086,Math.sin(t)*.8,.35,Math.cos(t)]},20),.024,'#161210',2,-.9);eyes.push(lid);
+  const lid=new THREE.Group();e.add(lid);const lm=add(lid,cg('lidg',()=>new THREE.SphereGeometry(1,32,14,0,PI2,0,Math.PI*.5)),new THREE.MeshPhysicalMaterial({color:L.swirl[0],roughness:.35,clearcoat:.4}));lm.scale.set(.091,.088,.088);fur(lid,line(a=>{const t=a*1.25;return[Math.sin(t)*.088,.004,Math.cos(t)*.086,Math.sin(t)*.8,.35,Math.cos(t)]},20),.03,L.fur,3,-.6);eyes.push(lid);
   // brows and the tufts under the eyes
   fur(h,line(a=>{const x=s*(.155+a*.13),y=.255+.045*(1-a*a)-(a*a>.6?.02:0);return[x,y,.335-Math.abs(x)*.16,a*s*.35,.9,.55]},26),.105,F(),4,.25);
   fur(h,line(a=>{const t=a*1.35;return[s*.158+Math.sin(t)*.128,.135-Math.cos(t)*.112,.30-Math.abs(Math.sin(t)*.128+s*0+.158)*.14,Math.sin(t)*.9,-Math.cos(t),.5]},24),.05,F(),3,.2);

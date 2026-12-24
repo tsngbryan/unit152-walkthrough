@@ -10,8 +10,7 @@ async function drawSheet(kind){const c=document.createElement('canvas');c.width=
  x.save();x.translate(SHW-m-40,112);x.rotate((mir>0?-tilt():180-tilt())*D2R);x.fillStyle='#2f5d50';x.beginPath();x.moveTo(0,-46);x.lineTo(17,8);x.lineTo(0,-2);x.lineTo(-17,8);x.fill();x.restore();T('N',SHW-m-40,154,28,800,ink,'center');
  // floors, then what stands on them, then walls
  ROOMS.forEach(r=>r.r.forEach(q=>box(...q,r.f==='wood'?'#f6efe4':r.f==='conc'?'#e6e4e0':'#eaf0f1')));THRESH.forEach(q=>box(...q.slice(0,4),q.nofloor?'#e6e4e0':'#f6efe4'));
- const B3=new THREE.Box3();fixtures.children.forEach(g=>{B3.setFromObject(g);if(B3.isEmpty()||B3.min.y>1.7)return;const a=Math.min(U(B3.min.x),U(B3.max.x));x.strokeStyle='#b9bcbe';x.lineWidth=1.5;x.strokeRect(a,V(B3.min.z),(B3.max.x-B3.min.x)*k,(B3.max.z-B3.min.z)*k)});
- const made=o=>CAT[o.t].bi||['wardrobe','upcab'].includes(o.t),on=state.items.filter(o=>CAT[o.t]&&!objById.get(o.id)?.userData.off),built=kind?[]:on.filter(made).sort((a,b)=>a.z-b.z||a.x-b.x);
+ const made=o=>CAT[o.t].bi&&!CAT[o.t].fx||['wardrobe','upcab','kwall'].includes(o.t),on=state.items.filter(o=>CAT[o.t]&&!objById.get(o.id)?.userData.off),built=kind?[]:on.filter(made).sort((a,b)=>a.z-b.z||a.x-b.x);
  on.forEach(o=>{const d=CAT[o.t];if(d.e||d.wall&&!made(o)||d.ceil||d.flat||o.t==='lit'||o.t==='paint'||o.t==='curtain')return;const mk=!kind&&made(o);turned(o,(w,h)=>{const y=d.wall?0:-h/2;x.beginPath();x.roundRect(-w/2,y,w,h,mk?2:6);if(mk){x.fillStyle='#c9ddd0';x.fill();x.strokeStyle='#2f5d50';x.lineWidth=3}else{x.strokeStyle=kind?'#d9d6d0':'#c9c5bd';x.lineWidth=2}x.stroke()})});
  GLASS.forEach(g=>box(...g.r,'#8fc0da'));
  BASE.w.concat(WALLS.filter(w=>w.g==='k')).forEach(w=>{if(w.a>=1||w.b<1.8)return;if(!state.out.includes(w.g)){box(...w.r,w.g?'#8d9297':ink);return}if(kind)return;const[a,b,cc,d]=w.r,u=Math.min(U(X(a)),U(X(cc))),v=V(Z(b)),ww=(cc-a)*S*k,hh=(d-b)*S*k;x.save();x.beginPath();x.rect(u,v,ww,hh);x.fillStyle='#ffd9d2';x.fill();x.clip();x.strokeStyle='#d2321e';x.lineWidth=3;for(let q=-hh;q<ww+hh;q+=11){x.beginPath();x.moveTo(u+q,v+hh);x.lineTo(u+q+hh,v);x.stroke()}x.restore();x.strokeStyle='#d2321e';x.lineWidth=2;x.setLineDash([9,6]);x.strokeRect(u,v,ww,hh);x.setLineDash([])});
@@ -45,7 +44,7 @@ function closeSheets(){$('sheet').hidden=true;for(const i of $('shpics').childre
 $('mksheet').onclick=openSheets;$('shx').onclick=closeSheets;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheets()});
 $('shsend').onclick=()=>navigator.share({files:sheets}).catch(()=>{});
 $('shsave').onclick=()=>[...$('shpics').children].forEach((i,n)=>{const a=document.createElement('a');a.href=i.src;a.download=sheets[n].name;a.click()});
-const keepCopy=d=>{saved.push({m:2,name:d.name,pal:d.pal,kitchen:d.kitchen,out:[...(d.out||[])],items:JSON.parse(JSON.stringify(d.items))});saveStore();return's'+(saved.length-1)};
+const keepCopy=d=>{saved.push({m:3,name:d.name,pal:d.pal,kitchen:d.kitchen,out:[...(d.out||[])],items:JSON.parse(JSON.stringify(d.items))});saveStore();return's'+(saved.length-1)};
 function closeLive(t){const d=designOf(live.cur),on=state.src==='live';live=null;saveLive();const src=keepCopy(d);if(on)loadDesign(d,src);else drawDesignTabs();showMate(null);drawDuo();toast(t)}
 function drawDuo(){$('leave').hidden=$('endlive').hidden=!live;$('duolink').hidden=true;$('invite').textContent=live?'👫 Send link':'👫 Invite'}
 const liveLink=()=>location.origin+'/#d='+live.key+'&h='+unit+'-'+storey;

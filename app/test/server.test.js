@@ -65,3 +65,14 @@ test('the page matches its source, and files marked with its contents are kept',
   const v = (await (await fetch(a.u + '/')).text()).match(/\?v=([0-9a-f]{12})/)[1], keep = async q => (await fetch(a.u + q)).headers.get('cache-control');
   assert.match(await keep('/furniture/sofa.bin?v=' + v), /immutable/); assert.equal(await keep('/furniture/sofa.bin?v=000000000000'), 'no-cache'); assert.equal(await keep('/furniture/sofa.bin'), 'no-cache'); assert.equal(await keep('/?v=' + v), 'no-cache');
 });
+test('many phones behind one address, and models packed beside the server', async t => {
+  const a = await boot(4105, { DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'plan-')) }); t.after(() => a.p.kill());
+  const docs = Object.fromEntries(Array.from({ length: 60 }, (_, i) => ['item/a' + i, { t: 'sofa', x: i, z: i, r: 90 }])), keys = [];
+  for (let i = 0; i < 15; i++) keys.push((await a.call('POST', '/api/plans', { docs })).j.key);
+  assert.ok(keys.every(Boolean));
+  const tally = {}; for (let i = 0; i < 1300; i += 50) for (const r of await Promise.all(Array.from({ length: 50 }, () => a.call('POST', '/api/edit', { set: {} }, keys[0])))) tally[r.s] = (tally[r.s] || 0) + 1;
+  assert.deepEqual(tally, { 200: 1200, 429: 100 }); assert.equal((await a.call('POST', '/api/edit', { set: {} }, keys[1])).s, 200);
+  const r = await fetch(a.u + '/api/sync', { method: 'POST', headers: { 'x-plan': keys[1] }, body: '{"rev":0}' }); assert.equal(r.headers.get('content-encoding'), 'gzip'); assert.equal(Object.keys((await r.json()).docs).length, 60);
+  const get = () => fetch(a.u + '/people/man.bin?tight=1', { headers: { 'accept-encoding': 'br' } }), one = async () => Buffer.from(await (await get()).arrayBuffer()).subarray(0, 4).toString();
+  assert.equal((await get()).status, 200); let kind; for (let i = 0; i < 150 && (kind = await one()) !== 'TIGH'; i++) await new Promise(r => setTimeout(r, 200)); assert.equal(kind, 'TIGH');
+});

@@ -18,7 +18,7 @@ async function start(data){
  if(data?.player)Object.assign(player,data.player);
  $('lbl').classList.toggle('on',showLabels);$('ctxb').classList.toggle('on',showCtx);$('minib').classList.toggle('on',!document.body.classList.contains('nomini'));
  for(const k in WHO)if(isLook(ui?.looks?.[k],k)&&ui.looks[k][0]>=(WHO[k].lo||80))looks[k]=ui.looks[k];
- if(Object.hasOwn(WHO,ui?.who||'')&&(!WHO[ui.who].you||looks.me))who=ui.who;
+ if(Object.hasOwn(WHO,ui?.who||'')&&(!WHO[ui.who].you||looks.me))who=ui.who;if(Object.hasOwn(WHO,ui?.self||'')&&!WHO[ui.self].p)lastSelf=ui.self;
  applyPalette();drawSide();setDrawer(false);setView(ui?.view||'third');if(data?.editing)setEdit(true);
  resize();update(.016);renderer.compile(scene,camera);await new Promise(f=>whenBuilt(f));draw();drawn=true;shaderSets.add(lightKey(lit3));
  $('load').remove();requestAnimationFrame(t=>{last=t;loop(t)});

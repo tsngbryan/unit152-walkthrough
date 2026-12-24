@@ -30,13 +30,18 @@ const hallMap={value:null},hallOn={value:0},hallInv={value:new THREE.Matrix4()},
 // soft light indoors, worked out in advance as a small picture of the flat seen from above and read by every material:
 // red is contact shadow under furniture, green the wider dimming around it (full green means outdoors), blue how close the walls are, alpha how much daylight comes in through the windows and the open door
 const RL={x:-1.2,z:-1.2,w:15.6,d:12.4,s:.05},roomMap={value:null},litMap={value:null},litOn={value:0},fill={value:1},skyK={value:1};
+// moving air: the leaves of a material marked by swayM() bend by themselves, worked out on the graphics chip. k is how far a tip goes in metres; h is the height of the plant when its picture doesn't run from stalk to tip
+const wind={value:0},swayM=(m,k=.012,h=0)=>{m.defines={...m.defines,SWAY:''};m.userData.sway=[k,h];return m};
 {const t=new THREE.DataTexture(new Uint8Array([0,255,0,128]),1,1);t.needsUpdate=true;roomMap.value=t;litMap.value=t.clone();litMap.value.needsUpdate=true}
 // sunIn: how much of the direct sun gets past the other blocks to this home's windows. It dims the sun indoors only, so the world outside stays sunlit
 THREE.ShaderChunk.envmap_physical_pars_fragment='uniform float envK;\n'+THREE.ShaderChunk.envmap_physical_pars_fragment.replaceAll('* envMapIntensity','* envMapIntensity * envK');
 // light that adds nothing is not worked out: lamps out of reach, surfaces facing away from the sun or in full shade. The picture stays the same
 const SUNNY=THREE.ShaderChunk.lights_fragment_begin.replaceAll('RE_Direct( directLight, geometryPosition','if(directLight.color.r>0.)RE_Direct( directLight, geometryPosition').replace('( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap','( directLight.color.r>0.&&receiveShadow&&dot(geometryNormal,directLight.direction)>0. ) ? getShadow( directionalShadowMap').replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=sunK;');
-THREE.MeshStandardMaterial.prototype.onBeforeCompile=function(o){Object.assign(o.uniforms,{hallMap,hallOn,hallInv,sunIn,roomMap,fill,skyK,litMap,litOn,envK});
- o.vertexShader='uniform mat4 hallInv;varying vec3 vHP,vHN,vRP,vRN;\n'+o.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>
+THREE.MeshStandardMaterial.prototype.onBeforeCompile=function(o){Object.assign(o.uniforms,{hallMap,hallOn,hallInv,sunIn,roomMap,fill,skyK,litMap,litOn,envK});if(this.defines?.SWAY!==undefined){const[k,h]=this.userData.sway;Object.assign(o.uniforms,{wind,swayK:{value:new THREE.Vector2(k,h)}})}
+ o.vertexShader='uniform mat4 hallInv;varying vec3 vHP,vHN,vRP,vRN;\n#ifdef SWAY\nuniform float wind;uniform vec2 swayK;\n#endif\n'+o.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ #ifdef SWAY
+ {vec3 w=(modelMatrix*vec4(position,1.)).xyz;float a=w.x*1.9+w.z*2.7+w.y*.8,k=swayK.y>0.?smoothstep(.3,1.,position.y/swayK.y):uv.y*uv.y;k*=swayK.x*(.65+.35*sin(wind*.41+w.x*.5+w.z*.4));transformed+=k*vec3(sin(wind*1.35+a)+.35*sin(wind*3.1+a*2.3),.45*sin(wind*1.8+a*1.4),cos(wind*1.15+a*1.2)+.3*sin(wind*2.7+a*1.9));}
+ #endif`).replace('#include <fog_vertex>',`#include <fog_vertex>
  vec4 hp=vec4(transformed,1.);vec3 hn=objectNormal;
  #ifdef USE_INSTANCING
  hp=instanceMatrix*hp;hn=mat3(instanceMatrix)*hn;

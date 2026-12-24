@@ -1,4 +1,4 @@
-/* ---------- pets that live here: each has a bed, and spends the day as it likes ---------- */
+/* ---------- pets that live here: each has a bed, and spends the day as it likes. Also their toys, the button that swaps you with your pet, and how people fidget ---------- */
 const pals4=new Map(),CELL=.14;let petMap=null,petLook=0,wasIn=true;
 // how each kind likes to spend its time: walking, napping, sitting, company, running about; then pace
 const NATURE={cat:[4,4,3,2,1,.65],british:[2,7,4,1,0,.5],siamese:[5,2,2,5,1,.75],ragdoll:[2,5,3,5,0,.5],singapura:[6,2,2,2,3,.8],calico:[4,4,3,1,1,.65],poodle:[4,2,2,5,2,.9],shihtzu:[2,6,3,3,0,.6],pug:[2,7,3,3,1,.6],chihuahua:[5,2,3,5,2,.95],jack:[6,1,1,3,6,1.1],pom:[4,2,3,4,3,.85],schnauzer:[4,3,4,3,1,.9],special:[5,3,3,4,3,1.1]};
@@ -11,33 +11,142 @@ function wayTo(p,pick){const m=floorMap();let s=cellOf(m,p.x,p.z);if(!m.ok[s]){l
  let i=pick(m,q);if(i===undefined)return null;const w=[];while(i!==s){w.push(spotOf(m,i));i=from[i]}w.push(spotOf(m,s));w.reverse();const out=[];let a=[p.x,p.z],k=0;while(k<w.length){let j=k;while(j+1<w.length&&clearLine(m,a,w[j+1]))j++;a=w[j];out.push(a);k=j+1}return out}
 const nearest=(x,z)=>(m,q)=>{let d=1e9,b;for(const i of q){const[a,c]=spotOf(m,i),e=(a-x)**2+(c-z)**2;if(e<d){d=e;b=i}}return b},anywhere=(m,q)=>q[Math.random()*q.length|0];
 const petSay=(p,t)=>{p.say=t;p.sayT=1.8;p.tag.textContent=t};
-function plan(p){const N=NATURE[p.k],r=Math.random()*(N[0]+N[1]+N[2]+N[3]+N[4]);let a=0,i=0;while(i<4&&(a+=N[i])<r)i++;if(i===3&&!indoors(player.x,player.z))i=0;p.do=['walk','nap','sit','near','run'][i];p.runs=i===4?3+Math.random()*3|0:0;p.left=[2,18,7,6,.2][i]*(.6+Math.random()*.9);p.perch=null;
- if(i===1){const o=p.item;let at=[o.x,o.z];
-  // a cat may prefer the sofa
-  if(!p.b.dog&&Math.random()<.45){const l=state.items.filter(q=>['sofa','arm','lounge','bed','bean','pouf'].includes(q.t)&&objById.get(q.id));if(l.length){const q=l[Math.random()*l.length|0],g=objById.get(q.id),x=q.x+(Math.random()-.5)*.3,z=q.z+(Math.random()-.5)*.3;ray.set(v0.set(x,2,z),DOWN);ray.far=2;const h=ray.intersectObject(g,true)[0];if(h&&h.point.y>.2&&h.point.y<.8){p.perch=[x,h.point.y,z];at=[x,z]}}}
-  p.way=wayTo(p,nearest(...at));if(p.way&&!p.perch)p.way.push(at)}
- else p.way=i===2?null:wayTo(p,i===3?nearest(player.x+Math.sin(player.face+.8)*.6,player.z+Math.cos(player.face+.8)*.6):anywhere)}
-function greet(p){p.do='near';p.left=5;p.glad=6;p.perch=null;p.way=wayTo(p,nearest(player.x,player.z));petSay(p,p.b?.dog?'❗':'💛')}
-function strokePet(r){for(const p of pals4.values()){if(!p.b)continue;v0.copy(p.g.position);v0.y+=p.b.eye*.6;if(r.distanceSqToPoint(v0)<.2**2&&r.origin.distanceTo(v0)<9){p.do='sit';p.way=null;p.left=5;p.glad=5;p.face=Math.atan2(player.x-p.x,player.z-p.z);petSay(p,'❤️');return true}}return false}
-const breed=o=>KINDS[o.t].includes(o.st)?o.st:BASEMIX[o.t];
+/* what they get up to between walks. Each act fades in and out over the pose below it: how often a dog and a cat do it, and for how long */
+const ACTS={scratch:[3,1.5,3.2],stretch:[1.5,1.5,3],chase:[1.5,.25,3.6],shake:[1.2,.2,1.3],groom:[0,3.5,6],claw:[0,2.5,4],eat:[1,1,5],play:[3,3,0]};
+const petThings=t=>state.items.filter(o=>o.t===t&&!(o.y>.3)&&objById.has(o.id)&&indoors(o.x,o.z)),oneOf=l=>l[Math.random()*l.length|0];
+const bodyOf=p=>p.b.eye*.42,sleeping=q=>q.b&&!q.me&&q.do==='nap'&&q.lie>.6&&q.y<.2;
+const turnTo=(p,a,k)=>{p.face+=Math.atan2(Math.sin(a-p.face),Math.cos(a-p.face))*Math.min(1,k)};
+// a point of a piece, given from its middle, after it was turned and resized
+const onPiece=(o,[x,y,z])=>{const n=size({t:o.t,st:o.st}),q=size(o),c=Math.cos((o.r||0)*D2R),s=Math.sin((o.r||0)*D2R),u=x*q.w/n.w,v=z*q.d/n.d;return[o.x+u*c+v*s,y*(o.h?o.h/(sizeOf(o)?.h||o.h):1),o.z-u*s+v*c]};
+const styOf=o=>KINDS[o.t].includes(o.st)?o.st:BASEMIX[o.t];
+function plan(p){const N=NATURE[p.k],dog=p.b.dog,was=p.do;p.perch=p.hops=p.aim=p.toy=null;p.runs=0;p.curl=0;p.at=0;p.act='';
+ // waking up starts with a stretch
+ if(was==='nap'&&Math.random()<.75)return doAct(p,'stretch');
+ if(Math.random()<.42){const l=Object.entries(ACTS).map(([k,v])=>[k,v[dog?0:1]*(k==='chase'?.4+N[4]*.35:k==='claw'?+!!petThings('pettree').length:k==='eat'?+!!petThings('petbowl').length:k==='play'?+!!petThings('pettoy').length:1)]);let r=Math.random()*l.reduce((a,q)=>a+q[1],0);for(const[k,v]of l)if((r-=v)<0)return doAct(p,k)}
+ const r=Math.random()*(N[0]+N[1]+N[2]+N[3]+N[4]);let a=0,i=0;while(i<4&&(a+=N[i])<r)i++;if(i===3&&!indoors(player.x,player.z))i=0;p.do=['walk','nap','sit','near','run'][i];p.runs=i===4?3+Math.random()*3|0:0;p.left=[2,20,7,6,.2][i]*(.6+Math.random()*.9);
+ if(i===1)bedDown(p);else p.way=i===2?null:wayTo(p,i===3?nearest(player.x+Math.sin(player.face+.8)*.6,player.z+Math.cos(player.face+.8)*.6):anywhere)}
+// where to sleep: against a friend, up on a tower or the sofa, in a free pet bed, or in its own
+function bedDown(p){const dog=p.b.dog,m=floorMap(),pals=[...pals4.values()].filter(q=>q!==p&&q.b),free=o=>!pals.some(q=>q.do==='nap'&&Math.hypot(q.x-o.x,q.z-o.z)<.35);p.spin=Math.PI*2*(dog?1.4:.8);p.curl=Math.random()<.75?Math.random()<.5?1:-1:0;p.pad=0;
+ const f=pals.filter(sleeping);if(f.length&&Math.random()<.6){const q=oneOf(f),d=bodyOf(p)+bodyOf(q);for(const s of Math.random()<.5?[1,-1]:[-1,1]){const x=q.x+Math.cos(q.face)*d*s,z=q.z-Math.sin(q.face)*d*s;if(!m.ok[cellOf(m,x,z)]||pals.some(o=>o!==q&&Math.hypot(o.x-x,o.z-z)<d*.8))continue;p.way=wayTo(p,nearest(x,z));if(!p.way)continue;p.way.push([x,z]);p.aim=q.face;p.curl=0;p.pad=q.pad?q.pad+.05:0;p.love=q;return}}
+ if(!dog){const t=petThings('pettree').filter(o=>PERCH[styOf(o)].length&&free(o));if(t.length&&Math.random()<.6){const o=oneOf(t),l=PERCH[styOf(o)],n=1+Math.random()*l.length|0,h=l.slice(0,n).map(q=>onPiece(o,q));p.way=wayTo(p,nearest(h[0][0]+Math.sin((o.r||0)*D2R)*.4,h[0][2]+Math.cos((o.r||0)*D2R)*.4));if(p.way){p.hops=h;return}}
+  const s=state.items.filter(q=>['sofa','arm','lounge','bed','bean','pouf'].includes(q.t)&&objById.has(q.id));if(s.length&&Math.random()<.4){const q=oneOf(s),x=q.x+(Math.random()-.5)*.3,z=q.z+(Math.random()-.5)*.3;ray.set(v0.set(x,2,z),DOWN);ray.far=2;const h=ray.intersectObject(objById.get(q.id),true)[0];if(h&&h.point.y>.2&&h.point.y<.8){p.way=wayTo(p,nearest(x,z));p.hops=[[x,h.point.y,z]];return}}}
+ const beds=petThings('petbed').filter(free),o=beds.length&&Math.random()<.7?oneOf(beds):p.item,st=o!==p.item&&styOf(o);if(st==='sofa'){p.way=wayTo(p,nearest(...onPiece(o,[0,0,.5]).filter((_,i)=>i!==1)));p.hops=[onPiece(o,[0,BEDPAD.sofa,.03])];return}
+ p.pad=st?BEDPAD[st]:.035;p.way=wayTo(p,nearest(o.x,o.z));if(p.way)p.way.push([o.x,o.z]);if(st==='cave'||st==='basket')p.aim=(o.r||0)*D2R}
+function doAct(p,k){p.do=p.act=k;p.at=0;p.left=ACTS[k][2]*(.8+Math.random()*.5);p.way=null;p.side=Math.random()<.5?1:-1;
+ if(k==='chase'){const m=floorMap();p.hub=[p.x+Math.cos(p.face)*.16*p.side,p.z-Math.sin(p.face)*.16*p.side];for(let i=0;i<8;i++)if(!m.ok[cellOf(m,p.hub[0]+Math.cos(i*.785)*.26,p.hub[1]+Math.sin(i*.785)*.26)])return doAct(p,p.b.dog?'scratch':'groom')}
+ else if(k==='claw'||k==='eat'){const o=oneOf(petThings(k==='claw'?'pettree':'petbowl').filter(o=>styOf(o)!=='litter'));if(!o){p.act='';p.do='sit';return}const post=k==='claw'?{oak:[-.2,0,-.12],plushy:[-.18,0,0],low:[.09,0,-.04],post:[0,0,0]}[styOf(o)]:[styOf(o)==='pair'?.1*p.side:0,0,0],[x,,z]=onPiece(o,post),d=p.b.eye*(k==='claw'?1.0:1.45),a=(o.r||0)*D2R,s=k==='claw'?[-1,1].map(q=>[x+Math.cos(a)*(size(o).w/2+.02)*q,z-Math.sin(a)*(size(o).w/2+.02)*q]):[[x+Math.sin(a)*(d+.02),z+Math.cos(a)*(d+.02)]],to=s.sort((u,v)=>Math.hypot(u[0]-x,u[1]-z)-Math.hypot(v[0]-x,v[1]-z))[0];
+  p.way=wayTo(p,nearest(...to));const e=p.way?.at(-1);if(!e||Math.hypot(e[0]-x,e[1]-z)>.75){p.act='';p.do='sit';p.way=null;return}if(k==='eat')p.way.push(to);p.aim=()=>Math.atan2(x-p.x,z-p.z)}
+ else if(k==='play'){const l=petThings('pettoy').filter(o=>!toys.get(o.id)?.by),o=oneOf(l);if(o)goFor(p,toyOf(o));else{p.act='';p.do='sit'}}}
+function greet(p){p.do='near';p.act='';p.left=5;p.glad=6;p.hops=null;p.aim=null;p.way=wayTo(p,nearest(player.x,player.z));petSay(p,p.b?.dog?'❗':'💛')}
+function strokePet(r){for(const p of pals4.values()){if(!p.b||p.me)continue;v0.copy(p.g.position);v0.y+=p.b.eye*.6;if(r.distanceSqToPoint(v0)<.2**2&&r.origin.distanceTo(v0)<9){p.do='sit';p.act='';p.aim=null;p.way=p.hops=null;p.left=5;p.glad=5;p.face=Math.atan2(player.x-p.x,player.z-p.z);petSay(p,'❤️');return true}}return false}
+/* toys: they are thrown, roll and bounce where they lie. The dog brings them back, a cat bats them about. A toy that has moved is only saved when somebody picks it up in Decorate */
+const toys=new Map(),spinQ=new THREE.Quaternion(),spinA=new THREE.Vector3();
+const toyOf=o=>{let t=toys.get(o.id);if(!t||t.ox!==o.x||t.oz!==o.z)toys.set(o.id,t={id:o.id,ox:o.x,oz:o.z,x:o.x,y:o.y||0,z:o.z,v:[0,0,0],r:TOYR[styOf(o)],round:!!ROLLS[styOf(o)],q:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),(o.r||0)*D2R),by:null,go:false});return t};
+const shove=(t,a,speed,up=0)=>{t.v=[Math.sin(a)*speed,up,Math.cos(a)*speed];t.go=true};
+function liveToys(dt){const m=toys.size&&floorMap();for(const[id,t]of toys){const g=objById.get(id),o=g?.userData.item;if(!g||o.x!==t.ox||o.z!==t.oz||carry?.o===o||drag?.item===o){if(t.by)t.by.toy=null;toys.delete(id);if(g)g.quaternion.setFromAxisAngle(v0.set(0,1,0),(o.r||0)*D2R);continue}
+  if(t.by){const b=t.by.b;if(!b||t.by.toy!==t){t.by=null;t.go=true;continue}b.B.head.localToWorld(v0.set(0,-b.usual*.0009,b.usual*(b.dog?.0052:.0035)));t.x=v0.x;t.y=v0.y;t.z=v0.z;t.v=[0,0,0];t.q.setFromAxisAngle(spinA.set(0,1,0),t.by.face);g.position.set(t.x,t.y-t.r,t.z);g.quaternion.copy(t.q);continue}
+  if(t.go){const v=t.v;v[1]-=9.8*dt;let x=t.x+v[0]*dt,z=t.z+v[2]*dt;if(!m.ok[cellOf(m,x,t.z)]&&m.ok[cellOf(m,t.x,t.z)]){v[0]*=-.6;x=t.x}if(!m.ok[cellOf(m,x,z)]&&m.ok[cellOf(m,x,t.z)]){v[2]*=-.6;z=t.z}
+   t.y+=v[1]*dt;if(t.y<=0){t.y=0;v[1]=v[1]<-.7?-v[1]*(t.round?.58:.25):0;const f=Math.exp(-dt*(t.round?.9:5));v[0]*=f;v[2]*=f}
+   const d=Math.hypot(x-t.x,z-t.z);if(d>1e-5){spinA.set(t.round?z-t.z:0,t.round?0:1,t.round?t.x-x:0).normalize();t.q.premultiply(spinQ.setFromAxisAngle(spinA,t.round?d/t.r:d*3))}t.x=x;t.z=z;if(!t.y&&Math.hypot(v[0],v[2])<.06)t.go=false}
+  // the middle of a round toy is what stays put while it turns
+  if(t.round){v0.set(0,-t.r,0).applyQuaternion(t.q);g.position.set(t.x+v0.x,t.y+t.r+v0.y,t.z+v0.z)}else g.position.set(t.x,t.y,t.z);g.quaternion.copy(t.q);
+  // walking into it sends it rolling
+  if(!editing&&!t.go){const a=t.x-player.x,b=t.z-player.z;if(Math.hypot(a,b)<R+t.r+.05&&person?.amp>.3)shove(t,Math.atan2(a,b)+(Math.random()-.5)*.5,1.6,.5)}}}
+// a toy that was played with is picked up where it lies now
+function keepToy(id){const t=toys.get(id),o=t&&state.items.find(q=>q.id===id);if(!o||t.by)return;o.x=+t.x.toFixed(3);o.z=+t.z.toFixed(3);toys.delete(id);place(o);persist()}
+// throws it the way there is most room, and calls whoever likes to run
+function toss(t){const m=floorMap(),near=Math.hypot(t.x-player.x,t.z-player.z)<1.6&&!WHO[who].p,from=near?[player.x+Math.sin(player.face)*.25,player.z+Math.cos(player.face)*.25]:[t.x,t.z],want=near?player.face:Math.atan2(t.x-player.x,t.z-player.z);let best=-1,a0=want;for(let i=0;i<16;i++){const a=want+i*Math.PI/8;let d=0;while(d<3.4&&m.ok[cellOf(m,from[0]+Math.sin(a)*d,from[1]+Math.cos(a)*d)])d+=.14;const k=Math.min(d,3)+Math.cos(a-want)*.7;if(k>best){best=k;a0=a}}
+ if(near&&m.ok[cellOf(m,...from)]){t.x=from[0];t.z=from[1];t.y=Math.min(1.3,eyeY()*.75);if(person&&view!=='first')player.face=a0;if(person)person.wave=.7;player.target=null}t.by=null;shove(t,a0+(Math.random()-.5)*.2,near?2.4:2,near?1.6:2.2);
+ const l=[...pals4.values()].filter(p=>p.b&&!p.me&&p.y<.3).sort((p,q)=>Math.hypot(p.x-t.x,p.z-t.z)-Math.hypot(q.x-t.x,q.z-t.z)),d=l.find(p=>p.b.dog),c=l.find(p=>!p.b.dog);for(const p of[d,c])if(p&&(p.b.dog||!d||Math.random()<.5)){goFor(p,t);petSay(p,'❗')}}
+function goFor(p,t){Object.assign(p,{do:'play',act:'',at:0,left:14,toy:t,stage:'go',bats:3+Math.random()*3|0,hops:null,aim:null,ask:0,glad:p.b.dog?8:0})}
+function playOn(p,dt){const t=p.toy;p.left-=dt;if(!t||!toys.has(t.id)||t.by&&t.by!==p||p.left<0){if(t?.by===p){t.by=null;t.go=true}p.toy=null;p.way=null;p.do='sit';p.left=2;return}
+ const d=Math.hypot(t.x-p.x,t.z-p.z),dog=p.b.dog;
+ if(p.stage==='go'){if((p.ask-=dt)<0){p.ask=.3;p.way=wayTo(p,nearest(t.x,t.z))}const slow=Math.hypot(t.v[0],t.v[2])<1.1&&t.y<.15;if(!slow)return;
+  if(dog&&d<p.b.eye*.75+.08){t.by=p;p.stage='back';p.ask=0;p.left=9}
+  else if(!dog&&d<.42){p.way=null;p.stage='crouch';p.wait=.55}
+  else if(!p.way?.length&&d>.5){p.do='sit';p.toy=null;p.left=4}}
+ else if(p.stage==='back'){const e=Math.hypot(player.x-p.x,player.z-p.z);if(e<R+p.b.eye+.12||p.ask>0&&!p.way?.length){t.by=null;t.x=p.x+Math.sin(p.face)*p.b.eye*.9;t.z=p.z+Math.cos(p.face)*p.b.eye*.9;t.y=p.b.eye*.5;t.v=[0,0,0];t.go=true;p.toy=null;p.do='near';p.left=5;p.glad=5;p.way=null;petSay(p,'❤️')}else if(!p.ask||(p.ask-=dt)<0){p.ask=.8;p.way=wayTo(p,nearest(player.x,player.z))}}
+ else if(p.stage==='crouch'){turnTo(p,Math.atan2(t.x-p.x,t.z-p.z),dt*8);if((p.wait-=dt)<0){const m=floorMap(),k=Math.max(0,d-.07)/(d||1),x=p.x+(t.x-p.x)*k,z=p.z+(t.z-p.z)*k;if(m.ok[cellOf(m,x,z)])leap(p,[x,0,z],.32,.14);p.stage='bat'}}
+ else if(!p.jump){if(--p.bats<0){p.toy=null;p.do='sit';p.left=3;petSay(p,'💛');return}shove(t,p.face+(Math.random()-.5)*1.8,t.round?1.5:1.1,.5);p.stage='go';p.ask=0}}
+// one jump, from here to there
+function leap(p,to,time=.45,high=.16){p.jump={a:[p.x,p.y,p.z],b:to,t:0,T:time,h:high}}
+// tap a toy to throw it
+function playTap(r){for(const o of petThings('pettoy')){const t=toys.get(o.id);if(t?.by)continue;v0.set(t?t.x:o.x,(t?t.y:0)+.04,t?t.z:o.z);if(r.distanceSqToPoint(v0)<.13**2&&r.origin.distanceTo(v0)<12){toss(toyOf(o));return true}}return strokePet(r)}
+const breed=styOf;
 function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.items.filter(o=>CAT[o.t]?.pet).slice(0,6),ids=new Set(own.map(o=>o.id));
-  for(const[id,p]of pals4)if(!ids.has(id)||p.k!==breed(p.item=own.find(o=>o.id===id))){scene.remove(p.g);if(p.b)scrap(p.b.g);p.tag.remove();p.gone=true;pals4.delete(id)}
-  for(const o of own)if(!pals4.has(o.id)){const k=breed(o),p={k,item:o,g:new THREE.Group(),x:o.x,z:o.z,y:0,face:Math.random()*6,t:0,do:'nap',left:3+Math.random()*6,lie:1,sit:0,glad:0,sayT:0,tag:document.createElement('div')};p.tag.className='petsay';p.tag.style.display='none';$('labels').append(p.tag);pals4.set(o.id,p);
-   makePerson(k).then(b=>{if(!b)return;if(p.gone){scrap(b.g);return}dress(b,[WHO[k].h,0,-1,-1,-1,-1]);p.b=b;p.g.add(b.g);scene.add(p.g)}).catch(()=>{})}
-  const now=indoors(player.x,player.z);if(now&&!wasIn)for(const p of pals4.values())if(p.b?.dog||Math.random()<.3)greet(p);wasIn=now}
- for(const p of pals4.values()){if(!p.b)continue;p.glad=Math.max(0,p.glad-dt);let sp=0;
-  if(p.item.id===selected||carry?.o===p.item){p.x=p.item.x;p.z=p.item.z;p.y=0;p.way=null;p.do='nap';p.left=4;p.perch=null}
-  const at=p.way?.[0];
-  if(at&&p.y<=.01){const dx=at[0]-p.x,dz=at[1]-p.z,d=Math.hypot(dx,dz);if(d<.05)p.way.shift();else{const want=Math.atan2(dx,dz),off=Math.abs(Math.atan2(Math.sin(want-p.face),Math.cos(want-p.face)));sp=NATURE[p.k][5]*(p.do==='run'?2.4:p.glad?1.7:1)*(off>.9?.15:1)*(1-Math.min(1,p.lie+p.sit));const st=Math.min(d,sp*dt);p.x+=dx/d*st;p.z+=dz/d*st;p.face+=Math.atan2(Math.sin(want-p.face),Math.cos(want-p.face))*Math.min(1,dt*8)}if(p.do==='near'&&p.way?.length<2&&Math.hypot(player.x-p.x,player.z-p.z)<.55)p.way=null}
-  else if(p.perch&&p.do==='nap'&&p.left>0){const[x,y,z]=p.perch,d=Math.hypot(x-p.x,z-p.z);if(p.y<y-.005||d>.02){p.up=Math.min(1,(p.up||0)+dt*2.2);const u=p.up;p.x+=(x-p.x)*Math.min(1,u*.3);p.z+=(z-p.z)*Math.min(1,u*.3);p.y=y*Math.min(1,u*1.15)+Math.sin(u*Math.PI)*.18}else p.y=y}
-  if(!p.way?.length){if(p.do==='run'&&p.runs-->0)p.way=wayTo(p,anywhere);else{p.left-=dt;if(p.do==='near'){const f=Math.atan2(player.x-p.x,player.z-p.z);p.face+=Math.atan2(Math.sin(f-p.face),Math.cos(f-p.face))*Math.min(1,dt*4)}
-    if(p.do==='nap'&&p.lie>.95&&(p.z4=(p.z4||4)-dt)<0){p.z4=7+Math.random()*5;petSay(p,'💤')}
-    if(p.left<=0){if(p.y>.01){p.y=Math.max(0,p.y-dt*1.6);if(p.y<=.01){p.y=0;p.up=0;const w=wayTo(p,(m,q)=>q[0]);if(w)[p.x,p.z]=w[0];plan(p)}}else{p.up=0;plan(p)}}}}
-  const still=!p.way?.length&&p.left>0,ease=(v,to,k)=>v+(to-v)*Math.min(1,dt*k);p.lie=ease(p.lie,still&&p.do==='nap'&&(!p.perch||p.up>=1)?1:0,p.do==='nap'?2:5);p.sit=ease(p.sit,still&&(p.do==='sit'||p.do==='near')?1:0,5);if(!still){if(p.lie<.12)p.lie=0;if(p.sit<.12)p.sit=0}
-  p.t+=dt*sp*3.6;p.g.position.set(p.x,p.y,p.z);p.g.rotation.y=p.face;prowl(p.b,dt,sp,p.t);rest(p);
-  p.sayT-=dt;const show=p.sayT>0&&p.g.visible;if(show){v0.set(p.x,p.y+p.b.eye*1.5+.12+(1.8-p.sayT)*.06,p.z).project(camera);p.tag.style.left=((v0.x*mir+1)/2*innerWidth)+'px';p.tag.style.top=((1-v0.y)/2*innerHeight)+'px'}p.tag.style.display=show&&v0.z<1?'block':'none'}}
+  for(const[id,p]of pals4)if(!ids.has(id)||p.k!==breed(p.item=own.find(o=>o.id===id))){if(p.me)beHuman();scene.remove(p.g);if(p.b)scrap(p.b.g);p.tag.remove();p.gone=true;pals4.delete(id)}
+  for(const o of own)if(!pals4.has(o.id)){const k=breed(o),p={k,item:o,g:new THREE.Group(),x:o.x,z:o.z,y:0,face:Math.random()*6,t:0,do:'nap',act:'',at:0,ae:0,left:3+Math.random()*6,lie:1,sit:0,glad:0,sayT:0,pad:.035,pady:.035,curl:1,curled:1,spin:0,tag:document.createElement('div')};p.tag.className='petsay';p.tag.style.display='none';$('labels').append(p.tag);pals4.set(o.id,p);
+   makePerson(k).then(b=>{if(!b)return;if(p.gone){scrap(b.g);return}dress(b,[WHO[k].h,0,-1,-1,-1,-1]);p.b=b;p.g.add(b.g);scene.add(p.g);if(newPet===o.id){newPet='';p.do='sit';p.lie=0;p.left=1;greet(p)}drawForm()}).catch(()=>{})}
+  const now=indoors(player.x,player.z);if(now&&!wasIn)for(const p of pals4.values())if(!p.me&&(p.b?.dog||Math.random()<.3))greet(p);wasIn=now;drawForm()}
+ for(const p of pals4.values()){if(!p.b)continue;if(p.me){p.tag.style.display='none';continue}p.glad=Math.max(0,p.glad-dt);p.at+=dt;let sp=0;
+  if(p.item.id===selected||carry?.o===p.item)Object.assign(p,{x:p.item.x,z:p.item.z,y:0,way:null,hops:null,jump:null,aim:null,do:'nap',act:'',left:4,spin:0,pad:.035});
+  if(p.do==='play'&&!p.jump)playOn(p,dt);
+  const at=p.way?.[0],up=p.lie+p.sit,j=p.jump;let dwell=false;
+  if(j){j.t+=dt/j.T;const u=Math.min(1,j.t),e=u*u*(3-2*u),[ax,ay,az]=j.a,[bx,by,bz]=j.b;p.x=ax+(bx-ax)*e;p.z=az+(bz-az)*e;p.y=ay+(by-ay)*(by>ay?1-(1-u)**2:u*u)+Math.sin(u*Math.PI)*j.h;if(Math.hypot(bx-ax,bz-az)>.05)turnTo(p,Math.atan2(bx-ax,bz-az),dt*12);if(u>=1){p.y=by;p.jump=null;p.pause=.22}}
+  // down from wherever it lay before going anywhere
+  else if(p.y>.01&&!p.hops?.length&&(at||p.do!=='nap'||p.left<=0)){const w=wayTo(p,(m,q)=>q[0])?.at(-1)||[p.x,p.z];p.hops=null;leap(p,[w[0],0,w[1]],.3+p.y*.14,.05)}
+  else if(at){const dx=at[0]-p.x,dz=at[1]-p.z,d=Math.hypot(dx,dz);if(d<.05)p.way.shift();else{const want=Math.atan2(dx,dz),off=Math.abs(Math.atan2(Math.sin(want-p.face),Math.cos(want-p.face)));sp=NATURE[p.k][5]*(p.do==='run'||p.do==='play'&&p.stage==='go'?2.4:p.glad?1.7:1)*(off>.9?.15:1)*(1-Math.min(1,up+p.ae));const st=Math.min(d,sp*dt);p.x+=dx/d*st;p.z+=dz/d*st;turnTo(p,want,dt*8)}if(p.do==='near'&&p.way?.length<2&&Math.hypot(player.x-p.x,player.z-p.z)<.55)p.way=null}
+  else if(p.hops?.length){if((p.pause=(p.pause||0)-dt)<0){const h=p.hops.shift();leap(p,h,.34+(h[1]-p.y)*.22,.1)}}
+  else if(p.do==='run'&&p.runs-->0)p.way=wayTo(p,anywhere);
+  else if(p.do==='play'){if(p.stage==='go')dwell=true}
+  else{dwell=true;const a=typeof p.aim==='function'?p.aim():p.aim;
+   if(p.do==='nap'&&p.spin>0&&p.y<.01){sp=.32;const s=Math.min(p.spin,dt*4.2);p.spin-=s;p.face+=s*(p.curl||1);dwell=false}
+   else if(a!=null)turnTo(p,a,dt*5);
+   if(p.do==='near'){turnTo(p,Math.atan2(player.x-p.x,player.z-p.z),dt*4)}
+   if(p.do==='chase'&&p.ae>.5){const w=1.5/.17,s=-p.side;sp=1.35;p.face-=w*.62*dt*s;const c=Math.cos(p.face),n=Math.sin(p.face);p.x=p.hub[0]-c*.16*p.side;p.z=p.hub[1]+n*.16*p.side}
+   p.left-=dt;if(p.do==='nap'&&p.lie>.95&&(p.z4=(p.z4||4)-dt)<0){p.z4=7+Math.random()*5;petSay(p,p.love?.do==='nap'?'💕':'💤');p.love=null}
+   if(p.left<=0&&!(p.y>.01)&&!p.act)plan(p);else if(p.left<=0&&p.act&&p.ae<.06){p.act='';p.do='sit';p.left=.4+Math.random();p.aim=null}}
+  const on=dwell&&p.left>0,ease=(v,to,k)=>v+(to-v)*Math.min(1,dt*k);
+  p.lie=ease(p.lie,on&&p.do==='nap'?1:0,p.do==='nap'?2:5);p.sit=ease(p.sit,on&&(['sit','near','scratch','groom'].includes(p.do)||p.do==='play'&&p.b.dog)?1:0,5);p.ae=ease(p.ae,on&&p.act&&p.act===p.do?1:0,p.act==='chase'?4:6);p.curled=ease(p.curled||0,p.curl||0,3);p.pady=ease(p.pady,p.do==='nap'&&!p.way?.length&&p.y<.01?p.pad:0,5);if(!on){if(p.lie<.12)p.lie=0;if(p.sit<.12)p.sit=0}
+  p.t+=dt*sp*3.6;p.g.position.set(p.x,p.y+p.pady,p.z);p.g.rotation.y=p.face;limber(p.b);prowl(p.b,dt,sp,p.t);rest(p);antics(p);
+  p.sayT-=dt;const show=p.sayT>0&&p.g.visible;if(show){v0.set(p.x,p.y+p.b.eye*1.5+.12+(1.8-p.sayT)*.06,p.z).project(camera);p.tag.style.left=((v0.x*mir+1)/2*innerWidth)+'px';p.tag.style.top=((1-v0.y)/2*innerHeight)+'px'}p.tag.style.display=show&&v0.z<1?'block':'none'}
+ if(stand){stand.p.idle=(stand.p.idle||0);stride(dt,0,stand.p,0)}liveToys(dt)}
+// every pose starts from straight limbs
+const limber=b=>{for(const k in b.B)b.B[k].rotation.set(0,0,0)};
+// how far a tail stands up, so that lying down can lay it on the floor
+function lowTail(b){if(!b.low){for(const k of['tail1','tail2','tail3'])b.B[k].rotation.order='YXZ';const e=o=>Math.atan2(o.position.y,-o.position.z);b.low=[e(b.B.tail2),e(b.B.tail3)]}return b.low}
 // folds the legs under for sitting and napping, on top of the walk
-function rest(p){const{B,y}=p.b,s=p.sit*(1-p.lie),l=p.lie,n=performance.now()/1000,br=Math.sin(n*2.1)*.012,mix=(o,to,k)=>{o.rotation.x+=(to-o.rotation.x)*k};if(s<.01&&l<.01){B.pelvis.rotation.x=0;if(p.glad)B.tail1.rotation.y=.5*Math.sin(n*16);return}
+function rest(p){const{B,y}=p.b,s=p.sit*(1-p.lie),l=p.lie,n=performance.now()/1000,br=Math.sin(n*2.1)*.012,mix=(o,to,k)=>{o.rotation.x+=(to-o.rotation.x)*k};if(s<.01&&l<.01){if(p.glad)B.tail1.rotation.y=.5*Math.sin(n*16);return}
  const a=.5*s;B.pelvis.rotation.x=-a;B.pelvis.position.y=y*(1-.56*s-.6*l)+y*br;
  for(const d of['l','r']){mix(B['fore1_'+d],a,s);mix(B['fore2_'+d],0,s);mix(B['hind1_'+d],-.75,s);mix(B['hind2_'+d],2.35,s);mix(B['fore1_'+d],-1.5,l);mix(B['fore2_'+d],-.2,l);mix(B['hind1_'+d],-1.2,l);mix(B['hind2_'+d],2.5,l)}
- B.neck.rotation.x+=.32*s+.55*l;B.head.rotation.x+=.12*s+.1*l;B.tail1.rotation.x+=-.35*s-.05*l;B.tail1.rotation.y=p.glad?.5*Math.sin(n*14):B.tail1.rotation.y*(1-.8*l)+1.1*l;B.tail2.rotation.y+=.9*l;B.tail3.rotation.y+=.5*l}
+ B.neck.rotation.x+=.32*s+.55*l;B.head.rotation.x+=.12*s+.1*l;B.tail1.rotation.x+=-.35*s;if(l>.01){const[e1,e2]=lowTail(p.b);B.tail1.rotation.x-=(e1*.96+.1)*l;B.tail2.rotation.x-=(e2-e1)*l}B.tail1.rotation.y=p.glad?.5*Math.sin(n*14):B.tail1.rotation.y*(1-.8*l)+1.1*l;B.tail2.rotation.y+=.9*l;B.tail3.rotation.y+=.5*l;
+ // curled up: nose towards the tail
+ const c=p.curled*l;if(Math.abs(c)>.01){const k=Math.abs(c);B.neck.rotation.x+=.22*k;B.spine.rotation.y+=.95*c;B.neck.rotation.y+=.95*c;B.head.rotation.y=B.head.rotation.y*(1-k)+.55*c;B.pelvis.rotation.y+=-.45*c;B.tail1.rotation.y=B.tail1.rotation.y*(1-k)-1.1*c;B.tail2.rotation.y=B.tail2.rotation.y*(1-k)-.8*c;B.tail3.rotation.y=B.tail3.rotation.y*(1-k)-.6*c;B.fore1_l.rotation.x+=.5*k;B.fore1_r.rotation.x+=.5*k}}
+// scratching, stretching, shaking, washing and the rest, laid over the pose; k is how far into it
+function antics(p){const{B,y,dog}=p.b,t=p.at,j=p.jump;if(j){const u=Math.min(1,j.t),k=Math.sin(u*Math.PI),r=(j.b[1]>j.a[1]+.05?-.55:j.b[1]<j.a[1]-.05?.4:.0)*k;B.pelvis.rotation.x+=r;for(const d of['l','r']){B['fore1_'+d].rotation.x-=1.1*k;B['hind1_'+d].rotation.x+=.7*k;B['hind2_'+d].rotation.x+=.3*k}return}
+ if(p.toy&&p.stage==='crouch'){const k=Math.min(1,(.55-p.wait)*5);B.pelvis.rotation.x+=.2*k;B.pelvis.position.y-=y*.16*k;B.pelvis.rotation.y+=.12*Math.sin(t*22)*k;for(const d of['l','r']){B['fore1_'+d].rotation.x-=.75*k;B['fore2_'+d].rotation.x+=.9*k;B['hind1_'+d].rotation.x-=.6*k;B['hind2_'+d].rotation.x+=.9*k}B.neck.rotation.x-=.15*k;return}
+ const k=p.ae,a=p.act;if(k<.01||!a)return;const s=p.side||1,S=s>0?'l':'r',O=s>0?'r':'l';
+ if(a==='scratch'){const f=Math.sin(t*34)*(.6+.4*Math.sin(t*2.2)**2);B.pelvis.rotation.z+=.16*s*k;B['hind1_'+S].rotation.x+=(-1.15+.16*f)*k;B['hind1_'+S].rotation.z+=.35*s*k;B['hind2_'+S].rotation.x+=(-1.1+.4*f)*k;B.neck.rotation.y+=.45*s*k;B.neck.rotation.z+=-.35*s*k;B.head.rotation.z+=(-.35*s+.03*f)*k;B.head.rotation.x+=.25*k}
+ else if(a==='stretch'){const e=Math.sin(Math.min(1,t/2.4)*Math.PI)*k,h=Math.max(0,Math.sin((t-1.6)*2.1))*k*(t>1.6&&t<3.1?1:0);B.pelvis.rotation.x+=.42*e;for(const d of['l','r']){B['fore1_'+d].rotation.x-=1.35*e;B['fore2_'+d].rotation.x+=.1*e;B['hind1_'+d].rotation.x-=.42*e;}B.spine.rotation.x+=.12*e;B.neck.rotation.x-=.65*e;B.head.rotation.x-=.15*e;B.tail1.rotation.x+=.25*e;B['hind1_'+S].rotation.x+=.7*h;B['hind2_'+S].rotation.x+=.25*h}
+ else if(a==='shake'){const e=Math.sin(Math.min(1,t/1.2)*Math.PI)*k,f=Math.sin(t*46);B.pelvis.rotation.z+=.16*f*e;B.spine.rotation.z+=.2*Math.sin(t*46-.7)*e;B.neck.rotation.z+=.3*Math.sin(t*46-1.5)*e;B.head.rotation.z+=.42*Math.sin(t*46-2.2)*e;B.tail1.rotation.y+=.5*f*e;B.neck.rotation.x+=.35*e}
+ else if(a==='chase'){B.spine.rotation.y+=.8*s*k;B.neck.rotation.y+=.95*s*k;B.head.rotation.y+=.6*s*k;B.pelvis.rotation.y+=-.4*s*k;B.tail1.rotation.x-=.6*k;B.tail1.rotation.y+=-1*s*k;B.tail2.rotation.y+=-.5*s*k;B.pelvis.rotation.z+=.1*s*k}
+ else if(a==='groom'){const f=.5+.5*Math.sin(t*5.5),w=t%9<6;if(w){B['fore1_'+S].rotation.x+=-1.25*k;B['fore1_'+S].rotation.z+=-.2*s*k;B['fore2_'+S].rotation.x+=(-1.35+.15*f)*k;B.neck.rotation.x+=(.28+.14*f)*k;B.head.rotation.x+=(.3+.22*f)*k;B.head.rotation.y+=.22*s*k}else{B.neck.rotation.y+=1.0*s*k;B.head.rotation.y+=.7*s*k;B.neck.rotation.x+=(.2+.15*f)*k;B.head.rotation.x+=(.25+.2*f)*k}}
+ else if(a==='claw'){B.pelvis.rotation.x-=.95*k;B.pelvis.position.y-=y*.12*k;for(const[d,o]of[['l',0],['r',Math.PI]]){const f=Math.sin(t*9+o);B['hind1_'+d].rotation.x+=.55*k;B['hind2_'+d].rotation.x+=.5*k;B['fore1_'+d].rotation.x+=(-.75+.28*f)*k;B['fore2_'+d].rotation.x+=(-.35-.2*f)*k}B.neck.rotation.x+=.3*k;B.head.rotation.x+=.25*k}
+ else if(a==='eat'){const f=Math.sin(t*11);B.pelvis.rotation.x+=.1*k;for(const d of['l','r']){B['fore1_'+d].rotation.x+=-.1*k;B['hind1_'+d].rotation.x+=-.1*k}B.neck.rotation.x+=(1.0+.05*f)*k;B.head.rotation.x+=(-.1+.09*f)*k}}
+/* one button swaps between you and your pet. You stay where you stood, and the pet is where it was: nothing has to be fetched */
+let stand=null,lastSelf='man',newPet='';
+function bePet(p){if(!p?.b||stand||!person)return;const w=wayTo(p,(m,q)=>q[0])?.at(-1);if(p.toy?.by===p)p.toy.by=null;stand={p:person,who,g:new THREE.Group(),x:player.x,z:player.z,face:player.face,view:roam?'third':view,pet:p};stand.g.position.set(player.x,0,player.z);stand.g.rotation.y=player.face;scene.add(stand.g);stand.g.add(person.g);person.idle=0;
+ p.me=true;p.act='';p.toy=p.way=p.hops=p.jump=p.aim=null;limber(p.b);person=p.b;avatar.add(p.b.g);who=p.k;R=WHO[who].r;if(p.y>.01&&w){p.x=w[0];p.z=w[1]}player.x=p.x;player.z=p.z;player.face=openWay(p.x,p.z,p.face);player.target=null;marker.visible=false;ring.visible=true;turn.visible=false;standClear();avatar.rotation.y=player.face+Math.PI;setView('first');drawWho();persistUI();drawForm()}
+function beHuman(){if(!stand)return;const s=stand,p=s.pet;stand=null;p.me=false;limber(p.b);p.g.add(p.b.g);Object.assign(p,{x:player.x,z:player.z,y:0,face:avatar.rotation.y,do:'sit',act:'',left:3,lie:0,sit:0,ae:0,pady:0,glad:3});petSay(p,'❤️');
+ person=s.p;avatar.add(person.g);scene.remove(s.g);who=s.who;R=WHO[who].r;player.x=s.x;player.z=s.z;player.face=s.face;player.target=null;ring.visible=!person.chair;turn.visible=!!person.chair;standClear();avatar.rotation.y=player.face;setView(s.view);drawWho();persistUI();drawForm()}
+// the way with most room, as near as can be to where it was looking. First person looks the other way round
+function openWay(x,z,a){const m=floorMap();let best=-9,to=a;for(let i=0;i<16;i++){const b=a+i*Math.PI/8;let d=0;while(d<4&&m.ok[cellOf(m,x+Math.sin(b)*d,z+Math.cos(b)*d)])d+=.14;const k=d+Math.cos(b-a)*.5;if(k>best){best=k;to=b}}return to+Math.PI}
+const petsHere=()=>[...pals4.values()].filter(p=>p.b&&!p.me);
+let formKey='';
+function drawForm(){const b=$('form'),pet=!!WHO[who].p,l=pet?[]:petsHere(),n=!pet&&l.length?l.sort((p,q)=>Math.hypot(p.x-player.x,p.z-player.z)-Math.hypot(q.x-player.x,q.z-player.z))[0].k:'',k=pet?'me':n||'none';if(VISIT){b.hidden=true;return}if(k===formKey)return;formKey=k;const t=pet?'Back to yourself':n?'See as your pet':'Get a pet';b.title=t;b.setAttribute('aria-label',t);b.firstElementChild.hidden=!n;if(n)b.firstElementChild.src=`people/${n}.webp`;b.children[1].toggleAttribute('hidden',!pet);b.children[2].toggleAttribute('hidden',k!=='none')}
+$('form').onclick=()=>{if(stand)return beHuman();if(WHO[who].p){loadPerson(looks.me&&WHO[lastSelf].you||!WHO[lastSelf].you?lastSelf:'man');persistUI();formKey='';drawForm();return}const l=petsHere();if(l.length){bePet(l.sort((p,q)=>Math.hypot(p.x-player.x,p.z-player.z)-Math.hypot(q.x-player.x,q.z-player.z))[0]);return}if($('petpick').hidden)drawLitter();$('petpick').hidden=!$('petpick').hidden};
+function drawLitter(){$('petpick').innerHTML=Object.entries(WHO).filter(([,w])=>w.p).map(([k,w])=>`<button data-k="${k}" aria-label="${w.n}" title="${w.n}"><img src="people/${k}.webp" alt="" width="45" height="60">${weight(['people/'+k+'.bin'])}</button>`).join('')}
+$('petpick').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;$('petpick').hidden=true;addPet(k)};
+addEventListener('pointerdown',e=>{if(!$('petpick').hidden&&!e.target.closest('#petpick,#form'))$('petpick').hidden=true},true);
+// a pet moves in: its bed goes to a free spot nearby, and it comes to say hello
+function addPet(k){if(!roomFor())return;const o={id:uid(),t:WHO[k].p==='cat'?'petcat':'petdog',x:0,z:0,r:0,st:k},c=indoors(player.x,player.z)?player:CEN,s=floorSpot(o,c.x-Math.sin(player.yaw)*.6,c.z-Math.cos(player.yaw)*.6),before=snapshot();o.x=+s.x.toFixed(2);o.z=+s.z.toFixed(2);state.items.push(o);buildItem(o);pushUndo(before);refreshColliders();persist();petLook=0;newPet=o.id;toast(WHO[k].n+' has moved in')}
+/* people fidget when they stand still: they look about, shift their weight and stretch. wave is a throw */
+function fidget(p,dt,m){const B=p.B;if(p.wave>0){p.wave-=dt;const u=1-Math.max(0,p.wave)/.7,k=Math.sin(u*Math.PI);if(!p.elder)turnX(B.upperarm_r.quaternion,-2.5*k*(1-u*.4));B.spine_02.rotation.y+=.25*k;return}
+ if(m>.15){p.idle=0;p.fid='';return}p.idle=(p.idle||0)+dt;if(p.idle<4)return;if(!p.fid){p.fid=oneOf(p.elder?['look','sway']:['look','look','sway','reach','watch']);p.ft=0;p.fs=Math.random()<.5?1:-1}
+ const T={look:5,sway:6,reach:4.2,watch:3.6}[p.fid],t=p.ft+=dt;if(t>T){p.fid='';p.idle=1-Math.random()*5;return}const k=Math.min(1,t*1.6,(T-t)*1.6),e=k*k*(3-2*k),s=p.fs;
+ if(p.fid==='look'){const a=Math.sin(t/T*PI2)*s;B.head.rotation.y+=.62*a*e;B.neck_01.rotation.y=.2*a*e;B.spine_03.rotation.y=.12*a*e;p.nk=1}
+ else if(p.fid==='sway'){B.pelvis.rotation.z=.045*s*e;B.spine_01.rotation.z=-.075*s*e;B.head.rotation.z=.04*s*e;p.nk=1}
+ else if(p.fid==='reach'){for(const d of['l','r']){turnX(B['upperarm_'+d].quaternion,-2.75*e);elbow(p,d,-.12-.5*Math.sin(Math.min(1,k)*Math.PI))}B.spine_02.rotation.x=-.09*e;B.neck_01.rotation.x-=.2*e;p.nk=1}
+ else{turnX(B.upperarm_l.quaternion,-.55*e);elbow(p,'l',-.12-1.35*e);B.neck_01.rotation.x+=.22*e;B.head.rotation.x=.18*e;B.head.rotation.y+=.2*e;p.nk=1}}
+// what fidgeting bent and walking doesn't set by itself
+function unfidget(p){if(!p.nk)return;p.nk=0;const B=p.B;B.neck_01.rotation.y=B.spine_03.rotation.y=B.pelvis.rotation.z=B.spine_01.rotation.z=B.head.rotation.z=B.head.rotation.x=B.spine_02.rotation.x=0}

@@ -3,7 +3,7 @@
 import { sgDay } from './parcels.js';
 
 // points for each thing, once a day. The page plays the scene, so the server only decides what it is worth and how often
-export const WORTH = { parcel: 5 };
+export const WORTH = { parcel: 5, bless: 5, agent: 5 };
 // the same lists, in the same order, as src/js/29c-feedback.js; the database keeps the place in the list, so add at the end
 const KINDS = 3, REPLIES = 4, STATES = 3;
 const KEEP = 90 * 86_400_000, HELD = 40;

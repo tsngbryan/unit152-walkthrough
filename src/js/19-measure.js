@@ -79,7 +79,7 @@ canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){document.b
 canvas.addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set(e.pointerId,{x:px(e),y:e.clientY});
  if(two&&fingers.size===2){const n=pinch(),dx=n.x-two.x,dy=n.y-two.y;if(view==='first'){player.face-=dx*.005}else{if(roam)zoomFree(two.d/n.d);else zoomBy(two.d/n.d);if(view==='top'){if(roam){turnFree(0,dy*.005);pan(dx,0)}else pan(dx,dy);let t=n.a-two.a;t=Math.atan2(Math.sin(t),Math.cos(t));topCam.yaw+=t}else{player.yaw-=dx*.006;player.pitch=Math.max(.12,Math.min(1.5,player.pitch+dy*.005))}}two=n;return}
  if(!drag)return;const dx=px(e)-drag.x,dy=e.clientY-drag.y;drag.x=px(e);drag.y=e.clientY;if(Math.hypot(px(e)-drag.sx,e.clientY-drag.sy)>(drag.mouse?5:8))drag.moved=true;
- if(drag.item){if(!drag.moved)return;const o=drag.item;if(CAT[o.t].wall){const h=pickWall(e);if(h){const n=h.face.normal.clone();{const y=o.y;placeWall(o,h.point,n,!e.shiftKey);if(CAT[o.t].y0){o.y=y}}}}else landing(o,e,drag.off);place(o);carryAlong(o,drag.on);return}
+ if(drag.item){if(!drag.moved)return;const o=drag.item;if(CAT[o.t].wall){const g=o.t==='curtain'&&pickWindow(e),h=!g&&pickWall(e);if(g)onWindow(o,g);else if(h){const n=h.face.normal.clone();{const y=o.y;placeWall(o,h.point,n,!e.shiftKey);if(CAT[o.t].y0){o.y=y}}}}else landing(o,e,drag.off);if(o.t==='curtain'&&o.w!==drag.w){drag.w=o.w;unbuild(o.id);buildItem(o);selBox?.setFromObject(objById.get(o.id))}place(o);carryAlong(o,drag.on);return}
  const panning=drag.mouse?drag.btn!==2&&!e.shiftKey:view==='top';
  if(view==='first'){player.face-=dx*.005;player.fpPitch=Math.max(-1.2,Math.min(1.2,player.fpPitch-dy*.004))}
  else if(panning){if(drag.moved)view==='top'?pan(dx,dy):press.walked||player.target||slide3(dx,dy)}

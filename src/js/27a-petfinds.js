@@ -19,5 +19,5 @@ function bringOn(p,dt){const G=gift1;p.left-=dt;if(!G||G.p!==p||!G.held){p.do='s
  if((p.ask-=dt)<=0){p.ask=.8;p.way=wayTo(p,nearest(player.x,player.z))}}
 function tapFind(r){const G=gift1;if(!G||G.held||G.asked)return false;v0.copy(G.g.position);v0.y+=.03;if(r.distanceSqToPoint(v0)>.2**2||r.origin.distanceTo(v0)>12)return false;G.asked=true;pickFind(G);return true}
 async function pickFind(G){try{const r=G.trial?null:await home('petfind',{take:true}),f=FINDS[r?r.item:G.item];if(gift1===G)dropGift();if(r){giftDay=Math.floor((Date.now()+288e5)/864e5);gotPost({...post,finds:r.finds,prizes:r.prizes})}const b=$('petgift');b.querySelector('img').src=asset(`shop/${f[0]}.${f[1]}.webp`);b.querySelector('b').textContent=calledOf(f[0],f[1]);b.dataset.f=f.slice(0,2).join('.');$('pguse').hidden=!!G.trial;b.hidden=false;if(G.p.b)petSay(G.p,'💛')}catch(e){G.asked=false;toast(e.message)}}
-$('pgkeep').onclick=()=>{const t=!$('pguse').hidden;$('petgift').hidden=true;if(t)toast('Kept in the shop, under Parcels')};
+$('pgkeep').onclick=()=>{const t=!$('pguse').hidden;$('petgift').hidden=true;if(t)toast('Kept in Assets, under Parcels')};
 $('pguse').onclick=()=>{const[t,st]=$('petgift').dataset.f.split('.');$('petgift').hidden=true;setMode(false);setEdit(true);putDown({t,st})};

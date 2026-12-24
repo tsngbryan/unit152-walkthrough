@@ -13,5 +13,5 @@ function placeFind(i){const[t,st]=FINDS[i],mine=state.items.filter(o=>o.t===t&&s
 const prizeQ=[];let prizeT=0;
 function wonPrizes(l){if(!l?.length)return;prizeQ.push(...l);nextPrize()}
 function nextPrize(){clearTimeout(prizeT);if(!prizeQ.length||!$('prize').hidden)return;if(unboxing||making||!$('petgift').hidden||!$('lvup').hidden){prizeT=setTimeout(nextPrize,700);return}const i=prizeQ.shift(),s=BOOK.find(q=>q.prize===i),[t,st]=FINDS[i];$('pzset').textContent=s.i+' '+s.n+' complete';$('pzimg').src=asset(`shop/${t}.${st}.webp`);$('pzname').textContent=calledOf(t,st);$('pzuse').dataset.i=i;$('prize').hidden=false}
-$('pzkeep').onclick=()=>{$('prize').hidden=true;toast('Kept in the shop, under Parcels');nextPrize()};
+$('pzkeep').onclick=()=>{$('prize').hidden=true;toast('Kept in Assets, under Parcels');nextPrize()};
 $('pzuse').onclick=()=>{$('prize').hidden=true;placeFind(+$('pzuse').dataset.i);nextPrize()};

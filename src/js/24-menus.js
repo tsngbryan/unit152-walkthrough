@@ -68,10 +68,14 @@ $('whog').innerHTML=Object.entries(WHO).filter(([,w])=>!w.p&&!w.you).map(face).j
 function drawWho(){const w=WHO[who],l=lookOf(who),kin=w.p||'';if(kin)PET[kin]=who;$('whog').querySelectorAll('button').forEach(b=>{const p=b.dataset.pet;b.classList.toggle('on',p?p===kin:b.dataset.who===who);if(p)b.firstChild.src=`people/${PET[p]}.webp`});
  drawYou();$('tallr').hidden=$('wider').hidden=!!w.you;
  if($('breeds').dataset.p!==kin){$('breeds').dataset.p=kin;$('breeds').innerHTML=kin?Object.entries(WHO).filter(([,v])=>v.p===kin).map(face).join(''):''}$('breeds').hidden=$('breedn').hidden=!kin;$('breeds').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.who===who));$('breedn').textContent=w.n;
- $('tall').min=w.lo||140;$('tall').max=w.hi||205;$('tall').value=l[0];$('talln').textContent=l[0]+' cm';$('wide').value=l[1];
+ drawFit();
  $('dyes').replaceChildren(...DYE.flatMap(([part,icon,list],i)=>{if(w.you||part==='apron'&&who!=='cook'||w.p&&i||who==='baby'&&part==='legs')return[];if(w.p)icon='🎀';const r=document.createElement('div'),t=document.createElement('span');r.className='dye';t.textContent=icon;r.append(t,...list.map((c,n)=>{const b=document.createElement('button');b.style.background=c;b.className=l[i+2]===n?'on':'';b.setAttribute('aria-label',part+' colour '+(n+1));b.onclick=()=>{l[i+2]=l[i+2]===n?-1:n;refit();drawWho()};return b}));return[r]}))}
 const refit=()=>{if(person)dress(person,lookOf(who));persistUI()};
-$('tall').oninput=e=>{lookOf(who)[0]=+e.target.value;$('talln').textContent=e.target.value+' cm';refit()};$('wide').oninput=e=>{lookOf(who)[1]=+e.target.value;refit()};
+// height and build of the chosen figure, both in cm
+function drawFit(){const w=WHO[who],l=lookOf(who),[a,b]=girth(who,l).map(Math.round),c=waist(who,l);for(const k of['tall','talln']){$(k).min=w.lo||HI[0];$(k).max=w.hi||HI[1];$(k).value=l[0]||w.h}for(const k of['wide','widen']){$(k).min=a;$(k).max=b;$(k).value=c}}
+const setTall=v=>{const w=WHO[who],l=lookOf(who);if(v)l[0]=Math.max(w.lo||HI[0],Math.min(w.hi||HI[1],Math.round(v)));refit();drawFit()},setWide=v=>{const l=lookOf(who);if(v)l[1]=buildOf(who,l,v);refit();drawFit()};
+$('tall').oninput=$('talln').onchange=e=>setTall(+e.target.value);$('wide').oninput=$('widen').onchange=e=>setWide(+e.target.value);
+$('talln').onkeydown=$('widen').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 $('whog').onclick=$('breeds').onclick=e=>{const b=e.target.closest('button')?.dataset,w=b&&(b.who||PET[b.pet]);if(w&&w!==who){loadPerson(w);persistUI()}};
 // the map of one block's homes, with the chosen one filled in
 function drawHomes(el,b,sel){const w=WAYS[+b],T='text-anchor="middle" dominant-baseline="central" font-size="3.1" font-weight="700"',L=[[0,2.5],[4.1,2.5],[4.1,0],[9,0],[9,2],[10.7,2],[10.7,1.2],[12.4,1.2],[12.4,7.5],[9.3,7.5],[9.3,9.1],[0,9.1]],L3=[[0,2.9],[3.4,2.9],[3.4,.2],[6.6,.2],[6.6,1.9],[8.1,1.9],[8.1,1.2],[9.8,1.2],[9.8,7.5],[6.6,7.5],[6.6,8.8],[0,8.8]],

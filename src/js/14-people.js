@@ -7,6 +7,10 @@ const WHO={man:{n:'Man',h:174,r:.2},woman:{n:'Woman',h:163,r:.2},tall:{n:'Tall a
  poodle:{n:'Toy poodle',p:'dog',h:26,r:.11},shihtzu:{n:'Shih tzu',p:'dog',h:25,r:.12},pug:{n:'Pug',p:'dog',h:29,r:.12},chihuahua:{n:'Chihuahua',p:'dog',h:20,r:.1},jack:{n:'Jack Russell',p:'dog',h:30,r:.12},pom:{n:'Pomeranian',p:'dog',h:21,r:.11},schnauzer:{n:'Miniature schnauzer',p:'dog',h:33,r:.13},special:{n:'Singapore special',p:'dog',h:48,r:.16},
  me:{n:'You',h:168,r:.2,you:1},meold:{n:'You, older',h:168,r:.2,v:.6,you:1},mechair:{n:'You in a wheelchair',h:168,r:.27,v:.75,you:1}};
 for(const w of Object.values(WHO))if(w.p){w.lo=Math.round(w.h*.7);w.hi=Math.round(w.h*1.4)}
+// how build is told in cm: around the waist (the chest for pets) at the slimmest and the fullest build, at the usual height
+const GIRTH={man:[71,88],woman:[65,82],tall:[77,95],elder:[80,96],chair:[65,82],child:[59,66],cook:[76,95],baby:[43,45],cat:[27,40],british:[41,55],siamese:[23,36],ragdoll:[47,60],singapura:[22,32],calico:[27,40],poodle:[51,57],shihtzu:[49,57],pug:[40,58],chihuahua:[20,30],jack:[27,43],pom:[63,66],schnauzer:[40,54],special:[37,59],f:[65,80],m:[71,88]},
+ HI=[140,205],girth=(k,l)=>{const g=GIRTH[WHO[k].you?l[5]?'m':'f':k],s=(l[0]||WHO[k].h)/(WHO[k].you?l[5]?174:163:WHO[k].h);return[g[0]*s,g[1]*s]},
+ waist=(k,l)=>{const[a,b]=girth(k,l);return Math.round(a+(b-a)*(l[1]+70)/170)},buildOf=(k,l,cm)=>{const[a,b]=girth(k,l);return Math.max(-70,Math.min(100,Math.round((cm-a)/(b-a)*170-70)))};
 const CLOTH=['#f0ece2','#8fb0e0','#8c9980','#c9a24b','#b5653d','#c98f95','#7a3f45','#4a4f5a'],HAIR=['#1d1917','#3b2a20','#6b4a30','#a8794a','#d5d2cc','#8a4030'],DYE=[['top','👕',CLOTH],['legs','👖',CLOTH],['hair','💇',HAIR],['apron','🧑‍🍳',CLOTH]];
 // a look is six whole numbers: height in cm, build from -70 to 100, then a swatch for top, trousers, hair and apron (-1 keeps the usual one)
 // your own avatar has 25: height, build, top, legs and hair colours, then the parts in YOU, scarf colour, age, and the face from FACES. Its older and wheelchair forms share them, and a pet wears a collar in your colour

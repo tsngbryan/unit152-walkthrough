@@ -59,7 +59,7 @@ useScan('coffeeR',(g,o,p,c)=>scan(g,kind(p,'coffeeR',o),{w:.9,d:.9,h:.4,c})&&(sc
 useScan('side',(g,o,p,c)=>scan(g,'side',{w:.42}));
 useScan('sideboard',(g,o,p,c)=>scan(g,'sideboard',{w:1.6,d:.45,h:.8,c})&&(scan(g,'potplant',{h:.42,x:-.52,y:.8}),scan(g,'vase2',{w:.16,x:.5,y:.8}),true));
 useScan('dresser',(g,o,p,c)=>scan(g,'dresser',{w:1.2,d:.45,h:.8,c}));
-useScan('dining',(g,o,p,c)=>{const n=o.n||4,w=n>4?1.9:1.6,k=kind(p,'dchair');if(!scan(g,'table',{w,d:.9,h:.75,c}))return false;for(let i=0;i<n/2;i++)for(const s of[-1,1])if(!scan(g,k,{w:.48,x:-w/2+w*(i+.5)/(n/2),z:s*.6,r:s>0?Math.PI:0,c:k==='dchair2'?p.fab2:p.wood}))return false;scan(g,'vase',{w:.16,y:.75,c:p.fab3});return true});
+useScan('dining',(g,o,p,c)=>{const{n,w,d,h}=tableOf(o),k=kind(p,'dchair');if(!scan(g,'table',{w,d,h,c}))return false;for(let i=0;i<n/2;i++)for(const s of[-1,1])if(!scan(g,k,{w:.48,x:-w/2+w*(i+.5)/(n/2),z:s*(d/2+.15),r:s>0?Math.PI:0,c:k==='dchair2'?p.fab2:p.wood}))return false;scan(g,'vase',{w:.16,y:h,c:p.fab3});return true});
 useScan('stool',(g,o,p,c)=>scan(g,'stool',{w:.42,d:.42,h:.9,c}));
 useScan('bed',(g,o,p,c)=>{const k=kind(p,'bed',o),w=o.w||1.6;if(!scan(g,k,{w:w+.08,d:2.1,h:1.15,c:k==='bed2'?c:p.wood}))return false;const top=bedTop(g,k+w.toFixed(2),w,weave('plain',p.fab2,shade(p.fab2,.82)));const wh=M('#f7f4ee',{roughness:1,envMapIntensity:.2});
  if(k==='bed2')for(const q of[-1,1])cushion(g,wh,q*w*.24,top+.17,-.72,q*.06,1.5,-.75);for(const q of[-1,1])cushion(g,q<0?M(p.acc,{roughness:1}):weave('zig',p.fab3,shade(p.wood2,.8)),q*w*.17,top+.2,-.5,q*.1,.95,-.5);return true});

@@ -42,6 +42,6 @@ function watchPlants(){const want=inPlay()&&!didToday('water')&&!eventOn;if(!wan
  const l=thirsty(),k=l.map(o=>[o.id,o.x,o.z,o.y||0]).join('|');if(k===watchPlants.k&&waterPins.length===l.length)return;watchPlants.k=k;waterPins.forEach(dropPin);waterPins=l.map(o=>{const b=new THREE.Box3().setFromObject(objById.get(o.id));return addPin('💧',o.x,b.max.y+.12,o.z,p=>{sprinkle(o.x,b.max.y,o.z);soaked.add(o.id);dropPin(p);waterPins=waterPins.filter(q=>q!==p);if(!thirsty().length)doneJob('water','The plants say thank you').catch(e=>toast(e.message))},'Water the plant')})}
 let eventOn=null,daySeen=today8();
 function playFrame(dt){if(splash1.length){redraw=true;for(const d of[...splash1]){d.t+=dt;const p=d.o.geometry.attributes.position;for(let i=0;i<d.V.length;i++){const v=d.V[i];v[1]-=dt*4;p.setXYZ(i,p.getX(i)+v[0]*dt,p.getY(i)+v[1]*dt,p.getZ(i)+v[2]*dt)}p.needsUpdate=true;if(d.t>.9){scene.remove(d.o);d.o.geometry.dispose();splash1.splice(splash1.indexOf(d),1)}}}
- strollOn();eventOn?.tick(dt);if((playFrame.n=(playFrame.n||0)+1)%15===0){watchPlants();
+ strollOn();eventOn?.tick(dt);maybeEvent(dt);if((playFrame.n=(playFrame.n||0)+1)%15===0){watchPlants();
   // past midnight the seedlings have grown
   if(daySeen!==today8()){daySeen=today8();for(const o of state.items)if(o.t==='grow')buildItem(o)}}}

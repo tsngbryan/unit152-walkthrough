@@ -66,7 +66,7 @@ function paintClads(){const P=paintOf(storey);for(const{p,rule}of clads){const c
 // the front door as neighbours see it: frame, gate, number, bell, mat, and a few things left outside
 const DOORS=['#6b4a35','#8a5f3f','#4d3a30','#7d6a58','#5f4630','#96755a','#3f4a52'];
 function doorway(u,g){const t3=three(u),m=UNIT[u][3],x=X(t3?705:906),z=Z(t3?262:268),no='#'+String(storey).padStart(2,'0')+'-'+u,base=ctx.matrixWorld.clone().invert().multiply(g.matrixWorld),B=(c,w,h,d,px,y,pz)=>part(c,w,h,d,x+px,y,z+pz,0,base);
- const mine=u==unit,num=sign(no,.52,.17,{bg:'#2f7fc4',fg:'#fff'});num.scale.x=m;putSign(g,num,x,2.36,z-(mine?.34:.075),Math.PI);if(mine)return;
+ const mine=u==unit&&!liftHome,num=sign(no,.52,.17,{bg:'#2f7fc4',fg:'#fff'});num.scale.x=m;putSign(g,num,x,2.36,z-(mine?.34:.075),Math.PI);if(mine)return;
  const wall=box(g,1.8,H+.25,.12,M('#f1f0ec',{roughness:.9}),x,(H+.25)/2,z+.07,false);cutable(wall);
  const fr=M('#3b3f43',{roughness:.5});
  for(const s of[-1,1])B(fr,.07,2.18,.14,s*.535,1.09,-.06);B(fr,1.14,.07,.14,0,2.15,-.06);
@@ -104,7 +104,7 @@ function matTex(k){return cg('mat'+k,()=>{const t=texCanvas(256,148,(x,a,b)=>{co
   else for(const[i,w]of[[18,6],[32,14],[56,4],[196,4],[210,14],[232,6]])x.fillRect(i,0,w,b);
   const q=rng(k+3);for(let i=0;i<9000;i++){x.fillStyle=q()<.5?'rgba(0,0,0,.16)':'rgba(255,255,255,.12)';x.fillRect(q()*a,q()*b,1.5,3)}});return new THREE.MeshStandardMaterial({map:t,roughness:1})})}
 function dressPorches(){PROPS.length=0;for(const q of PORCH){unbake(q);q.removeFromParent()}PORCH.length=0;const p=PAL();
- for(const u of READY){if(storey>topOf(u))continue;const t3=three(u),r=rng(u*7+5),[ox,oz,t,m]=UNIT[u],mine=u===unit,g=new THREE.Group(),x=X(t3?705:906),z=Z(t3?262:268);g.position.set(ox,0,oz);g.rotation.y=-t*D2R;g.scale.set(1/FIT,1,m/FIT);const e=new THREE.Group();e.position.set(x,0,z);g.add(e);g.userData.u=u;ctx.add(g);PORCH.push(g);
+ for(const u of READY){if(storey>topOf(u))continue;const t3=three(u),r=rng(u*7+5),[ox,oz,t,m]=UNIT[u],mine=u===unit&&!liftHome,g=new THREE.Group(),x=X(t3?705:906),z=Z(t3?262:268);g.position.set(ox,0,oz);g.rotation.y=-t*D2R;g.scale.set(1/FIT,1,m/FIT);const e=new THREE.Group();e.position.set(x,0,z);g.add(e);g.userData.u=u;ctx.add(g);PORCH.push(g);
   // the wall on the left runs further out than the one on the right
   const L=t3?-.76:-.87,Q=t3?.84:.87,k=u/2%6|0,stand=(cx,cz,w,d)=>{const[a,b]=onStorey(u,(x+cx)/FIT,(z+cz)/FIT);PROPS.push({x:a,z:b,a:UNIT[u][2]*D2R,hl:w/2/FIT,hw:d/2/FIT})};
   const pot=(cx,cz,h,n='plant')=>{if(!scan(e,n,{h,x:cx,z:cz,r:r()*6})){cyl(e,.13,.1,.24,M('#b5694a'),cx,.12,cz,20)}stand(cx,cz,.3,.3)};
@@ -140,8 +140,8 @@ function stairDoor(x,z,ry){const e=new THREE.Group();e.position.set(x,0,z);e.rot
  putSign(e,sign('EXIT',.5,.18,{bg:'#0d7a45',fg:'#fff',glow:.55}),0,2.36,.03)}
 // a home at this storey: closed walls when it is a neighbour, only the edge of its floor when it is the chosen one
 function home4(u,out){const t3=three(u),hl=t3?4.93:6.24,hw=t3?4.4:4.68,[x,z]=onStorey(u,hl,hw);stack(out,B5,u,2,Math.min(storey-1,topOf(u)));voidCols(u);if(storey>topOf(u))return;
- const g=new THREE.Group(),[ox,oz,t,m]=UNIT[u],wm=extM('w'),dm=[wm,wm,wm,wm,extM('d'),wm];g.position.set(ox,0,oz);g.rotation.y=-t*D2R;g.scale.set(1/FIT,1,m/FIT);ctx.add(g);g.updateMatrixWorld();const mine=u==unit;
- FACE[+t3].body.forEach(([a,b,c,d,dk])=>{const w=(c-a)*S,e=(d-b)*S,cx=(X(a)+X(c))/2,cz=(Z(b)+Z(d))/2;if(mine)return;box(g,w,.27,e,dk?dm:wm,cx,-.166,cz,false);cutable(box(g,w+.008,H+.25,e+.008,wm,cx,(H+.25)/2,cz,false));cutable(box(g,w+.008,.12,e+.008,M('#c9c6bf'),cx,H+.31,cz,false),true)});
+ const g=new THREE.Group(),[ox,oz,t,m]=UNIT[u],wm=extM('w'),dm=[wm,wm,wm,wm,extM('d'),wm];g.position.set(ox,0,oz);g.rotation.y=-t*D2R;g.scale.set(1/FIT,1,m/FIT);ctx.add(g);g.updateMatrixWorld();const own=u==unit,mine=own&&!liftHome,fat=own?.05:.008;
+ FACE[+t3].body.forEach(([a,b,c,d,dk])=>{const w=(c-a)*S,e=(d-b)*S,cx=(X(a)+X(c))/2,cz=(Z(b)+Z(d))/2;if(mine)return;box(g,w,.27,e,dk?dm:wm,cx,-.166,cz,false);cutable(box(g,w+fat,H+.25,e+fat,wm,cx,(H+.25)/2,cz,false));cutable(box(g,w+fat,.12,e+fat,M('#c9c6bf'),cx,H+.31,cz,false),true)});
  if(!mine){const P=paintOf(storey),q=new THREE.Mesh(storeyGeo(+t3,1,P.A,P.top,'own'),wallPaint);q.receiveShadow=true;g.add(q);cutable(q,true);FACE[+t3].win.forEach(([x1,x2,z,s,h],i)=>{const o=new THREE.Mesh(cg('pane1',()=>new THREE.PlaneGeometry(1,1)),paneM[+litWin(u,storey,i)]);o.scale.set((x2-x1)*S,h-s,1);o.position.set(X((x1+x2)/2),(s+h)/2,Z(z)+.012);g.add(o);cutable(o,true)})}
  doorway(u,g)}
 // a refuse chute: hopper, handle and sign on a wall, facing its own +z

@@ -1,8 +1,8 @@
 /* ---------- movement and collision ---------- */
 let R=.2;
-const onFloor=(x,z)=>inHome(x,z)||OBBS.some(o=>inObb(o,x,z,.05));
+const onFloor=(x,z)=>!liftHome&&inHome(x,z)||OBBS.some(o=>inObb(o,x,z,.05));
 // outdoors the whole body needs floor under it, clear of the parapets and of everything standing there
-const inWalk=(x,z)=>{if(inHome(x,z))return true;const g=R+.07;if(!onFloor(x,z)||STAND.some(o=>inObb(o,x,z,g)))return false;for(let i=0;i<8;i++){const a=i*Math.PI/4;if(!onFloor(x+Math.cos(a)*(g+.05),z+Math.sin(a)*(g+.05)))return false}return true};
+const inWalk=(x,z)=>{if(!liftHome&&inHome(x,z))return true;const g=R+.07;if(!onFloor(x,z)||STAND.some(o=>inObb(o,x,z,g)))return false;for(let i=0;i<8;i++){const a=i*Math.PI/4;if(!onFloor(x+Math.cos(a)*(g+.05),z+Math.sin(a)*(g+.05)))return false}return true};
 const shut=(x,z)=>!onFloor(x,z)||STAND.some(o=>inObb(o,x,z))||colliders.some(q=>x>q[0]&&x<q[2]&&z>q[1]&&z<q[3]);
 // steps shorten when something is right in front, and the body leans clear of a wall beside it
 const roomAhead=()=>{const a=Math.sin(player.face),b=Math.cos(player.face);for(let d=R+.04;d<R+.36;d+=.08)if(shut(player.x+a*d,player.z+b*d))return Math.max(.12,(d-R)/.36);return 1};

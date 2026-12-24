@@ -113,6 +113,6 @@ const REFUSE=[B5?[45.3,-2.22,45.3,3.1]:[...onDiag(11,-1),...onDiag(14,-1)]];
 const inHome=(x,z)=>WALK.some(([a,b,c,d])=>x>a-.02&&x<c+.02&&z>b-.02&&z<d+.02);
 // outside the home: the floors that are drawn, and what stands on them (homes, lifts, stairs, plants and shoe cabinets by the doors)
 const OBBS=[],STAND=[],PROPS=[];
-function setWalk(){const t=UNIT[unit][2]*D2R,put=(to,l)=>{to.length=0;for(const o of l){const[x,z]=toHome(o.x,o.z);to.push({...o,x,z,a:(o.a-t)*mir,hl:o.hl*FIT,hw:o.hw*FIT})}};put(OBBS,areas());put(STAND,[...solids().filter(o=>o.of!==unit),...PROPS])}
+function setWalk(){const t=UNIT[unit][2]*D2R,put=(to,l)=>{to.length=0;for(const o of l){const[x,z]=toHome(o.x,o.z);to.push({...o,x,z,a:(o.a-t)*mir,hl:o.hl*FIT,hw:o.hw*FIT})}};put(OBBS,areas());put(STAND,[...solids().filter(o=>o.of!==unit||liftHome),...PROPS])}
 const CEN=new THREE.Vector3(X(MID[0]),0,Z(MID[1]));
 

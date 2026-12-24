@@ -3,6 +3,8 @@ const ctx=new THREE.Group(),site=new THREE.Group(),town=new THREE.Group();scene.
 let ctxBuilt=false,siteBuilt=false,showCtx=true;
 // storeys are 2.8 m each above an open void deck; the 2nd storey is the first with homes
 const VD=3.4,groundAt=n=>-(VD+.3)-(n-2)*2.8;let storey=7,GY=groundAt(storey);
+// out on another storey by lift: the storey of your own home, else 0. Meanwhile the home on that storey is somebody else's, so it is closed like the others
+let liftHome=0;
 function setStorey(n){n=Math.min(topOf(unit),Math.max(2,Math.round(n)||7));if(n===storey)return;const y=groundAt(n)-GY;storey=n;GY+=y;setWalk();CTX_LABELS.forEach(l=>{if(l.site)l.y+=y});rebuildOutside()}
 // leaving: the page is reloading into another home, so nothing may save the old one over it
 let leaving=false;

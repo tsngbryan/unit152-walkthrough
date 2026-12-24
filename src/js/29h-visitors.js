@@ -38,14 +38,16 @@ const act=(p,n)=>{if(p&&!p.cat&&(n===0||n===4))p.wave=.7};
 // the owner moved something: look again, at most every few seconds
 function again(){clearTimeout(freshSoon);freshSoon=setTimeout(async()=>{const d=await seeHome();if(!d)return;const at=[player.x,player.z];loadDesign(d,'visit');[player.x,player.z]=at;standClear()},2500)}
 async function tell(o){if(!ticket)return;await home('move',{t:ticket,...o})}
-async function tellWhere(){if(!ticket||!folk.size||sendingAt)return;const as=JSON.stringify(asNow()),at=[+player.x.toFixed(2),+player.z.toFixed(2),+player.face.toFixed(1),liftHome||roam?1:0],o={};if(at+''!==sentAt)o.at=at;if(as!==sentAs)o.as=JSON.parse(as);if(!o.at&&!o.as)return;
+async function tellWhere(){if(!ticket||!folk.size||sendingAt)return;const as=JSON.stringify(asNow()),
+ // out of the home nobody is told where: a way along the corridor would give the unit away
+ out=liftHome||!inHome(player.x,player.z),at=out?[0,0,0,1]:[+player.x.toFixed(2),+player.z.toFixed(2),+player.face.toFixed(1),roam?1:0],o={};if(at+''!==sentAt)o.at=at;if(as!==sentAs)o.as=JSON.parse(as);if(!o.at&&!o.as)return;
  sendingAt=true;try{await tell(o);if(o.at)sentAt=at+'';if(o.as)sentAs=as}catch(e){if(o.as&&e.code===400)sentAs=as;if(e.code===404&&line?.readyState===1&&ticket)hangUp()}finally{sendingAt=false}}
 setInterval(tellWhere,250);setInterval(meetFolk,3000);
 addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else{lineWait=Math.min(lineWait,Date.now());meetFolk()}});
 /* in the frame loop */
 const headOf=p=>(p?.eye||1.5)+(p?.cat?.25:.32);
 function walkFolk(dt){for(const m of folk.values()){m.g.visible=!m.a&&!duel&&!!m.p;if(m.g.visible){if(Math.abs(m.x-m.g.position.x)+Math.abs(m.z-m.g.position.z)>.03)redraw=true;pace(m,dt)}}}
-function drawFolk(){for(const m of folk.values())pin(m.el,m.g.visible,m.g.position.x,headOf(m.p),m.g.position.z);if(eventOn?.tag)pin(eventOn.tag,!!eventOn.tag.querySelector('p'),...eventOn.head());if(selfTag)pin(selfTag,view!=='first'&&!!selfTag.querySelector('p'),avatar.position.x,headOf(person),avatar.position.z)}
+function drawFolk(){eventOn?.draw?.();for(const m of folk.values())pin(m.el,m.g.visible,m.g.position.x,headOf(m.p),m.g.position.z);if(eventOn?.tag)pin(eventOn.tag,!!eventOn.tag.querySelector('p'),...eventOn.head());if(selfTag)pin(selfTag,view!=='first'&&!!selfTag.querySelector('p'),avatar.position.x,headOf(person),avatar.position.z)}
 /* saying something */
 $('emotes').innerHTML=EMOTES.map((e,i)=>`<button data-do="${i}">${e}</button>`).join('');$('lines').innerHTML=PHRASES.map((t,i)=>`<button data-say="${i}">${t}</button>`).join('');
 $('chatb').onclick=()=>{$('chat').hidden=!$('chat').hidden};

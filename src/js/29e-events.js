@@ -39,7 +39,7 @@ const porchOf=u=>PORCH.find(g=>g.userData.u===u),atDoor=(u,x,y,z)=>{const t=thre
 function task(icon,text){$('task').hidden=!text;if(text)$('task').firstElementChild.textContent=icon+' '+text}
 function talk(name,text,choices){$('talk').hidden=!text;document.body.classList.toggle('talking',!!text);if(!text)return;$('talk').querySelector('b').textContent=name;$('talk').querySelector('p').textContent=text;const c=$('talkc');c.innerHTML='';for(const[t,f,go]of choices){const b=document.createElement('button');b.textContent=t;if(go)b.className='go';b.onclick=f;c.append(b)}}
 const pickOf=l=>l[Math.random()*l.length|0];
-startEvent=k=>{if(eventOn||!inPlay()||roam)return;if(view!=='third')setView('third');stroll=[];k==='smoke'?smokeHunt():rainIn()};
+startEvent=k=>{if(eventOn?.hall)stopEvent();if(eventOn||!inPlay()||roam)return;if(view!=='third')setView('third');stroll=[];k==='smoke'?smokeHunt():rainIn()};
 const stopEvent=()=>{const e=eventOn;eventOn=null;e?.end();task();talk();redraw=true};
 $('taskx').onclick=stopEvent;
 /* smoke */
@@ -121,7 +121,6 @@ async function smokeHunt(){const W=bigWindow(),mine=three(unit)?[705,262]:[906,2
 canvas.addEventListener('pointerdown',e=>{const E=eventOn;if(E?.scene){e.stopImmediatePropagation();e.preventDefault();return}if(E?.step!=='gate')return;setRay(e);const h=ray.intersectObject(E.gate.userData.sheet)[0];if(!h)return;e.stopImmediatePropagation();e.preventDefault();const q=E.gate.userData.sheet.worldToLocal(h.point);E.hit(q.x,q.y)},true);
 $('gatebar').onpointerdown=()=>eventOn?.hit?.((Math.random()-.5)*.7,(Math.random()-.4)*.9);$('gatebar').onclick=e=>{if(!e.detail)eventOn?.hit?.((Math.random()-.5)*.7,(Math.random()-.4)*.9)};
 // the lift: the picture fades while the storey outside is built again
-let liftHome=0;
 function ride(n,then){const v=$('fade');v.hidden=false;v.textContent='🛗 '+String(n).padStart(2,'0');requestAnimationFrame(()=>v.classList.add('on'));setTimeout(()=>{liftHome=liftHome&&n===liftHome?0:liftHome||storey;setStorey(n);then?.();whenBuilt(()=>{v.classList.remove('on');setTimeout(()=>{v.hidden=true},500)})},700)}
 /* rain */
 // streaks falling in a box x0..x1, y 0..h, z0..z1 (metres, around the group); two storeys of them, so that sliding down by h never shows a gap

@@ -77,13 +77,18 @@ test('homes stay private, messages come from the list, and abuse can be stopped'
   assert.equal((await tan('GET', 'neighbours')).j.neighbours.find(n => n.id === A).open, false);
   { const { v } = (await tan('GET', 'neighbours')).j; assert.deepEqual((await tan('GET', 'neighbours?v=' + v)).j, { v, same: true, awake: [] }); assert.ok((await mei('GET', 'neighbours?v=' + v)).j.neighbours); await tan('POST', 'me', { door: 'closed' }); assert.ok((await tan('GET', 'neighbours?v=' + v)).j.neighbours); }
   await arif('POST', 'me', { door: 'some' }); const v = (await visit(tan)).j; assert.deepEqual(v.design, { items: [{ t: 'bed' }] }); assert.deepEqual(v.address, { unit: 146, storey: 12 }); assert.equal((await visit(mei)).s, 404);
+  // the corridor marks a door only for a friend, and only while it is open; asking needs the game
+  const doors = async c => (await c('GET', 'doors')); assert.equal((await doors(tan)).s, 404); await mei('POST', 'desk', { open: true });
+  assert.deepEqual((await doors(tan)).j, { doors: [{ id: A, name: 'Arif', unit: 146, storey: 12 }] }); assert.deepEqual((await doors(mei)).j, { doors: [] });
+  await arif('POST', 'me', { door: 'all' }); assert.deepEqual((await doors(mei)).j, { doors: [] }); assert.equal((await doors(tan)).j.doors.length, 1);
+  await arif('POST', 'me', { door: 'closed' }); assert.deepEqual((await doors(tan)).j, { doors: [] }); await arif('POST', 'me', { door: 'some' });
   // a report from someone who cannot see the home carries no copy of it
   await mei('POST', 'report', { id: A, why: 1 }); assert.equal((await mei('GET', 'desk')).j.reports[0].design, null);
   await arif('POST', 'me', { door: 'all' }); assert.equal((await visit(mei)).j.address, null); assert.doesNotMatch(JSON.stringify((await mei('GET', 'neighbours')).j) + JSON.stringify((await mei('GET', 'desk')).j), /\b146\b|storey/);
   await tan('POST', 'report', { id: A, why: 0 }); assert.equal((await mei('GET', 'desk')).j.reports[0].design.items.length, 1);
   assert.equal((await tan('POST', 'say', { id: A, say: 2 })).s, 200); for (const say of ['hi', 99, -1, 1.5]) assert.equal((await tan('POST', 'say', { id: A, say })).s, 400);
   assert.deepEqual((await arif('GET', 'notes')).j.notes.map(n => [n.name, n.say]), [['Uncle Tan', 2]]);
-  await arif('POST', 'block', { id: T }); assert.equal((await visit(tan)).s, 404); assert.equal((await tan('POST', 'say', { id: A, say: 0 })).s, 404); assert.deepEqual((await arif('GET', 'notes')).j.notes, []); assert.equal((await tan('GET', 'neighbours')).j.neighbours.some(n => n.id === A), false);
+  await arif('POST', 'block', { id: T }); assert.equal((await visit(tan)).s, 404); assert.deepEqual((await doors(tan)).j, { doors: [] }); assert.equal((await tan('POST', 'say', { id: A, say: 0 })).s, 404); assert.deepEqual((await arif('GET', 'notes')).j.notes, []); assert.equal((await tan('GET', 'neighbours')).j.neighbours.some(n => n.id === A), false);
   await mei('POST', 'desk', { id: A, to: 'banned' }); assert.equal((await arif('GET', 'me')).s, 401); assert.equal((await enter(a.phone(), ka)).s, 403); assert.equal((await visit(mei)).s, 404);
   const db = new DatabaseSync(path.join(a.dir, 'plans.db')); assert.doesNotMatch(Buffer.from(db.prepare('SELECT data FROM homes').get().data).toString('latin1'), /bed|typed/); db.close();
 });

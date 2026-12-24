@@ -217,6 +217,12 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
       const h = db.prepare('SELECT data FROM homes WHERE resident=?').get(o.id), { name, ...design } = h ? unseal(o.id, h.data) : { items: [] }; // the design's name is typed text, so it stays home
       return { name: o.name, look: JSON.parse(o.look), design, address: isFriend(o.id, me.id) ? unseal(o.id, o.address) : null };
     },
+    // doors to mark in the corridor: only homes whose owner chose this resident and has the door open now. A closed one is left out, just like a stranger's
+    async 'GET /api/home/doors'(req) {
+      const me = game.need(who(req));
+      return { doors: db.prepare(`SELECT r.* FROM residents r JOIN friends f ON f.home=r.id AND f.guest=?1 AND f.ok=1 WHERE r.state='in' AND r.door<>'closed' AND r.address IS NOT NULL
+        AND NOT EXISTS(SELECT 1 FROM blocks WHERE (by=r.id AND who=?1) OR (by=?1 AND who=r.id)) ORDER BY r.name`).all(me.id).filter(r => opens(r, me)).map(r => ({ id: r.id, name: r.name, ...unseal(r.id, r.address) })) };
+    },
     // walking together (together.js). The answer stays open, and the moves that follow carry its ticket
     async 'GET /api/home/live'(req, url, res) { const me = game.need(who(req)), id = url.searchParams.get('id'); if (!may(me.id, id)) throw new Refuse(404, GONE); live.enter({ id: me.id, name: me.name, look: JSON.parse(me.look), title: week.titleOf(me.id) }, id, res); },
     async 'POST /api/home/move'(req) { return live.move(await json(req, 1500), (id, l) => { const s = cleanLook(l); post.checkLook(id, l); return JSON.parse(s); }); },

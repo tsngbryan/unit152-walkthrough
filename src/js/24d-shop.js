@@ -78,7 +78,7 @@ const SHELF_PIC={Sofas:'sofa.sofa8',Tables:'coffee.coffee4',Dining:'seat.dchair3
 $('aisles').innerHTML=AISLES.map(([n])=>`<button data-a="${n}"><img src="${n==='Pets'?'people/poodle.webp':asset(`shop/${SHELF_PIC[n]}.webp`)}" alt="" loading="lazy" draggable="false">${n}</button>`).join('');
 const card=({t,st})=>{const n=atHome(t,st).length;return`<button data-t="${t}" data-st="${st}"><img src="${shotOf(t,st)}" alt="" loading="lazy" draggable="false"><span>${calledOf(t,st)}</span><small>${isFind(t)?n+' of '+hasOf(t,st)+' at home':n?n+' at home':sizeText(t,st)}</small></button>`};
 // a search looks at the names, the kind of piece and the shelf it stands on; every word has to be found
-function found(q){const w=q.toLowerCase().split(/\s+/).filter(Boolean),out=[],seen=new Set();for(const[a,l]of AISLES)for(const t of l)for(const s of STOCK(t)){const k=t+'.'+s.st;if(seen.has(k))continue;const text=(calledOf(t,s.st)+' '+CAT[t].n+' '+AISLES.filter(x=>x[1].includes(t)).map(x=>x[0]).join(' ')).toLowerCase();if(w.every(v=>text.includes(v))){seen.add(k);out.push(s)}}return out}
+function found(q){const w=q.toLowerCase().split(/\s+/).filter(Boolean),out=[],seen=new Set();for(const[,l]of AISLES)for(const t of l)for(const s of STOCK(t)){const k=t+'.'+s.st;if(seen.has(k))continue;const text=(calledOf(t,s.st)+' '+CAT[t].n+' '+AISLES.filter(x=>x[1].includes(t)).map(x=>x[0]).join(' ')).toLowerCase();if(w.every(v=>text.includes(v))){seen.add(k);out.push(s)}}return out}
 function drawShop(){if(!shopOn)return;const q=$('find').value.trim();$('aisles').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!q&&b.dataset.a===aisle));$('shop').classList.toggle('one',!!wanted);if(wanted)return drawPick();
  const l=q?found(q):AISLES.find(a=>a[0]===aisle)[1].flatMap(STOCK);$('goods').innerHTML=l.map(card).join('')||'<p class="none">Nothing by that name</p>'}
 // the piece somebody tapped, large, with its other styles and its colours
@@ -116,6 +116,6 @@ function putDown(w){if(!roomFor())return;const d=CAT[w.t],o={id:uid(),t:w.t,x:0,
  else{let x,z;if(view==='top'){x=topCam.x;z=topCam.z}else{const f=view==='third'?player.yaw+.5:player.face;// a little to the side, where the character does not hide it
   x=player.x-Math.sin(f)*1.5;z=player.z-Math.cos(f)*1.5}if(!indoors(x,z)){x=indoors(player.x,player.z)?player.x:CEN.x;z=indoors(player.x,player.z)?player.z:CEN.z}
   const s=SMALL.has(w.t)&&tableSpot(x,z)||(d.flat||d.ceil?{x,z}:floorSpot(o,x,z));o.x=+s.x.toFixed(2);o.z=+s.z.toFixed(2);if(s.r)o.r=s.r;if(s.y)o.y=s.y;if(d.bi)snapToWall(o)}
- state.items.push(o);buildItem(o);pushUndo(before);refreshColliders();refreshLights();select(o.id);persist();
+ putIn(o);pushUndo(before);saveChange();select(o.id);
  const v=v3.copy(objById.get(o.id).position).project(camera);if(Math.abs(v.x)>.8||Math.abs(v.y)>.7||v.z>1){find3d(o);document.body.classList.remove('seek')}}
 let placeWish=null;

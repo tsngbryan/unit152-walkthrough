@@ -62,6 +62,8 @@ THREE.MeshStandardMaterial.prototype.onBeforeCompile=function(o){Object.assign(o
 const matCache=new Map();
 const M=(c,o={})=>{const k=c+JSON.stringify(o);if(!matCache.has(k))matCache.set(k,new THREE.MeshStandardMaterial({color:c,roughness:.8,metalness:0,envMapIntensity:.3,...o}));return matCache.get(k)};
 const MF=(c,o={})=>{const k='F'+c+JSON.stringify(o);if(!matCache.has(k))matCache.set(k,new THREE.MeshPhysicalMaterial({color:c,roughness:.9,sheen:1,sheenRoughness:.55,sheenColor:new THREE.Color(shade(c,1.4)),envMapIntensity:.25,...o}));return matCache.get(k)};
+// puts a new picture of the light in place of the one a shader reads
+const lightPic=(u,d,W,D)=>{u.value.dispose();const t=new THREE.DataTexture(d,W,D);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;u.value=t};
 // a shape from plain lists: points, normals (worked out when null), picture positions, colours and triangles
 const geoOf=(v,n,uv,c,ix)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));if(n)g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));if(uv)g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));if(c)g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));if(ix)g.setIndex(ix);if(!n)g.computeVertexNormals();return g};
 const geoC=new Map();const cg=(k,f)=>{if(!geoC.has(k))geoC.set(k,f());return geoC.get(k)};

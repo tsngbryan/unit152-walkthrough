@@ -28,7 +28,12 @@ function update(dt){if(making)return pose(dt);keyWatch(dt);
   camera.position.set(tx+Math.sin(arm.yaw)*Math.cos(arm.pitch)*arm.dist,ty+Math.sin(arm.pitch)*arm.dist,tz+Math.cos(arm.yaw)*Math.cos(arm.pitch)*arm.dist);camera.lookAt(tx,ty,tz)}
  camera.near=view==='first'?.1:roam?Math.max(.5,Math.min(1.5,arm.dist*.04)):view==='top'?Math.max(.5,topCam.dist*.04):.25;camera.far=view==='top'?Math.max(1500,topCam.dist*12):1500;
  camera.updateProjectionMatrix();
- // walls cutaway
+ tickLight(dt);cutaway(dt);if(!roam){bringBack();over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
+ if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
+ camera.updateMatrixWorld();drawLabels();drawMini();drawMeasure();
+}
+// what the camera needs out of its way: walls sink, and pieces and lights show or hide with them
+function cutaway(dt){
  const fp=view==='first';const whole=roam&&free.whole>.02,mode=fp||whole?'up':wallMode;const at3=view==='top'?topCam:look3||player,focus=new THREE.Vector3(at3.x,0,at3.z);
  // panning just past the edge of the home must not raise the walls in front of it
  if(view==='top'||look3?.free){const W=WALK.slice(0,-1),in1=(v,i,j)=>Math.max(Math.min(...W.map(q=>q[i]))+.6,Math.min(Math.max(...W.map(q=>q[j]))-.6,v)),x=in1(at3.x,0,2),z=in1(at3.z,1,3);if(Math.hypot(x-at3.x,z-at3.z)<10)focus.set(x,0,z)}
@@ -42,9 +47,7 @@ function update(dt){if(making)return pose(dt);keyWatch(dt);
  doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
  const wire=showWire||editing&&curCat==='Wiring';
  furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil)g.visible=!!(fp||lampLayer||mode==='up'&&!d.lk||d.e&&wire);if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
- ceiling.visible=lits.visible=fp;{const afar=roam&&free.whole>.98&&arm.dist>90;furn.visible=fixtures.visible=!afar;for(const g of PORCH)g.visible=!afar}tickLight(dt);tickLit(fp);over.visible=fp||whole;if(!roam){bringBack();over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
- if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
- camera.updateMatrixWorld();drawLabels();drawMini();drawMeasure();
+ ceiling.visible=lits.visible=fp;{const afar=roam&&free.whole>.98&&arm.dist>90;furn.visible=fixtures.visible=!afar;for(const g of PORCH)g.visible=!afar}tickLit(fp);over.visible=fp||whole;
 }
 let running=true;
 /* mirrors: the nearest one in view shows the room for real, drawn into a small picture just before the main frame */
@@ -68,7 +71,7 @@ function reflect(){for(const m of mirList)m.material.uniforms.on.value=0;if(!mir
 let shN=0,shWas=0,shAt=-99;const shadowMark=()=>{let h=sun.position.x*3+sun.position.y*5+sun.position.z*7;const w=o=>{if(!o.visible||o.isBone)return;if(o.castShadow){const e=o.matrixWorld.elements;h=(h*1.3+e[0]+e[2]*1.7+e[5]*2.3+e[12]*3.1+e[13]*5.3+e[14]*7.7+o.id)%1e6}for(const c of o.children)w(c)};w(scene);return h};
 function shadowsDue(){if(!lit3.sun||sun.intensity<.001)return false;if(!coarse)return true;if(shN++%3)return false;const h=shadowMark();if(h===shWas&&shN-shAt<30)return false;shWas=h;shAt=shN;return true}
 renderer.shadowMap.autoUpdate=false;
-function draw(){if(making){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;const k=envK.value;envK.value=1;renderer.render(stage,stageCam);envK.value=k;renderer.toneMappingExposure=x;return}reflect();renderer.shadowMap.needsUpdate=shadowsDue();const calm=tremble();renderer.render(scene,camera);calm?.()}
+function draw(){if(making){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;const k=envK.value;envK.value=1;renderer.render(stage,stageCam);envK.value=k;renderer.toneMappingExposure=x;return}if(duel)return drawDuel();reflect();renderer.shadowMap.needsUpdate=shadowsDue();const calm=tremble();renderer.render(scene,camera);calm?.()}
 // Phones: at most about 90 pictures a second, and 30 while nothing but breathing and pets moves, which keeps the phone cool. Any touch, key or camera movement brings back full speed at once
 let drawn=false,busyAt=0;const camWas=new THREE.Matrix4(),busy=()=>{busyAt=performance.now()};if(coarse)for(const e of['pointerdown','pointermove','pointerup','wheel','keydown','input'])addEventListener(e,busy,{capture:true,passive:true});
 // and when pictures still come slowly, they are drawn a little smaller. If that doesn't help (a phone saving battery caps the rate by itself) the size goes back
@@ -79,5 +82,5 @@ function fitSize(ms){if(sizeLock||ms>250||performance.now()-busyAt>300){return}s
 let redraw=false;// a small picture was drawn on the canvas, so the next frame can't be skipped
 function loop(t){if(running)requestAnimationFrame(loop);const ms=t-last;if(coarse&&!redraw&&ms<(performance.now()-busyAt>1500?30:9.5))return;redraw=false;last=t;resize();update(Math.min(.05,ms/1000));if(coarse){if(!camWas.equals(camera.matrixWorld)){camWas.copy(camera.matrixWorld);busy()}fitSize(ms)}draw()}
 let lastSize='';
-function resize(){const w=innerWidth,h=innerHeight,k=w+'x'+h;if(k!==lastSize){lastSize=k;renderer.setSize(w,h,false);camera.aspect=w/h;document.body.classList.toggle('narrow',w<760||h<500)}}
+function resize(){const w=innerWidth,h=innerHeight,k=w+'x'+h;if(k!==lastSize){lastSize=k;renderer.setSize(w,h,false);camera.aspect=duelAspect(w,h)||w/h;document.body.classList.toggle('narrow',w<760||h<500)}}
 

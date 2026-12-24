@@ -37,7 +37,7 @@ const pinch=()=>{const[a,b]=[...fingers.values()];return{d:Math.hypot(a.x-b.x,a.
 const pan=(dx,dy)=>{if(roam)return panFree(dx,dy);const s=topCam.dist*.0016;topCam.x-=(Math.cos(topCam.yaw)*dx+Math.sin(topCam.yaw)*dy)*s;topCam.z-=(-Math.sin(topCam.yaw)*dx+Math.cos(topCam.yaw)*dy)*s};
 // overhead: the right button turns the view, and the wheel zooms it, around the point that was last clicked, which stays put on screen
 // third person and overhead stay close to the home; only the free view may leave it for the estate
-let roam=false,homeBox=null;const maxDist=()=>roam?270:view==='top'?Math.max(18,Math.min(40,8.5/(.466*innerWidth/innerHeight))):innerWidth<innerHeight?12:9.5;
+let roam=false,homeBox=null;const maxDist=()=>roam?270:view==='top'?Math.max(18,Math.min(40,8.5/(.466*camera.aspect))):innerWidth<innerHeight?12:9.5;
 function keepNear(){if(view==='first')return;const c=view==='top'?topCam:player;c.dist=Math.min(c.dist,maxDist());if(view!=='top')return;const lim=(v,a,b)=>Math.max(a,Math.min(b,v));if(roam){topCam.x=lim(topCam.x,-300,300);topCam.z=lim(topCam.z,-300,300);topCam.y=lim(topCam.y,GY,130);return}
  topCam.pitch=Math.max(.45,topCam.pitch);if(!homeBox){const W=WALK.slice(0,-1);homeBox=[0,1,2,3].map(i=>Math[i<2?'min':'max'](...W.map(q=>q[i])))}const[a,b,d,e]=homeBox;topCam.x=lim(topCam.x,Math.min(a-1.5,player.x),Math.max(d+1.5,player.x));topCam.z=lim(topCam.z,Math.min(b-1.5,player.z),Math.max(e+1.5,player.z))}
 let pivot=null;const PV=new THREE.Vector3(),atOf=c=>new THREE.Vector3(c.x+Math.sin(c.yaw)*Math.cos(c.pitch)*c.dist,Math.sin(c.pitch)*c.dist,c.z+Math.cos(c.yaw)*Math.cos(c.pitch)*c.dist);
@@ -63,7 +63,7 @@ function landing(o,e,off){setRay(e);if(off){ndc.x+=off[0];ndc.y+=off[1];ray.setF
 // take hold of a piece: select it and let the pointer carry it, with whatever stands on it
 function grab(g,e){const o=g.userData.item;select(o.id);drag.item=o;drag.before=snapshot();drag.on=ridersOf(o);if(!CAT[o.t].wall){setRay(e);const x=ndc.x,y=ndc.y;v3.set(o.x,CAT[o.t].ceil?H-.1:baseY(o),o.z).project(camera);drag.off=[v3.x-x,v3.y-y]}}
 // a double click, a double tap, or holding still on a piece picks it up from any view
-const liftable=e=>!roam&&!editing&&!placing&&!VISIT&&!measuring&&pickItem(e);
+const liftable=e=>!duel&&!roam&&!editing&&!placing&&!VISIT&&!measuring&&pickItem(e);
 function pickUp(e){const g=liftable(e);if(!g)return false;navigator.vibrate?.(15);player.target=null;marker.visible=false;setEdit(true);if(drag)grab(g,e);else select(g.userData.item.id);return true}
 let tapped=null;
 // the piece in hand trembles a little. Only the drawn frame moves, so sizes, shadows and the saved spot stay exact
@@ -89,7 +89,7 @@ canvas.addEventListener('pointercancel',e=>{fingers.delete(e.pointerId);two=null
 canvas.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);clearTimeout(hold);if(two){if(!fingers.size)two=null;return}const d=drag;drag=null;if(!d)return;
  if(placing){if(!d.moved)finishPlace(e);return}
  if(d.item){endDrag(d);return}
- if(d.moved){if(roam&&d.btn!==2)throwFree();return}if(roam)return;
+ if(d.moved){if(roam&&d.btn!==2)throwFree();return}if(roam||duel)return;
  const now=e.timeStamp,twice=tapped&&now-tapped.t<500&&Math.hypot(e.clientX-tapped.x,e.clientY-tapped.y)<(d.mouse?8:24);tapped=d.btn||twice?null:{t:now,x:e.clientX,y:e.clientY};if(twice&&pickUp(e))return;
  if(measuring&&!editing){held=lookAt(e);looked=view==='first'?performance.now()+4000:0;return}
  if(editing){select(null);return}

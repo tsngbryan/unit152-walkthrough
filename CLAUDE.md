@@ -17,7 +17,7 @@
 | 09 to 13 | the furniture catalogue `CAT`, scans, `bake`, soft light; 12a more scanned pieces and their sizes (`STYDIM`), 12b drawn plants, 12c drawn appliances |
 | 14 to 18 | people, walking, cameras, the frame loop, labels, minimap |
 | 19 to 23 | pointer, measuring, placing, selecting, undo, keys; 19a is the free camera |
-| 24 to 26 | menus, seeds, designing with a partner; 24a is flooring, 24b daylight and dusk, 24c ceiling lights, 24d the shop (`AISLES`, names in `CALLED`, where a piece lands), 24e the colour wheel |
+| 24 to 26 | menus, seeds, designing with a partner; 24a is flooring, 24b daylight and dusk, 24c ceiling lights, 24d the shop (`AISLES`, names in `CALLED`, where a piece lands), 24e the colour wheel, 24f comparing two designs |
 | 27 to 30 | pets, avatars, neighbours, plan sheets |
 
 ## Easy to break
@@ -27,6 +27,7 @@
 - A new static file needs a line in `app/server.js` and the `Dockerfile`. Fetch models with `asset()`.
 - Anything built again and again must give its shapes and pictures back: `unbake(group)` before removing a group that went through `bake`, `dispose()` for textures. A mesh whose colour or visibility changes by itself gets `userData.own=1` so that `bake` leaves it alone.
 - Phones: the loop runs at 30 pictures a second while nothing moves and shadows are redrawn only when `shadowMark()` changes (16). A new number of lights means new shaders for every material, so lights go on and off through `setLights()` and `hangLamps()` (24b), and a big new group comes in through `bringIn()`.
+- Comparing two designs keeps a second home in the scene. Anything new at the top level that belongs to one home (a group, a list, a cache of its pieces) goes into `homeNow()`, `beHome()` and `emptyHome()` in 24f, and work every home needs goes through `eachHome()`.
 - A new piece or style needs a name in `CALLED`, a shelf in `AISLES` and a picture: `node tools/shop-pictures.mjs <port> <folder>`, then `python3 tools/shop-pictures.py <folder> shop`.
 - Pictures drawn by `thumb()` cost a render each: draw them when their tab is open, not at the start.
 

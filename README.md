@@ -49,4 +49,4 @@ The parts of the avatar residents make for themselves (`people/you-*`) come from
 
 ## Surroundings
 
-`surroundings.json` holds the buildings, roads, water, greens and trees around the block, built by `tools/build-surroundings.py` from Overture Maps extracts. © OpenStreetMap contributors, Overture Maps Foundation, under the [ODbL](https://opendatacommons.org/licenses/odbl/). Heights the map lacks are guessed from use and size.
+`surroundings.json` holds the buildings, roads, water, greens and trees near the block and `surroundings-far.json` the rest of the district, which only the free view loads. Both are built by `tools/build-surroundings.py` from Overture Maps extracts. © OpenStreetMap contributors, Overture Maps Foundation, under the [ODbL](https://opendatacommons.org/licenses/odbl/). Heights the map lacks are guessed from use and size.

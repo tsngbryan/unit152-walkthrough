@@ -8,7 +8,7 @@ function beyond(items){const n={};return new Set(items.filter(o=>{if(!isFind(o.t
 // your own home as the server gave it is right; until it has said what you own, nothing is left out of it
 const findsUnsure=()=>state.src==='home'&&!postDay,withinFinds=items=>{if(findsUnsure())return items;const x=beyond(items);return x.size?items.filter(o=>!x.has(o)):items};
 function trimFinds(){if(VISIT||state.src==='live'||findsUnsure())return;const x=beyond(state.items);if(!x.size)return;state.items=state.items.filter(o=>!x.has(o));for(const o of x)unbuild(o.id);toast('Parcel pieces you have not unwrapped are left out')}
-function gotPost(p){post={waiting:p.waiting,finds:p.finds,points:p.points,today:p.today,event:p.event};if(!VISIT)try{localStorage.setItem('unit152.finds',JSON.stringify(post.finds))}catch(e){}drawMode();findShelf();layStep();wonPrizes(p.prizes)}
+function gotPost(p){blockNews(post.block,p.block);post={waiting:p.waiting,finds:p.finds,points:p.points,today:p.today,event:p.event,block:p.block};if(!VISIT)try{localStorage.setItem('unit152.finds',JSON.stringify(post.finds))}catch(e){}drawMode();findShelf();layStep();wonPrizes(p.prizes)}
 let postDay=0;async function fetchPost(){const d=Math.floor((Date.now()+288e5)/864e5);if(my?.state!=='in'||!my.play){postDay=0;if(post.waiting.length){post.waiting=[];layStep()}drawMode();return}if(VISIT||d===postDay)return;gotPost(await home('parcels'));postDay=d}
 /* packaging */
 const print=(k,w,h,f,o={})=>cg('pk'+k+mir,()=>{const t=texCanvas(w,h,x=>{if(mir<0){x.translate(w,0);x.scale(-1,1)}f(x,rng(k.length*7+k.charCodeAt(k.length-1)))});return new THREE.MeshStandardMaterial({map:t,roughness:.9,envMapIntensity:.35,...o})});

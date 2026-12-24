@@ -1,6 +1,7 @@
 // Experience, the game side: who may see it, homemaker points, and feedback for the founder.
 // It opens for the founder first; the founder's desk opens it to every resident.
 import { sgDay } from './parcels.js';
+import { blockgoal } from './blockgoal.js';
 
 // points for each thing, once a day. The page plays the scene, so the server only decides what it is worth and how often
 export const WORTH = { parcel: 5, water: 3, smoke: 20, rain: 15, visit: 10, host: 10, bless: 5, agent: 5 };
@@ -18,6 +19,7 @@ export function experience({ db, tx, Refuse, seal, unseal }) {
     CREATE TABLE IF NOT EXISTS points(resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, day INTEGER NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(resident, day, what));
     CREATE TABLE IF NOT EXISTS visits(home TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, guest TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, day INTEGER NOT NULL, PRIMARY KEY(home, guest, day)) WITHOUT ROWID;
     CREATE TABLE IF NOT EXISTS feedback(n INTEGER PRIMARY KEY, resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, kind INTEGER NOT NULL, data BLOB NOT NULL, shot BLOB, at INTEGER NOT NULL, state INTEGER NOT NULL DEFAULT 0, reply INTEGER, done INTEGER);`);
+  const block = blockgoal({ db, unseal });
   const open = () => db.prepare("SELECT v FROM settings WHERE k='experience'").get()?.v === 'all';
   const plays = r => !!r.founder || r.state === 'in' && open();
   const need = r => { if (!plays(r)) throw new Refuse(404, 'Not found.'); return r; };
@@ -29,7 +31,7 @@ export function experience({ db, tx, Refuse, seal, unseal }) {
   const visited = (guest, home, now = Date.now()) => tx(() => { db.prepare('INSERT OR IGNORE INTO visits VALUES(?,?,?)').run(home, guest, sgDay(now)); return { [guest]: earn(guest, 'visit', now), [home]: earn(home, 'host', now) }; });
   const total = id => db.prepare('SELECT coalesce(sum(n), 0) n FROM points WHERE resident=?').get(id).n;
 
-  const state = (id, now = Date.now()) => { const day = sgDay(now); return { points: total(id), today: db.prepare('SELECT what FROM points WHERE resident=? AND day=?').all(id, day).map(q => q.what), event: eventOf(id, day) }; };
+  const state = (id, now = Date.now()) => { const day = sgDay(now); return { points: total(id), today: db.prepare('SELECT what FROM points WHERE resident=? AND day=?').all(id, day).map(q => q.what), event: eventOf(id, day), block: block(id, now) }; };
   // the founder may play every event on any day, to try it; points still come once a day
   function did(r, what, now = Date.now()) {
     if (what !== 'water' && what !== 'smoke' && what !== 'rain') throw new Refuse(400, 'The request could not be read.');

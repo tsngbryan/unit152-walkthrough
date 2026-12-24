@@ -7,7 +7,7 @@ import { experience, eventOf, levelOf, WORTH } from '../experience.js';
 class Refuse extends Error { constructor(s, m) { super(m); this.code = s; } }
 const DAY = 86_400_000, NOON = Date.UTC(2026, 11, 24, 4), code = c => e => e.code === c;
 function set() {
-  const db = new DatabaseSync(':memory:'); db.exec("PRAGMA foreign_keys=ON; CREATE TABLE residents(id TEXT PRIMARY KEY, name TEXT); INSERT INTO residents VALUES('a','Mei'),('b','Arif')");
+  const db = new DatabaseSync(':memory:'); db.exec("PRAGMA foreign_keys=ON; CREATE TABLE residents(id TEXT PRIMARY KEY, name TEXT, address BLOB, state TEXT DEFAULT 'in'); INSERT INTO residents(id, name) VALUES('a','Mei'),('b','Arif')");
   const tx = f => { db.exec('BEGIN'); try { const r = f(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } };
   const seal = (id, v) => Buffer.from(id + JSON.stringify(v)), unseal = (id, b) => { const s = Buffer.from(b).toString(); assert.ok(s.startsWith(id)); return JSON.parse(s.slice(id.length)); };
   return { db, g: experience({ db, tx, Refuse, seal, unseal }) };

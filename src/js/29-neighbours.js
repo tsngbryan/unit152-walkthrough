@@ -60,7 +60,7 @@ const DOES={
  unwrap(){openParcel();return 1},inbox(){openInbox();return 1},feedback(){openFeedback();return 1},async open2(b){if(!desk.open&&!twice(b,'Tap again to open'))return 1;await home('desk',{open:!desk.open});desk=await home('desk')},
  async join(){const name=$('alias').value.trim();if(!name)throw Error('Pick an alias first.');if(!$('agree').checked)throw Error('Please accept the terms of use first.');const q=await home('ask',{to:'join',invite:joinCode}),r=await home('join',{terms:1,name,address:{unit,storey},look:myLook(),passkey:await makeKey(q,name)});newCode=r.recovery;delete r.recovery;my=r;joinCode='';homeRev(0)},
  avatar(){openMaker();return 1},
- async enter(){my=await useKey();wear(my);if(state.src==='home'&&my.rev>homeRev())await openHome()},lost(){$('lostbox').hidden=false;$('lostcode').focus();return 1},
+ async enter(){my=await useKey();wear(my);if(my.rev&&(state.src==='home'?my.rev>homeRev():state.src?.[0]==='p'))await openHome()},lost(){$('lostbox').hidden=false;$('lostcode').focus();return 1},
  async recover(){const r=await home('recover',{code:$('lostcode').value.trim()});newCode=r.recovery;delete r.recovery;my=r;const q=await home('ask',{to:'add'});await home('add',{passkey:await makeKey(q,my.name)})},
  copycode:()=>navigator.clipboard.writeText(newCode).then(()=>{toast('Copied');return 1}),gotcode(){newCode=''},move(){setDrawer(false);welcome(true)},
  async leave(){await home('leave',{});my=desk=null;hood=[];notes=[]},

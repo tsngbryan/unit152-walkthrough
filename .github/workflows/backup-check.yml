@@ -1,0 +1,10 @@
+name: Backup check
+on:
+  schedule: [{ cron: '30 3 * * *' }]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --retry 5 --retry-all-errors https://smarthomepicker.com/health | grep '"backup":true'

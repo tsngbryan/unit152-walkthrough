@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { DatabaseSync } from 'node:sqlite';
 import { residents } from './residents.js';
+import { daily, restore } from './backup.js';
 
 const here = import.meta.dirname, root = path.join(here, '..');
 const onRailway = !!process.env.RAILWAY_ENVIRONMENT_ID || !!process.env.RAILWAY_ENVIRONMENT;
@@ -14,6 +15,7 @@ const dir = process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || (on
 let db;
 if (dir) {
   fs.mkdirSync(path.join(dir, 'photos'), { recursive: true });
+  await restore({ dir, env: process.env });
   db = new DatabaseSync(path.join(dir, 'plans.db'));
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;
     CREATE TABLE IF NOT EXISTS plans(id TEXT PRIMARY KEY, rev INTEGER NOT NULL, at INTEGER NOT NULL);
@@ -155,6 +157,7 @@ const SCANS = fs.readdirSync(path.join(root, 'furniture')).filter(f => /^[a-zA-Z
 const PEOPLE = ['man', 'woman', 'tall', 'elder', 'chair', 'child', 'cook', 'baby', 'cat', 'british', 'siamese', 'ragdoll', 'singapura', 'calico', 'poodle', 'shihtzu', 'pug', 'chihuahua', 'jack', 'pom', 'schnauzer', 'special', 'me', 'meold', 'mechair'], AVATAR = fs.readdirSync(new URL('../people/', import.meta.url)).filter(f => /^you-[a-z0-9-]+\.(bin|webp)$/.test(f));
 const homes = residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, newId, origin: 'https://' + (SITE || OLD), env: process.env });
 if (homes) Object.assign(api, homes);
+const backedUp = daily({ db, dir, env: process.env });
 // a figure's look: height, build and four colour choices, all whole numbers
 const isLook = l => Array.isArray(l) && (l.length === 6 || l.length === 25) && l.every(n => Number.isInteger(n) && n >= -100 && n <= 210);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp', bin: 'application/octet-stream', json: 'application/json' };
@@ -181,7 +184,7 @@ http.createServer(async (req, res) => {
   const sendJson = (code, o) => send(code, JSON.stringify(o), { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   try {
     const url = new URL(req.url, 'http://x'), p = url.pathname;
-    if (p === '/health') return sendJson(200, { ok: true, sharing: !!db, neighbours: !!homes });
+    if (p === '/health') return sendJson(200, { ok: true, sharing: !!db, neighbours: !!homes, backup: backedUp() });
     if (p === '/site') return sendJson(200, { host: SITE, old: OLD });
     const host = String(req.headers.host || '').toLowerCase();
     if (SITE && host === 'www.' + SITE) return send(301, '', { Location: 'https://' + SITE + '/' });

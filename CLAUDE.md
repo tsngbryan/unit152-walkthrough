@@ -30,6 +30,6 @@
 
 ## Checks
 
-- `npm test`: the server, accounts and the build (Node 24).
+- `npm test`: the server, accounts, backups and the build (Node 24). `BACKUPS.md` says how to restore.
 - `bash tools/check/all.sh <older copy>`: about 100 pictures and saved states of five homes, compared with an older copy.
 - `node tools/check/people.mjs . 4300`: joining, approving, visiting, the avatar maker and partner editing in a browser.

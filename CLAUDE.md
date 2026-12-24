@@ -14,11 +14,11 @@
 | 04 | three.js, shaders for indoor light, helpers (`box`, `M`, `cg`, `geoOf`) |
 | 06 | the flat's own walls, floors, doors and fixtures |
 | 07, 08 | corridor, both blocks, the estate and the district; 08b night lamps, 08c the footbridge |
-| 09 to 13 | the furniture catalogue `CAT`, scans, `bake`, soft light; 12a more scanned pieces and their sizes (`STYDIM`), 12b drawn plants, 12c drawn appliances |
+| 09 to 13 | the furniture catalogue `CAT`, scans, `bake`, soft light; 12a more scanned pieces and their sizes (`STYDIM`), 12b drawn plants, 12c drawn appliances, 12f towers, beds and toys for pets |
 | 14 to 18 | people, walking, cameras, the frame loop, labels, minimap |
 | 19 to 23 | pointer, measuring, placing, selecting, undo, keys; 19a is the free camera |
 | 24 to 26 | menus, seeds, designing with a partner; 24a is flooring, 24b daylight and dusk, 24c ceiling lights, 24d the shop (`AISLES`, names in `CALLED`, where a piece lands), 24e the colour wheel, 24f comparing two designs |
-| 27 to 30 | pets, avatars, neighbours, plan sheets; 29a parcels (`FINDS`, same list in `app/parcels.js`), 29b the Design and Experience switch, 29c feedback and the founder's inbox |
+| 27 to 30 | pets and their play, the button that swaps you with a pet, how people fidget; avatars, neighbours, plan sheets; 27a the small finds a pet brings (`app/petfinds.js`; pieces in 12g), 29a parcels (`FINDS`, same list in `app/parcels.js`), 29b the Design and Experience switch, 29c feedback and the founder's inbox, 29d levels, daily jobs and pins (`LEVELS`, `OPENS`, `WORTH`, also in `app/`), 29e smoke hunt and rain (`eventOn` holds the running scene). 12e holds seedlings that grow by date (`o.pl`) |
 
 ## Easy to break
 
@@ -27,9 +27,15 @@
 - While visiting (`VISIT`) nothing may be written to the browser.
 - A new static file needs a line in `app/server.js` and the `Dockerfile`. Fetch models with `asset()`.
 - Anything built again and again must give its shapes and pictures back: `unbake(group)` before removing a group that went through `bake`, `dispose()` for textures. A mesh whose colour or visibility changes by itself gets `userData.own=1` so that `bake` leaves it alone.
+- Adding or removing a piece: `putIn(o)`, `takeOut(o)`, then `saveChange()` (13). Little plans of the home come from `roomPlan()` or `planBox()` (24a), menu pictures from `cornerPic()` (24).
 - Phones: the loop runs at 30 pictures a second while nothing moves and shadows are redrawn only when `shadowMark()` changes (16). A new number of lights means new shaders for every material, so lights go on and off through `setLights()` and `hangLamps()` (24b), and a big new group comes in through `bringIn()`.
 - Comparing two designs keeps a second home in the scene. Anything new at the top level that belongs to one home (a group, a list, a cache of its pieces) goes into `homeNow()`, `beHome()` and `emptyHome()` in 24f, and work every home needs goes through `eachHome()`.
 - A new piece or style needs a name in `CALLED`, a shelf in `AISLES` and a picture: `node tools/shop-pictures.mjs <port> <folder>`, then `python3 tools/shop-pictures.py <folder> shop`.
+- Leaves sway in the vertex shader: `swayM(material, metres, height)` (04), no work per plant in the loop. Don't rebuild or redraw shadows for it.
+- As a pet (`stand` in 27) `person` is the pet's own figure and the human waits in `stand`. Call `beHuman()` before anything that replaces, scraps or moves `person`.
+- A toy that was thrown is only moved on screen (`toys` in 27); `keepToy()` writes its new place when it is picked up in Decorate.
+- Every way of adding a piece asks `roomFor()` first (13). It reads the home meter: `homeLoad()` weighs pieces, parts, triangles and picture memory against `FULL`, measured at phone size. Homes that are already over it always open.
+- Nothing optional downloads by itself. A card shows its size and the tap is the permission: `needs()` lists a design's files, `toFetch()` gives the size still to come, `gotIt()` notes what has arrived. Sizes come from `src/sizes.json`, which the build makes; commit it.
 - Pictures drawn by `thumb()` cost a render each: draw them when their tab is open, not at the start.
 
 ## Checks
@@ -37,4 +43,5 @@
 - `npm test`: the server, accounts, backups, the small form of models (`app/tight.js`) and the build (Node 24). `BACKUPS.md` says how to restore.
 - `bash tools/check/all.sh <older copy>`: about 100 pictures and saved states of five homes, compared with an older copy.
 - `node tools/check/parcels.mjs . 4300`: the first parcel, points and feedback on a phone screen.
+- `node tools/check/events.mjs 152 man 0 <folder>`: the rain and the smoke hunt, played through.
 - `node tools/check/people.mjs . 4300`: joining, approving, visiting, the avatar maker and partner editing in a browser.

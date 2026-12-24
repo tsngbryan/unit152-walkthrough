@@ -51,23 +51,24 @@ function duelSet(i,q){duel.pick[i]=q;duel.wait[i]=true;duelNames();const D=duel,
   if(!D.homes){D.at=0;D.homes=[null,emptyHome()];for(const g of['shell','furn','fixtures'])D.homes[1][g].visible=false}
   moveTo(i);if(!(i===0&&q.d===D.was&&state===D.mine)){if(state===D.mine)state={...state};buildHere(q.d,q.src)}for(const m of mirList)m.material.uniforms.on.value=0;renderer.compile(scene,camera);moveTo(0);refreshColliders();joinWalls();
   whenBuilt(()=>{if(duel===D&&D.turn[i]===n){D.wait[i]=false;s.classList.remove('wait')}done()})},40))}
-async function startDuel(sent){if(duel||VISIT||making||unboxing)return;if(editing)setEdit(false);if(measuring)setMeasure(false);if(roam)setView('third');setDrawer(false);select(null);placing=null;letGo();
+async function startDuel(sent){if(duel||VISIT||making||unboxing)return;beHuman();if(editing)setEdit(false);if(measuring)setMeasure(false);if(roam)setView('third');setDrawer(false);select(null);placing=null;letGo();
  const lamps=lampLayer;lampLayer=false;const was={...curDesign(),src:state.src};
  duel={was,mine:state,at:0,homes:null,pick:[],wait:[false,true],turn:[],stop:-1,eye:false,sent,lamps,back:{view,player:{x:player.x,z:player.z,face:player.face,yaw:player.yaw,pitch:player.pitch,dist:player.dist,fpPitch:player.fpPitch},top:{...topCam},evening,real}};
  for(const m of mirList)m.material.uniforms.on.value=0;document.body.classList.add('duel');$('duel').hidden=false;$('dpick').hidden=true;lastSize='';resize();
- const a=sent?.[0]||{src:was.src,d:was},l=order(),b=sent?.[1]||{src:l[(l.indexOf(was.src)+1)%l.length]};b.d||=duelOf(b.src);duel.pick=[a,b];duelLook();if(sent)await duelSet(0,a);else duelNames();await duelSet(1,b);if(duel&&!sent)openPicks(1)}
+ // the other half starts with a design that is already on this device, when there is one
+ const a=sent?.[0]||{src:was.src,d:was},l=order(),b=sent?.[1]||{src:l.find(q=>{const c=q!==was.src&&duelOf(q);return c&&c.items.length&&!toFetch(needs(c.pal,c.items))})||l[(l.indexOf(was.src)+1)%l.length]};b.d||=duelOf(b.src);duel.pick=[a,b];duelLook();if(sent)await duelSet(0,a);else duelNames();await duelSet(1,b);if(duel&&!sent)openPicks(1)}
 // closes the comparison; keep is the half that stays, or nothing to go back to how it was
 function endDuel(keep){if(!duel)return;const D=duel,q=keep===undefined?null:D.pick[keep],same=!q||q.d===D.was||q.src&&q.src===D.was.src;
  if(D.homes){const at=keep??[0,1].find(i=>D.pick[i].d===D.was)??0;moveTo(at?0:1);dropHere();D.at=at?0:1;const h=D.homes[at];beHome(h);showHere(true);if(lit3.lamps!==lampLights&&lit3.lamps.length===lampLights.length)putLights({...lit3,lamps:lampLights})}
  duel=null;for(const g of[mate?.g])if(g)g.visible=false;document.body.classList.remove('duel');$('duel').hidden=true;$('dpick').hidden=true;
  const o=D.back;evening=o.evening;real=o.real;drawTod();lampLayer=D.lamps;Object.assign(player,o.player);
- if(q&&!same){if(!D.was.src)keepCopy(D.was);undoS=[];redoS=[]}
+ if(q&&!same){if(!D.was.src)keepCopy(D.was);undoS=[];redoS=[];trimFinds()}
  else{if(state!==D.mine&&state.items!==D.mine.items){state=D.mine;setKitchen(state.kitchen);applyPalette()}else state=D.mine}
  setLights();applyLighting();refreshColliders();joinRooms();miniBase=null;lastSize='';resize();setView(o.view);Object.assign(topCam,o.top);standClear();drawSide();if(q)saveCurrent();persistUI();if(q)toast(state.name)}
 
 /* choosing: a strip of plans */
 let pickHalf=0;
-function openPicks(i){pickHalf=i;const p=$('dpick'),now=duel.pick[i],other=duel.pick[1-i];p.dataset.i=i;duel.cards=duelCards().filter(q=>!sameChoice(q,other));p.innerHTML=duel.cards.map((q,n)=>`<button data-n="${n}" class="${sameChoice(q,now)?'on':''}"><img src="${planPic(q.d.pal,q.d.items,q.d.out||[])}" alt=""><b>${esc(q.d.name)}</b></button>`).join('');p.hidden=false;p.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'})}
+function openPicks(i){pickHalf=i;const p=$('dpick'),now=duel.pick[i],other=duel.pick[1-i];p.dataset.i=i;duel.cards=duelCards().filter(q=>!sameChoice(q,other));p.innerHTML=duel.cards.map((q,n)=>`<button data-n="${n}" class="${sameChoice(q,now)?'on':''}"><img src="${planPic(q.d.pal,q.d.items,q.d.out||[])}" alt=""><b>${esc(q.d.name)}</b>${weight(needs(q.d.pal,q.d.items))}</button>`).join('');p.hidden=false;p.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'})}
 $('dpick').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('dpick').hidden=true;const q=duel.cards[b.dataset.n];if(!sameChoice(q,duel.pick[pickHalf]))duelSet(pickHalf,q)};
 $('duel').onclick=e=>{const b=e.target.closest('button'),i=+b?.closest('section')?.dataset.i;if(!b)return;if(b.className==='who'){if(!$('dpick').hidden&&pickHalf===i)$('dpick').hidden=true;else openPicks(i)}if(b.className==='keep'&&!duel.wait[i])endDuel(i)};
 $('dlx').onclick=()=>endDuel();$('dlprev').onclick=()=>duelStep(-1);$('dlnext').onclick=()=>duelStep(1);$('dleye').onclick=()=>{if(duel.stop<0)return;duel.eye=!duel.eye;duelLook()};
@@ -78,7 +79,7 @@ canvas.addEventListener('pointerdown',()=>{if(duel)$('dpick').hidden=true});
 const duelRef=q=>/^p\d+$/.test(q.src)&&!work[q.src]?q.src:{m:2,name:q.d.name,pal:q.d.pal,kitchen:q.d.kitchen,...(q.d.out?.length?{out:q.d.out}:{}),items:q.d.items.map(({id,...o})=>o)};
 $('dlsend').onclick=async()=>{const url=location.origin+location.pathname+'#c='+await pack('DUO1-',{...(R3?{h:3}:{}),l:duel.pick.map(duelRef)})+'&h='+unit+'-'+storey;
  try{if(coarse&&navigator.share)await navigator.share({title:'Which one?',url});else{await navigator.clipboard.writeText(url);toast('Link copied')}}catch(e){if(e.name!=='AbortError')toast('This browser blocked the copy')}};
-async function openDuel(){if(VISIT)return;const m=location.hash.match(/^#c=(DUO1-[\w-]+)&h=(\d{3})-(\d{1,2})$/);if(!m)return;const from=+m[2],fl=+m[3],back=m[0],clean=()=>history.replaceState(null,'',location.pathname);
+async function openDuel(){if(VISIT)return;const m=location.hash.match(/^#c=(DUO1-[\w-]+)&h=(\d{3})-(\d{1,2})$/);if(!m)return;const from=+m[2],fl=+m[3],clean=()=>history.replaceState(null,'',location.pathname);
  try{const o=await unpack('DUO1-',m[1]);if(!Array.isArray(o.l)||o.l.length!==2)throw Error('That link is damaged');
   // a newcomer lands in the sender's home; designs for a 3-room home can only be shown in one
   if(UNITS[+in125(from)][from]&&(guest||(o.h===3)!==R3)&&from!==unit){guest=false;setUnit(from,fl);if(leaving)return;setStorey(fl);drawStorey();persistUI()}

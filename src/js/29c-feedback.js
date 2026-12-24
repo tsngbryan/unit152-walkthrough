@@ -1,7 +1,7 @@
 /* ---------- feedback: a picture of the view, a circle drawn on it, a few words; only the founder reads them ---------- */
 // the same lists, in the same order, as app/experience.js
 const FBK=['🐞 Something broke','💡 Idea','❤️ I like this'],FBR=['Thank you, we are looking into it','Fixed. Thank you!','Good idea, it is on the list','We could not repeat it. Can you send another picture?'],FBS=['New','Doing','Done'];
-let fbKind=0,fbPic=null,fbPen=[],fbShown=0;
+let fbKind=0,fbPic=null,fbPen=[];
 // the 3D view only: no menus, names or labels
 function snap(){draw();const k=Math.min(1,900/Math.max(canvas.width,canvas.height)),c=document.createElement('canvas');c.width=Math.round(canvas.width*k);c.height=Math.round(canvas.height*k);c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);return c}
 function openFeedback(){if(document.body.classList.contains('writing'))return;fbPic=snap();fbPen=[];setDrawer(false);document.body.classList.add('writing');$('fb').hidden=false;$('fbmade').hidden=true;$('fbform').hidden=false;$('fbshot').hidden=false;const c=$('fbcv');c.width=fbPic.width;c.height=fbPic.height;drawPen();drawKinds()}

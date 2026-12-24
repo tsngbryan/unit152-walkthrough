@@ -38,10 +38,11 @@ function drawFloors(){const all=floorRooms(),f=floorOf(all[0]),same=all.every(i=
  $('floorkind').innerHTML=`<button data-k="" class="${f?'':'on'}">Original</button>`+Object.entries(FLOORS).map(([k,F])=>`<button data-k="${k}" class="${f?.k===k?'on':''}">${F.n}</button>`).join('');$('floormore').hidden=!f;if(!f)return;const F=FLOORS[f.k];
  $('floorst').innerHTML=Object.entries(F.st).map(([s,q])=>`<button data-s="${s}" class="${s===f.st?'on':''}"><img src="${floorPic(s,F.tones.length&&s===f.st?f.c:q[1])}" alt="">${q[0]}</button>`).join('');
  $('floorc').innerHTML=F.tones.map(c=>`<button data-c="${c}" class="${c===f.c?'on':''}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('');$('floorun').textContent=F.size;for(const k of['flooru','floorcm']){$(k).min=F.lo;$(k).max=F.hi;$(k).value=Math.round(f.u*100)}}
-// the little plan of the home with a button for each room, shared by lights and floors
+// the little plan of the home with a button for each room, shared by lights, floors and room presets
 const planBox=()=>{const xs=ROOMS.flatMap(r=>r.r),x0=Math.min(...xs.map(q=>q[0])),y0=Math.min(...xs.map(q=>q[1])),x1=Math.max(...xs.map(q=>q[2])),y1=Math.max(...xs.map(q=>q[3]));return`${x0-8} ${y0-8} ${x1-x0+16} ${y1-y0+16}`},
- roomPlan=(look,on)=>`<svg viewBox="${planBox()}">`+LIT_ROOMS.map(i=>`<g data-r="${i}" class="${on(i)?'on':''}" role="button" tabindex="0" aria-label="${ROOMS[i].n}">${ROOMS[i].r.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" ${look(i)}/>`).join('')}</g>`).join('')+'</svg>';
-function setFloor(ch){pushUndo(snapshot());for(const i of floorRooms()){let o=floorItem(i);if(ch===null){if(o)state.items=state.items.filter(q=>q!==o),unbuild(o.id);continue}if(!o){const[x,z]=mid1(i);o={id:uid(),t:'floor',x:+x.toFixed(3),z:+z.toFixed(3),r:0};state.items.push(o);buildItem(o)}
+ roomRects=(m,look='')=>m.r.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" ${look}/>`).join(''),
+ roomPlan=(look,on,more='')=>`<svg viewBox="${planBox()}">`+LIT_ROOMS.map(i=>`<g data-r="${i}" class="${on(i)?'on':''}" role="button" tabindex="0" aria-label="${ROOMS[i].n}">${roomRects(ROOMS[i],look(i))}</g>`).join('')+more+'</svg>';
+function setFloor(ch){pushUndo(snapshot());for(const i of floorRooms()){let o=floorItem(i);if(ch===null){if(o)takeOut(o);continue}if(!o){const[x,z]=mid1(i);o={id:uid(),t:'floor',x:+x.toFixed(3),z:+z.toFixed(3),r:0};putIn(o)}
   if(ch.k){o.st=Object.keys(FLOORS[ch.k].st)[0];delete o.c;o.w=FLOORS[ch.k].u}else if(ch.st){o.st=ch.st;delete o.c;o.w??=FLOORS[kindOf(ch.st)].u}else Object.assign(o,ch)}
  layFloors();persist();drawFloors()}
 $('floorplan').onclick=e=>{const r=e.target.closest('[data-r]')?.dataset.r;floorRoom=r===undefined||+r===floorRoom?-1:+r;drawFloors()};

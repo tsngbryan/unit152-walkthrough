@@ -7,7 +7,7 @@ let nightK=-1,lampK=0,hallK=0,wasDark=false,sunDay=4.2,hemiDay=1.05,hemiC='#fff9
 let sunTo=1;
 function placeSun(){sunTo=1;
  if(!real){sun.position.set(CEN.x-11,12.5,CEN.z+11);sun.color.set('#fff0d8');sunDay=4.2;hemiDay=1.05;hemiC='#fff9f0';skyMix.uS.value=1;skyMix.uD.value=0;return}
- const{al,az}=solar(rsDate,rsMin),up=al>.01,a=az-tilt()*D2R,dx=Math.sin(a),dz=-Math.cos(a)*mir,t=Math.tan(Math.max(al,.01));
+ const{al,az}=solar(rsDate,rsMin),up=al>.01,a=az-tilt()*D2R,dx=Math.sin(a),dz=-Math.cos(a)*mir;
  // share of the south windows the sun can reach past the neighbouring blocks
  const pts=R3?[[720,688],[810,688],[230,790],[300,790],[460,790],[540,790]]:[[930,690],[1030,690],[690,800],[740,800],[450,800],[540,800],[220,800],[310,800]],open=[-16,-8,0,8,16].reduce((n,k)=>{const q=solar(rsDate,rsMin+k),b=q.az-tilt()*D2R,X1=Math.sin(b),Z1=-Math.cos(b)*mir,t1=Math.tan(Math.max(q.al,.01));return n+pts.filter(p=>!hides(X(p[0]),Z(p[1]),X1,Z1,t1)).length},0)/(5*pts.length),c=Math.cos(al)*25;
  sun.position.set(CEN.x+dx*c,Math.sin(al)*25,CEN.z+dz*c);sunTo=open;sunDay=5*ramp(al,-.01,.4);sun.color.set('#ffa468').lerp(LB.set('#fff0d8'),ramp(al,.02,.5));hemiDay=.3+(.45+.4*Math.min(1,Math.max(0,al)))*ramp(al,-.12,.15);hemiC='#f4f2ec';skyMix.uS.value=.45+.55*ramp(al,-.05,.2);skyMix.uD.value=.92*ramp(al,-.17,-.03)*(1-ramp(al,.02,.24))

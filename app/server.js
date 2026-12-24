@@ -7,6 +7,7 @@ import zlib from 'node:zlib';
 import { DatabaseSync } from 'node:sqlite';
 import { residents } from './residents.js';
 import { daily, restore } from './backup.js';
+import { brotli, tight } from './tight.js';
 
 const here = import.meta.dirname, root = path.join(here, '..');
 const onRailway = !!process.env.RAILWAY_ENVIRONMENT_ID || !!process.env.RAILWAY_ENVIRONMENT;
@@ -169,8 +170,7 @@ const csp = html => {
 };
 const files = new Map();
 // a file is packed the first time somebody asks for it, so that the start stays quick
-// text travels as Brotli, about a tenth smaller than gzip; models hold packed numbers and pictures, where it gains nothing
-const brotli = b => zlib.brotliCompressSync(b, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } });
+// text travels as Brotli, about a tenth smaller than gzip; models do too when the page can put them back together (tight.js)
 const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext !== 'png' && ext !== 'webp', br: ['html', 'js', 'json'].includes(ext) ? brotli(b) : null, type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
 // the 3D walkthrough is the site; /planner/ stays only so earlier plans and private links still open
 add('/planner/', 'app/public/index.html');
@@ -207,6 +207,10 @@ http.createServer(async (req, res) => {
     const h = { 'Content-Type': f.type, ETag: f.tag, Vary: 'Accept-Encoding', 'Cache-Control': MARK && url.searchParams.get('v') === MARK && !f.csp ? 'public, max-age=31536000, immutable' : f.long || f.type.startsWith('image/') ? 'public, max-age=86400' : 'no-cache' };
     if (f.csp) h['Content-Security-Policy'] = f.csp;
     if (req.headers['if-none-match'] === f.tag) return send(304, undefined, h);
+    if (f.type === TYPES.bin && url.searchParams.has('tight') && /\bbr\b/.test(req.headers['accept-encoding'] || '')) {
+      if (f.tight === undefined) { const t = tight(f.b); f.tight = t && brotli(t); }
+      if (f.tight) return send(200, f.tight, { ...h, ETag: f.tag.slice(0, -1) + 't"', 'Content-Encoding': 'br' });
+    }
     if (f.br && /\bbr\b/.test(req.headers['accept-encoding'] || '')) { h['Content-Encoding'] = 'br'; return send(200, f.br, h); }
     if (f.z && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { if (f.z === true) f.z = zlib.gzipSync(f.b); h['Content-Encoding'] = 'gzip'; return send(200, f.z, h); }
     send(200, f.b, h);

@@ -161,7 +161,7 @@ body.unboxing>.ui:not(#toast),body.unboxing #joy,body.unboxing #labels,body.unbo
 <link rel="modulepreload" href="./vendor/three/three.module.min.js">
 </head>
 <body>
-<div id="load"><div><span id="loadmsg">Loading the 3D engine…</span><small>About 600 KB, only the first time</small></div></div>
+<div id="load"><div><span id="loadmsg">Loading the 3D engine…</span><small>1.5 to 4 MB, only the first time</small></div></div>
 <canvas id="c" tabindex="0" aria-label="3D view of the flat"></canvas>
 <div id="labels"></div>
 <div id="top" class="ui">
@@ -306,7 +306,13 @@ import {RoomEnvironment} from './vendor/three/RoomEnvironment.js';
 {
 const $=id=>document.getElementById(id);
 // models and map data keep their address until their contents change (tools/build.mjs writes the mark), so a browser that has them asks for nothing
-const asset=p=>window.claude?'./'+p:'./'+p+'?v=362006e3a598';
+const asset=p=>window.claude?'./'+p:'./'+p+'?v=362006e3a598'+(p.endsWith('.bin')?'&tight=1':'');
+// our server sends a model as differences, which pack smaller (app/tight.js); this puts the numbers back. Other hosts send the file as it is
+function untight(buf){const v=new DataView(buf);if(v.getUint32(0)!==0x54494748)return buf;const n=v.getUint32(4,true),list=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,n))),out=new Uint8Array(buf.slice(8+n));
+ for(const[start,len,size,per,way]of list){const src=out.slice(start,start+len),c=len/size,rows=c/per,a=size===2?new Uint16Array(c):new Uint8Array(c),M=size===2?65535:255;let top=0;
+  for(let i=0;i<c;i++){const at=i%per*rows+(i/per|0);let d=src[at];if(size===2)d|=src[c+at]<<8;if(way==='h'){a[i]=d=top-d&M;if(d>=top)top=d+1}else a[i]=(d&1?-(d+1>>1):d>>1)+(i<per?0:way==='q'&&i>=2*per?2*a[i-per]-a[i-2*per]:a[i-per])}
+  out.set(new Uint8Array(a.buffer),start)}
+ return out.buffer}
 // metres per plan pixel, from the scale bar on HDB's storey plan (a four-room home is 12.9 m wide). FIT turns sizes from the earlier estimate into these
 const S=0.01297,FIT=S/.0125,OX=120,OY=100,H=2.6;
 const X=p=>(p-OX)*S,Z=p=>(p-OY)*S;
@@ -1282,7 +1288,7 @@ function stretch(g,o){const b=new THREE.Box3().setFromObject(g),n=g.userData.nat
 // Each is fetched the first time a design needs it; until then the simple shape stands in for it
 const SCAN=new Map(),lampOn={value:0};let scanTimer=0,scanWait=0,scanSince=0;const scanNew=new Set();
 const scanTex=async(b,srgb)=>{const t=new THREE.Texture(await createImageBitmap(new Blob([b],{type:'image/webp'}),{premultiplyAlpha:'none',imageOrientation:'from-image'}));t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;return t};
-async function fetchScan(k){const r=await fetch(asset('furniture/'+k+'.bin'));if(!r.ok)throw 0;const b=await r.arrayBuffer(),dv=new DataView(b);if(dv.getUint32(0)!==0x46555231)throw 0;const n=dv.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),get=(T,[o,l])=>new T(b.slice(8+n+o,8+n+o+l));
+async function fetchScan(k){const r=await fetch(asset('furniture/'+k+'.bin'));if(!r.ok)throw 0;const b=untight(await r.arrayBuffer()),dv=new DataView(b);if(dv.getUint32(0)!==0x46555231)throw 0;const n=dv.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),get=(T,[o,l])=>new T(b.slice(8+n+o,8+n+o+l));
  const parts=await Promise.all(h.parts.map(async q=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(get(Int16Array,q.p),v=>v*q.s),3));g.setAttribute('normal',new THREE.BufferAttribute(get(Int8Array,q.n),3,true));g.setAttribute('uv',new THREE.BufferAttribute(Float32Array.from(get(Uint16Array,q.uv),v=>v*q.us/65535),2));g.setIndex(new THREE.BufferAttribute(get(Uint16Array,q.i),1));
   const[map,normalMap,rm]=await Promise.all([scanTex(get(Uint8Array,q.b),true),q.nm&&scanTex(get(Uint8Array,q.nm)),q.r&&scanTex(get(Uint8Array,q.r))]);return{g,q,map,normalMap:normalMap||null,rm:rm||null}}));return{size:h.size,parts}}
 const scanM=new Map();
@@ -2016,7 +2022,7 @@ function dress(p,l){if(p.you)return dressYou(p,l);const h=(l[0]||p.usual)/100,k=
  p.body.scale.setScalar(k);p.k=k;p.eye=p.cat?h*1.1:p.crawl?h*.52:p.chair?SEAT+h*.935-p.y*k:h*.935-(p.elder?.05:0);
  for(const m of p.soft){const i=DYE.findIndex(d=>d[0]===(m.part==='brow'?'hair':m.part));if(i>=0)m.material.color.set(DYE[i][2][l[i+2]]||m.usual)}}
 const eyeY=()=>person?.eye??1.6;
-async function kitOf(name){const b=await(await fetch(asset('people/'+name+'.bin'))).arrayBuffer(),dv=new DataView(b);if(dv.getUint32(0)!==0x50455231)throw Error('Not a figure');const n=dv.getUint32(4,true),at=8+n;return{h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),get:(T,[o,l])=>new T(b.slice(at+o,at+o+l))}}
+async function kitOf(name){const b=untight(await(await fetch(asset('people/'+name+'.bin'))).arrayBuffer()),dv=new DataView(b);if(dv.getUint32(0)!==0x50455231)throw Error('Not a figure');const n=dv.getUint32(4,true),at=8+n;return{h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),get:(T,[o,l])=>new T(b.slice(at+o,at+o+l))}}
 const KIT=new Map(),keep=(k,f)=>{if(!KIT.has(k)){const p=f();p.catch(()=>KIT.delete(k));KIT.set(k,p);if(KIT.size>40)KIT.delete(KIT.keys().next().value)}return KIT.get(k)},youKit=n=>keep(n,()=>kitOf(n));
 // the shape changes of your avatar: each slider moves its own few points
 function mould(m,w){const a=m.geometry.attributes.position,q=a.array;q.set(m.base);for(const[k,v]of w){const x=v&&m.x[k];if(!x)continue;const[i,d]=x;for(let j=0;j<i.length;j++){const o=i[j]*3,e=j*3;q[o]+=d[e]*v;q[o+1]+=d[e+1]*v;q[o+2]+=d[e+2]*v}}a.needsUpdate=true}

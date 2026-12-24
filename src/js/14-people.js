@@ -28,7 +28,7 @@ function dress(p,l){if(p.you)return dressYou(p,l);const h=(l[0]||p.usual)/100,k=
  p.body.scale.setScalar(k);p.k=k;p.eye=p.cat?h*1.1:p.crawl?h*.52:p.chair?SEAT+h*.935-p.y*k:h*.935-(p.elder?.05:0);
  for(const m of p.soft){const i=DYE.findIndex(d=>d[0]===(m.part==='brow'?'hair':m.part));if(i>=0)m.material.color.set(DYE[i][2][l[i+2]]||m.usual)}}
 const eyeY=()=>person?.eye??1.6;
-async function kitOf(name){const b=await(await fetch(asset('people/'+name+'.bin'))).arrayBuffer(),dv=new DataView(b);if(dv.getUint32(0)!==0x50455231)throw Error('Not a figure');const n=dv.getUint32(4,true),at=8+n;return{h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),get:(T,[o,l])=>new T(b.slice(at+o,at+o+l))}}
+async function kitOf(name){const b=untight(await(await fetch(asset('people/'+name+'.bin'))).arrayBuffer()),dv=new DataView(b);if(dv.getUint32(0)!==0x50455231)throw Error('Not a figure');const n=dv.getUint32(4,true),at=8+n;return{h:JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),get:(T,[o,l])=>new T(b.slice(at+o,at+o+l))}}
 const KIT=new Map(),keep=(k,f)=>{if(!KIT.has(k)){const p=f();p.catch(()=>KIT.delete(k));KIT.set(k,p);if(KIT.size>40)KIT.delete(KIT.keys().next().value)}return KIT.get(k)},youKit=n=>keep(n,()=>kitOf(n));
 // the shape changes of your avatar: each slider moves its own few points
 function mould(m,w){const a=m.geometry.attributes.position,q=a.array;q.set(m.base);for(const[k,v]of w){const x=v&&m.x[k];if(!x)continue;const[i,d]=x;for(let j=0;j<i.length;j++){const o=i[j]*3,e=j*3;q[o]+=d[e]*v;q[o+1]+=d[e+1]*v;q[o+2]+=d[e+2]*v}}a.needsUpdate=true}

@@ -29,11 +29,11 @@ Seeds are for sharing a build with anyone else. A seed is text that recreates th
 
 ## Accounts for the virtual neighbourhood
 
-`app/residents.js` lets invited adults sign in with a passkey and keep one home design on the server. It stays off, and every route answers 404, until these are set on Railway:
+`app/residents.js` lets residents join from a group link, sign in with a passkey and keep one home on the server. Homes start closed; the owner picks who may visit. Messages come from a fixed list, never typed text. It stays off, and every route answers 404, until these are set on Railway:
 
 - `NEIGHBOURS=on`
 - `ADDRESS_KEY`: 32 random bytes in base64. It encrypts the real unit. Losing it makes the stored units unreadable, so keep a copy somewhere safe.
-- `FOUNDER_INVITE`: 32 letters or digits. It admits the first resident and then stops working.
+- `FOUNDER_INVITE`: 32 letters or digits. It admits the first resident, the founder, and then stops working. The founder makes the group link, approves newcomers, reads reports and can close accounts.
 
 Passkeys belong to the domain in `SITE_HOST`, so set that first. No email, phone number or password is stored.
 

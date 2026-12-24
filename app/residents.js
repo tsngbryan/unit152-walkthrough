@@ -1,11 +1,16 @@
-// Accounts for the virtual neighbourhood: join by invite, sign in with a passkey, keep one home design.
-// Off unless NEIGHBOURS=on and ADDRESS_KEY (32 random bytes, base64) is set. FOUNDER_INVITE admits the first resident, then stops working.
-// No email, phone number or password is stored. The real unit is encrypted, and nothing here shows it to anyone but its owner.
+// Accounts for the virtual neighbourhood: join from the group link, sign in with a passkey, keep one home, choose who may see it.
+// Off unless NEIGHBOURS=on and ADDRESS_KEY (32 random bytes, base64) is set. FOUNDER_INVITE admits the first resident, who runs the place, then stops working.
+// No email, phone number or password is stored. Units and designs are encrypted. A home opens only to
+// the people its owner chose, or to every resident if the owner said so; the unit shows only to chosen friends. Not even the founder can open a closed home here.
+// Residents never type to each other: messages are numbers in the list below.
 import crypto from 'node:crypto';
 
 const DAY = 86_400_000, MAX_HOME = 300_000, COOKIE = '__Host-home';
 const TOKEN = /^[A-Za-z0-9_-]{32}$/, B64 = /^[A-Za-z0-9_-]{1,4000}$/;
 const TOP = { 150: 28, 152: 28, 154: 28 }, UNITS = [130, 132, 134, 136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156];
+// a message is a place in this list, so add new ones at the end. The page shows the same list
+export const PHRASES = ['Hello!', 'Want to come visit?', 'Love this!', 'Thank you!', "You're welcome", 'Come again soon', 'On my way!', 'Not now, maybe later', 'Great idea!', 'Good night!'];
+const WHY = 4, TERMS = 1;
 const sha = b => crypto.createHash('sha256').update(b).digest();
 const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(a, b);
 
@@ -13,11 +18,15 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
   const secret = Buffer.from(env.ADDRESS_KEY || '', 'base64');
   if (!db || env.NEIGHBOURS !== 'on' || secret.length !== 32) return null;
   const rpId = new URL(origin).hostname, rpHash = sha(rpId), founder = TOKEN.test(env.FOUNDER_INVITE || '') ? hash(env.FOUNDER_INVITE) : '';
-  db.exec(`CREATE TABLE IF NOT EXISTS residents(id TEXT PRIMARY KEY, name TEXT NOT NULL, address BLOB, recovery TEXT NOT NULL, at INTEGER NOT NULL);
+  db.exec(`CREATE TABLE IF NOT EXISTS residents(id TEXT PRIMARY KEY, name TEXT NOT NULL, address BLOB, recovery TEXT NOT NULL, at INTEGER NOT NULL, state TEXT NOT NULL, founder INTEGER NOT NULL, door TEXT NOT NULL, look TEXT NOT NULL, terms INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS passkeys(id TEXT PRIMARY KEY, resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, spki BLOB NOT NULL, count INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, until INTEGER NOT NULL);
-    CREATE TABLE IF NOT EXISTS invites(id TEXT PRIMARY KEY, resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, until INTEGER NOT NULL);
-    CREATE TABLE IF NOT EXISTS homes(resident TEXT PRIMARY KEY REFERENCES residents(id) ON DELETE CASCADE, rev INTEGER NOT NULL, data TEXT NOT NULL);`);
+    CREATE TABLE IF NOT EXISTS invites(id TEXT PRIMARY KEY, until INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS friends(home TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, guest TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, ok INTEGER NOT NULL, PRIMARY KEY(home, guest));
+    CREATE TABLE IF NOT EXISTS blocks(by TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, who TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, PRIMARY KEY(by, who));
+    CREATE TABLE IF NOT EXISTS notes(n INTEGER PRIMARY KEY, owner TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, sender TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, say INTEGER NOT NULL, at INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS reports(n INTEGER PRIMARY KEY, about TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, by TEXT NOT NULL, why INTEGER NOT NULL, home BLOB, at INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS homes(resident TEXT PRIMARY KEY REFERENCES residents(id) ON DELETE CASCADE, rev INTEGER NOT NULL, data BLOB NOT NULL);`);
   const sweep = () => { const t = Date.now(); db.prepare('DELETE FROM sessions WHERE until<?').run(t); db.prepare('DELETE FROM invites WHERE until<?').run(t); for (const [k, v] of asked) if (v.until < t) asked.delete(k); };
   const asked = new Map(); sweep(); setInterval(sweep, 60_000).unref();
 
@@ -29,6 +38,12 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
   function unseal(id, blob) {
     if (!blob) return null; const b = Buffer.from(blob), d = crypto.createDecipheriv('aes-256-gcm', secret, b.subarray(0, 12)).setAAD(Buffer.from(id));
     d.setAuthTag(b.subarray(-16)); return JSON.parse(d.update(b.subarray(12, -16), undefined, 'utf8') + d.final('utf8'));
+  }
+  // a look is what the page's avatar maker saves: short names and whole numbers, never free text
+  function cleanLook(l) {
+    if (l === undefined) return '{}';
+    if (!l || typeof l !== 'object' || Array.isArray(l) || Object.keys(l).length > 60 || !Object.entries(l).every(([k, v]) => /^[a-z][a-z0-9]{0,11}$/i.test(k) && Number.isInteger(v) && Math.abs(v) <= 1000)) throw new Refuse(400, 'That avatar could not be saved.');
+    return JSON.stringify(l);
   }
   // letters only: a number in a name could give away a unit
   const cleanName = n => { n = typeof n === 'string' ? n.normalize('NFC').trim().replace(/\s+/g, ' ') : ''; if (!/^\p{L}[\p{L}\p{M} '.-]{1,19}$/u.test(n)) throw new Refuse(400, 'Use 2 to 20 letters for your name.'); return n; };
@@ -68,41 +83,51 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
   const cookie = (res, v, age) => res.setHeader('Set-Cookie', `${COOKIE}=${v}; Path=/; Max-Age=${age}; Secure; HttpOnly; SameSite=Strict`);
   function enter(res, resident) { const s = newId(); db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(hash(s), resident, Date.now() + 90 * DAY); cookie(res, s, 90 * 86_400); }
   const sessionOf = req => { const m = String(req.headers.cookie || '').match(/(?:^|;\s*)__Host-home=([A-Za-z0-9_-]{32})(?:;|$)/); return m ? hash(m[1]) : ''; };
-  function who(req) {
+  function who(req, inside = true) {
     const r = db.prepare('SELECT r.* FROM sessions s JOIN residents r ON r.id=s.resident WHERE s.id=? AND s.until>?').get(sessionOf(req), Date.now());
     if (!r) throw new Refuse(401, 'Sign in first.');
     // counted per resident: many phones share one address on a mobile network
-    limit({ headers: { 'x-real-ip': r.id } }, 'resident', 600, 10); return r;
+    limit({ headers: { 'x-real-ip': r.id } }, 'resident', 600, 10); if (inside && r.state !== 'in') throw new Refuse(403, 'You can design your home now. Visiting opens once you are approved.'); return r;
   }
-  const show = r => ({ name: r.name, address: unseal(r.id, r.address), rev: db.prepare('SELECT rev FROM homes WHERE resident=?').get(r.id)?.rev || 0 });
+  const show = r => ({ id: r.id, name: r.name, look: JSON.parse(r.look), door: r.door, state: r.state, founder: !!r.founder, address: unseal(r.id, r.address), rev: db.prepare('SELECT rev FROM homes WHERE resident=?').get(r.id)?.rev || 0 });
   // the founder's code works only while nobody lives here
   const invited = code => {
     if (typeof code !== 'string' || !TOKEN.test(code)) return null; const id = hash(code);
     if (founder && id === founder && !db.prepare('SELECT 1 FROM residents').get()) return id;
     return db.prepare('SELECT 1 FROM invites WHERE id=? AND until>?').get(id, Date.now()) ? id : null;
   };
-  const NOT_INVITED = 'This invite has been used or has run out. Ask your neighbour for a new one.';
+  const NOT_INVITED = 'This invite has run out. Ask in the group chat for a new one.';
   const recovery = () => newId();
+  const notBanned = r => { if (r.state === 'banned') throw new Refuse(403, 'This account has been closed for breaking the terms of use.'); };
+  const founderOnly = req => { const r = who(req); if (!r.founder) throw new Refuse(404, 'Not found.'); return r; };
+  const GONE = 'That home is not open to you.';
+  // another resident this one may deal with. Blocked either way, waiting, banned and unknown all look the same
+  function other(me, id) {
+    const o = typeof id === 'string' && id !== me.id && db.prepare("SELECT * FROM residents WHERE id=? AND state='in' AND NOT EXISTS(SELECT 1 FROM blocks WHERE (by=residents.id AND who=?) OR (by=? AND who=residents.id))").get(id, me.id, me.id);
+    if (!o) throw new Refuse(404, GONE); return o;
+  }
+  const isFriend = (home, guest) => !!db.prepare('SELECT 1 FROM friends WHERE home=? AND guest=? AND ok=1').get(home, guest);
+  const opens = (o, me) => o.door === 'all' || o.door === 'some' && isFriend(o.id, me.id);
 
   return {
     async 'POST /api/home/ask'(req) {
       limit(req, 'ask', 60, 10); const { to, invite } = await json(req, 1000) || {};
       if (to === 'enter') return { challenge: ask('enter'), rpId };
       if (to === 'join') { const id = invited(invite); if (!id) throw new Refuse(403, NOT_INVITED); const user = newId(); return { challenge: ask('join', { invite: id, user }), rpId, user }; }
-      if (to === 'add') { const r = who(req); return { challenge: ask('add', { user: r.id }), rpId, user: r.id }; }
+      if (to === 'add') { const r = who(req, false); return { challenge: ask('add', { user: r.id }), rpId, user: r.id }; }
       throw new Refuse(400, 'The request could not be read.');
     },
     async 'POST /api/home/join'(req, url, res) {
       limit(req, 'join', 20, 60); siteLimit('join', 100); room();
-      const b = await json(req, 20_000) || {}; if (b.adult !== true) throw new Refuse(403, 'The neighbourhood is for adults, 18 and over.');
-      const name = cleanName(b.name), address = cleanAddress(b.address), k = newKey('join', b.passkey), id = k.q.user, code = recovery();
+      const b = await json(req, 20_000) || {}; if (b.terms !== TERMS) throw new Refuse(403, 'Please accept the terms of use first.');
+      const name = cleanName(b.name), address = cleanAddress(b.address), look = cleanLook(b.look), k = newKey('join', b.passkey), id = k.q.user, code = recovery();
       tx(() => {
-        // checked again here, so two people cannot use one invite at the same moment
+        // checked again here, so two people cannot both become the founder
         const first = k.q.invite === founder && !db.prepare('SELECT 1 FROM residents').get();
-        if (!first && !db.prepare('DELETE FROM invites WHERE id=? AND until>?').run(k.q.invite, Date.now()).changes) throw new Refuse(403, NOT_INVITED);
-        db.prepare('INSERT INTO residents VALUES(?,?,?,?,?)').run(id, name, seal(id, address), hash(code), Date.now()); saveKey(id, k); enter(res, id);
+        if (!first && !db.prepare('SELECT 1 FROM invites WHERE id=? AND until>?').get(k.q.invite, Date.now())) throw new Refuse(403, NOT_INVITED);
+        db.prepare('INSERT INTO residents VALUES(?,?,?,?,?,?,?,?,?,?)').run(id, name, seal(id, address), hash(code), Date.now(), first ? 'in' : 'waiting', first ? 1 : 0, 'closed', look, TERMS); saveKey(id, k); enter(res, id);
       });
-      return { name, address, rev: 0, recovery: code };
+      return { ...show(db.prepare('SELECT * FROM residents WHERE id=?').get(id)), recovery: code };
     },
     async 'POST /api/home/enter'(req, url, res) {
       limit(req, 'enter', 60, 10); const b = await json(req, 20_000) || {}, client = bin(b.client), auth = bin(b.auth), sig = bin(b.sig); answered('enter', client, auth);
@@ -110,38 +135,82 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
       let ok = false; try { ok = !!k && crypto.verify('sha256', Buffer.concat([auth, sha(client)]), { key: Buffer.from(k.spki), format: 'der', type: 'spki' }, sig); } catch { /* a malformed signature */ }
       // a counter that goes backwards means the passkey was copied
       if (!ok || (k.count || n) && n <= k.count) throw new Refuse(401, 'That passkey does not open a home here.');
+      const r = db.prepare('SELECT * FROM residents WHERE id=?').get(k.resident); notBanned(r);
       tx(() => { db.prepare('UPDATE passkeys SET count=? WHERE id=?').run(n, k.id); enter(res, k.resident); });
-      return show(db.prepare('SELECT * FROM residents WHERE id=?').get(k.resident));
+      return show(r);
     },
     // a lost phone: the recovery code signs in once, ends every other session and is replaced
     async 'POST /api/home/recover'(req, url, res) {
       limit(req, 'recover', 10, 60); const { code } = await json(req, 1000) || {};
       const r = typeof code === 'string' && TOKEN.test(code) && db.prepare('SELECT * FROM residents WHERE recovery=?').get(hash(code)); if (!r) throw new Refuse(401, 'That recovery code does not work.');
-      const next = recovery();
+      notBanned(r); const next = recovery();
       tx(() => { db.prepare('UPDATE residents SET recovery=? WHERE id=?').run(hash(next), r.id); db.prepare('DELETE FROM sessions WHERE resident=?').run(r.id); db.prepare('DELETE FROM passkeys WHERE resident=?').run(r.id); enter(res, r.id); });
       return { ...show(r), recovery: next };
     },
-    async 'POST /api/home/add'(req) { const r = who(req), k = newKey('add', (await json(req, 20_000))?.passkey); if (k.q.user !== r.id) throw new Refuse(400, 'Sign-in did not work. Try again.'); tx(() => saveKey(r.id, k)); return { ok: true }; },
-    async 'GET /api/home/me'(req) { return show(who(req)); },
+    async 'POST /api/home/add'(req) { const r = who(req, false), k = newKey('add', (await json(req, 20_000))?.passkey); if (k.q.user !== r.id) throw new Refuse(400, 'Sign-in did not work. Try again.'); tx(() => saveKey(r.id, k)); return { ok: true }; },
+    async 'GET /api/home/me'(req) { return show(who(req, false)); },
     async 'POST /api/home/me'(req) {
-      const r = who(req), b = await json(req, 1000) || {}, name = b.name === undefined ? r.name : cleanName(b.name), address = b.address === undefined ? unseal(r.id, r.address) : cleanAddress(b.address);
-      db.prepare('UPDATE residents SET name=?, address=? WHERE id=?').run(name, seal(r.id, address), r.id); return show({ ...r, name, address: seal(r.id, address) });
+      const r = who(req, false), b = await json(req, 5000) || {}, name = b.name === undefined ? r.name : cleanName(b.name), address = b.address === undefined ? unseal(r.id, r.address) : cleanAddress(b.address), look = b.look === undefined ? r.look : cleanLook(b.look), door = b.door === undefined ? r.door : b.door;
+      if (!['closed', 'some', 'all'].includes(door)) throw new Refuse(400, 'The request could not be read.');
+      db.prepare('UPDATE residents SET name=?, address=?, look=?, door=? WHERE id=?').run(name, seal(r.id, address), look, door, r.id); return show({ ...r, name, look, door, address: seal(r.id, address) });
     },
-    async 'GET /api/home/design'(req) { const h = db.prepare('SELECT rev, data FROM homes WHERE resident=?').get(who(req).id); return h ? { rev: h.rev, design: JSON.parse(h.data) } : { rev: 0 }; },
+    async 'GET /api/home/design'(req) { const r = who(req, false), h = db.prepare('SELECT rev, data FROM homes WHERE resident=?').get(r.id); return h ? { rev: h.rev, design: unseal(r.id, h.data) } : { rev: 0 }; },
     // rev is the copy this phone started from, so an older phone cannot overwrite newer work
     async 'POST /api/home/design'(req) {
-      const r = who(req), { rev, design: d } = await json(req, MAX_HOME) || {}; room();
+      const r = who(req, false), { rev, design: d } = await json(req, MAX_HOME) || {}; room();
       if (!d || typeof d !== 'object' || !Array.isArray(d.items) || d.items.length > 1000 || !Number.isInteger(rev)) throw new Refuse(400, 'That design could not be saved.');
       return tx(() => {
         const now = db.prepare('SELECT rev FROM homes WHERE resident=?').get(r.id)?.rev || 0; if (now !== rev) throw new Refuse(409, 'This home was changed on another phone.');
-        db.prepare('INSERT INTO homes VALUES(?,?,?) ON CONFLICT(resident) DO UPDATE SET rev=excluded.rev, data=excluded.data').run(r.id, rev + 1, JSON.stringify(d)); return { rev: rev + 1 };
+        db.prepare('INSERT INTO homes VALUES(?,?,?) ON CONFLICT(resident) DO UPDATE SET rev=excluded.rev, data=excluded.data').run(r.id, rev + 1, seal(r.id, d)); return { rev: rev + 1 };
       });
     },
-    async 'POST /api/home/invite'(req) {
-      const r = who(req); if (db.prepare('SELECT count(*) n FROM invites WHERE resident=? AND until>?').get(r.id, Date.now()).n >= 5) throw new Refuse(429, 'You have 5 invites waiting. Each lasts 7 days.');
-      const code = newId(); db.prepare('INSERT INTO invites VALUES(?,?,?)').run(hash(code), r.id, Date.now() + 7 * DAY); return { invite: code };
+    async 'GET /api/home/neighbours'(req) {
+      const me = who(req), rows = db.prepare(`SELECT r.id, r.name, r.look, r.door, (SELECT ok FROM friends WHERE home=r.id AND guest=?1) mine, (SELECT ok FROM friends WHERE home=?1 AND guest=r.id) theirs FROM residents r
+        WHERE r.state='in' AND r.id<>?1 AND NOT EXISTS(SELECT 1 FROM blocks WHERE (by=r.id AND who=?1) OR (by=?1 AND who=r.id)) ORDER BY r.name`).all(me.id);
+      // a closed door looks the same whether or not you are a friend
+      return { neighbours: rows.map(r => ({ id: r.id, name: r.name, look: JSON.parse(r.look), open: r.door === 'all' || r.door === 'some' && r.mine === 1, knocked: r.mine !== null, friend: r.theirs === 1, waiting: r.theirs === 0 })) };
+    },
+    async 'POST /api/home/visit'(req) {
+      const me = who(req), o = other(me, (await json(req, 1000))?.id); if (!opens(o, me)) throw new Refuse(404, GONE);
+      const h = db.prepare('SELECT data FROM homes WHERE resident=?').get(o.id), { name, ...design } = h ? unseal(o.id, h.data) : { items: [] }; // the design's name is typed text, so it stays home
+      return { name: o.name, look: JSON.parse(o.look), design, address: isFriend(o.id, me.id) ? unseal(o.id, o.address) : null };
+    },
+    async 'POST /api/home/knock'(req) { const me = who(req), o = other(me, (await json(req, 1000))?.id); db.prepare('INSERT OR IGNORE INTO friends VALUES(?,?,0)').run(o.id, me.id); return { ok: true }; },
+    // only the owner decides who is a friend of the home
+    async 'POST /api/home/friend'(req) {
+      const me = who(req), { id, yes } = await json(req, 1000) || {}, o = other(me, id);
+      if (yes === true) db.prepare('INSERT INTO friends VALUES(?,?,1) ON CONFLICT(home, guest) DO UPDATE SET ok=1').run(me.id, o.id); else db.prepare('DELETE FROM friends WHERE home=? AND guest=?').run(me.id, o.id); return { ok: true };
+    },
+    async 'POST /api/home/say'(req) {
+      const me = who(req), { id, say } = await json(req, 1000) || {}, o = other(me, id); limit({ headers: { 'x-real-ip': me.id } }, 'say', 40, 10);
+      if (!Number.isInteger(say) || !PHRASES[say]) throw new Refuse(400, 'Pick a message from the list.');
+      tx(() => { db.prepare('INSERT INTO notes(owner, sender, say, at) VALUES(?,?,?,?)').run(o.id, me.id, say, Date.now()); db.prepare('DELETE FROM notes WHERE owner=?1 AND n NOT IN (SELECT n FROM notes WHERE owner=?1 ORDER BY n DESC LIMIT 50)').run(o.id); }); return { ok: true };
+    },
+    async 'GET /api/home/notes'(req) { const me = who(req); return { notes: db.prepare("SELECT s.id, s.name, say, notes.at FROM notes JOIN residents s ON s.id=sender AND s.state='in' WHERE owner=? AND NOT EXISTS(SELECT 1 FROM blocks WHERE by=owner AND who=sender) ORDER BY n DESC").all(me.id) }; },
+    async 'POST /api/home/block'(req) {
+      const me = who(req), { id, yes } = await json(req, 1000) || {};
+      if (yes === false) { db.prepare('DELETE FROM blocks WHERE by=? AND who=?').run(me.id, String(id)); return { ok: true }; }
+      const o = other(me, id); tx(() => { db.prepare('INSERT INTO blocks VALUES(?,?)').run(me.id, o.id); db.prepare('DELETE FROM friends WHERE (home=?1 AND guest=?2) OR (home=?2 AND guest=?1)').run(me.id, o.id); }); return { ok: true };
+    },
+    // a report carries a copy of the home only when the person reporting could see it, so a report cannot be used to peek
+    async 'POST /api/home/report'(req) {
+      const me = who(req), { id, why } = await json(req, 1000) || {}, o = other(me, id); limit({ headers: { 'x-real-ip': me.id } }, 'report', 10, 60);
+      if (!Number.isInteger(why) || why < 0 || why >= WHY) throw new Refuse(400, 'Pick a reason from the list.');
+      const h = opens(o, me) && db.prepare('SELECT data FROM homes WHERE resident=?').get(o.id); db.prepare('INSERT INTO reports(about, by, why, home, at) VALUES(?,?,?,?,?)').run(o.id, me.id, why, h ? h.data : null, Date.now()); return { ok: true };
+    },
+    // the founder's desk: the group link, who is waiting, reports, closing accounts. It never shows units, nor homes nobody reported
+    async 'POST /api/home/invite'(req) { founderOnly(req); const code = newId(); tx(() => { db.prepare('DELETE FROM invites').run(); db.prepare('INSERT INTO invites VALUES(?,?)').run(hash(code), Date.now() + 14 * DAY); }); return { invite: code }; },
+    async 'GET /api/home/desk'(req) {
+      founderOnly(req); return { waiting: db.prepare("SELECT id, name, at FROM residents WHERE state='waiting' ORDER BY at").all(), banned: db.prepare("SELECT id, name FROM residents WHERE state='banned'").all(),
+        reports: db.prepare('SELECT n, about id, r.name, why, reports.at, home FROM reports JOIN residents r ON r.id=about ORDER BY n DESC LIMIT 100').all().map(({ home, ...q }) => ({ ...q, design: home ? unseal(q.id, home) : null })) };
+    },
+    async 'POST /api/home/desk'(req) {
+      const me = founderOnly(req), { id, to, report } = await json(req, 1000) || {};
+      if (Number.isInteger(report)) { db.prepare('DELETE FROM reports WHERE n=?').run(report); return { ok: true }; }
+      const o = typeof id === 'string' && id !== me.id && db.prepare('SELECT id, state FROM residents WHERE id=?').get(id); if (!o || !['in', 'banned', 'no'].includes(to) || to === 'no' && o.state !== 'waiting') throw new Refuse(400, 'The request could not be read.');
+      tx(() => { if (to === 'no') db.prepare('DELETE FROM residents WHERE id=?').run(o.id); else db.prepare('UPDATE residents SET state=? WHERE id=?').run(to, o.id); if (to === 'banned') db.prepare('DELETE FROM sessions WHERE resident=?').run(o.id); }); return { ok: true };
     },
     async 'POST /api/home/leave'(req, url, res) { db.prepare('DELETE FROM sessions WHERE id=?').run(sessionOf(req)); cookie(res, '', 0); return { ok: true }; },
-    async 'DELETE /api/home/me'(req, url, res) { db.prepare('DELETE FROM residents WHERE id=?').run(who(req).id); cookie(res, '', 0); return { ok: true }; },
+    async 'DELETE /api/home/me'(req, url, res) { db.prepare('DELETE FROM residents WHERE id=?').run(who(req, false).id); cookie(res, '', 0); return { ok: true }; },
   };
 }

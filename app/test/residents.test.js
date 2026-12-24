@@ -25,28 +25,28 @@ function chip() {
     use: (ch, o = {}) => { const c = client('webauthn.get', ch, o), a = auth(o); return { id: b64(id), client: b64(c), auth: b64(a), sig: b64(crypto.sign('sha256', Buffer.concat([a, sha(c)]), o.key || privateKey)) }; },
   };
 }
-const join = async (c, key, invite, more = {}, o) => { const q = await c('POST', 'ask', { to: 'join', invite }); return q.s === 200 ? c('POST', 'join', { adult: true, name: 'Mei', address: { unit: 152, storey: 7 }, passkey: key.make(q.j.challenge, o), ...more }) : q; };
+const join = async (c, key, invite, more = {}, o) => { const q = await c('POST', 'ask', { to: 'join', invite }); return q.s === 200 ? c('POST', 'join', { terms: 1, name: 'Mei', address: { unit: 152, storey: 7 }, passkey: key.make(q.j.challenge, o), ...more }) : q; };
 const enter = async (c, key, o) => c('POST', 'enter', key.use((await c('POST', 'ask', { to: 'enter' })).j.challenge, o));
 
 test('off unless switched on with a key', async t => {
   for (const [i, env] of [{ NEIGHBOURS: '' }, { ADDRESS_KEY: '' }].entries()) { const a = await boot(t, 4110 + i, env); assert.equal((await a.phone()('POST', 'ask', { to: 'enter' })).s, 404); assert.equal((await (await fetch(a.u + '/health')).json()).neighbours, false); }
 });
-test('joining needs an invite, an adult, a clean name and a real home', async t => {
+test('joining needs an invite, the terms, a clean name and a real home', async t => {
   const a = await boot(t, 4112), c = a.phone(), k = chip();
-  assert.equal((await join(c, k, 'x'.repeat(32))).s, 403); assert.equal((await join(c, k, FOUNDER, { adult: false })).s, 403);
+  assert.equal((await join(c, k, 'x'.repeat(32))).s, 403); assert.equal((await join(c, k, FOUNDER, { terms: 0 })).s, 403);
   for (const name of ['Unit 152', 'x', '<b>hi</b>', 'a'.repeat(21), 5]) assert.equal((await join(c, k, FOUNDER, { name })).s, 400);
   for (const address of [{ unit: 152, storey: 29 }, { unit: 151, storey: 7 }, { unit: 146, storey: 1 }]) assert.equal((await join(c, k, FOUNDER, { address })).s, 400);
   for (const o of [{ origin: 'https://evil.test' }, { rp: 'evil.test' }, { flags: 1 }]) assert.equal((await join(c, k, FOUNDER, {}, o)).s, 400);
   const j = await join(c, k, FOUNDER); assert.equal(j.s, 200); assert.match(c.set, /^__Host-home=.{32}; Path=\/; Max-Age=\d+; Secure; HttpOnly; SameSite=Strict$/);
   assert.equal((await join(a.phone(), chip(), FOUNDER)).s, 403);
-  const { invite } = (await c('POST', 'invite')).j, [x, y] = await Promise.all([join(a.phone(), chip(), invite), join(a.phone(), chip(), invite)]); assert.deepEqual([x.s, y.s].sort(), [200, 403]);
-  for (let i = 0; i < 5; i++) assert.equal((await c('POST', 'invite')).s, 200); assert.equal((await c('POST', 'invite')).s, 429);
+  const old = (await c('POST', 'invite')).j.invite, { invite } = (await c('POST', 'invite')).j; assert.equal((await join(a.phone(), chip(), old)).s, 403);
+  assert.equal((await join(a.phone(), chip(), invite, { look: { hair: 'red' } })).s, 400); assert.equal((await join(a.phone(), chip(), invite, { look: { hair: 3 } })).j.state, 'waiting');
   const db = new DatabaseSync(path.join(a.dir, 'plans.db')), row = db.prepare('SELECT address, recovery FROM residents').get(); db.close();
   assert.doesNotMatch(Buffer.from(row.address).toString('latin1'), /152|storey/); assert.notEqual(row.recovery, j.j.recovery);
 });
 test('signing in on another phone, and refusing forged or replayed sign-ins', async t => {
   const a = await boot(t, 4113), k = chip(); await join(a.phone(), k, FOUNDER);
-  const c = a.phone(); assert.equal((await c('GET', 'me')).s, 401); assert.deepEqual((await enter(c, k)).j, { name: 'Mei', address: { unit: 152, storey: 7 }, rev: 0 });
+  const c = a.phone(); assert.equal((await c('GET', 'me')).s, 401); assert.deepEqual((({ id, ...o }) => o)((await enter(c, k)).j), { name: 'Mei', look: {}, door: 'closed', state: 'in', founder: true, address: { unit: 152, storey: 7 }, rev: 0 });
   assert.equal((await enter(a.phone(), k, { key: crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey })).s, 401);
   assert.equal((await enter(a.phone(), k, { count: 1 })).s, 401); assert.equal((await enter(a.phone(), k, { origin: 'https://evil.test' })).s, 400); assert.equal((await enter(a.phone(), chip())).s, 401);
   const d = a.phone(), once = k.use((await d('POST', 'ask', { to: 'enter' })).j.challenge); assert.equal((await d('POST', 'enter', once)).s, 200); assert.equal((await d('POST', 'enter', once)).s, 400);
@@ -58,9 +58,31 @@ test('home design, recovery and deletion', async t => {
   assert.deepEqual((await c('GET', 'design')).j, { rev: 0 }); assert.equal((await c('POST', 'design', { rev: 0, design: { name: 'Calm', items: [{ t: 'sofa' }] } })).j.rev, 1);
   assert.equal((await d('GET', 'design')).j.design.items[0].t, 'sofa'); assert.equal((await d('POST', 'design', { rev: 0, design: { items: [] } })).s, 409);
   assert.equal((await d('POST', 'design', { rev: 1, design: { items: 'no' } })).s, 400); assert.equal((await d('POST', 'design', { rev: 1, design: { items: [], x: 'x'.repeat(300_000) } })).s, 413);
-  assert.deepEqual((await c('POST', 'me', { name: 'Mei Ling', address: null })).j, { name: 'Mei Ling', address: null, rev: 1 });
+  { const m = (await c('POST', 'me', { name: 'Mei Ling', address: null })).j; assert.deepEqual([m.name, m.address, m.rev], ['Mei Ling', null, 1]); }
   const e = a.phone(), r = await e('POST', 'recover', { code: recovery }); assert.equal(r.s, 200); assert.notEqual(r.j.recovery, recovery);
   assert.equal((await c('GET', 'me')).s, 401); assert.equal((await enter(a.phone(), k)).s, 401); assert.equal((await e('POST', 'recover', { code: recovery })).s, 401);
   assert.equal((await e('DELETE', 'me')).s, 200); assert.equal((await e('GET', 'me')).s, 401);
-  const db = new DatabaseSync(path.join(a.dir, 'plans.db')); for (const n of ['residents', 'passkeys', 'sessions', 'invites', 'homes']) assert.equal(db.prepare('SELECT count(*) n FROM ' + n).get().n, 0); db.close();
+  const db = new DatabaseSync(path.join(a.dir, 'plans.db')); for (const n of ['residents', 'passkeys', 'sessions', 'homes', 'friends', 'notes']) assert.equal(db.prepare('SELECT count(*) n FROM ' + n).get().n, 0); db.close();
+});
+test('homes stay private, messages come from the list, and abuse can be stopped', async t => {
+  const a = await boot(t, 4115), mei = a.phone(), arif = a.phone(), tan = a.phone(), ka = chip(); await join(mei, chip(), FOUNDER); const { invite } = (await mei('POST', 'invite')).j;
+  const A = (await join(arif, ka, invite, { name: 'Arif', address: { unit: 146, storey: 12 } })).j.id, T = (await join(tan, chip(), invite, { name: 'Uncle Tan' })).j.id, M = (await mei('GET', 'me')).j.id;
+  assert.equal((await arif('POST', 'design', { rev: 0, design: { name: 'typed text', items: [{ t: 'bed' }] } })).s, 200);
+  for (const r of [await arif('GET', 'neighbours'), await arif('POST', 'visit', { id: M })]) assert.equal(r.s, 403);
+  assert.deepEqual((await mei('GET', 'neighbours')).j.neighbours, []); for (const id of [A, T]) assert.equal((await mei('POST', 'desk', { id, to: 'in' })).s, 200);
+  for (const c of [arif, tan]) { assert.equal((await c('GET', 'desk')).s, 404); assert.equal((await c('POST', 'invite')).s, 404); assert.equal((await c('POST', 'desk', { id: M, to: 'banned' })).s, 404); }
+  const visit = async c => (await c('POST', 'visit', { id: A }));
+  // closed to everyone, the founder included, and to a friend while the door is closed
+  assert.equal((await visit(mei)).s, 404); await tan('POST', 'knock', { id: A }); assert.equal((await visit(tan)).s, 404); await arif('POST', 'friend', { id: T, yes: true }); assert.equal((await visit(tan)).s, 404);
+  assert.equal((await tan('GET', 'neighbours')).j.neighbours.find(n => n.id === A).open, false);
+  await arif('POST', 'me', { door: 'some' }); const v = (await visit(tan)).j; assert.deepEqual(v.design, { items: [{ t: 'bed' }] }); assert.deepEqual(v.address, { unit: 146, storey: 12 }); assert.equal((await visit(mei)).s, 404);
+  // a report from someone who cannot see the home carries no copy of it
+  await mei('POST', 'report', { id: A, why: 1 }); assert.equal((await mei('GET', 'desk')).j.reports[0].design, null);
+  await arif('POST', 'me', { door: 'all' }); assert.equal((await visit(mei)).j.address, null); assert.doesNotMatch(JSON.stringify((await mei('GET', 'neighbours')).j) + JSON.stringify((await mei('GET', 'desk')).j), /146|storey/);
+  await tan('POST', 'report', { id: A, why: 0 }); assert.equal((await mei('GET', 'desk')).j.reports[0].design.items.length, 1);
+  assert.equal((await tan('POST', 'say', { id: A, say: 2 })).s, 200); for (const say of ['hi', 99, -1, 1.5]) assert.equal((await tan('POST', 'say', { id: A, say })).s, 400);
+  assert.deepEqual((await arif('GET', 'notes')).j.notes.map(n => [n.name, n.say]), [['Uncle Tan', 2]]);
+  await arif('POST', 'block', { id: T }); assert.equal((await visit(tan)).s, 404); assert.equal((await tan('POST', 'say', { id: A, say: 0 })).s, 404); assert.deepEqual((await arif('GET', 'notes')).j.notes, []); assert.equal((await tan('GET', 'neighbours')).j.neighbours.some(n => n.id === A), false);
+  await mei('POST', 'desk', { id: A, to: 'banned' }); assert.equal((await arif('GET', 'me')).s, 401); assert.equal((await enter(a.phone(), ka)).s, 403); assert.equal((await visit(mei)).s, 404);
+  const db = new DatabaseSync(path.join(a.dir, 'plans.db')); assert.doesNotMatch(Buffer.from(db.prepare('SELECT data FROM homes').get().data).toString('latin1'), /bed|typed/); db.close();
 });

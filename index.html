@@ -1441,8 +1441,30 @@ const catColor=(t,o,p)=>o.c||p[o.slot||CAT[t]?.col]||p.fab1;
 
 /* ---------- build items ---------- */
 const objById=new Map();let lightObjs=[];
+// how far off the floor a piece is: wall pieces hang by their middle, everything else stands on its base, which can be the top of another piece
+const baseY=o=>CAT[o.t].wall?(o.y||1.5):o.y||0;
+// small pieces that go on top of whatever they are dropped on
+const SMALL=new Set(['plant','teddyb','amp']);
+const canHold=q=>{const d=CAT[q.t];return !d.flat&&!d.ceil&&(!d.wall||q.t==='wshelf')&&!SMALL.has(q.t)};
+const holders=()=>[...fixtures.children.filter(g=>g.visible),...furn.children.filter(g=>canHold(g.userData.item)&&!g.userData.off)];
+const dropRay=new THREE.Raycaster(),flatHit=h=>h.face&&Math.abs(v3.copy(h.face.normal).transformDirection(h.object.matrixWorld).y)>.7;
+// the height of the surface around a spot, looking down from `top`; five feelers, so that a book or a vase doesn't count as the table
+function levelAt(x,z,list,top){const seen=[];for(const[a,b]of[[0,0],[.1,0],[-.1,0],[0,.1],[0,-.1]]){dropRay.set(v3.set(x+a,top,z+b).clone(),DOWN);dropRay.far=top;const h=dropRay.intersectObjects(list,true).find(flatHit);if(h&&h.point.y>.08)seen.push(h.point.y);else if(!a&&!b)return 0}
+ let best=0,n=0;for(const y of seen){const k=seen.filter(q=>Math.abs(q-y)<.025).length;if(k>n||k===n&&y>best){best=y;n=k}}return+best.toFixed(3)}
+// the pieces standing on this one, and moving, turning or lifting them along with it
+function ridersOf(o){const g=objById.get(o.id);if(!g||!canHold(o))return[];g.updateMatrixWorld(true);const c=Math.cos((o.r||0)*D2R),n=Math.sin((o.r||0)*D2R);return state.items.filter(q=>q!==o&&q.y>.05&&SMALL.has(q.t)&&Math.hypot(q.x-o.x,q.z-o.z)<3).filter(q=>{const y=levelAt(q.x,q.z,[g],q.y+.04);return y&&Math.abs(y-q.y)<.07}).map(q=>{const x=q.x-o.x,z=q.z-o.z;return{q,x:x*c-z*n,z:x*n+z*c,y:q.y-baseY(o),r:(q.r||0)-(o.r||0)}})}
+function carryAlong(o,l){const c=Math.cos((o.r||0)*D2R),n=Math.sin((o.r||0)*D2R);for(const{q,x,z,y,r}of l){q.x=+(o.x+x*c+z*n).toFixed(3);q.z=+(o.z-x*n+z*c).toFixed(3);q.y=+(baseY(o)+y).toFixed(3);q.r=((r+(o.r||0)+180)%360+360)%360-180;place(q)}}
+const place=o=>{const g=objById.get(o.id);if(!g)return;g.position.set(o.x,baseY(o),o.z);g.rotation.y=(o.r||0)*D2R};
+const setY=(o,y)=>{if(y>.01)o.y=+y.toFixed(3);else delete o.y};
+// what they stood on changed or went away: they come down to the next surface
+function settle(l,top){const list=holders();list.forEach(g=>g.updateMatrixWorld(true));for(const{q}of l){setY(q,levelAt(q.x,q.z,list,top||q.y+.04));place(q)}}
+// the vase or the books that belong to a table make room for what is put there
+const cleared=o=>canHold(o)&&!['desk','gdesk','tv'].includes(o.t)?state.items.filter(q=>q.y>.05&&SMALL.has(q.t)&&q!==o&&Math.hypot(q.x-o.x,q.z-o.z)<2):[];
+const clearKey=o=>cleared(o).map(q=>[q.id,q.x-o.x,q.z-o.z,q.y].join()).join(';');
+function clearFor(g,o){const l=cleared(o);g.userData.clear=clearKey(o);if(!l.length)return;g.updateMatrixWorld(true);const c=Math.cos((o.r||0)*D2R),n=Math.sin((o.r||0)*D2R),out=[],b=new THREE.Box3();g.traverse(m=>{if(!m.isMesh)return;b.setFromObject(m);const w=b.max.x-b.min.x,d=b.max.z-b.min.z;if(Math.max(w,d)>.4||b.max.y-b.min.y>.5)return;for(const q of l){const x=q.x-o.x,z=q.z-o.z,u=x*c-z*n,v=x*n+z*c,R=(CAT[q.t].d||.4)*.45,y=q.y-baseY(o);if(b.min.y>y-.03&&b.min.y<y+.5&&u>b.min.x-R&&u<b.max.x+R&&v>b.min.z-R&&v<b.max.z+R){out.push(m);break}}});out.forEach(m=>m.removeFromParent())}
+function makeRoom(){for(const g of[...furn.children]){const o=g.userData.item;if(clearKey(o)===(g.userData.clear||''))continue;const off=g.userData.off;unbake(g);furn.remove(g);const n=buildItem(o);n.userData.off=off;}}
 function buildItem(o){const d=CAT[o.t];if(!d)return null;const g=new THREE.Group();const p=PAL();d.b(g,o,p,catColor(o.t,o,p));if(o.t==='plant'||o.t==='tall')g.userData.foot=[[-.2,-.2,.2,.2]];// only the pot stands in the way, leaves don't
- bake(g);g.userData.item=o;g.position.set(o.x,d.wall?(o.y||1.5):0,o.z);g.rotation.y=(o.r||0)*D2R;g.traverse(m=>{if(m.isMesh){m.userData.root=g;if(d.flat)m.castShadow=false}});
+ clearFor(g,o);bake(g);g.userData.item=o;g.position.set(o.x,baseY(o),o.z);g.rotation.y=(o.r||0)*D2R;g.traverse(m=>{if(m.isMesh){m.userData.root=g;if(d.flat)m.castShadow=false}});
  furn.add(g);objById.set(o.id,g);return g}
 // joins the parts of a piece that share a material, so each piece costs the phone a few draws instead of dozens. The outline of each part is kept for the soft shadows
 function bake(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),by=new Map(),out=[],B=new THREE.Box3(),mt=new THREE.Matrix4();g.traverse(m=>{if(!m.isMesh)return;B.setFromObject(m);out.push([...B.min.toArray(),...B.max.toArray()]);if(m.userData.mirror||m.isInstancedMesh||m.isSkinnedMesh||Array.isArray(m.material)||m.material.transparent)return;const k=m.material.uuid+m.castShadow;(by.get(k)||by.set(k,[]).get(k)).push(m)});
@@ -1458,11 +1480,11 @@ const ray=new THREE.Raycaster();
 function wallsSnapPending(){scene.updateMatrixWorld(true);state.items.forEach(o=>{if(!o.snap)return;delete o.snap;const n=new THREE.Vector3(Math.sin(o.r*D2R),0,Math.cos(o.r*D2R));const org=new THREE.Vector3(o.x,o.y||1.5,o.z).addScaledVector(n,.6);ray.set(org,n.clone().negate());ray.far=2;const hit=ray.intersectObjects(wallMeshes,false)[0];if(hit){o.x=+(hit.point.x+n.x*.005).toFixed(3);o.z=+(hit.point.z+n.z*.005).toFixed(3);const g=objById.get(o.id);g&&g.position.set(o.x,o.y||1.5,o.z)}})}
 // the floor a piece covers, as boxes along the room's axes; an L-shaped couch gives two so its inner corner stays open
 function footBoxes(g){const f=g.userData.foot,bb=new THREE.Box3();if(!f){bb.setFromObject(g);return[[bb.min.x,bb.min.z,bb.max.x,bb.max.z]]}g.updateMatrixWorld();return f.map(([a,b,c,d])=>{bb.makeEmpty();for(const[x,z]of[[a,b],[c,b],[c,d],[a,d]])bb.expandByPoint(new THREE.Vector3(x,.1,z).applyMatrix4(g.matrixWorld));return[bb.min.x,bb.min.z,bb.max.x,bb.max.z]})}
-function refreshColliders(){mirList=[];for(const g of[fixtures,furn]){g.updateMatrixWorld(true);g.traverse(m=>{if(m.userData.mirror)mirList.push(m)})}colliders=[];wallMeshes.forEach(m=>{if(m.userData.wall.a<1)colliders.push(m.userData.box)});
+function refreshColliders(){makeRoom();mirList=[];for(const g of[fixtures,furn]){g.updateMatrixWorld(true);g.traverse(m=>{if(m.userData.mirror)mirList.push(m)})}colliders=[];wallMeshes.forEach(m=>{if(m.userData.wall.a<1)colliders.push(m.userData.box)});
  const bb=new THREE.Box3();fixtures.children.forEach(g=>{if(g.position.y<-1)return;bb.setFromObject(g);if(bb.max.y>.3&&bb.max.x-bb.min.x<5)colliders.push([bb.min.x,bb.min.z,bb.max.x,bb.max.z])});
  // the shelter door is drawn shut but lets people through
  doorLeaves.forEach(g=>{if(g.userData.pass)return;bb.setFromObject(g);colliders.push([bb.min.x,bb.min.z,bb.max.x,bb.max.z])});
- furn.children.forEach(g=>{const d=CAT[g.userData.item.t];if(d.wall||d.flat||d.ceil)return;colliders.push(...footBoxes(g))});roomLight()}
+ furn.children.forEach(g=>{const d=CAT[g.userData.item.t];if(d.wall||d.flat||d.ceil||g.userData.item.y>.25)return;colliders.push(...footBoxes(g))});roomLight()}
 // builds the soft light picture: walls and windows once for each set of walls, furniture whenever it moves
 let roomKey='',roomWall=null,roomSky=null,roomIn=null;
 function blur(a,W,D,n){const b=new Float32Array(a.length),k=2*n+1;for(let pass=0;pass<2;pass++){for(let j=0;j<D;j++){let t=0;const o=j*W;for(let i=-n;i<=n;i++)t+=a[o+Math.min(W-1,Math.max(0,i))];for(let i=0;i<W;i++){b[o+i]=t/k;t+=a[o+Math.min(W-1,i+n+1)]-a[o+Math.max(0,i-n)]}}for(let i=0;i<W;i++){let t=0;for(let j=-n;j<=n;j++)t+=b[Math.min(D-1,Math.max(0,j))*W+i];for(let j=0;j<D;j++){a[j*W+i]=t/k;t+=b[Math.min(D-1,j+n+1)*W+i]-b[Math.max(0,j-n)*W+i]}}}return a}
@@ -1482,7 +1504,7 @@ function roomLight(){const s=RL.s,W=Math.round(RL.w/s),D=Math.round(RL.d/s),pain
  const f1=new Float32Array(W*D),f2=new Float32Array(W*D),bb=new THREE.Box3();
  for(const g of[...fixtures.children,...furn.children]){const d=g.userData.item&&CAT[g.userData.item.t];if(d&&(d.wall||d.flat||d.ceil)||g.userData.off)continue;
   // each part near the floor casts its own shade; higher parts add only to the wide one
-  if(g.userData.foot){for(const q of footBoxes(g))paint(f1,...q,.8);continue}
+  if(g.userData.foot){if(!(g.userData.item?.y>.25))for(const q of footBoxes(g))paint(f1,...q,.8);continue}
   g.updateMatrixWorld();const mv=new THREE.Matrix4().copy(g.userData.partsAt||g.matrixWorld).invert().premultiply(g.matrixWorld);for(const q of g.userData.parts||[]){bb.min.fromArray(q);bb.max.fromArray(q,3);bb.applyMatrix4(mv);if(bb.min.y>1||bb.max.y<.02)continue;const k=bb.max.y-bb.min.y>.3?.9:.5;paint(f1,bb.min.x,bb.min.z,bb.max.x,bb.max.z,k*(1-Math.min(1,bb.min.y)*.7))}}
  f2.set(f1);blur(f1,W,D,2);blur(f2,W,D,8);const d=new Uint8Array(W*D*4),u=v=>Math.max(0,Math.min(255,v*255));for(let o=0;o<W*D;o++){const inside=roomIn[o]>.02||roomWall[o]>.35;d[o*4]=u(f1[o]);d[o*4+1]=inside?u(f2[o]*.8):255;d[o*4+2]=u(roomWall[o]);d[o*4+3]=u(roomSky[o])}
  roomMap.value.dispose();const t=new THREE.DataTexture(d,W,D);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;roomMap.value=t}
@@ -1490,7 +1512,7 @@ let lampLights=[];
 function refreshLights(){lampOn.value=dark()?1:0;buildLit();lampLights.forEach(l=>scene.remove(l));lampLights=[];
  furn.children.forEach(g=>{g.traverse(m=>{if(m.userData.shade){m.material=m.material.clone();m.material.emissive=new THREE.Color(dark()?'#ffcf8a':'#000');m.material.emissiveIntensity=dark()?.9:0}})});
  if(!dark())return;const lamps=furn.children.filter(g=>CAT[g.userData.item.t].light||g.userData.item.t==='night').slice(0,6);
- lamps.forEach(g=>{const d=CAT[g.userData.item.t];const l=new THREE.PointLight('#ffb765',d.ceil?4:6,5,2);l.position.set(g.position.x,d.light||.85,g.position.z);scene.add(l);lampLights.push(l)})}
+ lamps.forEach(g=>{const d=CAT[g.userData.item.t];const l=new THREE.PointLight('#ffb765',d.ceil?4:6,5,2);l.position.set(g.position.x,(d.light||.85)+(d.ceil?0:g.position.y),g.position.z);scene.add(l);lampLights.push(l)})}
 
 /* ---------- avatar ---------- */
 // a rigged person from MakeHuman's CC0 assets (see tools/build-people.py), fetched once the flat is on screen
@@ -1669,7 +1691,7 @@ function update(dt){if(making)return pose(dt);keyWatch(dt);
  const wire=showWire||editing&&curCat==='Wiring';
  furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil)g.visible=fp||mode==='up'||d.e&&wire;if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
  ceiling.visible=over.visible=lits.visible=fp;for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
- if(selBox){selBox.update()}
+ if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
  drawLabels();drawMini();drawMeasure();
 }
 let running=true;
@@ -1690,7 +1712,7 @@ function reflect(){for(const m of mirList)m.material.uniforms.on.value=0;if(!mir
  const av=avatar.visible,au=renderer.shadowMap.autoUpdate;b.visible=false;avatar.visible=true;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(mirT);renderer.clear();renderer.render(scene,mirCam);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=au;avatar.visible=av;b.visible=true;b.material.uniforms.on.value=1}
 // phones redraw the sun's shadows every third frame, which the eye does not notice
 let shN=0;renderer.shadowMap.autoUpdate=false;
-function draw(){if(making){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;renderer.render(stage,stageCam);renderer.toneMappingExposure=x;return}reflect();renderer.shadowMap.needsUpdate=!coarse||shN++%3===0;renderer.render(scene,camera)}
+function draw(){if(making){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;renderer.render(stage,stageCam);renderer.toneMappingExposure=x;return}reflect();renderer.shadowMap.needsUpdate=!coarse||shN++%3===0;const calm=tremble();renderer.render(scene,camera);calm?.()}
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;resize();update(dt);draw();if(running)requestAnimationFrame(loop)}
 let lastSize='';
 function resize(){const w=innerWidth,h=innerHeight,k=w+'x'+h;if(k!==lastSize){lastSize=k;renderer.setSize(w,h,false);camera.aspect=w/h;document.body.classList.toggle('narrow',w<760||h<500)}}
@@ -1717,7 +1739,7 @@ mc.addEventListener('click',e=>{const r=mc.getBoundingClientRect();const q=(e.cl
 const ndc=new THREE.Vector2();let drag=null;
 const setRay=e=>{const r=canvas.getBoundingClientRect();ndc.set(((e.clientX-r.left)/r.width*2-1)*mir,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);ray.far=200};
 const floorPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
-function pickItem(e){setRay(e);const hs=ray.intersectObjects(furn.children,true).filter(h=>h.object.visible&&h.object.parent.visible);for(const h of hs){let g=h.object;while(g&&!g.userData.item)g=g.parent;if(g&&g.visible)return g}return null}
+function pickItem(e){setRay(e);const hs=ray.intersectObjects(furn.children,true).filter(h=>h.object.visible&&h.object.parent.visible);for(const h of hs){let g=h.object;while(g&&!g.userData.item)g=g.parent;if(g&&g.visible){const w=view==='first'&&ray.intersectObjects(wallMeshes.filter(m=>m.visible),false)[0];return w&&w.distance<h.distance-.05?null:g}}return null}
 function pickWall(e){setRay(e);const hs=ray.intersectObjects(wallMeshes.filter(m=>m.visible&&m.userData.wall.a<.5&&m.userData.cur>2),false);return hs[0]||null}
 /* ---------- measuring: one thing at a time, sizes drawn along its edges. Traced parts of the flat are marked as about ---------- */
 let measuring=false,held=null,looked=0;
@@ -1783,16 +1805,31 @@ function slide3(dx,dy){const k=player.dist*.0016,c=Math.cos(player.yaw),n=Math.s
 const backTo=()=>{if(look3?.free){look3=null;glide.t=.6}};
 function recenter(){if(view==='first')return;look3=null;if(view==='top'){topCam.x=player.x;topCam.z=player.z;pivot=null}glide.t=.6}
 const zoomBy=k=>{const c=view==='top'?topCam:player;c.dist=Math.max(view==='top'?4:1.6,Math.min(maxDist(),c.dist*k))};
-function endDrag(d){clearTimeout(hold);if(d?.item&&d.moved){if(CAT[d.item.t].bi)snapToWall(d.item);const g=objById.get(d.item.id);g.position.x=d.item.x;g.position.z=d.item.z;g.rotation.y=d.item.r*D2R;pushUndo(d.before);refreshColliders();persist()}}
+// where a floor piece lands for this pointer: small ones on top of what is pointed at, the rest on the floor
+function landing(o,e,off){setRay(e);if(off){ndc.x+=off[0];ndc.y+=off[1];ray.setFromCamera(ndc,camera)}const s=e.shiftKey?.001:.05,snap=v=>+(Math.round(v/s)*s).toFixed(3),d=ray.ray.direction;
+ if(SMALL.has(o.t)){const list=holders(),h=ray.intersectObjects([...list,...wallMeshes.filter(m=>m.visible)],true).find(h=>!h.object.userData.badge);if(h&&!h.object.userData.wall){const top=flatHit(h),k=.12/(Math.hypot(d.x,d.z)||1),x=snap(h.point.x+(top?0:d.x*k)),z=snap(h.point.z+(top?0:d.z*k)),y=levelAt(x,z,list,top?h.point.y+.03:2)||(top?h.point.y:0);if(y>.08&&y<=2){o.x=x;o.z=z;setY(o,y);return true}}
+  setY(o,0)}
+ const p=new THREE.Vector3();floorPlane.constant=-(o.y||0);const ok=ray.ray.intersectPlane(floorPlane,p)&&p.distanceTo(camera.position)<60;floorPlane.constant=0;if(ok){o.x=snap(p.x);o.z=snap(p.z)}return!!ok}
+// take hold of a piece: select it and let the pointer carry it, with whatever stands on it
+function grab(g,e){const o=g.userData.item;select(o.id);drag.item=o;drag.before=snapshot();drag.on=ridersOf(o);if(!CAT[o.t].wall){setRay(e);const x=ndc.x,y=ndc.y;v3.set(o.x,baseY(o),o.z).project(camera);drag.off=[v3.x-x,v3.y-y]}}
+// a double click, a double tap, or holding still on a piece picks it up from any view
+const liftable=e=>!editing&&!placing&&!VISIT&&!walling&&!measuring&&pickItem(e);
+function pickUp(e){const g=liftable(e);if(!g)return false;navigator.vibrate?.(15);player.target=null;marker.visible=false;setEdit(true);if(drag)grab(g,e);else select(g.userData.item.id);return true}
+let tapped=null;
+// the piece in hand trembles a little. Only the drawn frame moves, so sizes, shadows and the saved spot stay exact
+const still=matchMedia('(prefers-reduced-motion:reduce)');let shakeAt=0,shakeId=null;
+function tremble(){const id=editing&&!still.matches?selected:null;if(id!==shakeId){shakeId=id;shakeAt=performance.now()}const g=id&&objById.get(id);if(!g)return null;const o=g.userData.item,d=CAT[o.t],q=size(o),t=(performance.now()-shakeAt)/1000,a=Math.min(.055,.028/Math.max(.4,q.w||1,q.h||0))*(.5+Math.exp(-t*1.4)),y=g.rotation.y;
+ g.rotation.z=Math.sin(t*34)*a;if(!d.wall)g.rotation.y=y+Math.cos(t*29)*a;return()=>{g.rotation.z=0;g.rotation.y=y;g.updateMatrixWorld(true)}}
+function endDrag(d){clearTimeout(hold);if(d?.item&&d.moved){if(CAT[d.item.t].bi)snapToWall(d.item);place(d.item);carryAlong(d.item,d.on);drawDims(d.item);pushUndo(d.before);refreshColliders();persist()}}
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){document.body.classList.add('touch');fingers.set(e.pointerId,{x:px(e),y:e.clientY});if(fingers.size===2){endDrag(drag);drag=null;two=pinch();return}if(fingers.size>2)return}canvas.focus();canvas.setPointerCapture(e.pointerId);
- clearTimeout(hold);if(e.pointerType==='touch'&&!editing&&!placing){const at={clientX:e.clientX,clientY:e.clientY};hold=setTimeout(()=>{if(!drag||drag.moved)return;const g=pickItem(at);if(g){drag=null;navigator.vibrate?.(15);setEdit(true);select(g.userData.item.id)}},450)}
+ clearTimeout(hold);if(!e.button&&!editing&&!placing){const at={clientX:e.clientX,clientY:e.clientY};hold=setTimeout(()=>{if(drag&&!drag.moved)pickUp(at)},450)}
  drag={x:px(e),y:e.clientY,sx:px(e),sy:e.clientY,btn:e.button,moved:false,item:null,mouse:e.pointerType==='mouse'};if(view==='top'&&drag.mouse)pivotAt(e);
  if(placing){return}
- if(editing&&e.button===0){const g=pickItem(e);if(g){const o=g.userData.item;select(o.id);drag.item=o;drag.before=snapshot();if(!CAT[o.t].wall){const p=new THREE.Vector3();ray.ray.intersectPlane(floorPlane,p);drag.off=[o.x-p.x,o.z-p.z]}}}});
+ if(editing&&e.button===0){const g=pickItem(e);if(g)grab(g,e)}});
 canvas.addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set(e.pointerId,{x:px(e),y:e.clientY});
  if(two&&fingers.size===2){const n=pinch(),dx=n.x-two.x,dy=n.y-two.y;if(view==='first'){player.face-=dx*.005}else{zoomBy(two.d/n.d);if(view==='top'){pan(dx,dy);let t=n.a-two.a;t=Math.atan2(Math.sin(t),Math.cos(t));topCam.yaw+=t}else{player.yaw-=dx*.006;player.pitch=Math.max(.12,Math.min(1.5,player.pitch+dy*.005))}}two=n;return}
- if(!drag)return;const dx=px(e)-drag.x,dy=e.clientY-drag.y;drag.x=px(e);drag.y=e.clientY;if(Math.hypot(px(e)-drag.sx,e.clientY-drag.sy)>5)drag.moved=true;
- if(drag.item){if(!drag.moved)return;const o=drag.item,g=objById.get(o.id);if(CAT[o.t].wall){const h=pickWall(e);if(h){const n=h.face.normal.clone();{const y=o.y;placeWall(o,h.point,n,!e.shiftKey);if(CAT[o.t].y0){o.y=y}}}}else{setRay(e);const p=new THREE.Vector3();if(ray.ray.intersectPlane(floorPlane,p)){const snap=e.shiftKey?.001:.05;o.x=+(Math.round((p.x+drag.off[0])/snap)*snap).toFixed(3);o.z=+(Math.round((p.z+drag.off[1])/snap)*snap).toFixed(3)}}g.position.set(o.x,CAT[o.t].wall?o.y:0,o.z);g.rotation.y=o.r*D2R;return}
+ if(!drag)return;const dx=px(e)-drag.x,dy=e.clientY-drag.y;drag.x=px(e);drag.y=e.clientY;if(Math.hypot(px(e)-drag.sx,e.clientY-drag.sy)>(drag.mouse?5:8))drag.moved=true;
+ if(drag.item){if(!drag.moved)return;const o=drag.item,g=objById.get(o.id);if(CAT[o.t].wall){const h=pickWall(e);if(h){const n=h.face.normal.clone();{const y=o.y;placeWall(o,h.point,n,!e.shiftKey);if(CAT[o.t].y0){o.y=y}}}}else landing(o,e,drag.off);place(o);carryAlong(o,drag.on);return}
  const panning=drag.mouse?drag.btn!==2&&!e.shiftKey:view==='top';
  if(view==='first'){player.face-=dx*.005;player.fpPitch=Math.max(-1.2,Math.min(1.2,player.fpPitch-dy*.004))}
  else if(panning){if(drag.moved)view==='top'?pan(dx,dy):press.walked||player.target||slide3(dx,dy)}
@@ -1803,6 +1840,7 @@ canvas.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);clearTimeout
  if(placing){if(!d.moved)finishPlace(e);return}
  if(d.item){endDrag(d);return}
  if(d.moved)return;
+ const now=e.timeStamp,twice=tapped&&now-tapped.t<500&&Math.hypot(e.clientX-tapped.x,e.clientY-tapped.y)<(d.mouse?8:24);tapped=d.btn||twice?null:{t:now,x:e.clientX,y:e.clientY};if(twice&&pickUp(e))return;
  if(walling&&!editing){tapWall(e);return}
  if(measuring&&!editing){held=lookAt(e);looked=view==='first'?performance.now()+4000:0;return}
  if(editing){select(null);return}
@@ -1833,18 +1871,18 @@ function select(id,seek){selected=id;document.body.classList.toggle('seek',!!see
 $('swatches').addEventListener('click',e=>{const c=e.target.dataset.c;if(!c||!selected)return;const o=findItem(selected);pushUndo(snapshot());o.c=c;rebuildOne(o);persist()});
 const DI={w:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>',h:'<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',d:'<path d="M5 19L19 5M5 12v7h7M12 5h7v7"/>',y:'<path d="M4 21h16M12 17V4M7 9l5-5 5 5"/>'},DN={w:'Width',h:'Height',d:'Depth',y:'Height from floor'};
 const cm=v=>Math.round(v*100);
-function dimVal(o,k){if(k!=='y')return size(o)[k];return CAT[o.t].e?o.y:o.y-size(o).h/2}
-function drawDims(o){const d=CAT[o.t],q=size(o),ks=[...(d.rs||''),...(d.y0?['y']:[])];$('dimt').textContent=d.e||ks.length?'':[q.w,q.d,q.h].filter(Boolean).map(cm).join(' × ')+' cm';$('dims').innerHTML=ks.map(k=>`<div><span><svg viewBox="0 0 24 24" role="img" aria-label="${DN[k]}">${DI[k]}</svg><b>${cm(dimVal(o,k))} cm</b></span><button data-k="${k}" data-by="-1" aria-label="${DN[k]} less">−</button><button data-k="${k}" data-by="1" aria-label="${DN[k]} more">+</button></div>`).join('')}
-{let rep=0,o,before;const go=b=>{const k=b.dataset.k,d=CAT[o.t],v=dimVal(o,k)+.05*b.dataset.by;if(k==='y'){const h=size(o).h/2;o.y=+Math.max(h+.02,Math.min(H-h-.01,o.y+.05*b.dataset.by)).toFixed(3)}else{o[k]=+Math.max(LIM[k][0],Math.min(LIM[k][1],v)).toFixed(2);if(d.wall&&k==='h'&&d.y0)o.y=+Math.min(o.y,H-o.h/2-.01).toFixed(3);if(d.bi&&k==='d')snapToWall(o)}
+function dimVal(o,k){if(k!=='y')return size(o)[k];if(!CAT[o.t].wall)return o.y||0;return CAT[o.t].e?o.y:o.y-size(o).h/2}
+function drawDims(o){const d=CAT[o.t],q=size(o),ks=[...(d.rs||''),...(d.y0||!d.wall&&!d.flat&&!d.ceil&&!d.bi?['y']:[])];$('dimt').textContent=d.e||ks.length&&ks!='y'?'':[q.w,q.d,q.h].filter(Boolean).map(cm).join(' × ')+' cm';$('dims').innerHTML=ks.map(k=>`<div><span><svg viewBox="0 0 24 24" role="img" aria-label="${DN[k]}">${DI[k]}</svg><b>${cm(dimVal(o,k))} cm</b></span><button data-k="${k}" data-by="-1" aria-label="${DN[k]} less">−</button><button data-k="${k}" data-by="1" aria-label="${DN[k]} more">+</button></div>`).join('')}
+{let rep=0,o,before,on=[],sized=false;const go=b=>{const k=b.dataset.k,d=CAT[o.t],v=dimVal(o,k)+.05*b.dataset.by;if(k==='y'&&!d.wall){setY(o,Math.max(0,Math.min(2.2,v)));place(o);carryAlong(o,on);selBox?.update();b.parentNode.querySelector('b').textContent=cm(dimVal(o,k))+' cm';return}sized=k!=='y';if(k==='y'){const h=size(o).h/2;o.y=+Math.max(h+.02,Math.min(H-h-.01,o.y+.05*b.dataset.by)).toFixed(3)}else{o[k]=+Math.max(LIM[k][0],Math.min(LIM[k][1],v)).toFixed(2);if(d.wall&&k==='h'&&d.y0)o.y=+Math.min(o.y,H-o.h/2-.01).toFixed(3);if(d.bi&&k==='d')snapToWall(o)}
  const old=objById.get(o.id);if(old){unbake(old);furn.remove(old)}buildItem(o);if(selBox)selBox.setFromObject(objById.get(o.id));b.parentNode.querySelector('b').textContent=cm(dimVal(o,k))+' cm'};
- const stop=()=>{if(!rep)return;clearInterval(rep);clearTimeout(rep);rep=0;pushUndo(before);refreshColliders();refreshLights();persist()};
- $('dims').addEventListener('pointerdown',e=>{const b=e.target.closest('button');o=findItem(selected);if(!b||!o)return;before=snapshot();go(b);rep=setTimeout(()=>{rep=setInterval(()=>go(b),110)},400)});
- $('dims').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!e.detail){o=findItem(selected);if(!o)return;before=snapshot();go(b);rep=1;stop()}});
+ const stop=()=>{if(!rep)return;clearInterval(rep);clearTimeout(rep);rep=0;pushUndo(before);if(sized)settle(on,2.1);refreshColliders();refreshLights();persist()};
+ $('dims').addEventListener('pointerdown',e=>{const b=e.target.closest('button');o=findItem(selected);if(!b||!o)return;before=snapshot();sized=false;on=ridersOf(o);go(b);rep=setTimeout(()=>{rep=setInterval(()=>go(b),110)},400)});
+ $('dims').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!e.detail){o=findItem(selected);if(!o)return;before=snapshot();sized=false;on=ridersOf(o);go(b);rep=1;stop()}});
  for(const t of['pointerup','pointercancel'])addEventListener(t,stop)}
 const findItem=id=>state.items.find(o=>o.id===id);
-function rotateSel(deg){const o=findItem(selected);if(!o)return;pushUndo(snapshot());if(CAT[o.t].wall)return;o.r=((o.r||0)+deg+540)%360-180;const g=objById.get(o.id);g.rotation.y=o.r*D2R;refreshColliders();persist()}
-function delSel(){const o=findItem(selected);if(!o)return;pushUndo(snapshot());state.items=state.items.filter(i=>i!==o);furn.remove(objById.get(o.id));objById.delete(o.id);select(null);refreshColliders();refreshLights();persist()}
-function dupSel(){const o=findItem(selected);if(!o)return;pushUndo(snapshot());const n=JSON.parse(JSON.stringify(o));n.id=uid();if(CAT[o.t].wall){const a=o.r*D2R;n.x+=Math.cos(a)*((CAT[o.t].w||1)+.1);n.z-=Math.sin(a)*((CAT[o.t].w||1)+.1);if(n.s)n.s=Math.floor(Math.random()*1e5)}else{n.x+=.4;n.z+=.4}state.items.push(n);buildItem(n);refreshColliders();refreshLights();select(n.id);persist()}
+function rotateSel(deg){const o=findItem(selected);if(!o)return;pushUndo(snapshot());if(CAT[o.t].wall)return;const on=ridersOf(o);o.r=((o.r||0)+deg+540)%360-180;place(o);carryAlong(o,on);refreshColliders();persist()}
+function delSel(){const o=findItem(selected);if(!o)return;pushUndo(snapshot());const on=ridersOf(o);state.items=state.items.filter(i=>i!==o);furn.remove(objById.get(o.id));objById.delete(o.id);settle(on);select(null);refreshColliders();refreshLights();persist()}
+function dupSel(){const o=findItem(selected);if(!o)return;pushUndo(snapshot());const n=JSON.parse(JSON.stringify(o));n.id=uid();if(CAT[o.t].wall){const a=o.r*D2R;n.x+=Math.cos(a)*((CAT[o.t].w||1)+.1);n.z-=Math.sin(a)*((CAT[o.t].w||1)+.1);if(n.s)n.s=Math.floor(Math.random()*1e5)}else{n.x+=.4;n.z+=.4;if(SMALL.has(n.t)&&n.y>0)setY(n,levelAt(n.x,n.z,holders(),n.y+.04))}state.items.push(n);buildItem(n);refreshColliders();refreshLights();select(n.id);persist()}
 function rerollSel(){const o=findItem(selected);if(!o)return;pushUndo(snapshot());if(KINDS[o.t]){const l=KINDS[o.t];o.st=l[(l.indexOf(kind(PAL(),o.t,o))+1)%l.length];rebuildOne(o);persist();return}o.s=Math.floor(Math.random()*1e5);o.st=['circles','arch','hills','waves','lines','blocks'][Math.floor(Math.random()*6)];rebuildOne(o);persist()}
 $('rl').onclick=()=>rotateSel(-15);$('rr').onclick=()=>rotateSel(15);$('r90').onclick=()=>rotateSel(90);$('del').onclick=delSel;$('dup').onclick=dupSel;$('reroll').onclick=rerollSel;$('seldone').onclick=()=>select(null);
 // bring a piece into view and pick it, without moving the person
@@ -1986,9 +2024,9 @@ $('cat').onclick=e=>{const b=e.target.closest('button'),t=b?.dataset.t;if(b?.dat
 let carry=null,carried=false;
 {const lift=e=>{const t=carry.t,d=CAT[t],up=e.pointerType==='touch'?46:0,at={clientX:e.clientX,clientY:e.clientY-up,shiftKey:e.shiftKey},on=document.elementFromPoint(e.clientX,Math.max(1,at.clientY))===canvas;let ok=false,o=carry.o;
   const img=$('carry');img.style.left=e.clientX+'px';img.style.top=e.clientY-(up?14:-30)+'px';
-  if(on){if(!o)o={id:uid(),t,x:0,z:0,r:0,...(d.wall?{y:1.5}:{}),...(t.startsWith('art')?{s:Math.floor(Math.random()*1e5)}:{})};if(d.wall){const h=pickWall(at);if(h){placeWall(o,h.point,h.face.normal,true);if(t.startsWith('art'))o.y=1.55;ok=true}}else{setRay(at);const p=new THREE.Vector3();if(ray.ray.intersectPlane(floorPlane,p)&&p.distanceTo(camera.position)<60){o.x=+(Math.round(p.x/.05)*.05).toFixed(3);o.z=+(Math.round(p.z/.05)*.05).toFixed(3);ok=indoors(o.x,o.z);if(d.bi)snapToWall(o)}}}
+  if(on){if(!o)o={id:uid(),t,x:0,z:0,r:0,...(d.wall?{y:1.5}:{}),...(t.startsWith('art')?{s:Math.floor(Math.random()*1e5)}:{})};if(d.wall){const h=pickWall(at);if(h){placeWall(o,h.point,h.face.normal,true);if(t.startsWith('art'))o.y=1.55;ok=true}}else if(landing(o,at)){ok=indoors(o.x,o.z);if(d.bi)snapToWall(o)}}
   if(ok&&!carry.o){carry.o=o;state.items.push(o);buildItem(o)}
-  if(carry.o){const g=objById.get(carry.o.id);if(ok){g.position.set(o.x,d.wall?o.y:0,o.z);g.rotation.y=o.r*D2R}g.scale.setScalar(ok?1:.0001)}carry.ok=ok;img.style.display=ok?'none':'block'},
+  if(carry.o){const g=objById.get(carry.o.id);if(ok)place(o);g.scale.setScalar(ok?1:.0001)}carry.ok=ok;img.style.display=ok?'none':'block'},
  drop=keep=>{if(!carry)return;const c=carry;carry=null;document.body.classList.remove('carrying');$('carry').style.display='none';if(!c.live)return;setTimeout(()=>carried=false,60);if(c.o){if(keep&&c.ok){pushUndo(c.before);refreshColliders();refreshLights();select(c.o.id);persist()}else{state.items=state.items.filter(q=>q!==c.o);const g=objById.get(c.o.id);furn.remove(g);objById.delete(c.o.id);refreshColliders()}drawCount()}};
  $('cat').addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-t]');if(!b||e.button||carry)return;carry={t:b.dataset.t,x:e.clientX,y:e.clientY,id:e.pointerId,b}});
  addEventListener('pointermove',e=>{if(!carry||e.pointerId!==carry.id)return;if(!carry.live){const dx=e.clientX-carry.x,dy=e.clientY-carry.y;if(Math.hypot(dx,dy)<8||e.pointerType==='touch'&&-dy<Math.abs(dx)*.6)return;carry.live=carried=true;carry.before=snapshot();placing=null;select(null);$('carry').src=thumb(carry.t);document.body.classList.add('carrying');navigator.vibrate?.(10)}lift(e)});

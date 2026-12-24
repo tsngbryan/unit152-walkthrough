@@ -42,14 +42,16 @@ function update(dt){if(making)return pose(dt);keyWatch(dt);
  doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
  const wire=showWire||editing&&curCat==='Wiring';
  furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil)g.visible=fp||mode==='up'||lighting||d.lk&&lampK>.02||d.e&&wire;if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
- ceiling.visible=lits.visible=fp;tickLight(dt);tickLit(fp);over.visible=fp||whole;if(!roam){over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
+ ceiling.visible=lits.visible=fp;{const afar=roam&&free.whole>.98&&arm.dist>90;furn.visible=fixtures.visible=!afar;for(const g of PORCH)g.visible=!afar}tickLight(dt);tickLit(fp);over.visible=fp||whole;if(!roam){over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
  if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
  camera.updateMatrixWorld();drawLabels();drawMini();drawMeasure();
 }
 let running=true;
 /* mirrors: the nearest one in view shows the room for real, drawn into a small picture just before the main frame */
 const mirT=new THREE.WebGLRenderTarget(coarse?384:768,coarse?384:768,{type:THREE.HalfFloatType,samples:coarse?0:4}),mirU={map:{value:mirT.texture},tm:{value:new THREE.Matrix4()},on:{value:0}},mirCam=new THREE.PerspectiveCamera();let mirList=[];
-const mirM=()=>new THREE.ShaderMaterial({uniforms:{map:mirU.map,tm:mirU.tm,on:{value:0}},vertexShader:'uniform mat4 tm;varying vec4 u;varying vec3 n;void main(){vec4 w=modelMatrix*vec4(position,1.);u=tm*w;n=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'uniform sampler2D map;uniform float on;varying vec4 u;varying vec3 n;void main(){vec3 c=on>.5?texture2DProj(map,u).rgb*.93:mix(vec3(.38,.41,.42),vec3(.62,.64,.63),smoothstep(-.6,.6,sin((n.x+n.y+n.z)*2.2)));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+// marked as a screen, so that three.js draws it with the very shaders of the main picture instead of building a second set the first time a mirror comes into view. What it holds is finished colour
+mirT.isXRRenderTarget=true;mirT.texture.colorSpace=THREE.SRGBColorSpace;
+const mirM=()=>new THREE.ShaderMaterial({uniforms:{map:mirU.map,tm:mirU.tm,on:{value:0}},vertexShader:'uniform mat4 tm;varying vec4 u;varying vec3 n;void main(){vec4 w=modelMatrix*vec4(position,1.);u=tm*w;n=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'uniform sampler2D map;uniform float on;varying vec4 u;varying vec3 n;void main(){if(on>.5){gl_FragColor=vec4(texture2DProj(map,u).rgb*.968,1.);return;}vec3 c=mix(vec3(.38,.41,.42),vec3(.62,.64,.63),smoothstep(-.6,.6,sin((n.x+n.y+n.z)*2.2)));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
 const roomOf=(x,z)=>ROOMS.findIndex(r=>r.r.some(q=>x>=X(q[0])-.12&&x<=X(q[2])+.12&&z>=Z(q[1])-.12&&z<=Z(q[3])+.12));
 const mP=new THREE.Vector3(),mN=new THREE.Vector3(),mC=new THREE.Vector3(),mF=new THREE.Frustum(),mM=new THREE.Matrix4(),mPl=new THREE.Plane(),mQ=new THREE.Vector4(),mV=new THREE.Vector4();
 function reflect(){for(const m of mirList)m.material.uniforms.on.value=0;if(!mirList.length||view==='top')return;camera.updateMatrixWorld();mC.setFromMatrixPosition(camera.matrixWorld);mF.setFromProjectionMatrix(mM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));let b=null,bd=5;const cr=roomOf(mC.x,mC.z);
@@ -62,10 +64,19 @@ function reflect(){for(const m of mirList)m.material.uniforms.on.value=0;if(!mir
  mirU.tm.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mirCam.projectionMatrix).multiply(mirCam.matrixWorldInverse);
  mPl.applyMatrix4(mirCam.matrixWorldInverse);mV.set(mPl.normal.x,mPl.normal.y,mPl.normal.z,mPl.constant);const P=mirCam.projectionMatrix;mQ.set((Math.sign(mV.x)+P.elements[8])/P.elements[0],(Math.sign(mV.y)+P.elements[9])/P.elements[5],-1,(1+P.elements[10])/P.elements[14]);mV.multiplyScalar(2/mV.dot(mQ));P.elements[2]=mV.x;P.elements[6]=mV.y;P.elements[10]=mV.z+1-.003;P.elements[14]=mV.w;mirCam.projectionMatrixInverse.copy(P).invert();
  const av=avatar.visible,au=renderer.shadowMap.autoUpdate;b.visible=false;avatar.visible=true;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(mirT);renderer.clear();renderer.render(scene,mirCam);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=au;avatar.visible=av;b.visible=true;b.material.uniforms.on.value=1}
-// phones redraw the sun's shadows every third frame, which the eye does not notice
-let shN=0;renderer.shadowMap.autoUpdate=false;
-function draw(){if(making){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;const k=envK.value;envK.value=1;renderer.render(stage,stageCam);envK.value=k;renderer.toneMappingExposure=x;return}reflect();renderer.shadowMap.needsUpdate=!coarse||shN++%3===0;const calm=tremble();renderer.render(scene,camera);calm?.()}
-function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;resize();update(dt);draw();if(running)requestAnimationFrame(loop)}
+// phones redraw the sun's shadows at most every third frame, and only when something that throws one has moved, with a slow beat for breathing
+let shN=0,shWas=0,shAt=-99;const shadowMark=()=>{let h=sun.position.x*3+sun.position.y*5+sun.position.z*7;const w=o=>{if(!o.visible||o.isBone)return;if(o.castShadow){const e=o.matrixWorld.elements;h=(h*1.3+e[0]+e[2]*1.7+e[5]*2.3+e[12]*3.1+e[13]*5.3+e[14]*7.7+o.id)%1e6}for(const c of o.children)w(c)};w(scene);return h};
+function shadowsDue(){if(!lit3.sun||sun.intensity<.001)return false;if(!coarse)return true;if(shN++%3)return false;const h=shadowMark();if(h===shWas&&shN-shAt<30)return false;shWas=h;shAt=shN;return true}
+renderer.shadowMap.autoUpdate=false;
+function draw(){if(making){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;const k=envK.value;envK.value=1;renderer.render(stage,stageCam);envK.value=k;renderer.toneMappingExposure=x;return}reflect();renderer.shadowMap.needsUpdate=shadowsDue();const calm=tremble();renderer.render(scene,camera);calm?.()}
+// Phones: at most about 90 pictures a second, and 30 while nothing but breathing and pets moves, which keeps the phone cool. Any touch, key or camera movement brings back full speed at once
+let drawn=false,busyAt=0;const camWas=new THREE.Matrix4(),busy=()=>{busyAt=performance.now()};if(coarse)for(const e of['pointerdown','pointermove','pointerup','wheel','keydown','input'])addEventListener(e,busy,{capture:true,passive:true});
+// and when pictures still come slowly, they are drawn a little smaller. If that doesn't help (a phone saving battery caps the rate by itself) the size goes back
+let sizeN=0,sizeT=0,sizeWas=0,sizeLock=false;const SIZES=[1,.85,.72];let sizeI=0;
+function fitSize(ms){if(sizeLock||ms>250||performance.now()-busyAt>300){return}sizeT+=ms;if(++sizeN<45)return;const a=sizeT/sizeN;sizeN=sizeT=0;
+ if(sizeWas){if(a>sizeWas*.92){sizeI--;sizeLock=true;renderer.setPixelRatio(SIZES[sizeI]);return}sizeWas=0}
+ if(a>26&&sizeI<SIZES.length-1){sizeWas=a;renderer.setPixelRatio(SIZES[++sizeI])}}
+function loop(t){if(running)requestAnimationFrame(loop);const ms=t-last;if(coarse&&ms<(performance.now()-busyAt>1500?30:9.5))return;last=t;resize();update(Math.min(.05,ms/1000));if(coarse){if(!camWas.equals(camera.matrixWorld)){camWas.copy(camera.matrixWorld);busy()}fitSize(ms)}draw()}
 let lastSize='';
 function resize(){const w=innerWidth,h=innerHeight,k=w+'x'+h;if(k!==lastSize){lastSize=k;renderer.setSize(w,h,false);camera.aspect=w/h;document.body.classList.toggle('narrow',w<760||h<500)}}
 

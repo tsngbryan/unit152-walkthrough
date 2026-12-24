@@ -515,6 +515,9 @@ let sky;{const mk=(top,mid,bot)=>texCanvasRaw(4,256,(x,w,h)=>{const g=x.createLi
   // loose tropical cloud: soft puffs piled into banks, flatter and paler towards the horizon
   const r=rng(41);for(let i=0;i<34;i++){const cy=h*(.12+r()*.34),far=(cy/h-.1)/.36,cx=r()*w,sz=(46-28*far)*(.6+r()),n=16;for(let k=0;k<n;k++){const u=(r()+r()-1)*sz*2.6,a=cx+u,b=cy-r()*sz*.42*(1-Math.abs(u)/(sz*2.8)),q=sz*(.22+r()*.4);for(const o of[-w,0,w]){if(a+o<-q||a+o>w+q)continue;const c=x.createRadialGradient(a+o,b,0,a+o,b,q);c.addColorStop(0,'rgba(255,255,255,.17)');c.addColorStop(.5,'rgba(252,253,255,.08)');c.addColorStop(1,'rgba(250,252,255,0)');x.fillStyle=c;x.fillRect(a+o-q,b-q,2*q,2*q)}}}});sky.userData.night=mk('#0b1022','#2a3150','#141824');sky.userData.dusk=mk('#46568f','#e9a07a','#8d8078');sky.position.copy(CEN);sky.renderOrder=-1;scene.add(sky);
  const m=sky.material;m.map=sky.userData.day;skyMix.dusk.value=sky.userData.dusk;skyMix.nite.value=sky.userData.night;m.onBeforeCompile=o=>{Object.assign(o.uniforms,skyMix);o.fragmentShader='uniform sampler2D dusk,nite;uniform float uS,uD,uN;\n'+o.fragmentShader.replace('#include <map_fragment>','vec3 q=mix(texture2D(map,vMapUv).rgb*uS,texture2D(dusk,vMapUv).rgb,uD);diffuseColor.rgb*=mix(q,texture2D(nite,vMapUv).rgb,uN);')}}
+// soft shadow edges: five taps settle most spots, and only the ones on an edge take the other twelve
+{const C='texture2DCompare( shadowMap, shadowCoord.xy',five=['dx0, dy0','dx1, dy0','dx0, dy1','dx1, dy1'].map(q=>C+` + vec2( ${q} ), shadowCoord.z )`).concat(C+', shadowCoord.z )'),k=THREE.ShaderChunk.shadowmap_pars_fragment,a=k.indexOf('shadow = (',k.indexOf('float getShadow(')),e='* ( 1.0 / 17.0 );',b=k.indexOf(e,a)+e.length,all=k.slice(a,b).match(/texture2DCompare\( shadowMap, shadowCoord\.xy(?: \+ vec2\([^)]*\))?, shadowCoord\.z \)/g);
+ if(a>0&&all?.length===17&&five.every(q=>all.includes(q)))THREE.ShaderChunk.shadowmap_pars_fragment=k.slice(0,a)+`float s5=${five.join('+')};shadow=s5<.5?0.:s5>4.5?1.:(s5+${all.filter(q=>!five.includes(q)).join('+')})/17.;`+k.slice(b)}
 sun.castShadow=true;{const n=matchMedia('(pointer:coarse)').matches?1024:2048;sun.shadow.mapSize.set(n,n)}Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:50});sun.shadow.radius=3;sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
 scene.add(sun,sun.target);
 
@@ -527,7 +530,8 @@ const RL={x:-1.2,z:-1.2,w:15.6,d:12.4,s:.05},roomMap={value:null},litMap={value:
 {const t=new THREE.DataTexture(new Uint8Array([0,255,0,128]),1,1);t.needsUpdate=true;roomMap.value=t;litMap.value=t.clone();litMap.value.needsUpdate=true}
 // sunIn: how much of the direct sun gets past the other blocks to this home's windows. It dims the sun indoors only, so the world outside stays sunlit
 THREE.ShaderChunk.envmap_physical_pars_fragment='uniform float envK;\n'+THREE.ShaderChunk.envmap_physical_pars_fragment.replaceAll('* envMapIntensity','* envMapIntensity * envK');
-const SUNNY=THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=sunK;');
+// light that adds nothing is not worked out: lamps out of reach, surfaces facing away from the sun or in full shade. The picture stays the same
+const SUNNY=THREE.ShaderChunk.lights_fragment_begin.replaceAll('RE_Direct( directLight, geometryPosition','if(directLight.color.r>0.)RE_Direct( directLight, geometryPosition').replace('( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap','( directLight.color.r>0.&&receiveShadow&&dot(geometryNormal,directLight.direction)>0. ) ? getShadow( directionalShadowMap').replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=sunK;');
 THREE.MeshStandardMaterial.prototype.onBeforeCompile=function(o){Object.assign(o.uniforms,{hallMap,hallOn,hallInv,sunIn,roomMap,fill,skyK,litMap,litOn,envK});
  o.vertexShader='uniform mat4 hallInv;varying vec3 vHP,vHN,vRP,vRN;\n'+o.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>
  vec4 hp=vec4(transformed,1.);vec3 hn=objectNormal;
@@ -1051,7 +1055,7 @@ async function buildTown(far=false){const P=far?'far':'p';if(TOWN[P])return TOWN
  if(!far)flowers(g,footbridge(put),leaf);if(bits.length){const m=new THREE.InstancedMesh(BOX,L({color:'#fff'}),bits.length);bits.forEach(([x,y,z,w,h,d,c,a,b],i)=>{o.rotation.set(0,a,b);o.position.set(x,y,z);o.scale.set(w,h,d);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.set(c))});g.add(m)}
  if(roofs.length){const m=new THREE.InstancedMesh(crownGeo(24,.44),leaf,roofs.length);roofs.forEach(([x,z,h,s],i)=>{o.rotation.set(0,r()*6.3,0);o.position.set(x,h+s*.3+(s>3?.7:0),z);o.scale.set(s*1.2,s,s*1.2);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.setHSL(.2+r()*.1,.35+r()*.2,.42+r()*.18))});g.add(m)}
  if(!far)nightLamps(g,streetLamps(D));
- g.traverse(m=>{m.castShadow=m.receiveShadow=false;m.matrixAutoUpdate=false;m.updateMatrix()});if(far){TOWN.g=g;g.visible=roam}town.add(g);town.updateMatrixWorld(true);TOWN.f.push([g,far?D.b:[...D.b,...bridgeRoof()]]);townLight()})().catch(()=>{TOWN[P]=null})}
+ g.traverse(m=>{m.castShadow=m.receiveShadow=false;m.matrixAutoUpdate=false;m.updateMatrix()});if(far)TOWN.g=g;town.add(g);bringIn(g,()=>!far||roam);town.updateMatrixWorld(true);TOWN.f.push([g,far?D.b:[...D.b,...bridgeRoof()]]);townLight()})().catch(()=>{TOWN[P]=null})}
 // outside the free view a haze closes in behind the nearest blocks
 function reach(){if(TOWN.g)TOWN.g.visible=roam;if(scene.fog){scene.fog.near=roam?90:55;scene.fog.far=roam?1250:300}if(roam&&showCtx)buildTown(true)}
 // the estate's own grounds, traced from the brochure's site plan (points in its picture): brown-roofed pavilion, drop-off porch, covered walkways, shelters and play areas
@@ -1244,7 +1248,7 @@ function stretch(g,o){const b=new THREE.Box3().setFromObject(g),n=g.userData.nat
 /* ---------- scanned furniture ---------- */
 // simplified scans of real pieces (Amazon Berkeley Objects, CC BY 4.0; plants from Poly Haven, CC0), packed by tools/pack-furniture.py.
 // Each is fetched the first time a design needs it; until then the simple shape stands in for it
-const SCAN=new Map(),lampOn={value:0};let scanTimer=0;
+const SCAN=new Map(),lampOn={value:0};let scanTimer=0,scanWait=0,scanSince=0;const scanNew=new Set();
 const scanTex=async(b,srgb)=>{const t=new THREE.Texture(await createImageBitmap(new Blob([b],{type:'image/webp'}),{premultiplyAlpha:'none',imageOrientation:'from-image'}));t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;return t};
 async function fetchScan(k){const r=await fetch(asset('furniture/'+k+'.bin'));if(!r.ok)throw 0;const b=await r.arrayBuffer(),dv=new DataView(b);if(dv.getUint32(0)!==0x46555231)throw 0;const n=dv.getUint32(4,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,8,n))),get=(T,[o,l])=>new T(b.slice(8+n+o,8+n+o+l));
  const parts=await Promise.all(h.parts.map(async q=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(get(Int16Array,q.p),v=>v*q.s),3));g.setAttribute('normal',new THREE.BufferAttribute(get(Int8Array,q.n),3,true));g.setAttribute('uv',new THREE.BufferAttribute(Float32Array.from(get(Uint16Array,q.uv),v=>v*q.us/65535),2));g.setIndex(new THREE.BufferAttribute(get(Uint16Array,q.i),1));
@@ -1256,10 +1260,10 @@ function scanMat(k,i,part,tint,glow){const key=k+i+(tint||'')+glow;if(scanM.has(
   o.fragmentShader='uniform vec3 tintC;uniform float glowY,lampOn;varying float vLy;\n'+o.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat tm=0.;'+(q.tint?'tm=clamp((diffuseColor.a-.5)*2.,0.,1.);diffuseColor.a=1.;'+(tint?'diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb/.42*tintC,tm);':''):'')).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=1.-tm;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(vLy>glowY)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.72,.42)*1.5*lampOn;')};
  m.customProgramCacheKey=()=>'scan'+(q.tint?1:0)+(tint?1:0);scanM.set(key,m);return m}
 // stands scan k in group g: w, d and h set the size it is stretched to, c the colour of its cloth or wood
-function scan(g,k,{w,d,h,x=0,y=0,z=0,r=0,c=null,glow=99}={}){const e=SCAN.get(k);if(!e){SCAN.set(k,{});fetchScan(k).then(v=>{SCAN.set(k,v);clearTimeout(scanTimer);scanTimer=setTimeout(scansIn,60)},()=>{});return false}if(!e.parts)return false;
+function scan(g,k,{w,d,h,x=0,y=0,z=0,r=0,c=null,glow=99}={}){const e=SCAN.get(k);if(!e){SCAN.set(k,{});scanWait++;fetchScan(k).then(v=>{SCAN.set(k,v);scanNew.add(k)},()=>{}).then(()=>{scanWait--;if(!scanNew.size)return;scanSince||=performance.now();clearTimeout(scanTimer);scanTimer=setTimeout(scansIn,scanWait?Math.max(60,1500-performance.now()+scanSince):60)});return false}if(!e.parts)return false;
  const[a,b,f]=e.size,s=w?w/a:d?d/f:h?h/b:1,q=new THREE.Group();q.scale.set(w?w/a:s,h?h/b:s,d?d/f:s);q.position.set(x,y,z);q.rotation.y=r;e.parts.forEach((p,i)=>{const m=new THREE.Mesh(p.g,scanMat(k,i,p,c,glow));m.castShadow=m.receiveShadow=true;q.add(m)});g.add(q);return true}
-// new scans have arrived: put them in place of the simple shapes
-function scansIn(){thumbs.clear();rebuildAll();if(ctxBuilt){dressPorches();applyLighting()}if(editing)drawCats();if(document.body.classList.contains('drawer'))drawSide()}
+// new scans have arrived: put them in place of the simple shapes, all together where they come in close to each other
+function scansIn(){const porch=['plant','tallplant','potplant','vase'].some(k=>scanNew.has(k));scanNew.clear();scanSince=0;thumbs.clear();rebuildAll();if(ctxBuilt&&porch){dressPorches();applyLighting()}if(editing)drawCats();if(document.body.classList.contains('drawer'))drawSide()}
 // each theme mixes its own styles: which scan stands for each kind of piece
 const MIX={japandi:{sofa:'sofa6'},scandi:{shelf:'shelf2',sofa:'sofa10',lamp:'lamp2'},terracotta:{shelf:'shelf3',sofa:'sofa5',arm:'arm2',lamp:'lamp3',coffeeR:'coffeeR2',pendant:'pendant'},midnight:{shelf:'shelf6',sofa:'sofa4',bed:'bed2',dchair:'dchair2',lamp:'lamp3',pendant:'pendant'},jewel:{shelf:'shelf4',sofa:'sofa8',arm:'arm2',bed:'bed2',dchair:'dchair2',pendant:'pendant'},coastal:{shelf:'shelf5',sofa:'sofa7',bed:'bed3',lamp:'lamp2',coffeeR:'coffeeR2'}},
  BASEMIX={sofa:'sofa',arm:'arm',bed:'bed',dchair:'dchair',lamp:'lamp',pendant:'pendant2',coffeeR:'coffeeR',shelf:'shelf1',altar:'classic',bike:'city'},
@@ -1608,10 +1612,12 @@ function roomLight(){const s=RL.s,W=Math.round(RL.w/s),D=Math.round(RL.d/s),pain
  f2.set(f1);blur(f1,W,D,2);blur(f2,W,D,8);const d=new Uint8Array(W*D*4),u=v=>Math.max(0,Math.min(255,v*255));for(let o=0;o<W*D;o++){const inside=roomIn[o]>.02||roomWall[o]>.35;d[o*4]=u(f1[o]);d[o*4+1]=inside?u(f2[o]*.8):255;d[o*4+2]=u(roomWall[o]);d[o*4+3]=u(roomSky[o])}
  roomMap.value.dispose();const t=new THREE.DataTexture(d,W,D);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;roomMap.value=t}
 let lampLights=[];
-function refreshLights(){buildLit();shadeMs.clear();lampLights.forEach(l=>scene.remove(l));lampLights=[];
+function refreshLights(){buildLit();shadeMs.clear();const old=lampLights;lampLights=[];
  furn.children.forEach(g=>{g.traverse(m=>{if(m.userData.shade){if(!m.userData.lamp){m.material=m.material.clone();m.userData.lamp=1}m.material.emissive=new THREE.Color('#ffcf8a');m.material.emissiveIntensity=.9*lampK;shadeMs.add(m.material)}})});
- if(!dark())return;const lamps=furn.children.filter(g=>CAT[g.userData.item.t].light||g.userData.item.t==='night').slice(0,6);
- lamps.forEach(g=>{const d=CAT[g.userData.item.t];const l=new THREE.PointLight('#ffb765',(d.ceil?4:6)*lampK,5,2);l.userData.full=d.ceil?4:6;l.position.set(g.position.x,(d.light||.85)+(d.ceil?0:g.position.y),g.position.z);scene.add(l);lampLights.push(l)})}
+ if(!dark())return hangLamps(old);const lamps=furn.children.filter(g=>CAT[g.userData.item.t].light||g.userData.item.t==='night').slice(0,6);
+ lamps.forEach(g=>{const d=CAT[g.userData.item.t];const l=new THREE.PointLight('#ffb765',(d.ceil?4:6)*lampK,5,2);l.userData.full=d.ceil?4:6;l.position.set(g.position.x,(d.light||.85)+(d.ceil?0:g.position.y),g.position.z);lampLights.push(l)});
+ // always six, so that one lamp more or less needs no new shaders
+ while(lampLights.length%6){const l=new THREE.PointLight('#000',0,5,2);l.userData.full=0;lampLights.push(l)}hangLamps(old)}
 
 /* ---------- avatar ---------- */
 // a rigged person from MakeHuman's CC0 assets (see tools/build-people.py), fetched once the flat is on screen
@@ -1682,7 +1688,7 @@ function wheelchair(){const g=new THREE.Group(),steel=stuff('#9aa3ab',.3,.8),dar
   const c=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.03,20),dark);c.rotation.z=Math.PI/2;c.position.set(x,.075,.25);c.castShadow=true;g.add(c)}
  return{g,big}}
 const scrap=g=>g.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();o.skeleton?.dispose()});
-async function loadPerson(name){who=name;R=WHO[name].r;standClear();drawWho();const b=$('whog').querySelector('.on')||$('youg');b.classList.add('wait');try{const p=await makePerson(name,lookOf(name));if(!p||who!==name||p.parts!==partsOf(name,lookOf(name))){if(p)scrap(p.g);return}dress(p,lookOf(name));if(person){avatar.remove(person.g);scrap(person.g)}person=p;avatar.add(p.g);ring.visible=!p.chair;turn.visible=!!p.chair}catch(e){}finally{b.classList.remove('wait')}}
+async function loadPerson(name){who=name;R=WHO[name].r;standClear();drawWho();const b=$('whog').querySelector('.on')||$('youg');b.classList.add('wait');try{const p=await makePerson(name,lookOf(name));if(!p||who!==name||p.parts!==partsOf(name,lookOf(name))){if(p)scrap(p.g);return}dress(p,lookOf(name));if(person){avatar.remove(person.g);scrap(person.g)}person=p;avatar.add(p.g);bringIn(p.g);ring.visible=!p.chair;turn.visible=!!p.chair}catch(e){}finally{b.classList.remove('wait')}}
 const qx=new THREE.Quaternion(),AX=new THREE.Vector3(1,0,0),turnX=(q,a)=>q.premultiply(qx.setFromAxisAngle(AX,a));
 const v0=new THREE.Vector3(),DOWN=new THREE.Vector3(0,-1,0);
 const bend=(o,q,a)=>{o.quaternion.copy(q);turnX(o.quaternion,a)},elbow=(p,s,a)=>{const w=p.B['lowerarm_'+s];w.quaternion.copy(p.hang[s][1]);w.quaternion.premultiply(qx.setFromAxisAngle(v0.set(1,0,0).applyQuaternion(p.hang[s][5].clone().invert()),a))};
@@ -1797,14 +1803,16 @@ function update(dt){if(making)return pose(dt);keyWatch(dt);
  doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
  const wire=showWire||editing&&curCat==='Wiring';
  furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil)g.visible=fp||mode==='up'||lighting||d.lk&&lampK>.02||d.e&&wire;if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
- ceiling.visible=lits.visible=fp;tickLight(dt);tickLit(fp);over.visible=fp||whole;if(!roam){over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
+ ceiling.visible=lits.visible=fp;{const afar=roam&&free.whole>.98&&arm.dist>90;furn.visible=fixtures.visible=!afar;for(const g of PORCH)g.visible=!afar}tickLight(dt);tickLit(fp);over.visible=fp||whole;if(!roam){over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
  if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
  camera.updateMatrixWorld();drawLabels();drawMini();drawMeasure();
 }
 let running=true;
 /* mirrors: the nearest one in view shows the room for real, drawn into a small picture just before the main frame */
 const mirT=new THREE.WebGLRenderTarget(coarse?384:768,coarse?384:768,{type:THREE.HalfFloatType,samples:coarse?0:4}),mirU={map:{value:mirT.texture},tm:{value:new THREE.Matrix4()},on:{value:0}},mirCam=new THREE.PerspectiveCamera();let mirList=[];
-const mirM=()=>new THREE.ShaderMaterial({uniforms:{map:mirU.map,tm:mirU.tm,on:{value:0}},vertexShader:'uniform mat4 tm;varying vec4 u;varying vec3 n;void main(){vec4 w=modelMatrix*vec4(position,1.);u=tm*w;n=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'uniform sampler2D map;uniform float on;varying vec4 u;varying vec3 n;void main(){vec3 c=on>.5?texture2DProj(map,u).rgb*.93:mix(vec3(.38,.41,.42),vec3(.62,.64,.63),smoothstep(-.6,.6,sin((n.x+n.y+n.z)*2.2)));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+// marked as a screen, so that three.js draws it with the very shaders of the main picture instead of building a second set the first time a mirror comes into view. What it holds is finished colour
+mirT.isXRRenderTarget=true;mirT.texture.colorSpace=THREE.SRGBColorSpace;
+const mirM=()=>new THREE.ShaderMaterial({uniforms:{map:mirU.map,tm:mirU.tm,on:{value:0}},vertexShader:'uniform mat4 tm;varying vec4 u;varying vec3 n;void main(){vec4 w=modelMatrix*vec4(position,1.);u=tm*w;n=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'uniform sampler2D map;uniform float on;varying vec4 u;varying vec3 n;void main(){if(on>.5){gl_FragColor=vec4(texture2DProj(map,u).rgb*.968,1.);return;}vec3 c=mix(vec3(.38,.41,.42),vec3(.62,.64,.63),smoothstep(-.6,.6,sin((n.x+n.y+n.z)*2.2)));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
 const roomOf=(x,z)=>ROOMS.findIndex(r=>r.r.some(q=>x>=X(q[0])-.12&&x<=X(q[2])+.12&&z>=Z(q[1])-.12&&z<=Z(q[3])+.12));
 const mP=new THREE.Vector3(),mN=new THREE.Vector3(),mC=new THREE.Vector3(),mF=new THREE.Frustum(),mM=new THREE.Matrix4(),mPl=new THREE.Plane(),mQ=new THREE.Vector4(),mV=new THREE.Vector4();
 function reflect(){for(const m of mirList)m.material.uniforms.on.value=0;if(!mirList.length||view==='top')return;camera.updateMatrixWorld();mC.setFromMatrixPosition(camera.matrixWorld);mF.setFromProjectionMatrix(mM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));let b=null,bd=5;const cr=roomOf(mC.x,mC.z);
@@ -1817,10 +1825,19 @@ function reflect(){for(const m of mirList)m.material.uniforms.on.value=0;if(!mir
  mirU.tm.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mirCam.projectionMatrix).multiply(mirCam.matrixWorldInverse);
  mPl.applyMatrix4(mirCam.matrixWorldInverse);mV.set(mPl.normal.x,mPl.normal.y,mPl.normal.z,mPl.constant);const P=mirCam.projectionMatrix;mQ.set((Math.sign(mV.x)+P.elements[8])/P.elements[0],(Math.sign(mV.y)+P.elements[9])/P.elements[5],-1,(1+P.elements[10])/P.elements[14]);mV.multiplyScalar(2/mV.dot(mQ));P.elements[2]=mV.x;P.elements[6]=mV.y;P.elements[10]=mV.z+1-.003;P.elements[14]=mV.w;mirCam.projectionMatrixInverse.copy(P).invert();
  const av=avatar.visible,au=renderer.shadowMap.autoUpdate;b.visible=false;avatar.visible=true;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(mirT);renderer.clear();renderer.render(scene,mirCam);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=au;avatar.visible=av;b.visible=true;b.material.uniforms.on.value=1}
-// phones redraw the sun's shadows every third frame, which the eye does not notice
-let shN=0;renderer.shadowMap.autoUpdate=false;
-function draw(){if(making){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;const k=envK.value;envK.value=1;renderer.render(stage,stageCam);envK.value=k;renderer.toneMappingExposure=x;return}reflect();renderer.shadowMap.needsUpdate=!coarse||shN++%3===0;const calm=tremble();renderer.render(scene,camera);calm?.()}
-function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;resize();update(dt);draw();if(running)requestAnimationFrame(loop)}
+// phones redraw the sun's shadows at most every third frame, and only when something that throws one has moved, with a slow beat for breathing
+let shN=0,shWas=0,shAt=-99;const shadowMark=()=>{let h=sun.position.x*3+sun.position.y*5+sun.position.z*7;const w=o=>{if(!o.visible||o.isBone)return;if(o.castShadow){const e=o.matrixWorld.elements;h=(h*1.3+e[0]+e[2]*1.7+e[5]*2.3+e[12]*3.1+e[13]*5.3+e[14]*7.7+o.id)%1e6}for(const c of o.children)w(c)};w(scene);return h};
+function shadowsDue(){if(!lit3.sun||sun.intensity<.001)return false;if(!coarse)return true;if(shN++%3)return false;const h=shadowMark();if(h===shWas&&shN-shAt<30)return false;shWas=h;shAt=shN;return true}
+renderer.shadowMap.autoUpdate=false;
+function draw(){if(making){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;const k=envK.value;envK.value=1;renderer.render(stage,stageCam);envK.value=k;renderer.toneMappingExposure=x;return}reflect();renderer.shadowMap.needsUpdate=shadowsDue();const calm=tremble();renderer.render(scene,camera);calm?.()}
+// Phones: at most about 90 pictures a second, and 30 while nothing but breathing and pets moves, which keeps the phone cool. Any touch, key or camera movement brings back full speed at once
+let drawn=false,busyAt=0;const camWas=new THREE.Matrix4(),busy=()=>{busyAt=performance.now()};if(coarse)for(const e of['pointerdown','pointermove','pointerup','wheel','keydown','input'])addEventListener(e,busy,{capture:true,passive:true});
+// and when pictures still come slowly, they are drawn a little smaller. If that doesn't help (a phone saving battery caps the rate by itself) the size goes back
+let sizeN=0,sizeT=0,sizeWas=0,sizeLock=false;const SIZES=[1,.85,.72];let sizeI=0;
+function fitSize(ms){if(sizeLock||ms>250||performance.now()-busyAt>300){return}sizeT+=ms;if(++sizeN<45)return;const a=sizeT/sizeN;sizeN=sizeT=0;
+ if(sizeWas){if(a>sizeWas*.92){sizeI--;sizeLock=true;renderer.setPixelRatio(SIZES[sizeI]);return}sizeWas=0}
+ if(a>26&&sizeI<SIZES.length-1){sizeWas=a;renderer.setPixelRatio(SIZES[++sizeI])}}
+function loop(t){if(running)requestAnimationFrame(loop);const ms=t-last;if(coarse&&ms<(performance.now()-busyAt>1500?30:9.5))return;last=t;resize();update(Math.min(.05,ms/1000));if(coarse){if(!camWas.equals(camera.matrixWorld)){camWas.copy(camera.matrixWorld);busy()}fitSize(ms)}draw()}
 let lastSize='';
 function resize(){const w=innerWidth,h=innerHeight,k=w+'x'+h;if(k!==lastSize){lastSize=k;renderer.setSize(w,h,false);camera.aspect=w/h;document.body.classList.toggle('narrow',w<760||h<500)}}
 
@@ -2322,12 +2339,22 @@ function placeSun(){sunTo=1;
  const wins=up&&dz>.02&&open>0;$('rsn').textContent=clock(rsMin);$('rst').setAttribute('aria-valuetext',clock(rsMin)+'. '+(!up?'The sun is down.':wins?(open<1?'Sun reaches some of the '+facing()+' windows, and other blocks hide it from the rest.':'Sun reaches the '+facing()+' windows.'):dz>.02?'Other blocks hide the sun from the '+facing()+' windows.':'The sun is on the corridor side, so only sky light comes in.'))}
 function applyLighting(){placeSun();if(nightK<0){nightK=nightGoal();lampK=lampGoal();hallK=hallGoal();wasDark=dark()}paintLight()}
 function paintLight(){const n=nightK,l=lampK,h=hallK;hallOn.value=h;litOn.value=lampOn.value=l;fill.value=mix(FILL,1,n);skyK.value=envK.value=1-n;
- sun.intensity=sunDay*(1-n);sun.visible=sun.intensity>.001;hemi.intensity=mix(hemiDay,.2,n);blend(hemi.color,hemiC,'#6878a0',n);blend(hemi.groundColor,'#efe6da','#a08c74',n);const env=n>.99?null:envTex;if(scene.environment!==env)scene.environment=env;
+ sun.intensity=sunDay*(1-n);setLights();hemi.intensity=mix(hemiDay,.2,n);blend(hemi.color,hemiC,'#6878a0',n);blend(hemi.groundColor,'#efe6da','#a08c74',n);
  skyMix.uN.value=n;renderer.toneMappingExposure=mix(.85,1.15,n);const u=skyMix.uD.value;if(scene.background?.isColor)blend(scene.background,'#cfdde6','#0f1424',n);if(scene.fog)blend(scene.fog.color,'#dfe7ec','#141a2a',n).lerp(LB.set('#d9a58a'),u*.55*(1-n*.75));
  PLAMP.emissiveIntensity=mix(.2,2.4,h);M('#fdfcf8',LAMP).emissiveIntensity=mix(.8,2.2,h);hallCeil().emissiveIntensity=mix(.5,.06,n);blend(wallPaint.color,'#ffffff','#7d8494',n);airK.value=mix(.26,.02,n);
  paneM[1].emissive.set('#ffffff');paneM[1].emissiveIntensity=1.25*h;for(const m of shadeMs)m.emissiveIntensity=.9*l;for(const q of lampLights)q.intensity=q.userData.full*l;for(const m of litOnM)m.emissiveIntensity=2.6*l;for(const m of glowMs.values())m.opacity=.75*l;haloM.opacity=l;townLight();streetLight(h)}
 // eases towards the time that was picked, so that a tap on Evening fades too
 function tickLight(dt){const G=[nightGoal(),lampGoal(),hallGoal()],N=[nightK,lampK,hallK];if(dark()!==wasDark){wasDark=dark();refreshLights()}if(G.every((g,i)=>g===N[i]))return;const k=Math.min(1,dt*4.5);[nightK,lampK,hallK]=N.map((v,i)=>Math.abs(G[i]-v)<.004?G[i]:v+(G[i]-v)*k);paintLight()}
+// Every material's shader depends on how many lights there are, so a change of lights means new shaders. They are built in the background, and the lights change once they are ready, so nothing stops meanwhile
+let lit3={sun:true,lamps:[]},shadersFor='';const shaderSets=new Set(),built=()=>renderer.info.programs.every(p=>p.isReady()),lightKey=q=>q.sun+'/'+q.lamps.length;
+function putLights(q){for(const l of lit3.lamps)if(!q.lamps.includes(l))scene.remove(l);for(const l of q.lamps)if(l.parent!==scene)scene.add(l);sun.visible=q.sun;scene.environment=q.sun?envTex:null;lit3=q}
+const whenBuilt=(f,t0=performance.now())=>built()||performance.now()-t0>8000?f():setTimeout(whenBuilt,30,f,t0);
+function shadersReady(key,on,off){if(!drawn||shaderSets.has(key))return true;if(shadersFor)return false;shadersFor=key;on();renderer.compile(scene,camera);off();setTimeout(whenBuilt,30,()=>{shadersFor='';shaderSets.add(key);setLights()});return false}
+function setLights(){const q={sun:nightK<=.99,lamps:lampLights},was=lit3;if(q.sun===was.sun&&q.lamps===was.lamps)return;const k=lightKey(q);if(k===lightKey(was)||shadersReady(k,()=>putLights(q),()=>putLights(was)))putLights(q)}
+// lamps that take the place of others at once: only the first ones after dark wait for their shaders
+function hangLamps(old){if(old.length&&lampLights.length&&lit3.lamps===old){putLights({...lit3,lamps:lampLights});if(drawn)shaderSets.add(lightKey(lit3))}else setLights()}
+// shows a group once its shaders are ready
+function bringIn(g,show=()=>true){g.visible=false;renderer.compile(scene,camera);whenBuilt(()=>{g.visible=show()})}
 /* ---------- ceiling lights: each light is a piece like the furniture, picked, moved, copied and removed the same way. The room's own item ('lit') carries the kind and warmth of the whole room.
    Until somebody touches a room's lights they are spread evenly and are not part of the design; the first touch makes them items (s:1 on the room's item), so seeds, sharing and undo carry them ---------- */
 const LITS={single:'Ceiling light',fan:'Fan light',down:'Downlights',cove:'False ceiling'},TEMPS=['#ffcf9a','#ffe9cf','#e6efff'],LIT_ROOMS=ROOMS.map((r,i)=>i).filter(i=>ROOMS[i].f!=='conc');
@@ -2726,7 +2753,7 @@ async function start(data){
  for(const k in WHO)if(isLook(ui?.looks?.[k],k)&&ui.looks[k][0]>=(WHO[k].lo||80))looks[k]=ui.looks[k];
  if(Object.hasOwn(WHO,ui?.who||'')&&(!WHO[ui.who].you||looks.me))who=ui.who;
  applyPalette();drawSide();setDrawer(false);setView(ui?.view||'third');if(data?.editing)setEdit(true);
- resize();update(.016);renderer.compile(scene,camera);draw();
+ resize();update(.016);renderer.compile(scene,camera);await new Promise(f=>whenBuilt(f));draw();drawn=true;shaderSets.add(lightKey(lit3));
  $('load').remove();requestAnimationFrame(t=>{last=t;loop(t)});
  standClear();
  if(state.src==='live'){if(live){state.src='';openDesign('live')}else state.src=''}
@@ -2735,7 +2762,7 @@ async function start(data){
  setTimeout(buildSurroundings,350);
 }
 // the corridor, lifts and neighbours come in after the flat shows, then the estate
-function buildSurroundings(){if(!showCtx)return;if(!ctxBuilt)buildStorey();if(!siteBuilt)setTimeout(()=>{if(showCtx)buildSite()},400)}
+function buildSurroundings(){if(!showCtx)return;if(!ctxBuilt){buildStorey();bringIn(ctx,()=>showCtx)}if(!siteBuilt)setTimeout(()=>{if(showCtx){buildSite();bringIn(site,()=>showCtx)}},400)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>

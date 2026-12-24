@@ -247,7 +247,7 @@ async function buildTown(far=false){const P=far?'far':'p';if(TOWN[P])return TOWN
  if(!far)flowers(g,footbridge(put),leaf);if(bits.length){const m=new THREE.InstancedMesh(BOX,L({color:'#fff'}),bits.length);bits.forEach(([x,y,z,w,h,d,c,a,b],i)=>{o.rotation.set(0,a,b);o.position.set(x,y,z);o.scale.set(w,h,d);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.set(c))});g.add(m)}
  if(roofs.length){const m=new THREE.InstancedMesh(crownGeo(24,.44),leaf,roofs.length);roofs.forEach(([x,z,h,s],i)=>{o.rotation.set(0,r()*6.3,0);o.position.set(x,h+s*.3+(s>3?.7:0),z);o.scale.set(s*1.2,s,s*1.2);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.setHSL(.2+r()*.1,.35+r()*.2,.42+r()*.18))});g.add(m)}
  if(!far)nightLamps(g,streetLamps(D));
- g.traverse(m=>{m.castShadow=m.receiveShadow=false;m.matrixAutoUpdate=false;m.updateMatrix()});if(far){TOWN.g=g;g.visible=roam}town.add(g);town.updateMatrixWorld(true);TOWN.f.push([g,far?D.b:[...D.b,...bridgeRoof()]]);townLight()})().catch(()=>{TOWN[P]=null})}
+ g.traverse(m=>{m.castShadow=m.receiveShadow=false;m.matrixAutoUpdate=false;m.updateMatrix()});if(far)TOWN.g=g;town.add(g);bringIn(g,()=>!far||roam);town.updateMatrixWorld(true);TOWN.f.push([g,far?D.b:[...D.b,...bridgeRoof()]]);townLight()})().catch(()=>{TOWN[P]=null})}
 // outside the free view a haze closes in behind the nearest blocks
 function reach(){if(TOWN.g)TOWN.g.visible=roam;if(scene.fog){scene.fog.near=roam?90:55;scene.fog.far=roam?1250:300}if(roam&&showCtx)buildTown(true)}
 // the estate's own grounds, traced from the brochure's site plan (points in its picture): brown-roofed pavilion, drop-off porch, covered walkways, shelters and play areas

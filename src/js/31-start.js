@@ -20,7 +20,7 @@ async function start(data){
  for(const k in WHO)if(isLook(ui?.looks?.[k],k)&&ui.looks[k][0]>=(WHO[k].lo||80))looks[k]=ui.looks[k];
  if(Object.hasOwn(WHO,ui?.who||'')&&(!WHO[ui.who].you||looks.me))who=ui.who;
  applyPalette();drawSide();setDrawer(false);setView(ui?.view||'third');if(data?.editing)setEdit(true);
- resize();update(.016);renderer.compile(scene,camera);draw();
+ resize();update(.016);renderer.compile(scene,camera);await new Promise(f=>whenBuilt(f));draw();drawn=true;shaderSets.add(lightKey(lit3));
  $('load').remove();requestAnimationFrame(t=>{last=t;loop(t)});
  standClear();
  if(state.src==='live'){if(live){state.src='';openDesign('live')}else state.src=''}
@@ -29,6 +29,6 @@ async function start(data){
  setTimeout(buildSurroundings,350);
 }
 // the corridor, lifts and neighbours come in after the flat shows, then the estate
-function buildSurroundings(){if(!showCtx)return;if(!ctxBuilt)buildStorey();if(!siteBuilt)setTimeout(()=>{if(showCtx)buildSite()},400)}
+function buildSurroundings(){if(!showCtx)return;if(!ctxBuilt){buildStorey();bringIn(ctx,()=>showCtx)}if(!siteBuilt)setTimeout(()=>{if(showCtx){buildSite();bringIn(site,()=>showCtx)}},400)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

@@ -70,8 +70,10 @@ function roomLight(){const s=RL.s,W=Math.round(RL.w/s),D=Math.round(RL.d/s),pain
  f2.set(f1);blur(f1,W,D,2);blur(f2,W,D,8);const d=new Uint8Array(W*D*4),u=v=>Math.max(0,Math.min(255,v*255));for(let o=0;o<W*D;o++){const inside=roomIn[o]>.02||roomWall[o]>.35;d[o*4]=u(f1[o]);d[o*4+1]=inside?u(f2[o]*.8):255;d[o*4+2]=u(roomWall[o]);d[o*4+3]=u(roomSky[o])}
  roomMap.value.dispose();const t=new THREE.DataTexture(d,W,D);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;roomMap.value=t}
 let lampLights=[];
-function refreshLights(){buildLit();shadeMs.clear();lampLights.forEach(l=>scene.remove(l));lampLights=[];
+function refreshLights(){buildLit();shadeMs.clear();const old=lampLights;lampLights=[];
  furn.children.forEach(g=>{g.traverse(m=>{if(m.userData.shade){if(!m.userData.lamp){m.material=m.material.clone();m.userData.lamp=1}m.material.emissive=new THREE.Color('#ffcf8a');m.material.emissiveIntensity=.9*lampK;shadeMs.add(m.material)}})});
- if(!dark())return;const lamps=furn.children.filter(g=>CAT[g.userData.item.t].light||g.userData.item.t==='night').slice(0,6);
- lamps.forEach(g=>{const d=CAT[g.userData.item.t];const l=new THREE.PointLight('#ffb765',(d.ceil?4:6)*lampK,5,2);l.userData.full=d.ceil?4:6;l.position.set(g.position.x,(d.light||.85)+(d.ceil?0:g.position.y),g.position.z);scene.add(l);lampLights.push(l)})}
+ if(!dark())return hangLamps(old);const lamps=furn.children.filter(g=>CAT[g.userData.item.t].light||g.userData.item.t==='night').slice(0,6);
+ lamps.forEach(g=>{const d=CAT[g.userData.item.t];const l=new THREE.PointLight('#ffb765',(d.ceil?4:6)*lampK,5,2);l.userData.full=d.ceil?4:6;l.position.set(g.position.x,(d.light||.85)+(d.ceil?0:g.position.y),g.position.z);lampLights.push(l)});
+ // always six, so that one lamp more or less needs no new shaders
+ while(lampLights.length%6){const l=new THREE.PointLight('#000',0,5,2);l.userData.full=0;lampLights.push(l)}hangLamps(old)}
 

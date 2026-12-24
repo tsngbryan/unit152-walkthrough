@@ -26,6 +26,7 @@
 - While visiting (`VISIT`) nothing may be written to the browser.
 - A new static file needs a line in `app/server.js` and the `Dockerfile`. Fetch models with `asset()`.
 - Anything built again and again must give its shapes and pictures back: `unbake(group)` before removing a group that went through `bake`, `dispose()` for textures. A mesh whose colour or visibility changes by itself gets `userData.own=1` so that `bake` leaves it alone.
+- Phones: the loop runs at 30 pictures a second while nothing moves and shadows are redrawn only when `shadowMark()` changes (16). A new number of lights means new shaders for every material, so lights go on and off through `setLights()` and `hangLamps()` (24b), and a big new group comes in through `bringIn()`.
 - Pictures drawn by `thumb()` cost a render each: draw them when their tab is open, not at the start.
 
 ## Checks

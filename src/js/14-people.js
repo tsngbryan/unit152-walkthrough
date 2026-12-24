@@ -67,7 +67,7 @@ function wheelchair(){const g=new THREE.Group(),steel=stuff('#9aa3ab',.3,.8),dar
   const c=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.03,20),dark);c.rotation.z=Math.PI/2;c.position.set(x,.075,.25);c.castShadow=true;g.add(c)}
  return{g,big}}
 const scrap=g=>g.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();o.skeleton?.dispose()});
-async function loadPerson(name){who=name;R=WHO[name].r;standClear();drawWho();const b=$('whog').querySelector('.on')||$('youg');b.classList.add('wait');try{const p=await makePerson(name,lookOf(name));if(!p||who!==name||p.parts!==partsOf(name,lookOf(name))){if(p)scrap(p.g);return}dress(p,lookOf(name));if(person){avatar.remove(person.g);scrap(person.g)}person=p;avatar.add(p.g);ring.visible=!p.chair;turn.visible=!!p.chair}catch(e){}finally{b.classList.remove('wait')}}
+async function loadPerson(name){who=name;R=WHO[name].r;standClear();drawWho();const b=$('whog').querySelector('.on')||$('youg');b.classList.add('wait');try{const p=await makePerson(name,lookOf(name));if(!p||who!==name||p.parts!==partsOf(name,lookOf(name))){if(p)scrap(p.g);return}dress(p,lookOf(name));if(person){avatar.remove(person.g);scrap(person.g)}person=p;avatar.add(p.g);bringIn(p.g);ring.visible=!p.chair;turn.visible=!!p.chair}catch(e){}finally{b.classList.remove('wait')}}
 const qx=new THREE.Quaternion(),AX=new THREE.Vector3(1,0,0),turnX=(q,a)=>q.premultiply(qx.setFromAxisAngle(AX,a));
 const v0=new THREE.Vector3(),DOWN=new THREE.Vector3(0,-1,0);
 const bend=(o,q,a)=>{o.quaternion.copy(q);turnX(o.quaternion,a)},elbow=(p,s,a)=>{const w=p.B['lowerarm_'+s];w.quaternion.copy(p.hang[s][1]);w.quaternion.premultiply(qx.setFromAxisAngle(v0.set(1,0,0).applyQuaternion(p.hang[s][5].clone().invert()),a))};

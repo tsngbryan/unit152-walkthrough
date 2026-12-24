@@ -47,9 +47,7 @@ function buildShell(){
     proxy(horiz?L+.3:.44,.09,horiz?.44:L+.3,g.position.x-nx*o,gl.b+.2,g.position.z-nz*o)}}
   for(const{p}of clads)p.userData.own=1;bake(g)});
  // ceiling with downlights (seen in first person)
- roomLights.forEach(l=>scene.remove(l));roomLights=[];
  ceiling=new THREE.Group();const cm=M('#f4f2ee',{roughness:1,side:THREE.DoubleSide,emissive:'#efe9df',emissiveIntensity:.32});
- dlM=M('#ffffff',{emissive:'#fff0d6',emissiveIntensity:0});
  ROOMS.forEach(r=>r.r.forEach(q=>{const m=floorRect(q,cm,H);m.rotation.x=Math.PI/2;ceiling.add(m);
 }));
  ceiling.visible=view==='first';shell.add(ceiling);bake(blinds);shell.add(blinds);trim.userData.baked.push(...blinds.userData.baked);
@@ -71,7 +69,7 @@ function buildShell(){
   lg.userData.box=g.userData.box;lg.userData.pass=lf.m==='steel';lg.traverse(m=>{if(m.isMesh){m.castShadow=true}});bake(lg);shell.add(lg);doorFrames.push(lg);doorLeaves.push(lg)});
  
 }
-let roomLights=[],doorLeaves=[],dlM=null;
+let doorLeaves=[];
 // tiles on the walls of the kitchen, yard and bathrooms: the wall material works out from its own position which room each face looks into
 function tiledWall(m,p){const base=THREE.MeshStandardMaterial.prototype.onBeforeCompile,v3=c=>{const q=new THREE.Color(c);return`vec3(${q.r.toFixed(4)},${q.g.toFixed(4)},${q.b.toFixed(4)})`},mix=(a,b,t)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),t).getHexString();
  const test=f=>ROOMS.filter(r=>r.f===f).flatMap(r=>r.r).map(q=>`all(greaterThan(w,vec2(${X(q[0]).toFixed(3)},${Z(q[1]).toFixed(3)})))&&all(lessThan(w,vec2(${X(q[2]).toFixed(3)},${Z(q[3]).toFixed(3)})))`).map(s=>'('+s+')').join('||')||'false',kc=mix(p.tile,'#ffffff',.35),bc=mix(p.tile2,'#f4f1ea',.72);
@@ -141,6 +139,6 @@ function buildFixtures(){
  mat(332,398,90);mat(486,352,90);at(shelves(),1043,232,0);at(fan(),260,268,0);at(fan(),340,268,0)
  }
  paintClads();
- scene.fog=new THREE.Fog(dark()?'#141a2a':'#dfe7ec',roam?90:55,roam?1250:300);
+ scene.fog=new THREE.Fog('#dfe7ec',roam?90:55,roam?1250:300);
 }
 

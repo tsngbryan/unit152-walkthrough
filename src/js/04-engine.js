@@ -11,23 +11,27 @@ const hemi=new THREE.HemisphereLight('#e8f0ff','#a08c74',.35);scene.add(hemi);
 const sun=new THREE.DirectionalLight('#fff0d8',3.2);sun.position.set(CEN.x-11,12.5,CEN.z+11);sun.target.position.copy(CEN);
 const pmrem=new THREE.PMREMGenerator(renderer);const envTex=pmrem.fromScene(new RoomEnvironment(),.04).texture;
 const coarse=matchMedia('(pointer:coarse)').matches;
+// the sky mixes three pictures: day, dusk and night
+const skyMix={dusk:{value:null},nite:{value:null},uS:{value:1},uD:{value:0},uN:{value:0}};
 let sky;{const mk=(top,mid,bot)=>texCanvasRaw(4,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,top);g.addColorStop(.48,mid);g.addColorStop(.52,mid);g.addColorStop(1,bot);x.fillStyle=g;x.fillRect(0,0,w,h)});
  sky=new THREE.Mesh(new THREE.SphereGeometry(260,32,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,depthWrite:false}));sky.userData.day=texCanvasRaw(1024,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);[[0,'#4f86c4'],[.3,'#8fb6da'],[.49,'#dfe9ee'],[.52,'#dfe7ec'],[1,'#c9d2c4']].forEach(q=>g.addColorStop(...q));x.fillStyle=g;x.fillRect(0,0,w,h);
   // loose tropical cloud: soft puffs piled into banks, flatter and paler towards the horizon
-  const r=rng(41);for(let i=0;i<34;i++){const cy=h*(.12+r()*.34),far=(cy/h-.1)/.36,cx=r()*w,sz=(46-28*far)*(.6+r()),n=16;for(let k=0;k<n;k++){const u=(r()+r()-1)*sz*2.6,a=cx+u,b=cy-r()*sz*.42*(1-Math.abs(u)/(sz*2.8)),q=sz*(.22+r()*.4);for(const o of[-w,0,w]){if(a+o<-q||a+o>w+q)continue;const c=x.createRadialGradient(a+o,b,0,a+o,b,q);c.addColorStop(0,'rgba(255,255,255,.17)');c.addColorStop(.5,'rgba(252,253,255,.08)');c.addColorStop(1,'rgba(250,252,255,0)');x.fillStyle=c;x.fillRect(a+o-q,b-q,2*q,2*q)}}}});sky.userData.night=mk('#0b1022','#2a3150','#141824');sky.position.copy(CEN);sky.renderOrder=-1;scene.add(sky)}
+  const r=rng(41);for(let i=0;i<34;i++){const cy=h*(.12+r()*.34),far=(cy/h-.1)/.36,cx=r()*w,sz=(46-28*far)*(.6+r()),n=16;for(let k=0;k<n;k++){const u=(r()+r()-1)*sz*2.6,a=cx+u,b=cy-r()*sz*.42*(1-Math.abs(u)/(sz*2.8)),q=sz*(.22+r()*.4);for(const o of[-w,0,w]){if(a+o<-q||a+o>w+q)continue;const c=x.createRadialGradient(a+o,b,0,a+o,b,q);c.addColorStop(0,'rgba(255,255,255,.17)');c.addColorStop(.5,'rgba(252,253,255,.08)');c.addColorStop(1,'rgba(250,252,255,0)');x.fillStyle=c;x.fillRect(a+o-q,b-q,2*q,2*q)}}}});sky.userData.night=mk('#0b1022','#2a3150','#141824');sky.userData.dusk=mk('#46568f','#e9a07a','#8d8078');sky.position.copy(CEN);sky.renderOrder=-1;scene.add(sky);
+ const m=sky.material;m.map=sky.userData.day;skyMix.dusk.value=sky.userData.dusk;skyMix.nite.value=sky.userData.night;m.onBeforeCompile=o=>{Object.assign(o.uniforms,skyMix);o.fragmentShader='uniform sampler2D dusk,nite;uniform float uS,uD,uN;\n'+o.fragmentShader.replace('#include <map_fragment>','vec3 q=mix(texture2D(map,vMapUv).rgb*uS,texture2D(dusk,vMapUv).rgb,uD);diffuseColor.rgb*=mix(q,texture2D(nite,vMapUv).rgb,uN);')}}
 sun.castShadow=true;{const n=matchMedia('(pointer:coarse)').matches?1024:2048;sun.shadow.mapSize.set(n,n)}Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10,near:1,far:50});sun.shadow.radius=3;sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
 scene.add(sun,sun.target);
 
 // corridor lights: the light that falls on the storey is worked out once as a small picture seen from above, and every material reads it, so any number of lamps costs one lookup
-const hallMap={value:null},hallOn={value:0},hallInv={value:new THREE.Matrix4()},sunIn={value:1},HB=[-4,-22,70,46],LAMP={emissive:'#fff0d8',emissiveIntensity:.25,roughness:.5};
+const hallMap={value:null},hallOn={value:0},hallInv={value:new THREE.Matrix4()},sunIn={value:1},envK={value:1},HB=[-4,-22,70,46],LAMP={emissive:'#fff0d8',emissiveIntensity:.25,roughness:.5};
 {const t=new THREE.DataTexture(new Uint8Array(4),1,1);t.needsUpdate=true;hallMap.value=t}
 // soft light indoors, worked out in advance as a small picture of the flat seen from above and read by every material:
 // red is contact shadow under furniture, green the wider dimming around it (full green means outdoors), blue how close the walls are, alpha how much daylight comes in through the windows and the open door
 const RL={x:-1.2,z:-1.2,w:15.6,d:12.4,s:.05},roomMap={value:null},litMap={value:null},litOn={value:0},fill={value:1},skyK={value:1};
 {const t=new THREE.DataTexture(new Uint8Array([0,255,0,128]),1,1);t.needsUpdate=true;roomMap.value=t;litMap.value=t.clone();litMap.value.needsUpdate=true}
 // sunIn: how much of the direct sun gets past the other blocks to this home's windows. It dims the sun indoors only, so the world outside stays sunlit
+THREE.ShaderChunk.envmap_physical_pars_fragment='uniform float envK;\n'+THREE.ShaderChunk.envmap_physical_pars_fragment.replaceAll('* envMapIntensity','* envMapIntensity * envK');
 const SUNNY=THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=sunK;');
-THREE.MeshStandardMaterial.prototype.onBeforeCompile=function(o){Object.assign(o.uniforms,{hallMap,hallOn,hallInv,sunIn,roomMap,fill,skyK,litMap,litOn});
+THREE.MeshStandardMaterial.prototype.onBeforeCompile=function(o){Object.assign(o.uniforms,{hallMap,hallOn,hallInv,sunIn,roomMap,fill,skyK,litMap,litOn,envK});
  o.vertexShader='uniform mat4 hallInv;varying vec3 vHP,vHN,vRP,vRN;\n'+o.vertexShader.replace('#include <fog_vertex>',`#include <fog_vertex>
  vec4 hp=vec4(transformed,1.);vec3 hn=objectNormal;
  #ifdef USE_INSTANCING
@@ -42,7 +46,7 @@ THREE.MeshStandardMaterial.prototype.onBeforeCompile=function(o){Object.assign(o
   float ao=1.-up*low*(.6*r.r+.42*min(r.g*1.15,1.));ao*=1.-(up*low*.5+dn*step(2.3,y)*.4)*smoothstep(.12,.75,r.b);
   ao*=1.-sd*(.34*exp(-y*7.)+.2*exp(-max(0.,2.6-y)*6.)+.3*smoothstep(.5,.95,r.b));ao*=1.-dn*(1.-step(2.,y))*.55;
   float k=mix(1.,ao*fill*mix(1.,mix(.62,1.22,r.a),skyK),in1);reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=mix(1.,ao*mix(.7,1.1,r.a),in1);reflectedLight.directDiffuse*=mix(1.,.45+.55*ao,in1);
-  if(litOn>.5){vec4 L=texture2D(litMap,q);float e=3.*(y<1.2?mix(L.r,L.g,max(y,0.)/1.2):mix(L.g,L.b,min((y-1.2),1.)));e=e*(up+sd*.8)+dn*3.*L.r*(y>2.3?.36:.2);reflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(vec3(1.,.76,.5),vec3(.84,.92,1.),L.a)*e*ao*in1*.42;}}}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  if(litOn>.01){vec4 L=texture2D(litMap,q);float e=3.*(y<1.2?mix(L.r,L.g,max(y,0.)/1.2):mix(L.g,L.b,min((y-1.2),1.)));e=e*(up+sd*.8)+dn*3.*L.r*(y>2.3?.36:.2);reflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(vec3(1.,.76,.5),vec3(.84,.92,1.),L.a)*e*ao*in1*.42*litOn;}}}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  float sunK=1.;if(vHP.y>-1.2&&vHP.y<2.95){vec2 h=(vHP.xz+vHN.xz*.32-vec2(${HB[0].toFixed(1)},${HB[1].toFixed(1)}))/vec2(${HB[2].toFixed(1)},${HB[3].toFixed(1)});
   float k=vHN.y>.5?(vHP.y>2.5?0.:1.):vHN.y<-.5?.38:mix(.5,1.05,smoothstep(0.,2.3,vHP.y));
   totalEmissiveRadiance+=diffuseColor.rgb*texture2D(hallMap,h).rgb*vec3(1.,.93,.82)*k*hallOn;if(sunIn<.999)sunK=mix(1.,sunIn,smoothstep(.4,.6,texture2D(hallMap,h-vHN.xz*.32/vec2(${HB[2].toFixed(1)},${HB[3].toFixed(1)})).a));}`)};

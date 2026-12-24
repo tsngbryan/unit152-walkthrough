@@ -13,11 +13,11 @@
 | 01 to 03 | the floor plan, palettes, layouts and ready-made designs |
 | 04 | three.js, shaders for indoor light, helpers (`box`, `M`, `cg`) |
 | 06 | the flat's own walls, floors, doors and fixtures |
-| 07, 08 | corridor, both blocks, the estate and the district |
+| 07, 08 | corridor, both blocks, the estate and the district; 08b night lamps, 08c the footbridge |
 | 09 to 13 | the furniture catalogue `CAT`, scans, `bake`, soft light |
 | 14 to 18 | people, walking, cameras, the frame loop, labels, minimap |
 | 19 to 23 | pointer, measuring, placing, selecting, undo, keys; 19a is the free camera |
-| 24 to 26 | menus, seeds, designing with a partner; 24a is flooring |
+| 24 to 26 | menus, seeds, designing with a partner; 24a is flooring, 24b daylight and dusk |
 | 27 to 30 | pets, avatars, neighbours, plan sheets |
 
 ## Easy to break

@@ -1,0 +1,22 @@
+/* ---------- day, dusk and night ---------- */
+// nightK runs from 0 (day) to 1 (night) with the height of the sun, lampK is how far the lights at home are up, and hallK the lights that run by the clock: corridors, streets and neighbours, 7pm to 7am.
+// Everything that changes with the light is mixed between its day and its night value in paintLight(), so nothing switches over in one step
+const ramp=(v,a,b)=>{const k=Math.min(1,Math.max(0,(v-a)/(b-a)));return k*k*(3-2*k)},mix=(a,b,k)=>a+(b-a)*k,LB=new THREE.Color(),blend=(to,day,nt,k)=>to.set(day).lerp(LB.set(nt),k);
+const nightGoal=()=>evening?1:real?1-ramp(solar(rsDate,rsMin).al,-.13,.06):0,lampGoal=()=>ramp(nightGoal(),.05,.7),hallGoal=()=>evening||real&&(rsMin>=1140||rsMin<420)?1:0,dark=()=>nightGoal()>.05;
+let nightK=-1,lampK=0,hallK=0,wasDark=false,sunDay=4.2,hemiDay=1.05,hemiC='#fff9f0';const FILL=2.2,shadeMs=new Set();
+let sunTo=1;
+function placeSun(){sunTo=1;
+ if(!real){sun.position.set(CEN.x-11,12.5,CEN.z+11);sun.color.set('#fff0d8');sunDay=4.2;hemiDay=1.05;hemiC='#fff9f0';skyMix.uS.value=1;skyMix.uD.value=0;return}
+ const{al,az}=solar(rsDate,rsMin),up=al>.01,a=az-tilt()*D2R,dx=Math.sin(a),dz=-Math.cos(a)*mir,t=Math.tan(Math.max(al,.01));
+ // share of the south windows the sun can reach past the neighbouring blocks
+ const pts=R3?[[720,688],[810,688],[230,790],[300,790],[460,790],[540,790]]:[[930,690],[1030,690],[690,800],[740,800],[450,800],[540,800],[220,800],[310,800]],open=[-16,-8,0,8,16].reduce((n,k)=>{const q=solar(rsDate,rsMin+k),b=q.az-tilt()*D2R,X1=Math.sin(b),Z1=-Math.cos(b)*mir,t1=Math.tan(Math.max(q.al,.01));return n+pts.filter(p=>!hides(X(p[0]),Z(p[1]),X1,Z1,t1)).length},0)/(5*pts.length),c=Math.cos(al)*25;
+ sun.position.set(CEN.x+dx*c,Math.sin(al)*25,CEN.z+dz*c);sunTo=open;sunDay=5*ramp(al,-.01,.4);sun.color.set('#ffa468').lerp(LB.set('#fff0d8'),ramp(al,.02,.5));hemiDay=.3+(.45+.4*Math.min(1,Math.max(0,al)))*ramp(al,-.12,.15);hemiC='#f4f2ec';skyMix.uS.value=.45+.55*ramp(al,-.05,.2);skyMix.uD.value=.92*ramp(al,-.17,-.03)*(1-ramp(al,.02,.24))
+ const wins=up&&dz>.02&&open>0;$('rsn').textContent=clock(rsMin);$('rst').setAttribute('aria-valuetext',clock(rsMin)+'. '+(!up?'The sun is down.':wins?(open<1?'Sun reaches some of the '+facing()+' windows, and other blocks hide it from the rest.':'Sun reaches the '+facing()+' windows.'):dz>.02?'Other blocks hide the sun from the '+facing()+' windows.':'The sun is on the corridor side, so only sky light comes in.'))}
+function applyLighting(){placeSun();if(nightK<0){nightK=nightGoal();lampK=lampGoal();hallK=hallGoal();wasDark=dark()}paintLight()}
+function paintLight(){const n=nightK,l=lampK,h=hallK;hallOn.value=h;litOn.value=lampOn.value=l;fill.value=mix(FILL,1,n);skyK.value=envK.value=1-n;
+ sun.intensity=sunDay*(1-n);sun.visible=sun.intensity>.001;hemi.intensity=mix(hemiDay,.2,n);blend(hemi.color,hemiC,'#6878a0',n);blend(hemi.groundColor,'#efe6da','#a08c74',n);const env=n>.99?null:envTex;if(scene.environment!==env)scene.environment=env;
+ skyMix.uN.value=n;renderer.toneMappingExposure=mix(.85,1.15,n);const u=skyMix.uD.value;if(scene.background?.isColor)blend(scene.background,'#cfdde6','#0f1424',n);if(scene.fog)blend(scene.fog.color,'#dfe7ec','#141a2a',n).lerp(LB.set('#d9a58a'),u*.55*(1-n*.75));
+ PLAMP.emissiveIntensity=mix(.2,2.4,h);M('#fdfcf8',LAMP).emissiveIntensity=mix(.8,2.2,h);hallCeil().emissiveIntensity=mix(.5,.06,n);blend(wallPaint.color,'#ffffff','#7d8494',n);airK.value=mix(.26,.02,n);
+ paneM[1].emissive.set('#ffffff');paneM[1].emissiveIntensity=1.25*h;for(const m of shadeMs)m.emissiveIntensity=.9*l;for(const q of lampLights)q.intensity=q.userData.full*l;for(const m of litOnM)m.emissiveIntensity=2.6*l;for(const m of glowMs.values())m.opacity=.75*l;townLight();streetLight(h)}
+// eases towards the time that was picked, so that a tap on Evening fades too
+function tickLight(dt){const G=[nightGoal(),lampGoal(),hallGoal()],N=[nightK,lampK,hallK];if(dark()!==wasDark){wasDark=dark();refreshLights()}if(G.every((g,i)=>g===N[i]))return;const k=Math.min(1,dt*4.5);[nightK,lampK,hallK]=N.map((v,i)=>Math.abs(G[i]-v)<.004?G[i]:v+(G[i]-v)*k);paintLight()}

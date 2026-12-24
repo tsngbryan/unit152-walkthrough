@@ -42,7 +42,7 @@ function update(dt){if(making)return pose(dt);keyWatch(dt);
  doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
  const wire=showWire||editing&&curCat==='Wiring';
  furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil)g.visible=fp||mode==='up'||d.e&&wire;if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
- ceiling.visible=lits.visible=fp;over.visible=fp||whole;if(!roam)over.scale.y=1;for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
+ ceiling.visible=lits.visible=fp;tickLight(dt);over.visible=fp||whole;if(!roam){over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
  if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
  camera.updateMatrixWorld();drawLabels();drawMini();drawMeasure();
 }
@@ -64,7 +64,7 @@ function reflect(){for(const m of mirList)m.material.uniforms.on.value=0;if(!mir
  const av=avatar.visible,au=renderer.shadowMap.autoUpdate;b.visible=false;avatar.visible=true;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(mirT);renderer.clear();renderer.render(scene,mirCam);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=au;avatar.visible=av;b.visible=true;b.material.uniforms.on.value=1}
 // phones redraw the sun's shadows every third frame, which the eye does not notice
 let shN=0;renderer.shadowMap.autoUpdate=false;
-function draw(){if(making){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;renderer.render(stage,stageCam);renderer.toneMappingExposure=x;return}reflect();renderer.shadowMap.needsUpdate=!coarse||shN++%3===0;const calm=tremble();renderer.render(scene,camera);calm?.()}
+function draw(){if(making){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;const k=envK.value;envK.value=1;renderer.render(stage,stageCam);envK.value=k;renderer.toneMappingExposure=x;return}reflect();renderer.shadowMap.needsUpdate=!coarse||shN++%3===0;const calm=tremble();renderer.render(scene,camera);calm?.()}
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;resize();update(dt);draw();if(running)requestAnimationFrame(loop)}
 let lastSize='';
 function resize(){const w=innerWidth,h=innerHeight,k=w+'x'+h;if(k!==lastSize){lastSize=k;renderer.setSize(w,h,false);camera.aspect=w/h;document.body.classList.toggle('narrow',w<760||h<500)}}

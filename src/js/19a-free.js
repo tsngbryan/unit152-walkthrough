@@ -47,4 +47,4 @@ function freeCam(dt){mapRoofs();free.fly=Math.max(0,free.fly-dt);
  const need=Math.max(roofAt(roofs.near,x,z),free.whole>.02?Math.min(above,above*free.whole+4):above>4?4:above)-y0,to=Math.max(0,need);free.lift+=(to-free.lift)*(1-Math.exp(-dt*(to>free.lift?7:2.2)));
  free.gap=Math.max(0,to-free.lift);
  camera.position.set(x,y0+free.lift,z);camera.lookAt(glide.x,free.y,glide.z);camera.fov=50;
- const k=free.whole;over.scale.y=Math.max(.001,k)}
+ sky.position.copy(camera.position);const k=free.whole;over.scale.y=Math.max(.001,k)}

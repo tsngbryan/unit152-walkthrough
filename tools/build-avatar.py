@@ -120,35 +120,6 @@ def outfit(B, name, folder, size=640):
         parts.append(('shoes', B.cut(p, uv, f, W, mv), picture(sorted(tex)[0], 256), None))
     one = {}; [one.setdefault(id(q[2]), q[2]) for q in parts]; save(f'you-{B.k}-{name}', B, parts, hide=skin_of(B, gone)); return {q[0]: q[3] for q in parts}
 
-def scarf(B):
-    """a headscarf draped as cloth would: rings around the head that only widen on the way down to the shoulders, open at the face"""
-    from scipy.ndimage import gaussian_filter
-    from scipy.spatial import cKDTree
-    n, rows = 96, 64; J = B.J; eye0 = fitted(DATA / 'eyes/low-poly', B.v)[0].mean(0); T = np.concatenate([SOLID[:, [0, 1, 2], 0], SOLID[:, [0, 2, 3], 0]]); T = T[(np.abs(B.v[T][:, :, 0]) < abs(J['upperarm_l'][0]) * 1.02).all(1) & (B.v[T][:, :, 1] > J['upperarm_l'][1] - 1.6).all(1)]
-    th = np.linspace(0, 2 * np.pi, n, endpoint=False); side = np.sin(th) ** 2; axis = J['head'][2] - .02; mix = np.random.default_rng(3).dirichlet([1, 1, 1], 6)
-    def drape(v):
-        P = np.concatenate([v[np.unique(T)]] + [np.einsum('k,ikj->ij', w, v[T]) for w in mix]); d = v[joints[rig['head']['head']]].mean(0) - J['head']; eye = eye0 + d; top = P[:, 1].max()
-        hem = J['upperarm_l'][1] + np.where(np.cos(th) > 0, -.75, -.55) + side ** 2 * .45; t = np.linspace(0, 1, rows)[:, None]; y = top + .07 - (top + .07 - hem[None]) * (.25 * t ** 2 + .75 * t); r = np.zeros((rows, n))
-        ang = np.arctan2(P[:, 0], P[:, 2] - axis); rad = np.hypot(P[:, 0], P[:, 2] - axis); near = np.abs(np.angle(np.exp(1j * (ang[:, None] - th[None])))) < .09
-        for a in range(rows):
-            for b in range(n): m = near[:, b] & (np.abs(P[:, 1] - y[a, b]) < .1); r[a, b] = rad[m].max() if m.any() else np.nan
-        for b in range(n): c = r[:, b]; k = np.isnan(c); c[k] = np.interp(np.nonzero(k)[0], np.nonzero(~k)[0], c[~k], left=0); r[:, b] = np.where(y[:, b] < eye[1] - .1, np.maximum.accumulate(c), c)
-        r[0] = 0; s = gaussian_filter(r, (2.4, 4), mode=('nearest', 'wrap')); low = np.clip((eye[1] - y) / 2.2, 0, 1); r = gaussian_filter(np.maximum(s, r * .985), (1.2, 2), mode=('nearest', 'wrap')) + .085 + .13 * low + .05 * low * np.sin(th * 9 + 3 * low); r[0] = 0
-        q = np.stack([np.sin(th) * r, y, axis + np.cos(th) * r], 2); front = np.cos(th)[None] > .25; ex = q[..., 0] / .6; ey = (q[..., 1] - eye[1] + .24) / np.where(q[..., 1] > eye[1] - .24, .84, .8); e = np.hypot(ex, ey)
-        return q, front & (e < 1), np.where(front & (np.abs(e - 1) < .17), e, 1)
-    q, hole, e = drape(B.v); idx = np.arange(rows * n).reshape(rows, n); F = np.stack([idx[:-1], idx[1:], np.roll(idx, -1, 1)[1:], np.roll(idx, -1, 1)[:-1]], 2).reshape(-1, 4); cut = hole.reshape(-1)[F].sum(1) >= 3; edge = np.intersect1d(F[cut], F[~cut]); F = F[~cut]; cy = eye0[1] - .24
-    own = cKDTree(B.v[np.unique(SOLID[:, :, 0])]); ids = np.unique(SOLID[:, :, 0])
-    def shape(v):
-        q, _, _ = drape(v); q = q.reshape(-1, 3); d = v[joints[rig['head']['head']]].mean(0) - J['head']; c = cy + d[1]
-        for i in edge:   # the opening follows a clean oval
-            x, yy = q[i, 0] / .6, (q[i, 1] - c) / (.84 if q[i, 1] > c else .8); k = max(np.hypot(x, yy), .2); q[i, 0] /= k; q[i, 1] = c + (q[i, 1] - c) / k
-            near = v[ids][(np.hypot(v[ids][:, 0] - q[i, 0], v[ids][:, 1] - q[i, 1]) < .16) & (v[ids][:, 2] > axis)]
-            if len(near): q[i, 2] = near[:, 2].max() + .05
-        return q
-    p = shape(B.v); W = WB[ids[own.query(p, k=6)[1]]].mean(1); uv = np.stack([np.tile(np.arange(n) / n, rows), np.repeat(np.linspace(1, 0, rows), n)], 1); mv = {k: shape(v) for k, v in B.morphs.items()}
-    a = np.clip(.88 + .02 * np.random.default_rng(1).normal(size=(64, 64)), 0, 1); im = io.BytesIO(); Image.fromarray((a * 255).astype('uint8')).convert('RGB').save(im, 'WEBP', quality=70)
-    save(f'you-{B.k}-scarf', B, [('scarf', B.cut(p, uv, np.stack([F, F], 2), W, mv), im.getvalue(), '#8c9980')])
-
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True); only = [a for a in sys.argv[4:] if a not in 'fm']; bodies = [a for a in sys.argv[4:] if a in 'fm'] or 'fm'; want = lambda n: not only or n in only; usual = {}
     for k in bodies:
@@ -162,7 +133,6 @@ if __name__ == '__main__':
             save(f'you-{k}', B, parts, base=True)
         for n, folder in HAIRS.items():
             if want(n): p, uv, f, W, d, mv = B.garment(DATA / 'hair' / folder); pic = next((DATA / 'hair' / folder).glob('*_diffuse.png')); save(f'you-{k}-{n}', B, [('hair', B.cut(p, uv, f, W, mv), grey(pic, .95, alpha=True, size=512), None)])
-        if want('scarf'): scarf(B)
         for n, folder in FITS[k].items():
             if want(n): usual[k + '-' + n] = outfit(B, n, folder)
     print(json.dumps(usual))

@@ -55,10 +55,13 @@ piano|Upright piano,Digital piano
 guitar|Acoustic guitar,Electric guitar,Bass guitar
 guitarw|Acoustic guitar on wall,Electric guitar on wall,Bass guitar on wall
 petcat|Tabby cat,British shorthair,Siamese,Ragdoll,Singapura,Calico
+gift|Festive tree,Kumquat tree,Arcade machine,Gumball machine
+gifts|Gingerbread house,Snow globe,Lava lamp,Oil lamps,Nyonya tingkat,Kopi and toast
+giftw|Festive wreath,Paper lanterns,Ketupat garland,Lucky firecrackers,Neon sign
 petdog|Poodle,Shih tzu,Pug,Chihuahua,Jack Russell,Pomeranian,Schnauzer,Singapore special`.split('\n').map(l=>{const[t,n]=l.split('|');return[t,n.split(',')]}));
 const calledOf=(t,st)=>CALLED[t]?.[(KINDS[t]||[]).indexOf(st)]||CAT[t].n;
 // every piece on the shelves: type, style, the colour it has on its picture
-const STOCK=t=>(KINDS[t]||['']).filter(k=>k!=='auto').map(k=>({t,st:k,c:trueC(t,k)}));
+const STOCK=t=>(KINDS[t]||['']).filter(k=>k!=='auto'&&(!isFind(t)||hasOf(t,k))).map(k=>({t,st:k,c:trueC(t,k)}));
 const shotOf=(t,st)=>CAT[t].pet?`people/${st}.webp`:asset(`shop/${t}${st?'.'+st:''}.webp`);
 const atHome=(t,st)=>allItems().filter(o=>o.t===t&&(!st||kind(PAL(),t,o)===st));
 const sizeText=(t,st)=>{const z=sizeOf({t,st})||CAT[t];return CAT[t].pet||CAT[t].e?'':(CAT[t].wall?[z.w,z.h]:[z.w,z.d,...(sizeOf({t,st})&&!CAT[t].flat?[z.h]:[])]).map(v=>Math.round(v*100)).join(' × ')+' cm'};
@@ -68,7 +71,7 @@ function setShop(on,keep){if(on&&VISIT)return;if(on&&!editing)setEdit(true);shop
 function showAisle(a){aisle=a;wanted=null;$('find').value='';curCat={Lighting:'Lighting',Power:'Wiring'}[a]||'';checkLighting();drawShop();$('goods').scrollTop=0;$('aisles').querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest'})}
 const SHELF_PIC={Sofas:'sofa.sofa8',Tables:'coffee.coffee4',Dining:'seat.dchair3',Bedroom:'bed.bed4',Plants:'green.monstera',Lighting:'tlight.tlight3',Appliances:'fridge.retro','TV and sound':'audio.turntable',Rugs:'rug.kilim',Curtains:'curtain.venetian',Decor:'vases.vase6',Art:'artSq',Work:'computer.allinone',Storage:'shelf.shelf3','Built-in':'openshelf',Bathroom:'bath.tub',Kids:'toys',Gym:'kettle',Music:'guitar.acoustic',Power:'sock2'};
 $('aisles').innerHTML=AISLES.map(([n])=>`<button data-a="${n}"><img src="${n==='Pets'?'people/poodle.webp':asset(`shop/${SHELF_PIC[n]}.webp`)}" alt="" loading="lazy" draggable="false">${n}</button>`).join('');
-const card=({t,st})=>{const n=atHome(t,st).length;return`<button data-t="${t}" data-st="${st}"><img src="${shotOf(t,st)}" alt="" loading="lazy" draggable="false"><span>${calledOf(t,st)}</span><small>${n?n+' at home':sizeText(t,st)}</small></button>`};
+const card=({t,st})=>{const n=atHome(t,st).length;return`<button data-t="${t}" data-st="${st}"><img src="${shotOf(t,st)}" alt="" loading="lazy" draggable="false"><span>${calledOf(t,st)}</span><small>${isFind(t)?n+' of '+hasOf(t,st)+' at home':n?n+' at home':sizeText(t,st)}</small></button>`};
 // a search looks at the names, the kind of piece and the shelf it stands on; every word has to be found
 function found(q){const w=q.toLowerCase().split(/\s+/).filter(Boolean),out=[],seen=new Set();for(const[a,l]of AISLES)for(const t of l)for(const s of STOCK(t)){const k=t+'.'+s.st;if(seen.has(k))continue;const text=(calledOf(t,s.st)+' '+CAT[t].n+' '+AISLES.filter(x=>x[1].includes(t)).map(x=>x[0]).join(' ')).toLowerCase();if(w.every(v=>text.includes(v))){seen.add(k);out.push(s)}}return out}
 function drawShop(){if(!shopOn)return;const q=$('find').value.trim();$('aisles').querySelectorAll('button').forEach(b=>b.classList.toggle('on',!q&&b.dataset.a===aisle));$('shop').classList.toggle('one',!!wanted);if(wanted)return drawPick();
@@ -103,7 +106,7 @@ function floorSpot(o,x0,z0){const z=size(o),R=Math.hypot(z.w,z.d)/2,free=(x,q,si
  look=(far,ok)=>{for(let r=0;r<far;r+=.25)for(let i=0,n=r?Math.ceil(r*14):1;i<n;i++){const a=i/n*Math.PI*2,s=ok(x0+Math.sin(a)*r,z0+Math.cos(a)*r);if(s)return s}},open=(x,q)=>free(x,q)&&{x,z:q};
  const wall=BACKED.has(o.t)&&look(4.5,(x,q)=>{if(!indoors(x,q))return;const t={...o,x,z:q,r:null};snapToWall(t);return t.r!==null&&roomIn1(t.x,t.z)===roomIn1(x0,z0)&&free(t.x,t.z,Math.abs(t.r)===90)&&{x:t.x,z:t.z,r:t.r}});
  return wall||look(4.5,open)||{x:x0,z:z0}}
-function putDown(w){const d=CAT[w.t],o={id:uid(),t:w.t,x:0,z:0,r:0,...(w.t.startsWith('art')?{s:Math.floor(Math.random()*1e5)}:{}),...wish(w)},before=snapshot();placing=null;select(null);
+function putDown(w){const d=CAT[w.t],o={id:uid(),t:w.t,x:0,z:0,r:0,...(w.t.startsWith('art')?{s:Math.floor(Math.random()*1e5)}:{}),...wish(w)},before=snapshot();placing=null;select(null);if(isFind(w.t)&&atHome(w.t,w.st).length>=hasOf(w.t,w.st)){toast('All of yours are placed already');find3d(atHome(w.t,w.st)[0]||player);return}
  if(d.wall){o.y=1.5;const h=wallSpot(o);if(!h){placing=w.t;placeWish=wish(w);hint('Tap a wall. Esc cancels.');toast('Tap a wall');return}placeWall(o,h.point,h.face.normal,true);if(w.t.startsWith('art'))o.y=1.55}
  else{let x,z;if(view==='top'){x=topCam.x;z=topCam.z}else{const f=view==='third'?player.yaw:player.face;x=player.x-Math.sin(f)*1.5;z=player.z-Math.cos(f)*1.5}if(!indoors(x,z)){x=indoors(player.x,player.z)?player.x:CEN.x;z=indoors(player.x,player.z)?player.z:CEN.z}
   const s=SMALL.has(w.t)&&tableSpot(x,z)||(d.flat||d.ceil?{x,z}:floorSpot(o,x,z));o.x=+s.x.toFixed(2);o.z=+s.z.toFixed(2);if(s.r)o.r=s.r;if(s.y)o.y=s.y;if(d.bi)snapToWall(o)}

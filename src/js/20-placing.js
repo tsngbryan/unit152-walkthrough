@@ -1,0 +1,8 @@
+/* ---------- placing wall items ---------- */
+let placing=null;
+// built-ins stand with their back against the nearest wall
+function snapToWall(o){const{d}=size(o);let best=null;wallMeshes.forEach(m=>{const w=m.userData.wall;if(w.a>.5||w.b<2)return;const[a,b,c,e]=m.userData.box;for(const[f,ax,n]of[[a,'x',-1],[c,'x',1],[b,'z',-1],[e,'z',1]]){const along=ax==='x'?o.z:o.x,[lo,hi]=ax==='x'?[b,e]:[a,c];if(along<lo-.05||along>hi+.05)continue;const gap=(o[ax]-f)*n;if(gap<0||gap>d/2+.45)continue;if(!best||gap<best.gap)best={gap,f,ax,n}}});if(!best)return;o[best.ax]=+(best.f+best.n*(d/2+.005)).toFixed(3);o.r=best.ax==='x'?90*best.n:best.n>0?0:180}
+function placeWall(o,pt,n,snap=true){const s=snap?.05:.001;o.x=+(pt.x+n.x*.005).toFixed(3);o.z=+(pt.z+n.z*.005).toFixed(3);if(Math.abs(n.x)>.5)o.z=+(Math.round(o.z/s)*s).toFixed(3);else o.x=+(Math.round(o.x/s)*s).toFixed(3);const d=CAT[o.t],h=o.h||d.h;o.y=+Math.max(h/2+.02,Math.min(H-h/2-.01,Math.round(pt.y/s)*s)).toFixed(3);if(snap===true&&d.y0&&!o.set){o.y=Math.min(d.y0,H-h/2-.01);o.set=0;delete o.set}
+ if(o.t==='paint'||o.t==='slats'||o.t==='curtain')o.y=+(o.t==='paint'?H/2:o.t==='curtain'?1.31:1.25).toFixed(3);o.r=Math.round(Math.atan2(n.x,n.z)/D2R)}
+function finishPlace(e){const h=pickWall(e);if(!h){toast('Tap a wall');return}const before=snapshot();const o={id:uid(),t:placing,x:0,z:0,y:1.5,r:0};if(CAT[placing].c==='Art'&&placing.startsWith('art'))o.s=Math.floor(Math.random()*1e5);placeWall(o,h.point,h.face.normal,true);if(placing.startsWith('art'))o.y=1.55;if(placing==='slats')o.y=1.25;if(placing==='curtain')o.y=1.31;state.items.push(o);buildItem(o);pushUndo(before);placing=null;hint();select(o.id);persist()}
+

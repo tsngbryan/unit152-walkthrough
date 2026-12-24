@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 152 3D walkthrough</title>
+<meta name="claude:search" content="A 3D walkthrough of a four-room flat built from its floor plan. Walk through it in third person like a life-simulation game or in first person, and switch between furnished designs, layouts and colour palettes. Edit mode adds, moves, rotates, recolours and removes furniture and wall art, and designs can be saved and compared.">
+<script>/* private links to earlier plans */if(/^#p=[\w-]{32}$/.test(location.hash))location.replace("/planner/"+location.hash)</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
+<link rel="modulepreload" href="./vendor/three/three.module.min.js">
+<link rel="modulepreload" href="./vendor/three/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="./vendor/three/RoomEnvironment.js">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#22201d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/*CSS*/
+</style>
+<link rel="modulepreload" href="./vendor/three/three.module.min.js">
+</head>
+<body>
+<div id="load"><div><span id="loadmsg">Loading the 3D engine…</span><small>About 600 KB, only the first time</small></div></div>
+<canvas id="c" tabindex="0" aria-label="3D view of the flat"></canvas>
+<div id="labels"></div>
+<div id="top" class="ui">
+  <button id="tbtn" aria-label="Menu" aria-expanded="false" title="Menu (M)">☰</button>
+  <button id="curd" title="Choose a design"><span id="curname">Design</span>▾</button>
+  <div class="seg" role="group" aria-label="Camera">
+    <button id="v-third" title="Third person (1)"><span class="lg">Third person</span><span class="sm">3rd</span></button>
+    <button id="v-first" title="First person (2)"><span class="lg">First person</span><span class="sm">1st</span></button>
+    <button id="v-top" title="Overhead (3)"><span class="lg">Overhead</span><span class="sm">Top</span></button>
+    <button id="v-free" title="Free view of the estate"><span class="lg">Free</span><span class="sm">Free</span></button>
+  </div>
+  <button id="undo" class="inedit" aria-label="Undo" title="Undo">↶</button><button id="redo" class="inedit" aria-label="Redo" title="Redo">↷</button>
+  <button id="editbtn" class="edonly" title="Edit (B)">Edit</button>
+</div>
+
+<div id="hello" hidden><div class="ui"><button id="hx" aria-label="Close" hidden>✕</button><h1>Which home is yours?</h1>
+  <div class="grp" id="hblk"><button data-b="0">Block 126A</button><button data-b="1">Block 125A</button></div>
+  <svg id="hmap"></svg>
+  <div class="row"><span>Storey</span><b id="hn"></b></div><input type="range" id="hsty" min="2" max="40" step="1" aria-label="Storey">
+  <button id="hgo"></button></div></div>
+<div id="side" class="ui">
+  <div class="tabs" role="tablist">
+    <button data-tab="designs" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h7v7h-7zM13.5 4.5h7v7h-7zM3.5 14.5h7v5h-7zM13.5 14.5h7v5h-7z"/></svg>Designs</button>
+    <button data-tab="custom" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.6 0 2-1 1.6-2.1-.5-1.5.4-2.6 1.9-2.6h2A3 3 0 0 0 20.500 12.500C20.500 7.500 16.700 3.500 12 3.500z"/><path d="M8 10h.01M12 7.500h.01M16 10h.01M7.500 14h.01" stroke-width="2.600"/></svg>Style</button>
+    <button data-tab="people" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.500" r="3.700"/><path d="M4.800 20.500c.5-4.200 3.300-6.500 7.200-6.500s6.700 2.300 7.200 6.500"/></svg>People</button>
+    <button data-tab="view" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12s3.500-6.500 9.500-6.500S21.500 12 21.500 12s-3.500 6.500-9.500 6.500S2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>View</button>
+    <button data-tab="share" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.600"/><circle cx="17.500" cy="5.500" r="2.600"/><circle cx="17.500" cy="18.500" r="2.600"/><path d="m8.300 10.700 6.900-3.900M8.300 13.300l6.900 3.900"/></svg>Share</button>
+    <button data-tab="hood" role="tab" id="hoodt" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 11.500 12 4.500l8.500 7V20h-17z"/><path d="M12 17.200c-2-1.400-3-2.500-3-3.700a1.550 1.550 0 0 1 3-.6 1.550 1.550 0 0 1 3 .6c0 1.200-1 2.300-3 3.700z"/></svg>Friends</button>
+  </div>
+  <section data-pane="hood" id="hood"></section>
+  <section data-pane="designs"><div id="dlist"></div>
+    <h2>Save as a new design</h2>
+    <div class="row"><input type="text" id="dname" aria-label="Design name" placeholder="Name this design"><button id="save">Save</button></div>
+  </section>
+  <section data-pane="custom">
+    <h2>Colour palette</h2>
+    <div class="pals" id="pals"></div>
+    <h2>Sanzo Wada’s colour sets</h2>
+    <div class="pals" id="wada"></div>
+    <h2>Furniture layout</h2>
+    <div class="grp" id="layouts"></div>
+    <h2>Bedrooms</h2>
+    <div id="setplan"></div>
+    <div class="grp" id="sets"></div>
+    <h2>Kitchen</h2>
+    <div class="grp" id="kitchen"><button data-k="slide">Closed, sliding door</button><button data-k="solid">Closed, solid door</button><button data-k="open">Open</button></div>
+    <h2>Ceiling lights</h2>
+    <div id="litbox"><div id="litplan"></div><div><b id="litname"></b><div class="grp" id="litc"></div></div></div>
+    <div class="grp" id="litkind"></div>
+    <h2>Altar</h2>
+    <div class="grp" id="altar"></div>
+    <h2>Start over</h2>
+    <div class="grp"><button id="reset">Reset to original</button></div>
+  </section>
+  <section data-pane="people" style="padding-top:12px">
+    <div id="youg" class="faces"></div><div id="whog" class="faces"></div><div id="breeds" class="faces" hidden></div><b id="breedn" hidden></b>
+    <div class="fit" id="tallr"><span>↕</span><input type="range" id="tall" step="1" aria-label="Height"><b id="talln"></b></div>
+    <div class="fit" id="wider"><span>↔</span><input type="range" id="wide" min="-70" max="100" step="5" aria-label="Build"><b></b></div>
+    <div id="dyes"></div>
+  </section>
+  <section data-pane="view">
+    <h2>Walls</h2>
+    <div class="grp" id="wallsg"><button data-w="cut">Cutaway</button><button data-w="down">Down</button><button data-w="up">Up</button></div>
+    <h2>First-person view</h2>
+    <div class="fit"><span>👁</span><input type="range" id="fov" min="60" max="100" step="2" aria-label="How wide the first-person view is"></div>
+    <h2>Time of day</h2>
+    <div class="grp" id="todg"><button data-t="day">Day</button><button data-t="real">Real sun</button><button data-t="eve">Evening</button></div>
+    <h2>Show</h2>
+    <div class="grp"><button id="lbl">Labels</button><button id="minib">Minimap</button><button id="ctxb">Surroundings</button><button id="wire">Wiring</button></div>
+    <div class="mine"><b id="mine"></b><button id="move">Change home</button></div>
+    <a class="src" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Map © OpenStreetMap contributors, Overture Maps Foundation</a>
+  </section>
+  <section data-pane="share">
+    <div id="duo" hidden><h2>Design together</h2>
+     <div class="grp"><button id="invite">👫 Invite</button><button id="leave" hidden>Leave</button><button id="endlive" hidden>End for both</button></div>
+     <input type="text" id="duolink" aria-label="Private link" readonly hidden style="width:100%;margin-top:6px"></div>
+    <h2>For your contractor</h2>
+    <div class="grp"><button id="mksheet">📐 Plan sheets</button></div>
+    <h2>Send to someone</h2>
+    <div class="grp"><button id="copy">Copy seed</button></div>
+    <textarea id="paste" aria-label="Paste a seed" placeholder="Paste a seed here, then Load"></textarea>
+    <div class="grp" style="margin-top:6px"><button id="import">Load seed</button></div>
+    <p class="note">Saved designs live in this browser. A seed moves one to another phone or computer.</p>
+    <p class="note" id="oldplan" hidden><a href="/planner/" style="color:inherit">Open my earlier renovation plan</a></p>
+    <p style="font-size:11px;opacity:.65;margin:14px 0 4px">Furniture scans adapted from <a href="https://amazon-berkeley-objects.s3.amazonaws.com/index.html" target="_blank" rel="noopener" style="color:inherit">Amazon Berkeley Objects</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a></p>
+  </section>
+</div>
+
+<button id="rule" class="ui" aria-label="Measure" aria-pressed="false" title="Measure (4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2.5 16.5 16.5 2.5l5 5-14 14z"/><path d="m6.5 12.5 2 2M9.5 9.5l3 3M12.5 6.5l2 2"/></svg></button>
+<button id="sun" class="ui" aria-label="Sun" title="Sun" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg></button>
+<button id="ctr" class="ui" aria-label="Back to your character" title="Back to your character (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V4.500A1.500 1.500 0 0 1 4.500 3H8M16 3h3.500A1.500 1.500 0 0 1 21 4.500V8M21 16v3.500a1.500 1.500 0 0 1-1.500 1.500H16M8 21H4.500A1.500 1.500 0 0 1 3 19.500V16"/><circle cx="12" cy="9.300" r="2.300"/><path d="M7.800 17c.4-2.600 2-4 4.200-4s3.800 1.400 4.200 4"/></svg></button>
+<button id="wallb" class="ui" aria-label="Walls" title="Walls" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 9.700h18M3 14.300h18M9 5v4.700M15.500 5v4.700M6 9.700v4.600M12.300 9.700v4.600M18 9.700v4.600M9 14.300V19M15.500 14.300V19"/></svg></button>
+<div id="wallbar" class="ui" hidden><span><i style="background:#35a568"></i>Can go</span><span><i style="background:#e3a22c"></i>Bathroom</span><span><i style="background:#3a4047"></i>Stays</span><small>Hacking needs HDB approval</small></div>
+<div id="sheet" role="dialog" aria-label="Plan sheets" hidden><div class="bar"><button id="shsend">Share</button><button id="shsave">Save</button><span></span><button id="shx" aria-label="Close">✕</button></div><div id="shpics"></div></div>
+<div id="sunbar" class="ui" hidden><input type="range" id="rst" min="0" max="1430" step="10" aria-label="Time of day"><b id="rsn"></b><input type="range" id="rsd" min="0" max="11" step="1" aria-label="Month"><b id="rsm"></b></div><div id="aim"></div>
+<div id="sel" class="ui" aria-live="polite">
+  <div class="row"><h3 id="selname"></h3><b id="dimt"></b><button id="seldone" aria-label="Done">✓</button></div>
+  <div class="tools">
+    <button id="rl" title="Turn left (Q)" aria-label="Turn left">⟲</button><button id="r90" title="Quarter turn (R)" aria-label="Quarter turn">90°</button><button id="rr" title="Turn right (E)" aria-label="Turn right">⟳</button>
+    <button id="reroll" title="Another style" aria-label="Another style">🎲</button><button id="dup" title="Duplicate (F)" aria-label="Duplicate">⧉</button><button id="del" title="Remove (Delete)" aria-label="Remove">🗑</button>
+  </div>
+  <div id="dims"></div>
+  <div class="sw" id="swatches"></div>
+</div>
+
+<div id="build" class="ui">
+  <div id="cats"></div>
+  <div id="cat"></div>
+</div>
+<div id="hint" class="ui"></div>
+<div id="mini" class="ui" title="Click to jump there"><canvas id="mc" width="400" height="314"></canvas></div>
+<div id="joy"><b></b></div>
+<div id="maker" class="ui" hidden><div class="mtabs" role="tablist"><button data-m="body" aria-label="Body">🧍</button><button data-m="face" aria-label="Face">🙂</button><button data-m="hair" aria-label="Hair">💇</button><button data-m="fit" aria-label="Clothes">👕</button><button data-m="dice" aria-label="Surprise me">🎲</button><button data-m="done" class="go">Done</button></div><div id="mpane"></div></div>
+<div id="guestbar" class="ui" hidden><b></b><button data-say="2">❤️</button><button id="gohome">Go home</button></div>
+<div id="toast" class="ui"></div>
+<img id="carry" alt="">
+
+<script type="module">
+/*JS*/
+</script>
+<script>if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>

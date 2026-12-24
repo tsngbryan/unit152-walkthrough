@@ -1,0 +1,22 @@
+/* ---------- a bicycle, side on in the x and y plane, front wheel towards +x, tyres on y=0 ---------- */
+const rod=(g,a,b,rad,m,rad2=rad)=>{const A=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(A),o=new THREE.Mesh(new THREE.CylinderGeometry(rad2,rad,d.length(),10),m);o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());o.castShadow=true;g.add(o);return o};
+const pipe=(g,pts,rad,m,seg=24)=>{const o=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),seg,rad,8),m);o.castShadow=true;g.add(o);return o};
+function bicycle(g,c,st='city'){const fr=M(c,{roughness:.28,metalness:.25,envMapIntensity:.8}),bk=M('#1c1d1f',{roughness:.75}),al=M('#b9bec3',{metalness:.85,roughness:.3,envMapIntensity:1}),tan=M(st==='city'?'#8a5a34':'#202022',{roughness:.6}),W=st==='mtb'?.026:st==='road'?.013:.018,R0=.335,RX=-.5,FX=.5,BB=[-.07,.28,0],ST=[-.2,.8,0],HT=[.34,.86,0],HB=[.375,.72,0];
+ for(const x of[RX,FX]){const w=new THREE.Group();w.position.set(x,R0,0);g.add(w);const T=(R,q,m)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(R,q,10,56),m);o.castShadow=true;w.add(o)};T(R0-W,W,bk);T(R0-W*2-.006,.008,al);rod(w,[0,0,-.045],[0,0,.045],.018,al);for(let i=0;i<20;i++){const a=i*Math.PI/10,s=i%2?1:-1,h=a+s*.5;rod(w,[Math.cos(h)*.016,Math.sin(h)*.016,s*.03],[Math.cos(a)*(R0-W*2-.008),Math.sin(a)*(R0-W*2-.008),0],.0012,al)}
+  if(st==='city'){const o=new THREE.Mesh(new THREE.TorusGeometry(R0+.022,.017,8,30,Math.PI*(x<0?.95:.72)),fr);o.scale.z=1.5;o.rotation.z=x<0?.25:.55;o.position.set(x,R0,0);o.castShadow=true;g.add(o)}}
+ const S=(a,b,q=.016)=>rod(g,a,b,q,fr);if(st==='city'){S([-.17,.62,0],[HB[0],HB[1]+.02,0],.018);S(BB,HB,.019)}else{S(ST,HT,.017);S(BB,HB,.02)}S(BB,ST,.017);rod(g,HB,[HT[0]-.012,HT[1]+.05,0],.021,fr);for(const z of[-.05,.05]){S([BB[0],BB[1],z*.5],[RX,R0,z],.009);S([ST[0]+.005,ST[1]-.03,z*.4],[RX,R0,z],.008);pipe(g,[[HB[0]+.005,HB[1]-.01,z*.7],[HB[0]+.05,HB[1]-.2,z],[FX,R0,z]],st==='mtb'?.017:.011,st==='mtb'?bk:fr,10)}
+ rod(g,[-.22,.8,0],[-.232,.94,0],.0125,al);const sd=new THREE.Group();sd.position.set(-.24,.955,0);g.add(sd);{const o=sph(sd,.07,tan,-.05,0,0,1.25,.42,1.05);o.castShadow=true;sph(sd,.045,tan,.08,-.004,0,2.1,.5,.62)}
+ const hx=HT[0]-.02,hy=HT[1]+.05;rod(g,[hx,hy,0],[hx+.06,hy+.045,0],.014,al);const cx=hx+.06,cy=hy+.05;
+ if(st==='road'){rod(g,[cx,cy,-.2],[cx,cy,.2],.0125,bk);for(const z of[-.2,.2])pipe(g,[[cx,cy,z],[cx+.07,cy+.005,z],[cx+.115,cy-.05,z],[cx+.085,cy-.12,z],[cx-.01,cy-.135,z]],.0145,bk)}
+ else if(st==='mtb'){rod(g,[cx,cy,-.34],[cx,cy,.34],.0125,bk);for(const z of[-.3,.3])rod(g,[cx,cy,z-.055],[cx,cy,z+.055],.017,bk)}
+ else{for(const z of[-1,1]){pipe(g,[[cx,cy,0],[cx+.02,cy+.05,z*.1],[cx-.05,cy+.09,z*.23],[cx-.17,cy+.075,z*.28]],.011,al);rod(g,[cx-.15,cy+.078,z*.277],[cx-.26,cy+.06,z*.293],.016,tan)}
+  const wk=M('#b98a55',{roughness:.9}),b0=[cx+.16,cy-.03];for(let k=0;k<7;k++){const y=b0[1]-.2+k*.034,w=.1+k*.006,d=.13+k*.007;for(const z of[-1,1])box(g,w*2,.022,.012,wk,b0[0],y,z*d);for(const x of[-1,1])box(g,.012,.022,d*2,wk,b0[0]+x*w,y,0)}box(g,.2,.012,.26,wk,b0[0],b0[1]-.21,0)}
+ // cranks, chain and pedals
+ const ring0=new THREE.Mesh(new THREE.TorusGeometry(.085,.006,6,36),al);ring0.position.set(BB[0],BB[1],.05);g.add(ring0);for(let i=0;i<5;i++){const a=i*Math.PI*.4;rod(g,[BB[0],BB[1],.05],[BB[0]+Math.cos(a)*.083,BB[1]+Math.sin(a)*.083,.05],.006,al)}rod(g,[BB[0],BB[1],-.07],[BB[0],BB[1],.07],.014,al);
+ for(const s of[1,-1]){const a=-.5,q=[BB[0]+Math.cos(a)*.165*s,BB[1]+Math.sin(a)*.165*s];rod(g,[BB[0],BB[1],s*.07],[...q,s*.085],.009,al);box(g,.09,.018,.075,bk,q[0],q[1],s*.13)}
+ for(const y of[-1,1])rod(g,[BB[0],BB[1]+y*.085,.05],[RX,R0+y*.035,.05],.0035,bk)}
+const BIKES=['city','road','mtb'];
+CAT.bike={n:'Bicycle on the wall',c:'Storage',wall:1,w:1.72,h:1.08,y0:1.45,col:'acc',b:(g,o,p,c)=>{const st=BIKES.includes(o.st)?o.st:'city',f=new THREE.Group(),wd=wood(p.wood),z=st==='mtb'?.42:.36,y=st==='city'?.66:.815;f.position.set(.02,-.5,z);g.add(f);bicycle(f,c,st);
+ // a timber back plate with two padded arms under the frame
+ rbox(g,.44,.16,.025,wd,-.02,y-.56,.0125,.008);for(const x of[-.14,.1]){const ax=x+.02,ty=y-.5+(st==='city'?(ax+.17)*.2:(ax+.2)*.11)-.03;rbox(g,.05,.045,z+.06,wd,ax,ty-.012,(z+.06)/2,.01);rbox(g,.052,.014,.1,M('#2b2b2c',{roughness:1}),ax,ty+.012,z,.004);rbox(g,.05,.05,.02,wd,ax,ty+.018,z+.055,.008)}}};
+KINDS.bike=BIKES;

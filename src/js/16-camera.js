@@ -5,6 +5,8 @@ let outside=false,climb=0;const eyeRay=new THREE.Raycaster(),eyeAt=new THREE.Vec
 function climbFor(c,x,z){if(!outside||view!=='third')return 0;for(let p=c.pitch;p<1.46;p+=.06){eyeAt.set(x,.4,z);eyeTo.set(Math.sin(c.yaw)*Math.cos(p),Math.sin(p),Math.cos(c.yaw)*Math.cos(p));eyeRay.set(eyeAt,eyeTo);eyeRay.far=c.dist+.4;eyeHit.length=0;eyeRay.intersectObjects(ctxCut,false,eyeHit);if(!eyeHit.length)return p-c.pitch}return Math.max(0,1.46-c.pitch)}
 let last=performance.now(),stuck=0;
 // an outer wall seen from its inner side can't hide any of the home, so it stays up wherever you stand. u.far holds the ways out through it with no home beyond; n is the way a piece on the wall faces
+// what belongs to the neighbours only stays up while the camera and the home are both on one side of it
+let homeHull=null;const besideIt=b=>{homeHull??=[0,1,2,3].map(i=>Math[i<2?'min':'max'](...WALK.slice(0,-1).map(q=>q[i])));const[a,c,d,e]=homeHull,p=camera.position,g=.3;return p.x>b[2]&&a>b[2]-g||p.x<b[0]&&d<b[0]+g||p.z>b[3]&&c>b[3]-g||p.z<b[1]&&e<b[1]+g};
 function farWall(b,u,n){const cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2,k=b.join();if(u.farK!==k){u.farK=k;const w=b[2]-b[0],d=b[3]-b[1],L=Math.max(w,d)/2-.05,F=WALK.slice(0,-1);u.far=(n?[[-n[0],-n[1]]]:w<d?[[1,0],[-1,0]]:[[0,1],[0,-1]]).filter(([x,z])=>{for(const t of L>.1?[-.9,-.45,0,.45,.9]:[0]){const X0=cx+Math.abs(z)*t*L,Z0=cz+Math.abs(x)*t*L;for(let e=.25;e<14;e+=.25){const X1=X0+x*e,Z1=Z0+z*e;if(F.some(([a,c,f,g])=>X1>a&&X1<f&&Z1>c&&Z1<g))return false}}return true})}
  return u.far.some(([x,z])=>(camera.position.x-cx)*x+(camera.position.z-cz)*z<0)}
 function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);keyWatch(dt);
@@ -39,9 +41,9 @@ function cutaway(dt){
  if(view==='top'||look3?.free){const W=WALK.slice(0,-1),in1=(v,i,j)=>Math.max(Math.min(...W.map(q=>q[i]))+.6,Math.min(Math.max(...W.map(q=>q[j]))-.6,v)),x=in1(at3.x,0,2),z=in1(at3.z,1,3);if(Math.hypot(x-at3.x,z-at3.z)<10)focus.set(x,0,z)}
  const cdx=camera.position.x-focus.x,cdz=camera.position.z-focus.z,cl=Math.hypot(cdx,cdz)||1;
  // hysteresis: a wall drops once it is clearly between the camera and the player, and only comes back once it is clearly behind, so nothing pops on and off at the boundary
- const low=(b,u,n)=>{if(mode==='cut'&&u&&farWall(b,u,n)){u.lowS=false;return false}if(mode==='up'){if(u)u.lowS=false;return false}if(mode==='down'){if(u)u.lowS=true;return true}const qx=Math.max(b[0],Math.min(focus.x,b[2])),qz=Math.max(b[1],Math.min(focus.z,b[3]));const v=((qx-focus.x)*cdx+(qz-focus.z)*cdz)/cl;if(!u)return v>.3;u.lowS=u.lowS?v>-.15:v>.6;return u.lowS};
+ const low=(b,u,n,next)=>{if(mode==='cut'&&u&&(next?besideIt(b):farWall(b,u,n))){u.lowS=false;return false}if(mode==='up'){if(u)u.lowS=false;return false}if(mode==='down'){if(u)u.lowS=true;return true}const qx=Math.max(b[0],Math.min(focus.x,b[2])),qz=Math.max(b[1],Math.min(focus.z,b[3]));const v=((qx-focus.x)*cdx+(qz-focus.z)*cdz)/cl;if(!u)return v>.3;u.lowS=u.lowS?v>-.15:v>.6;return u.lowS};
  wallMeshes.forEach(m=>{const u=m.userData,w=u.wall;const tgt=low(u.box,u)?Math.min(w.b,.3):w.b;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);const h=u.cur-w.a;if(h<.01){m.visible=false}else{m.visible=true;m.scale.y=h;m.position.y=w.a+h/2}});
- ctxCut.forEach(m=>{const u=m.userData.cut;const tgt=!outside&&low(u.box,u)?(u.cap?0:Math.min(u.h,.3)):u.h;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);if(u.cur<.01){m.visible=false}else{m.visible=true;if(!u.cap){m.scale.y=u.cur;m.position.y=u.y0+u.cur/2}}});
+ ctxCut.forEach(m=>{const u=m.userData.cut;const tgt=!outside&&low(u.box,u,null,true)?(u.cap?0:Math.min(u.h,.3)):u.h;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);if(u.cur<.01){m.visible=false}else{m.visible=true;if(!u.cap){m.scale.y=u.cur;m.position.y=u.y0+u.cur/2}}});
  glassMeshes.forEach(g=>{g.visible=!low(g.userData.box,g.userData)});
  // door frames sink with their walls instead of blinking out
  doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});

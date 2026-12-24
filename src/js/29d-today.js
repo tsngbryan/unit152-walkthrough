@@ -18,10 +18,11 @@ function drawToday(){const p=post.points||0,l=levelOf(p),b=LEVELS[l],ev=EVENT[po
  +row('water','💧',pl?'Water the plants':'Put a plant in your home',didToday('water'),pl)
  +row('visit','🚪',hood.some(n=>n.open)?'Visit a neighbour':'Meet your neighbours',didToday('visit'),true)
  +(ev?row(post.event,ev[0],ev[1],didToday(post.event),!!window.EVENTS_ON):'')
- +(my?.founder&&window.EVENTS_ON?`<div class="grp try"><button data-j="smoke!">Try 💨</button><button data-j="rain!">Try 🌧️</button></div>`:'')}
+ +`<button data-j="book" class="job"><span>📖</span><b>Collections</b><em>${setCount().join(' / ')}</em></button>`
+ +(my?.founder&&window.EVENTS_ON?`<div class="grp try"><button data-j="smoke!">Try 💨</button><button data-j="rain!">Try 🌧️</button><button data-j="pet!">Try 🐾</button></div>`:'')}
 function openToday(on){$('today').hidden=!on;if(on)drawToday()}
 $('stars').onclick=()=>openToday($('today').hidden);
-$('today').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const j=b.dataset.j;openToday(false);if(j==='parcel')openParcel();else if(j==='visit')setDrawer(true,'hood');else if(j==='water'){const t=thirsty()[0];if(t)walkBy(t.x,t.z);toast('Tap the 💧 on each plant')}else if(j!=='x')startEvent?.(j.replace('!',''))};
+$('today').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const j=b.dataset.j;openToday(false);if(j==='parcel')openParcel();else if(j==='visit')setDrawer(true,'hood');else if(j==='water'){const t=thirsty()[0];if(t)walkBy(t.x,t.z);toast('Tap the 💧 on each plant')}else if(j==='book')openBook(true);else if(j==='pet!')tryFind();else if(j!=='x')startEvent?.(j.replace('!',''))};
 $('lvok').onclick=()=>{$('lvup').hidden=true};
 let startEvent=null;
 /* pins: small round buttons that stay on a spot in the 3D view, with a ring that fills */

@@ -75,7 +75,7 @@ test('homes stay private, messages come from the list, and abuse can be stopped'
   // closed to everyone, the founder included, and to a friend while the door is closed
   assert.equal((await visit(mei)).s, 404); await tan('POST', 'knock', { id: A }); assert.equal((await visit(tan)).s, 404); await arif('POST', 'friend', { id: T, yes: true }); assert.equal((await visit(tan)).s, 404);
   assert.equal((await tan('GET', 'neighbours')).j.neighbours.find(n => n.id === A).open, false);
-  { const { v } = (await tan('GET', 'neighbours')).j; assert.deepEqual((await tan('GET', 'neighbours?v=' + v)).j, { v, same: true }); assert.ok((await mei('GET', 'neighbours?v=' + v)).j.neighbours); await tan('POST', 'me', { door: 'closed' }); assert.ok((await tan('GET', 'neighbours?v=' + v)).j.neighbours); }
+  { const { v } = (await tan('GET', 'neighbours')).j; assert.deepEqual((await tan('GET', 'neighbours?v=' + v)).j, { v, same: true, awake: [] }); assert.ok((await mei('GET', 'neighbours?v=' + v)).j.neighbours); await tan('POST', 'me', { door: 'closed' }); assert.ok((await tan('GET', 'neighbours?v=' + v)).j.neighbours); }
   await arif('POST', 'me', { door: 'some' }); const v = (await visit(tan)).j; assert.deepEqual(v.design, { items: [{ t: 'bed' }] }); assert.deepEqual(v.address, { unit: 146, storey: 12 }); assert.equal((await visit(mei)).s, 404);
   // a report from someone who cannot see the home carries no copy of it
   await mei('POST', 'report', { id: A, why: 1 }); assert.equal((await mei('GET', 'desk')).j.reports[0].design, null);

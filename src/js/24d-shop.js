@@ -62,6 +62,11 @@ giftw|Festive wreath,Paper lanterns,Ketupat garland,Lucky firecrackers,Neon sign
 pettree|Oak cat tower,Cat tower with house,Low cat tree,Scratching post
 petbed|Fluffy round bed,Wicker basket bed,Cushion mat,Felt cave,Pet sofa
 pettoy|Rubber ball,Tennis ball,Chew bone,Rope toy,Toy mouse,Yarn ball,Squeaky duck
+petfind|Saga seeds,Kingfisher feather,Seashell,Marbles,Five stones,Frangipani,Spinning top,Cat bell
+coll|Marble kopitiam table,Bentwood kopitiam chair,Kopi stall,Dragon playground,Flower cart,Pussy willow vase,Raya oil lamps,Brass festival lamp
+colls|Biscuit tin,Flowery flask,Capteh,Tin car,Tray of togetherness,Festive cookies,Nutcracker
+collw|Kopitiam clock,Curio box,Christmas stockings
+collf|Rangoli
 petbowl|Food and water bowls,Water fountain,Litter box
 petdog|Poodle,Shih tzu,Pug,Chihuahua,Jack Russell,Pomeranian,Schnauzer,Singapore special`.split('\n').map(l=>{const[t,n]=l.split('|');return[t,n.split(',')]}));
 const calledOf=(t,st)=>CALLED[t]?.[(KINDS[t]||[]).indexOf(st)]||CAT[t].n;

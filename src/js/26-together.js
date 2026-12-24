@@ -19,7 +19,7 @@ function takeIn(docs){const got=fromServer(docs),undoFix=[];let main=false,items
  for(const k of new Set([...Object.keys(live.base),...Object.keys(got)])){const was=live.base[k],now=got[k];if(was===now)continue;const mine=live.cur[k]===was;if(now===undefined)delete live.base[k];else live.base[k]=now;
   if(!mine)continue;if(now===undefined)delete live.cur[k];else live.cur[k]=now;if(k==='design/main')main=true;else{items=true;undoFix.push([k.slice(5),now])}}
  if((main||items)&&state.src==='live'){const d=designOf(live.cur);state.items=d.items;
-  const fix=t=>{const[was,out]=JSON.parse(t),m=new Map(was.map(o=>[o.id,o]));for(const[id,v]of undoFix)v===undefined?m.delete(id):m.set(id,JSON.parse(v));return JSON.stringify([[...m.values()],main?d.out||[]:out])};undoS=undoS.map(fix);redoS=redoS.map(fix);
+  const fix=t=>{const[was,out,lay]=JSON.parse(t),m=new Map(was.map(o=>[o.id,o]));for(const[id,v]of undoFix)v===undefined?m.delete(id):m.set(id,JSON.parse(v));return JSON.stringify([[...m.values()],main?d.out||[]:out,lay])};undoS=undoS.map(fix);redoS=redoS.map(fix);
   if(main){state.name=d.name;state.pal=d.pal;state.kitchen=d.kitchen;state.out=cleanOut(d.out);setKitchen(d.kitchen);applyPalette()}else rebuildAll();
   const keep=selected;if(keep&&objById.has(keep))select(keep);miniBase=null;drawSide();saveCurrent()}
  saveLive()}

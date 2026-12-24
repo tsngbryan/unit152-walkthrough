@@ -1333,7 +1333,7 @@ const LOOKS={
   // the full moon with a rabbit in front of it, over clouds
   big(h){h.put(1,cg('fFull',()=>new THREE.SphereGeometry(1,32,20)),'#ffdf8c',0,2.75,-.3,1.75);for(const[x,y,r]of[[-.7,3.5,.3],[.75,3.25,.38],[.2,3.95,.2],[-1,2.4,.22]])h.put(2,fBall(),'#f5c766',x,y,Math.sqrt(Math.max(0,3.06-x*x-(y-2.75)**2))-.32,r,r,.06);
    for(const[x,y,r]of[[-1.7,.6,.6],[-.95,.75,.72],[0,.6,.8],[.9,.78,.7],[1.7,.6,.6],[-2.2,.38,.4],[2.2,.38,.4]])h.put(0,fBall(),'#eef1f6',x,y,.15,r,r*.72,r*.6);
-   h.inside(0,1.12,.75,-.5,()=>{h.put(0,fBall(),'#ffffff',0,.35,0,.33,.38,.42);h.put(0,fBall(),'#ffffff',0,.88,.24,.25);for(const s of[-1,1]){h.put(0,fBall(),'#ffffff',s*.1,1.28,.2,.065,.28,.05,0,0,-s*.14);h.put(0,fBall(),'#4a2a22',s*.1,.93,.45,.03)}h.put(0,fBall(),'#e88a90',0,.85,.49,.028)})}},
+   h.inside(0,1.15,1.45,-.3,()=>{h.put(1,fBall(),'#ffffff',0,.35,0,.33,.38,.42);h.put(1,fBall(),'#ffffff',0,.88,.24,.25);for(const s of[-1,1]){h.put(1,fBall(),'#ffffff',s*.1,1.28,.2,.065,.28,.05,0,0,-s*.14);h.put(0,fBall(),'#4a2a22',s*.1,.93,.45,.03)}h.put(0,fBall(),'#e88a90',0,.85,.49,.028)})}},
  deepavali:{bulbs:['#ff5fa8','#ffb03a','#b48cff'],hang(h,x,y,z,i){for(let k=0;k<7;k++)h.put(0,fBall(),(k+i)%2?'#f59a1e':'#ffcf3a',x,y-.08-k*.12,z,.075,.06,.075);h.put(1,fBall(),['#ff5fa8','#ffb03a','#b48cff'][i%3],x,y-1,z,.13,.17,.13)},
   // a kolam on the ground with a ring of oil lamps
   side(h,i){h.put(0,fDrum(),'#c23f86',0,.03,0,.95,.03,.95);h.put(0,fDrum(),'#f2a83a',0,.045,0,.74,.03,.74);h.put(0,fDrum(),'#4aa39a',0,.06,0,.5,.03,.5);for(let k=0;k<8;k++){const a=k*Math.PI/4;h.put(0,fBall(),k%2?'#fff3e2':'#c23f86',Math.sin(a)*.42,.075,Math.cos(a)*.42,.1,.015,.2,0,a,0);diya(h,Math.sin(a+.39)*.85,.05,Math.cos(a+.39)*.85,.9)}diya(h,0,.07,0,1.9)},
@@ -3606,7 +3606,7 @@ function floorSpot(o,x0,z0){const z=size(o),R=Math.hypot(z.w,z.d)/2,free=(x,q,si
  const wall=BACKED.has(o.t)&&look(4.5,(x,q)=>{if(!indoors(x,q))return;const t={...o,x,z:q,r:null};snapToWall(t);return t.r!==null&&roomIn1(t.x,t.z)===roomIn1(x0,z0)&&free(t.x,t.z,Math.abs(t.r)===90)&&{x:t.x,z:t.z,r:t.r}});
  return wall||look(4.5,open)||{x:x0,z:z0}}
 function putDown(w){if(!roomFor())return;const d=CAT[w.t],o={id:uid(),t:w.t,x:0,z:0,r:0,...(w.t.startsWith('art')?{s:Math.floor(Math.random()*1e5)}:{}),...wish(w)},before=snapshot();placing=null;select(null);if(isFind(w.t)&&atHome(w.t,w.st).length>=hasOf(w.t,w.st)){toast('All of yours are placed already');find3d(atHome(w.t,w.st)[0]||player);return}
- if(d.wall){o.y=1.5;const h=wallSpot(o);if(!h){placing=w.t;placeWish=wish(w);hint('Tap a wall. Esc cancels.');toast('Tap a wall');return}placeWall(o,h.point,h.face.normal,true);if(w.t.startsWith('art'))o.y=1.55}
+ if(d.wall){o.y=1.5;const h=wallSpot(o);if(!h){placing=w.t;placeWish=wish(w);hint('Tap a wall. Esc cancels.');toast('Tap a wall');return}placeWall(o,h.point,h.face.normal,true);if(w.t.startsWith('art'))o.y=1.55;else if(!d.y0&&!['paint','slats','curtain'].includes(w.t))o.y=(o.h||size(o).h||d.h)>1.2?1.2:1.5}// at eye height, wherever on the wall the free place was found
  else{let x,z;if(view==='top'){x=topCam.x;z=topCam.z}else{const f=view==='third'?player.yaw+.5:player.face;// a little to the side, where the character does not hide it
   x=player.x-Math.sin(f)*1.5;z=player.z-Math.cos(f)*1.5}if(!indoors(x,z)){x=indoors(player.x,player.z)?player.x:CEN.x;z=indoors(player.x,player.z)?player.z:CEN.z}
   const s=SMALL.has(w.t)&&tableSpot(x,z)||(d.flat||d.ceil?{x,z}:floorSpot(o,x,z));o.x=+s.x.toFixed(2);o.z=+s.z.toFixed(2);if(s.r)o.r=s.r;if(s.y)o.y=s.y;if(d.bi)snapToWall(o)}
@@ -3956,7 +3956,7 @@ function unfidget(p){if(!p.nk)return;p.nk=0;const B=p.B;B.neck_01.rotation.y=B.s
 let gift1=null,giftDay=0,giftT=12;
 const mouthAt=b=>b.B.head.localToWorld(v0.set(0,-b.usual*.0009,b.usual*(b.dog?.0052:.0035)));
 // it was picked up, or the scene is over: what was not picked up comes again
-function dropGift(){if(!gift1)return;const{p,g}=gift1;gift1=null;giftDay=0;if(p.do==='bring'){p.do='sit';p.left=2;p.way=null}scene.remove(g);unbake(g);}
+function dropGift(){if(!gift1)return;const{p,g,pin}=gift1;gift1=null;if(pin)dropPin(pin);giftDay=0;if(p.do==='bring'){p.do='sit';p.left=2;p.way=null}scene.remove(g);unbake(g);}
 // looks once a day, a little while after you came home, and only while nothing else is going on
 function liveFind(dt){if(gift1){const G=gift1,{g,p}=G;if(!inPlay()||VISIT||!pals4.has(p.item.id)&&G.held){dropGift();giftT=5;return}
   if(G.held){if(!p.b)return;mouthAt(p.b);g.position.set(v0.x,v0.y-.012,v0.z);g.rotation.y=p.face+Math.PI/2}
@@ -3967,7 +3967,9 @@ function liveFind(dt){if(gift1){const G=gift1,{g,p}=G;if(!inPlay()||VISIT||!pals
 function tryFind(){const p=[...pals4.values()].find(q=>q.b&&!q.me);if(!p)return toast('Get a pet first, with the paw button');const l=FINDS.flatMap((f,i)=>f[0]==='petfind'?[i]:[]);bringFind(p,oneOf(l),true)}
 function bringFind(p,item,trial){const f=FINDS[item];if(gift1||!f||!p.b||p.gone||p.me)return;const g=new THREE.Group(),o={t:f[0],st:f[1],x:0,z:0,r:0,y:0};CAT[f[0]].b(g,o,PAL(),catColor(f[0],o,PAL()));bake(g);scene.add(g);gift1={p,g,item,trial,held:true,t:0,y:0,v:0};Object.assign(p,{do:'bring',act:'',way:null,hops:null,aim:null,toy:null,ask:0,glad:20,left:20,lie:Math.min(p.lie,.5)});petSay(p,'🎁')}
 function bringOn(p,dt){const G=gift1;p.left-=dt;if(!G||G.p!==p||!G.held){p.do='sit';p.left=4;return}
- const d=Math.hypot(player.x-p.x,player.z-p.z);if(d<R+p.b.eye+.16||p.left<0||p.ask>0&&!p.way?.length){mouthAt(p.b);Object.assign(G,{held:false,y:v0.y,v:0});const m=floorMap(),k=[v0.x,v0.z];if(!m.ok[cellOf(m,...k)]){k[0]=p.x;k[1]=p.z}G.g.position.set(k[0],v0.y,k[1]);Object.assign(p,{do:'near',left:8,glad:6,way:null});petSay(p,'❤️');return}
+ const d=Math.hypot(player.x-p.x,player.z-p.z);if(d<R+p.b.eye+.16||p.left<0||p.ask>0&&!p.way?.length){mouthAt(p.b);Object.assign(G,{held:false,y:v0.y,v:0});const m=floorMap(),k=[v0.x,v0.z];if(!m.ok[cellOf(m,...k)]){k[0]=p.x;k[1]=p.z}G.g.position.set(k[0],v0.y,k[1]);Object.assign(p,{do:'near',left:8,glad:6,way:null});
+  // it is small and may lie behind a pot or the pet, so a button stands over it
+  G.pin=addPin('🎁',k[0],.3,k[1],()=>{if(!G.asked){G.asked=true;pickFind(G)}},'Pick up what your pet brought');petSay(p,'❤️');return}
  if((p.ask-=dt)<=0){p.ask=.8;p.way=wayTo(p,nearest(player.x,player.z))}}
 function tapFind(r){const G=gift1;if(!G||G.held||G.asked)return false;v0.copy(G.g.position);v0.y+=.03;if(r.distanceSqToPoint(v0)>.2**2||r.origin.distanceTo(v0)>12)return false;G.asked=true;pickFind(G);return true}
 async function pickFind(G){try{const r=G.trial?null:await home('petfind',{take:true}),f=FINDS[r?r.item:G.item];if(gift1===G)dropGift();if(r){giftDay=Math.floor((Date.now()+288e5)/864e5);gotPost({...post,finds:r.finds,prizes:r.prizes})}const b=$('petgift');b.querySelector('img').src=asset(`shop/${f[0]}.${f[1]}.webp`);b.querySelector('b').textContent=calledOf(f[0],f[1]);b.dataset.f=f.slice(0,2).join('.');$('pguse').hidden=!!G.trial;b.hidden=false;if(G.p.b)petSay(G.p,'💛')}catch(e){G.asked=false;toast(e.message)}}
@@ -4070,7 +4072,7 @@ const DOES={
  unwrap(){openParcel();return 1},inbox(){openInbox();return 1},feedback(){openFeedback();return 1},async open2(b){if(!desk.open&&!twice(b,'Tap again to open'))return 1;await home('desk',{open:!desk.open});desk=await home('desk')},
  async join(){const name=$('alias').value.trim();if(!name)throw Error('Pick an alias first.');if(!$('agree').checked)throw Error('Please accept the terms of use first.');const q=await home('ask',{to:'join',invite:joinCode}),r=await home('join',{terms:1,name,address:{unit,storey},look:myLook(),passkey:await makeKey(q,name)});newCode=r.recovery;delete r.recovery;my=r;joinCode='';homeRev(0)},
  avatar(){openMaker();return 1},
- async enter(){my=await useKey();wear(my);if(state.src==='home'&&my.rev>homeRev())await openHome()},lost(){$('lostbox').hidden=false;$('lostcode').focus();return 1},
+ async enter(){my=await useKey();wear(my);if(my.rev&&(state.src==='home'?my.rev>homeRev():state.src?.[0]==='p'))await openHome()},lost(){$('lostbox').hidden=false;$('lostcode').focus();return 1},
  async recover(){const r=await home('recover',{code:$('lostcode').value.trim()});newCode=r.recovery;delete r.recovery;my=r;const q=await home('ask',{to:'add'});await home('add',{passkey:await makeKey(q,my.name)})},
  copycode:()=>navigator.clipboard.writeText(newCode).then(()=>{toast('Copied');return 1}),gotcode(){newCode=''},move(){setDrawer(false);welcome(true)},
  async leave(){await home('leave',{});my=desk=null;hood=[];notes=[]},
@@ -4092,8 +4094,9 @@ let post={waiting:[],finds:[]};try{const f=JSON.parse(localStorage.getItem('unit
 const hasOf=(t,st)=>post.finds.find(([i])=>FINDS[i][0]===t&&FINDS[i][1]===st)?.[1]||0,wearable=()=>post.finds.map(([i])=>FINDS[i]).filter(f=>f[0]==='wear').map(f=>f[1]),isFind=t=>!!CAT[t]?.gift,styleOf=o=>KINDS[o.t].includes(o.st)?o.st:BASEMIX[o.t];
 // pieces beyond what was unwrapped, newest first; they are left out of a home, a seed or a copy
 function beyond(items){const n={};return new Set(items.filter(o=>{if(!isFind(o.t))return false;const k=o.t+styleOf(o);n[k]=(n[k]||0)+1;return n[k]>hasOf(o.t,styleOf(o))}))}
-const withinFinds=items=>{const x=beyond(items);return x.size?items.filter(o=>!x.has(o)):items};
-function trimFinds(){if(VISIT||state.src==='live')return;const x=beyond(state.items);if(!x.size)return;state.items=state.items.filter(o=>!x.has(o));for(const o of x)unbuild(o.id);toast('Parcel pieces you have not unwrapped are left out')}
+// your own home as the server gave it is right; until it has said what you own, nothing is left out of it
+const findsUnsure=()=>state.src==='home'&&!postDay,withinFinds=items=>{if(findsUnsure())return items;const x=beyond(items);return x.size?items.filter(o=>!x.has(o)):items};
+function trimFinds(){if(VISIT||state.src==='live'||findsUnsure())return;const x=beyond(state.items);if(!x.size)return;state.items=state.items.filter(o=>!x.has(o));for(const o of x)unbuild(o.id);toast('Parcel pieces you have not unwrapped are left out')}
 function gotPost(p){blockNews(post.block,p.block);post={waiting:p.waiting,finds:p.finds,points:p.points,today:p.today,event:p.event,block:p.block};if(!VISIT)try{localStorage.setItem('unit152.finds',JSON.stringify(post.finds))}catch(e){}drawMode();findShelf();layStep();wonPrizes(p.prizes)}
 let postDay=0;async function fetchPost(){const d=Math.floor((Date.now()+288e5)/864e5);if(my?.state!=='in'||!my.play){postDay=0;if(post.waiting.length){post.waiting=[];layStep()}drawMode();return}if(VISIT||d===postDay)return;gotPost(await home('parcels'));postDay=d}
 /* packaging */

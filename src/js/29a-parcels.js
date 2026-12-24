@@ -5,8 +5,9 @@ let post={waiting:[],finds:[]};try{const f=JSON.parse(localStorage.getItem('unit
 const hasOf=(t,st)=>post.finds.find(([i])=>FINDS[i][0]===t&&FINDS[i][1]===st)?.[1]||0,wearable=()=>post.finds.map(([i])=>FINDS[i]).filter(f=>f[0]==='wear').map(f=>f[1]),isFind=t=>!!CAT[t]?.gift,styleOf=o=>KINDS[o.t].includes(o.st)?o.st:BASEMIX[o.t];
 // pieces beyond what was unwrapped, newest first; they are left out of a home, a seed or a copy
 function beyond(items){const n={};return new Set(items.filter(o=>{if(!isFind(o.t))return false;const k=o.t+styleOf(o);n[k]=(n[k]||0)+1;return n[k]>hasOf(o.t,styleOf(o))}))}
-const withinFinds=items=>{const x=beyond(items);return x.size?items.filter(o=>!x.has(o)):items};
-function trimFinds(){if(VISIT||state.src==='live')return;const x=beyond(state.items);if(!x.size)return;state.items=state.items.filter(o=>!x.has(o));for(const o of x)unbuild(o.id);toast('Parcel pieces you have not unwrapped are left out')}
+// your own home as the server gave it is right; until it has said what you own, nothing is left out of it
+const findsUnsure=()=>state.src==='home'&&!postDay,withinFinds=items=>{if(findsUnsure())return items;const x=beyond(items);return x.size?items.filter(o=>!x.has(o)):items};
+function trimFinds(){if(VISIT||state.src==='live'||findsUnsure())return;const x=beyond(state.items);if(!x.size)return;state.items=state.items.filter(o=>!x.has(o));for(const o of x)unbuild(o.id);toast('Parcel pieces you have not unwrapped are left out')}
 function gotPost(p){blockNews(post.block,p.block);post={waiting:p.waiting,finds:p.finds,points:p.points,today:p.today,event:p.event,block:p.block};if(!VISIT)try{localStorage.setItem('unit152.finds',JSON.stringify(post.finds))}catch(e){}drawMode();findShelf();layStep();wonPrizes(p.prizes)}
 let postDay=0;async function fetchPost(){const d=Math.floor((Date.now()+288e5)/864e5);if(my?.state!=='in'||!my.play){postDay=0;if(post.waiting.length){post.waiting=[];layStep()}drawMode();return}if(VISIT||d===postDay)return;gotPost(await home('parcels'));postDay=d}
 /* packaging */

@@ -92,16 +92,18 @@ function thumb(t,st,dye,big=1){if(CAT[t]?.pet)return'people/'+(KINDS[t].includes
  const cv=document.createElement('canvas');cv.width=W;cv.height=Hh;cv.getContext('2d').drawImage(canvas,0,0,W,Hh,0,0,W,Hh);
  renderer.setScissorTest(false);renderer.setViewport(0,0,sz.x,sz.y);renderer.setClearColor('#000',bgA);renderer.toneMappingExposure=ex;tScene.remove(g);const u=cv.toDataURL('image/jpeg',.85);thumbs.set(k,u);redraw=true;return u}
 const isDark=()=>getComputedStyle(document.documentElement).colorScheme.includes('dark')&&matchMedia('(prefers-color-scheme:dark)').matches||document.documentElement.dataset.theme==='dark';
-function drawCount(){if(inRoom<0)return;const l=$('cat').children;if(l.length!==ownPieces(inRoom).length&&!(l.length===1&&l[0].className==='none'&&!ownPieces(inRoom).length))queueMicrotask(()=>{if(editing&&inRoom>=0)drawRoom()});for(const d of l)d.classList.toggle('on',d.dataset.id===selected)}
+function drawCount(){if(inRoom<0)return;const l=$('cat').children;if(l.length!==ownPieces(inRoom).length&&!(l.length===1&&l[0].className==='none'&&!ownPieces(inRoom).length))queueMicrotask(()=>{if(editing&&inRoom>=0)drawRoom()});else if([...l].some(d=>d.dataset.id&&d.dataset.k!==trayKey(findItem(d.dataset.id))))queueMicrotask(()=>{if(editing&&inRoom>=0){const at=$('cat').scrollLeft;drawRoom();$('cat').scrollLeft=at}});for(const d of l)d.classList.toggle('on',d.dataset.id===selected)}
+// what the picture of a piece in the tray depends on
+const trayKey=o=>o?[o.t,o.st,o.c,state.pal].join():'';
 // what stands in one room, each with its own bin
 let inRoom=-1;const roomHere=()=>roomWith(view==='top'?{x:topCam.x,z:topCam.z,t:'rug'}:{x:player.x,z:player.z,t:'rug'});const roomWith=o=>{const a=(o.r||0)*D2R,q=CAT[o.t]?.wall?.2:0,x=o.x+Math.sin(a)*q,z=o.z+Math.cos(a)*q,i=roomIn1(x,z);if(i>=0)return i;let b=0,m=1e9;ROOMS.forEach((r,k)=>r.r.forEach(c=>{const d=Math.hypot(Math.max(X(c[0])-x,0,x-X(c[2])),Math.max(Z(c[1])-z,0,z-Z(c[3])));if(d<m){m=d;b=k}}));return b},ownPieces=i=>allItems().filter(o=>CAT[o.t]?.c&&roomWith(o)===i);
 const BIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10.200 10.500v6M13.800 10.500v6"/></svg>';
 function drawRoom(){$('cats').innerHTML=ROOMS.map((r,i)=>{const n=ownPieces(i).length;return n?`<button data-r="${i}" class="${i===inRoom?'on':''}">${r.n}</button>`:''}).join('');
- $('cat').innerHTML=ownPieces(inRoom).map(o=>`<div class="own${o.id===selected?' on':''}" data-id="${o.id}"><button data-id="${o.id}"><img src="${thumb(o.t,KINDS[o.t]?kind(PAL(),o.t,o):o.st,o.c)}" alt="" draggable="false"><span>${KINDS[o.t]?calledOf(o.t,kind(PAL(),o.t,o)):CAT[o.t].n}</span></button><button class="bin" data-bin="${o.id}" aria-label="Remove ${CAT[o.t].n}">${BIN}</button></div>`).join('')||'<p class="none">Nothing here yet</p>'}
+ $('cat').innerHTML=ownPieces(inRoom).map(o=>`<div class="own${o.id===selected?' on':''}" data-id="${o.id}" data-k="${trayKey(o)}"><button data-id="${o.id}"><img src="${thumb(o.t,KINDS[o.t]?kind(PAL(),o.t,o):o.st,o.c)}" alt="" draggable="false"><span>${KINDS[o.t]?calledOf(o.t,kind(PAL(),o.t,o)):CAT[o.t].n}</span></button><button class="bin" data-bin="${o.id}" aria-label="Remove ${CAT[o.t].n}">${BIN}</button></div>`).join('')||'<p class="none">Nothing here yet</p>'}
 function drawCats(){if(editing){if(inRoom<0)inRoom=roomHere();drawRoom()}if(shopOn&&!carry)drawShop()}
 $('cats').onclick=e=>{const r=e.target.closest('button')?.dataset.r;if(r===undefined)return;inRoom=+r;select(null);drawRoom();$('cat').scrollLeft=0;$('cats').querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest'})};
 // what stands in the room: a tap brings a piece into view, its bin removes it
-$('cat').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.bin){const o=findItem(b.dataset.bin);if(!o)return;const at=$('cat').scrollLeft;if(selected!==o.id)select(o.id,true);delSel();drawCats();$('cat').scrollLeft=at;return}const o=b&&findItem(b.dataset.id);if(o)find3d(o)};
+$('cat').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.bin){const o=findItem(b.dataset.bin);if(!o)return;const at=$('cat').scrollLeft;if(selected!==o.id)select(o.id,true);delSel();drawCats();$('cat').scrollLeft=at;return}const o=b&&findItem(b.dataset.id);if(o)o.id===selected?select(o.id):find3d(o)};
 // a piece dragged out of the shop: `carry` holds what it is, and the piece itself once it is over the home
 let carry=null,carried=false;
 {const lift=e=>{const t=carry.t,d=CAT[t],up=e.pointerType==='touch'?46:0,at={clientX:e.clientX,clientY:e.clientY-up,shiftKey:e.shiftKey},on=document.elementFromPoint(e.clientX,Math.max(1,at.clientY))===canvas;let ok=false,o=carry.o;
@@ -159,11 +161,12 @@ function drawAltar(){const o=state.items.find(q=>q.t==='altar'),k=o?kind(PAL(),'
 $('altar').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)setAltar(k)};
 // the pictures in the Style tab cost a small render each, so they are made when the tab is open
 const drawPics=()=>{if(document.body.classList.contains('drawer')&&'lights'===folds[tab])drawLit();if(document.body.classList.contains('drawer')&&tab==='custom'){const f=folds.custom;if(f==='altarf')drawAltar();if(f==='sets')drawSets()}};
+const drawLay=()=>{$('layouts').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===state.lay));$('curlay').textContent=LAYOUTS[state.lay]?.n||''};
 function drawSide(){const strip=p=>`<i>${(p.set||[p.wall,p.floor,p.fab1,p.fab2,p.acc]).map(c=>`<b style="background:${c}"></b>`).join('')}</i>`;
  $('pals').innerHTML=Object.entries(MOODS).map(([m,l])=>`<h2>${m}</h2><div class="pals">${Object.keys(l).map(k=>`<button class="pal ${k===state.pal?'on':''}" data-p="${k}">${strip(PALS[k])}${PALS[k].n}</button>`).join('')}</div>`).join('');$('curpal').innerHTML=strip(PAL())+PAL().n;
- $('layouts').innerHTML=Object.entries(LAYOUTS).map(([k,l])=>`<button data-l="${k}" class="${state.lay===k?'on':''}">${l.n}</button>`).join('');
+ $('layouts').innerHTML=Object.entries(LAYOUTS).map(([k,l])=>`<button data-l="${k}" class="${state.lay===k?'on':''}">${l.n}</button>`).join('');drawLay();
  openFold(folds.designs,'designs');openFold(folds.custom,'custom');drawFloors();
- $('kitchen').querySelectorAll('button').forEach(b=>{const on=b.dataset.k===state.kitchen;b.classList.toggle('on',on);if(on)$('curkit').textContent=b.textContent});$('curlay').textContent=LAYOUTS[state.lay]?.n||'';
+ $('kitchen').querySelectorAll('button').forEach(b=>{const on=b.dataset.k===state.kitchen;b.classList.toggle('on',on);if(on)$('curkit').textContent=b.textContent});
  drawPics();$('wallsg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===wallMode));
  drawTod();
  $('reset').disabled=!(state.src?.[0]==='p'&&work[state.src]);drawDesignTabs()}

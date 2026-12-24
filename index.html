@@ -1318,7 +1318,7 @@ const sizesOf=o=>{const d=CAT[o.t];return d.rs||(d.e||d.ceil?'':d.wall?'wh':d.fl
 // the size a piece has before anyone changes it; where the catalogue has none, it is measured from the built piece
 function natural(o,k,g){const d=CAT[o.t],z=sizeOf(o);if(z)return z[k];if(o.t==='dining'&&k!=='d')return k==='h'?.75:o.n>4?1.9:1.6;if(d[k]&&!(o.t==='sofa'&&k==='d'))return d[k];const n=g?.userData.nat;return n?n[k]:d[k]||1}
 function limitOf(o,k,g){const n=natural(o,k,g);return made(o.t,k)?LIM[k]:[Math.max(.05,n*.5),Math.min(k==='h'?H-.02:8,n*2)]}
-function stretch(g,o){const b=new THREE.Box3().setFromObject(g);g.userData.nat={w:b.max.x-b.min.x,d:b.max.z-b.min.z,h:b.max.y};const s=['w','h','d'].map(k=>o[k]&&!made(o.t,k)?Math.max(.3,Math.min(3,o[k]/natural(o,k,g))):1);if(s.every(v=>Math.abs(v-1)<.004))return;const q=new THREE.Group();q.add(...g.children);q.scale.set(...s);g.add(q);if(g.userData.foot)g.userData.foot=g.userData.foot.map(([a,b,c,d])=>[a*s[0],b*s[2],c*s[0],d*s[2]])}
+function stretch(g,o){const b=new THREE.Box3().setFromObject(g);g.userData.nat={w:b.max.x-b.min.x,d:b.max.z-b.min.z,h:b.max.y};const s=['w','h','d'].map(k=>o[k]&&!made(o.t,k)?Math.max(.3,Math.min(3,o[k]/natural(o,k,g))):1);if(!g.children.length||s.every(v=>Math.abs(v-1)<.004))return;const q=new THREE.Group();q.add(...g.children);q.scale.set(...s);g.add(q);if(g.userData.foot)g.userData.foot=g.userData.foot.map(([a,b,c,d])=>[a*s[0],b*s[2],c*s[0],d*s[2]])}
 /* ---------- scanned furniture ---------- */
 // simplified scans of real pieces (Amazon Berkeley Objects, CC BY 4.0; plants from Poly Haven, CC0), packed by tools/pack-furniture.py.
 // Each is fetched the first time a design needs it; until then the simple shape stands in for it
@@ -1350,8 +1350,8 @@ const useScan=(t,f)=>{const old=CAT[t].b;CAT[t].b=(g,o,p,c)=>{f(g,o,p,c)||(g.cle
 const flats=new Map();function flatTex(k){if(!flats.has(k)){flats.set(k,null);fetch(asset('furniture/'+k+'.webp')).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>scanTex(b,true)).then(t=>{flats.set(k,t);clearTimeout(scanTimer);scanTimer=setTimeout(scansIn,60)},()=>{})}return flats.get(k)}
 const lookKey=p=>p.look||palKey(p),palKey=p=>Object.keys(PALS).find(k=>PALS[k]===p)||'japandi';
 function rugOn(g,k,w,d,round,c){const t=flatTex(k);if(!t)return false;const top=lift(cg('rugM'+k+(c||''),()=>new THREE.MeshStandardMaterial({map:t,color:c||'#fff',roughness:1,envMapIntensity:.25})),round?4:2),m=new THREE.Mesh(round?new THREE.CircleGeometry(w/2,48):new THREE.PlaneGeometry(d>w?d:w,d>w?w:d),top);m.rotation.set(-Math.PI/2,0,d>w?Math.PI/2:0);m.position.y=round?.022:.014;m.receiveShadow=true;g.add(m);const e=M('#cbbd9f',{roughness:1});if(round)cyl(g,w/2,w/2,.02,lift(e,3),0,.01,0,48).castShadow=false;else box(g,w,.012,d,lift(e,1),0,.006,0,false);return true}
-useScan('rug',(g,o,p,c)=>rugOn(g,'rug'+lookKey(p),o.w||2,o.d||1.6));
-useScan('rugR',(g,o,p,c)=>rugOn(g,'rugjute',o.w||1.6,o.w||1.6,true));
+useScan('rug',(g,o,p,c)=>rugOn(g,'rug'+lookKey(p),o.w||2,o.d||1.6,false,o.c));
+useScan('rugR',(g,o,p,c)=>rugOn(g,'rugjute',o.w||1.6,o.w||1.6,true,o.c));
 // a throw laid over a seat: it follows the height of the scan under it, then hangs down the front
 const drapes=new Map();function throwOver(g,key,x,w,m){let ge=drapes.get(key);if(!ge){g.updateMatrixWorld(true);const rc=new THREE.Raycaster(),inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),P=[],bb=new THREE.Box3().setFromObject(g).applyMatrix4(inv),zf=bb.max.z;for(let z=bb.min.z+.05;z<zf-.005;z+=.035){let top=0;for(const q of[-.45,0,.45]){rc.set(new THREE.Vector3(x+q*w,1.6,z).applyMatrix4(g.matrixWorld),new THREE.Vector3(0,-1,0));const h=rc.intersectObject(g,true)[0];if(h)top=Math.max(top,h.point.clone().applyMatrix4(inv).y)}if(top&&(P.length||top<.7))P.push([z,top+.016])}
   if(P.length<4)return;for(let i=1;i<P.length-1;i++)P[i][1]=Math.max(P[i][1],(P[i-1][1]+P[i+1][1])/2);const y0=P[P.length-1][1];for(let y=y0-.04;y>.2;y-=.035)P.push([zf+.012,y]);
@@ -2174,6 +2174,8 @@ let outside=false,climb=0;const eyeRay=new THREE.Raycaster(),eyeAt=new THREE.Vec
 function climbFor(c,x,z){if(!outside||view!=='third')return 0;for(let p=c.pitch;p<1.46;p+=.06){eyeAt.set(x,.4,z);eyeTo.set(Math.sin(c.yaw)*Math.cos(p),Math.sin(p),Math.cos(c.yaw)*Math.cos(p));eyeRay.set(eyeAt,eyeTo);eyeRay.far=c.dist+.4;eyeHit.length=0;eyeRay.intersectObjects(ctxCut,false,eyeHit);if(!eyeHit.length)return p-c.pitch}return Math.max(0,1.46-c.pitch)}
 let last=performance.now(),stuck=0;
 // an outer wall seen from its inner side can't hide any of the home, so it stays up wherever you stand. u.far holds the ways out through it with no home beyond; n is the way a piece on the wall faces
+// what belongs to the neighbours only stays up while the camera and the home are both on one side of it
+let homeHull=null;const besideIt=b=>{homeHull??=[0,1,2,3].map(i=>Math[i<2?'min':'max'](...WALK.slice(0,-1).map(q=>q[i])));const[a,c,d,e]=homeHull,p=camera.position,g=.3;return p.x>b[2]&&a>b[2]-g||p.x<b[0]&&d<b[0]+g||p.z>b[3]&&c>b[3]-g||p.z<b[1]&&e<b[1]+g};
 function farWall(b,u,n){const cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2,k=b.join();if(u.farK!==k){u.farK=k;const w=b[2]-b[0],d=b[3]-b[1],L=Math.max(w,d)/2-.05,F=WALK.slice(0,-1);u.far=(n?[[-n[0],-n[1]]]:w<d?[[1,0],[-1,0]]:[[0,1],[0,-1]]).filter(([x,z])=>{for(const t of L>.1?[-.9,-.45,0,.45,.9]:[0]){const X0=cx+Math.abs(z)*t*L,Z0=cz+Math.abs(x)*t*L;for(let e=.25;e<14;e+=.25){const X1=X0+x*e,Z1=Z0+z*e;if(F.some(([a,c,f,g])=>X1>a&&X1<f&&Z1>c&&Z1<g))return false}}return true})}
  return u.far.some(([x,z])=>(camera.position.x-cx)*x+(camera.position.z-cz)*z<0)}
 function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);keyWatch(dt);
@@ -2208,9 +2210,9 @@ function cutaway(dt){
  if(view==='top'||look3?.free){const W=WALK.slice(0,-1),in1=(v,i,j)=>Math.max(Math.min(...W.map(q=>q[i]))+.6,Math.min(Math.max(...W.map(q=>q[j]))-.6,v)),x=in1(at3.x,0,2),z=in1(at3.z,1,3);if(Math.hypot(x-at3.x,z-at3.z)<10)focus.set(x,0,z)}
  const cdx=camera.position.x-focus.x,cdz=camera.position.z-focus.z,cl=Math.hypot(cdx,cdz)||1;
  // hysteresis: a wall drops once it is clearly between the camera and the player, and only comes back once it is clearly behind, so nothing pops on and off at the boundary
- const low=(b,u,n)=>{if(mode==='cut'&&u&&farWall(b,u,n)){u.lowS=false;return false}if(mode==='up'){if(u)u.lowS=false;return false}if(mode==='down'){if(u)u.lowS=true;return true}const qx=Math.max(b[0],Math.min(focus.x,b[2])),qz=Math.max(b[1],Math.min(focus.z,b[3]));const v=((qx-focus.x)*cdx+(qz-focus.z)*cdz)/cl;if(!u)return v>.3;u.lowS=u.lowS?v>-.15:v>.6;return u.lowS};
+ const low=(b,u,n,next)=>{if(mode==='cut'&&u&&(next?besideIt(b):farWall(b,u,n))){u.lowS=false;return false}if(mode==='up'){if(u)u.lowS=false;return false}if(mode==='down'){if(u)u.lowS=true;return true}const qx=Math.max(b[0],Math.min(focus.x,b[2])),qz=Math.max(b[1],Math.min(focus.z,b[3]));const v=((qx-focus.x)*cdx+(qz-focus.z)*cdz)/cl;if(!u)return v>.3;u.lowS=u.lowS?v>-.15:v>.6;return u.lowS};
  wallMeshes.forEach(m=>{const u=m.userData,w=u.wall;const tgt=low(u.box,u)?Math.min(w.b,.3):w.b;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);const h=u.cur-w.a;if(h<.01){m.visible=false}else{m.visible=true;m.scale.y=h;m.position.y=w.a+h/2}});
- ctxCut.forEach(m=>{const u=m.userData.cut;const tgt=!outside&&low(u.box,u)?(u.cap?0:Math.min(u.h,.3)):u.h;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);if(u.cur<.01){m.visible=false}else{m.visible=true;if(!u.cap){m.scale.y=u.cur;m.position.y=u.y0+u.cur/2}}});
+ ctxCut.forEach(m=>{const u=m.userData.cut;const tgt=!outside&&low(u.box,u,null,true)?(u.cap?0:Math.min(u.h,.3)):u.h;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);if(u.cur<.01){m.visible=false}else{m.visible=true;if(!u.cap){m.scale.y=u.cur;m.position.y=u.y0+u.cur/2}}});
  glassMeshes.forEach(g=>{g.visible=!low(g.userData.box,g.userData)});
  // door frames sink with their walls instead of blinking out
  doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
@@ -2475,9 +2477,15 @@ function drawDims(o){const d=CAT[o.t],ks=[...sizesOf(o),...(d.y0||!d.wall&&!d.fl
  $('dims').addEventListener('keydown',e=>{if(!e.target.matches('input'))return;const by={ArrowUp:1,ArrowDown:-1}[e.key];if(by){e.preventDefault();if(start()){set(e.target.dataset.k,dimVal(o,e.target.dataset.k)+.05*by);done()}}else if(e.key==='Enter')e.target.blur()});
  for(const t of['pointerup','pointercancel'])addEventListener(t,stop)}
 const findItem=id=>state.items.find(o=>o.id===id)||autos.get(id);
-function rotateSel(deg){const o=findItem(selected);if(!o)return;pushUndo(snapshot());if(CAT[o.t].wall)return;const on=ridersOf(o);o.r=((o.r||0)+deg+540)%360-180;place(o);carryAlong(o,on);refreshColliders();persist()}
+function rotateSel(deg){const o=findItem(selected);if(!o||CAT[o.t].wall)return;pushUndo(snapshot());const on=ridersOf(o);o.r=((o.r||0)+deg+540)%360-180;place(o);carryAlong(o,on);refreshColliders();persist()}
 function delSel(){const o=findItem(selected);if(!o)return;pushUndo(snapshot());const on=ridersOf(o);state.items=state.items.filter(i=>i!==o);unbuild(o.id);settle(on);select(null);refreshColliders();refreshLights();persist()}
-function dupSel(){const o=findItem(selected);if(!o)return;pushUndo(snapshot());const n=JSON.parse(JSON.stringify(o));n.id=uid();if(CAT[o.t].wall){const a=o.r*D2R;n.x+=Math.cos(a)*((CAT[o.t].w||1)+.1);n.z-=Math.sin(a)*((CAT[o.t].w||1)+.1);if(n.s)n.s=Math.floor(Math.random()*1e5)}else{n.x+=.4;n.z+=.4;if(SMALL.has(n.t)&&n.y>0)setY(n,levelAt(n.x,n.z,holders(),n.y+.04))}state.items.push(n);buildItem(n);refreshColliders();refreshLights();select(n.id);persist()}
+// a copy lands beside the piece: whole inside the home, on the same table for a small one, on the same wall for a picture
+function dupSel(){const o=findItem(selected);if(!o)return;const d=CAT[o.t],n=JSON.parse(JSON.stringify(o)),z=size(o),a=(o.r||0)*D2R,c=Math.cos(a),s=Math.sin(a);n.id=uid();
+ if(d.wall){const back=(x,q)=>wallMeshes.some(m=>{const[a,b,e,f]=m.userData.box,w=m.userData.wall;return w.a<.5&&w.b>2&&x>a-.03&&x<e+.03&&q>b-.03&&q<f+.03}),k=[1,-1].map(v=>v*(z.w+.1)).find(k=>{const x=o.x+c*k,q=o.z-s*k,h=z.w/2-.03;return indoors(x+s*.3,q+c*.3)&&[-h,h].every(t=>back(x+c*t-s*.06,q-s*t-c*.06))});if(!k){toast('No room beside it');return}n.x=+(o.x+c*k).toFixed(3);n.z=+(o.z-s*k).toFixed(3);if(n.s)n.s=Math.floor(Math.random()*1e5)}
+ else{const small=SMALL.has(n.t)&&n.y>0,list=small&&holders(),spots=[.4,.25].flatMap(k=>[[k,k],[-k,k],[k,-k],[-k,-k],[k,0],[-k,0],[0,k],[0,-k]]),mid=([x,q])=>indoors(o.x+x,o.z+q)&&(!d.lk||roomIn1(o.x+x,o.z+q)>=0),
+   whole=([x,q])=>mid([x,q])&&(d.ceil||[[-1,-1],[1,-1],[1,1],[-1,1]].every(([i,j])=>{const u=i*(z.w/2-.03),v=j*(z.d/2-.03);return indoors(o.x+x+u*c+v*s,o.z+q-u*s+v*c)})),
+   to=small&&spots.find(p=>whole(p)&&Math.abs(levelAt(o.x+p[0],o.z+p[1],list,n.y+.04)-n.y)<.03)||spots.find(whole)||spots.find(mid)||[0,0];n.x=+(o.x+to[0]).toFixed(3);n.z=+(o.z+to[1]).toFixed(3);if(small)setY(n,levelAt(n.x,n.z,list,n.y+.04))}
+ pushUndo(snapshot());state.items.push(n);buildItem(n);refreshColliders();refreshLights();select(n.id);persist()}
 function rerollSel(){const o=findItem(selected);if(!o)return;pushUndo(snapshot());if(KINDS[o.t]){const l=KINDS[o.t];let i=l.indexOf(kind(PAL(),o.t,o));do i=(i+1)%l.length;while(isFind(o.t)&&l[i]!==o.st&&atHome(o.t,l[i]).length>=hasOf(o.t,l[i]));o.st=l[i];rebuildOne(o);persist();return}o.s=Math.floor(Math.random()*1e5);o.st=['circles','arch','hills','waves','lines','blocks'][Math.floor(Math.random()*6)];rebuildOne(o);persist()}
 $('rl').onclick=()=>rotateSel(-15);$('rr').onclick=()=>rotateSel(15);$('r90').onclick=()=>rotateSel(90);$('del').onclick=delSel;$('dup').onclick=dupSel;$('reroll').onclick=rerollSel;$('seldone').onclick=()=>select(null);
 // bring a piece into view and pick it, without moving the person
@@ -2486,7 +2494,7 @@ function find3d(o){if(view==='first')setView('third');if(view==='top'){topCam.x=
 
 /* ---------- undo ---------- */
 let undoS=[],redoS=[];
-const snapshot=()=>JSON.stringify([state.items,state.out]),restore=t=>{const[items,out]=JSON.parse(t),moved=out.join()!==state.out.join();state.items=items;state.out=out;if(moved)rewall();else rebuildAll()};
+const snapshot=()=>JSON.stringify([state.items,state.out,state.lay||'']),restore=t=>{const[items,out,lay]=JSON.parse(t),moved=out.join()!==state.out.join();state.items=items;state.out=out;if(lay!==(state.lay||'')){state.lay=lay;drawLay()}if(moved)rewall();else rebuildAll()};
 const drawUndo=()=>{$('undo').disabled=!undoS.length;$('redo').disabled=!redoS.length;if(editing)drawCount()};
 function pushUndo(s){undoS.push(s);if(undoS.length>60)undoS.shift();redoS=[];queueMicrotask(drawUndo)}
 function undo(){if(!undoS.length)return;redoS.push(snapshot());restore(undoS.pop());persist();drawUndo()}
@@ -2598,16 +2606,18 @@ function thumb(t,st,dye,big=1){if(CAT[t]?.pet)return'people/'+(KINDS[t].includes
  const cv=document.createElement('canvas');cv.width=W;cv.height=Hh;cv.getContext('2d').drawImage(canvas,0,0,W,Hh,0,0,W,Hh);
  renderer.setScissorTest(false);renderer.setViewport(0,0,sz.x,sz.y);renderer.setClearColor('#000',bgA);renderer.toneMappingExposure=ex;tScene.remove(g);const u=cv.toDataURL('image/jpeg',.85);thumbs.set(k,u);redraw=true;return u}
 const isDark=()=>getComputedStyle(document.documentElement).colorScheme.includes('dark')&&matchMedia('(prefers-color-scheme:dark)').matches||document.documentElement.dataset.theme==='dark';
-function drawCount(){if(inRoom<0)return;const l=$('cat').children;if(l.length!==ownPieces(inRoom).length&&!(l.length===1&&l[0].className==='none'&&!ownPieces(inRoom).length))queueMicrotask(()=>{if(editing&&inRoom>=0)drawRoom()});for(const d of l)d.classList.toggle('on',d.dataset.id===selected)}
+function drawCount(){if(inRoom<0)return;const l=$('cat').children;if(l.length!==ownPieces(inRoom).length&&!(l.length===1&&l[0].className==='none'&&!ownPieces(inRoom).length))queueMicrotask(()=>{if(editing&&inRoom>=0)drawRoom()});else if([...l].some(d=>d.dataset.id&&d.dataset.k!==trayKey(findItem(d.dataset.id))))queueMicrotask(()=>{if(editing&&inRoom>=0){const at=$('cat').scrollLeft;drawRoom();$('cat').scrollLeft=at}});for(const d of l)d.classList.toggle('on',d.dataset.id===selected)}
+// what the picture of a piece in the tray depends on
+const trayKey=o=>o?[o.t,o.st,o.c,state.pal].join():'';
 // what stands in one room, each with its own bin
 let inRoom=-1;const roomHere=()=>roomWith(view==='top'?{x:topCam.x,z:topCam.z,t:'rug'}:{x:player.x,z:player.z,t:'rug'});const roomWith=o=>{const a=(o.r||0)*D2R,q=CAT[o.t]?.wall?.2:0,x=o.x+Math.sin(a)*q,z=o.z+Math.cos(a)*q,i=roomIn1(x,z);if(i>=0)return i;let b=0,m=1e9;ROOMS.forEach((r,k)=>r.r.forEach(c=>{const d=Math.hypot(Math.max(X(c[0])-x,0,x-X(c[2])),Math.max(Z(c[1])-z,0,z-Z(c[3])));if(d<m){m=d;b=k}}));return b},ownPieces=i=>allItems().filter(o=>CAT[o.t]?.c&&roomWith(o)===i);
 const BIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 13h9l1-13M10.200 10.500v6M13.800 10.500v6"/></svg>';
 function drawRoom(){$('cats').innerHTML=ROOMS.map((r,i)=>{const n=ownPieces(i).length;return n?`<button data-r="${i}" class="${i===inRoom?'on':''}">${r.n}</button>`:''}).join('');
- $('cat').innerHTML=ownPieces(inRoom).map(o=>`<div class="own${o.id===selected?' on':''}" data-id="${o.id}"><button data-id="${o.id}"><img src="${thumb(o.t,KINDS[o.t]?kind(PAL(),o.t,o):o.st,o.c)}" alt="" draggable="false"><span>${KINDS[o.t]?calledOf(o.t,kind(PAL(),o.t,o)):CAT[o.t].n}</span></button><button class="bin" data-bin="${o.id}" aria-label="Remove ${CAT[o.t].n}">${BIN}</button></div>`).join('')||'<p class="none">Nothing here yet</p>'}
+ $('cat').innerHTML=ownPieces(inRoom).map(o=>`<div class="own${o.id===selected?' on':''}" data-id="${o.id}" data-k="${trayKey(o)}"><button data-id="${o.id}"><img src="${thumb(o.t,KINDS[o.t]?kind(PAL(),o.t,o):o.st,o.c)}" alt="" draggable="false"><span>${KINDS[o.t]?calledOf(o.t,kind(PAL(),o.t,o)):CAT[o.t].n}</span></button><button class="bin" data-bin="${o.id}" aria-label="Remove ${CAT[o.t].n}">${BIN}</button></div>`).join('')||'<p class="none">Nothing here yet</p>'}
 function drawCats(){if(editing){if(inRoom<0)inRoom=roomHere();drawRoom()}if(shopOn&&!carry)drawShop()}
 $('cats').onclick=e=>{const r=e.target.closest('button')?.dataset.r;if(r===undefined)return;inRoom=+r;select(null);drawRoom();$('cat').scrollLeft=0;$('cats').querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest'})};
 // what stands in the room: a tap brings a piece into view, its bin removes it
-$('cat').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.bin){const o=findItem(b.dataset.bin);if(!o)return;const at=$('cat').scrollLeft;if(selected!==o.id)select(o.id,true);delSel();drawCats();$('cat').scrollLeft=at;return}const o=b&&findItem(b.dataset.id);if(o)find3d(o)};
+$('cat').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.bin){const o=findItem(b.dataset.bin);if(!o)return;const at=$('cat').scrollLeft;if(selected!==o.id)select(o.id,true);delSel();drawCats();$('cat').scrollLeft=at;return}const o=b&&findItem(b.dataset.id);if(o)o.id===selected?select(o.id):find3d(o)};
 // a piece dragged out of the shop: `carry` holds what it is, and the piece itself once it is over the home
 let carry=null,carried=false;
 {const lift=e=>{const t=carry.t,d=CAT[t],up=e.pointerType==='touch'?46:0,at={clientX:e.clientX,clientY:e.clientY-up,shiftKey:e.shiftKey},on=document.elementFromPoint(e.clientX,Math.max(1,at.clientY))===canvas;let ok=false,o=carry.o;
@@ -2665,11 +2675,12 @@ function drawAltar(){const o=state.items.find(q=>q.t==='altar'),k=o?kind(PAL(),'
 $('altar').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)setAltar(k)};
 // the pictures in the Style tab cost a small render each, so they are made when the tab is open
 const drawPics=()=>{if(document.body.classList.contains('drawer')&&'lights'===folds[tab])drawLit();if(document.body.classList.contains('drawer')&&tab==='custom'){const f=folds.custom;if(f==='altarf')drawAltar();if(f==='sets')drawSets()}};
+const drawLay=()=>{$('layouts').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===state.lay));$('curlay').textContent=LAYOUTS[state.lay]?.n||''};
 function drawSide(){const strip=p=>`<i>${(p.set||[p.wall,p.floor,p.fab1,p.fab2,p.acc]).map(c=>`<b style="background:${c}"></b>`).join('')}</i>`;
  $('pals').innerHTML=Object.entries(MOODS).map(([m,l])=>`<h2>${m}</h2><div class="pals">${Object.keys(l).map(k=>`<button class="pal ${k===state.pal?'on':''}" data-p="${k}">${strip(PALS[k])}${PALS[k].n}</button>`).join('')}</div>`).join('');$('curpal').innerHTML=strip(PAL())+PAL().n;
- $('layouts').innerHTML=Object.entries(LAYOUTS).map(([k,l])=>`<button data-l="${k}" class="${state.lay===k?'on':''}">${l.n}</button>`).join('');
+ $('layouts').innerHTML=Object.entries(LAYOUTS).map(([k,l])=>`<button data-l="${k}" class="${state.lay===k?'on':''}">${l.n}</button>`).join('');drawLay();
  openFold(folds.designs,'designs');openFold(folds.custom,'custom');drawFloors();
- $('kitchen').querySelectorAll('button').forEach(b=>{const on=b.dataset.k===state.kitchen;b.classList.toggle('on',on);if(on)$('curkit').textContent=b.textContent});$('curlay').textContent=LAYOUTS[state.lay]?.n||'';
+ $('kitchen').querySelectorAll('button').forEach(b=>{const on=b.dataset.k===state.kitchen;b.classList.toggle('on',on);if(on)$('curkit').textContent=b.textContent});
  drawPics();$('wallsg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===wallMode));
  drawTod();
  $('reset').disabled=!(state.src?.[0]==='p'&&work[state.src]);drawDesignTabs()}
@@ -3120,7 +3131,7 @@ const curDesign=()=>({m:2,name:state.name,pal:state.pal,lay:state.lay,kitchen:st
 function saveCurrent(){if(VISIT)return;try{localStorage.setItem(LS+'current.v2',JSON.stringify({...curDesign(),src:state.src}))}catch(e){}}
 function saveWork(){if(VISIT)return;try{localStorage.setItem(LS+'work',JSON.stringify(work))}catch(e){}}
 // every change is kept with the design it was made in, so switching designs and coming back keeps it
-function persist(){trimFinds();const d=curDesign();if(state.src?.[0]==='s'){const i=+state.src.slice(1);if(saved[i]){saved[i]={...d,name:saved[i].name};saveStore()}}else if(state.src?.[0]==='p'){work[state.src]=d;saveWork();drawDesignTabs()}else if(state.src==='home')keepHome();else if(state.src==='live'&&live){live.cur=docsOf(d);saveLive();clearTimeout(pushSoon);pushSoon=setTimeout(pushLive,350)}saveCurrent()}
+function persist(){trimFinds();const d=curDesign();if(state.src?.[0]==='s'){const i=+state.src.slice(1);if(saved[i]){saved[i]={...d,name:saved[i].name};saveStore()}}else if(state.src?.[0]==='p'){work[state.src]=d;saveWork();$('reset').disabled=false;drawDesignTabs()}else if(state.src==='home')keepHome();else if(state.src==='live'&&live){live.cur=docsOf(d);saveLive();clearTimeout(pushSoon);pushSoon=setTimeout(pushLive,350)}saveCurrent()}
 function persistUI(){if(!VISIT&&!leaving&&!welcoming&&!duel)try{localStorage.setItem('unit152.ui',JSON.stringify({view:roam?'free':view,fov:wideFov,who,looks,storey,unit,evening:!litWas&&evening,real:litWas?litWas.real:real,rsMin,rsd:dayStr(rsDate),lamps:layWas,nomini:document.body.classList.contains('nomini')}))}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>({r3:R3,b5:B5,cur:{m:2,name:state.name,pal:state.pal,kitchen:state.kitchen,out:state.out,items:state.items,src:state.src},player:{x:player.x,z:player.z,face:player.face},view,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),editing}));
 
@@ -3145,7 +3156,7 @@ function takeIn(docs){const got=fromServer(docs),undoFix=[];let main=false,items
  for(const k of new Set([...Object.keys(live.base),...Object.keys(got)])){const was=live.base[k],now=got[k];if(was===now)continue;const mine=live.cur[k]===was;if(now===undefined)delete live.base[k];else live.base[k]=now;
   if(!mine)continue;if(now===undefined)delete live.cur[k];else live.cur[k]=now;if(k==='design/main')main=true;else{items=true;undoFix.push([k.slice(5),now])}}
  if((main||items)&&state.src==='live'){const d=designOf(live.cur);state.items=d.items;
-  const fix=t=>{const[was,out]=JSON.parse(t),m=new Map(was.map(o=>[o.id,o]));for(const[id,v]of undoFix)v===undefined?m.delete(id):m.set(id,JSON.parse(v));return JSON.stringify([[...m.values()],main?d.out||[]:out])};undoS=undoS.map(fix);redoS=redoS.map(fix);
+  const fix=t=>{const[was,out,lay]=JSON.parse(t),m=new Map(was.map(o=>[o.id,o]));for(const[id,v]of undoFix)v===undefined?m.delete(id):m.set(id,JSON.parse(v));return JSON.stringify([[...m.values()],main?d.out||[]:out,lay])};undoS=undoS.map(fix);redoS=redoS.map(fix);
   if(main){state.name=d.name;state.pal=d.pal;state.kitchen=d.kitchen;state.out=cleanOut(d.out);setKitchen(d.kitchen);applyPalette()}else rebuildAll();
   const keep=selected;if(keep&&objById.has(keep))select(keep);miniBase=null;drawSide();saveCurrent()}
  saveLive()}

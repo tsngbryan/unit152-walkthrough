@@ -152,11 +152,11 @@ const api = {
 };
 
 const SCANS = fs.readdirSync(path.join(root, 'furniture')).filter(f => /^[a-zA-Z0-9]+\.(bin|webp)$/.test(f));
-const PEOPLE = ['man', 'woman', 'tall', 'elder', 'chair', 'child', 'cook', 'baby', 'cat', 'british', 'siamese', 'ragdoll', 'singapura', 'calico', 'poodle', 'shihtzu', 'pug', 'chihuahua', 'jack', 'pom', 'schnauzer', 'special'];
+const PEOPLE = ['man', 'woman', 'tall', 'elder', 'chair', 'child', 'cook', 'baby', 'cat', 'british', 'siamese', 'ragdoll', 'singapura', 'calico', 'poodle', 'shihtzu', 'pug', 'chihuahua', 'jack', 'pom', 'schnauzer', 'special', 'me', 'meold', 'mechair'], AVATAR = fs.readdirSync(new URL('../people/', import.meta.url)).filter(f => /^you-[a-z0-9-]+\.(bin|webp)$/.test(f));
 const homes = residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, newId, origin: 'https://' + (SITE || OLD), env: process.env });
 if (homes) Object.assign(api, homes);
 // a figure's look: height, build and four colour choices, all whole numbers
-const isLook = l => Array.isArray(l) && l.length === 6 && l.every(n => Number.isInteger(n) && n >= -100 && n <= 210);
+const isLook = l => Array.isArray(l) && (l.length === 6 || l.length === 25) && l.every(n => Number.isInteger(n) && n >= -100 && n <= 210);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp', bin: 'application/octet-stream', json: 'application/json' };
 // only scripts written in our own pages may run: each inline one is allowed by its hash
 const csp = html => {
@@ -168,7 +168,7 @@ const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), e
 // the 3D walkthrough is the site; /planner/ stays only so earlier plans and private links still open
 add('/planner/', 'app/public/index.html');
 add('/terms', 'app/public/terms.html');
-for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'surroundings.json', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', ...SCANS.map(f => 'furniture/' + f), ...PEOPLE.flatMap(p => [`people/${p}.bin`, `people/${p}.webp`])]) add('/' + f, f);
+for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'surroundings.json', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', ...SCANS.map(f => 'furniture/' + f), ...PEOPLE.filter(p => !p.startsWith('me')).flatMap(p => [`people/${p}.bin`, `people/${p}.webp`]), ...AVATAR.map(f => 'people/' + f)]) add('/' + f, f);
 add('/', 'index.html');
 const SAFE = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' };
 

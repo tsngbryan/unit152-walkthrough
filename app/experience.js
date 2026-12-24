@@ -3,7 +3,12 @@
 import { sgDay } from './parcels.js';
 
 // points for each thing, once a day. The page plays the scene, so the server only decides what it is worth and how often
-export const WORTH = { parcel: 5 };
+export const WORTH = { parcel: 5, water: 3, smoke: 20, rain: 15 };
+// points needed for each level, the first being level 1; the page has the same list
+export const LEVELS = [0, 20, 50, 100, 170, 260, 380, 550];
+export const levelOf = n => LEVELS.filter(v => v <= n).length;
+// the small event of the day: smoke one day, rain the next, and not the same for everybody
+export const eventOf = (id, day) => ['smoke', 'rain'][([...id].reduce((s, c) => s + c.charCodeAt(0), 0) + day) % 2];
 // the same lists, in the same order, as src/js/29c-feedback.js; the database keeps the place in the list, so add at the end
 const KINDS = 3, REPLIES = 4, STATES = 3;
 const KEEP = 90 * 86_400_000, HELD = 40;
@@ -20,6 +25,14 @@ export function experience({ db, tx, Refuse, seal, unseal }) {
   // returns what was added: nothing the second time on the same day
   function earn(id, what, now = Date.now()) { return db.prepare('INSERT OR IGNORE INTO points VALUES(?,?,?,?)').run(id, sgDay(now), what, WORTH[what]).changes ? WORTH[what] : 0; }
   const total = id => db.prepare('SELECT coalesce(sum(n), 0) n FROM points WHERE resident=?').get(id).n;
+
+  const state = (id, now = Date.now()) => { const day = sgDay(now); return { points: total(id), today: db.prepare('SELECT what FROM points WHERE resident=? AND day=?').all(id, day).map(q => q.what), event: eventOf(id, day) }; };
+  // the founder may play every event on any day, to try it; points still come once a day
+  function did(r, what, now = Date.now()) {
+    if (what !== 'water' && what !== 'smoke' && what !== 'rain') throw new Refuse(400, 'The request could not be read.');
+    if (what !== 'water' && !r.founder && eventOf(r.id, sgDay(now)) !== what) throw new Refuse(400, 'Not today.');
+    return earn(r.id, what, now);
+  }
 
   function send(id, b, now = Date.now()) {
     const text = typeof b?.text === 'string' ? b.text.replace(/[\p{Cc}\p{Cf}]/gu, c => c === '\n' ? c : '').trim() : '', about = typeof b?.about === 'string' ? b.about.replace(/[\p{Cc}\p{Cf}]/gu, ' ').slice(0, 300) : '';
@@ -39,5 +52,5 @@ export function experience({ db, tx, Refuse, seal, unseal }) {
   }
   const news = () => db.prepare('SELECT count(*) n FROM feedback WHERE state=0').get().n;
   const sweep = (now = Date.now()) => db.prepare('DELETE FROM feedback WHERE state=2 AND done<?').run(now - KEEP);
-  return { open, plays, need, openTo, earn, total, send, sent, inbox, shot, sort, news, sweep };
+  return { state, did, open, plays, need, openTo, earn, total, send, sent, inbox, shot, sort, news, sweep };
 }

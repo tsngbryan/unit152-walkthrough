@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { experience } from '../experience.js';
+import { sgDay } from '../parcels.js';
+import { experience, eventOf, levelOf, WORTH } from '../experience.js';
 
 class Refuse extends Error { constructor(s, m) { super(m); this.code = s; } }
 const DAY = 86_400_000, NOON = Date.UTC(2026, 11, 24, 4), code = c => e => e.code === c;
@@ -18,6 +19,11 @@ test('Experience is the founder\'s until it is opened, and never for somebody wa
 });
 test('points count once a day', () => {
   const { g } = set(); assert.equal(g.earn('a', 'parcel', NOON), 5); assert.equal(g.earn('a', 'parcel', NOON + 1), 0); assert.equal(g.earn('a', 'parcel', NOON + DAY), 5); assert.equal(g.total('a'), 10); assert.equal(g.total('b'), 0);
+});
+test('small jobs: the event of the day turns with the day, and only the founder may try another', () => {
+  const { g } = set(), r = { id: 'a', founder: 0 }, day = t => eventOf('a', sgDay(t)); assert.notEqual(day(NOON), day(NOON + DAY)); const [yes, no] = day(NOON) === 'rain' ? ['rain', 'smoke'] : ['smoke', 'rain'];
+  assert.equal(g.did(r, yes, NOON), WORTH[yes]); assert.equal(g.did(r, yes, NOON), 0); assert.throws(() => g.did(r, no, NOON), code(400)); assert.equal(g.did({ id: 'a', founder: 1 }, no, NOON), WORTH[no]);
+  for (const w of ['parcel', 'x', undefined, '__proto__']) assert.throws(() => g.did(r, w, NOON), code(400)); assert.equal(g.did(r, 'water', NOON), 3); assert.deepEqual(g.state('a', NOON).today.sort(), ['rain', 'smoke', 'water']); assert.deepEqual([0, 19, 20, 549, 550, 9999].map(levelOf), [1, 1, 2, 7, 8, 8]);
 });
 test('feedback: checked, read by the founder, answered from a list, and forgotten 90 days after it is done', () => {
   const { g, db } = set(), jpg = '/9j/' + 'A'.repeat(40);

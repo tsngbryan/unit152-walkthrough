@@ -6,7 +6,7 @@
 import crypto from 'node:crypto';
 import { parcels } from './parcels.js';
 import { petfinds } from './petfinds.js';
-import { experience } from './experience.js';
+import { experience, levelOf } from './experience.js';
 
 const DAY = 86_400_000, MAX_HOME = 300_000, COOKIE = '__Host-home';
 const TOKEN = /^[A-Za-z0-9_-]{32}$/, B64 = /^[A-Za-z0-9_-]{1,4000}$/;
@@ -174,11 +174,13 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
       });
     },
     // parcels are for approved residents. Opening one is what decides its contents
-    async 'GET /api/home/parcels'(req) { const me = game.need(who(req)); return { ...post.round(me.id), points: game.total(me.id) }; },
+    async 'GET /api/home/parcels'(req) { const me = game.need(who(req)); return { ...post.round(me.id), ...game.state(me.id) }; },
+    async 'POST /api/home/parcels'(req) { const me = game.need(who(req)), r = post.open(me.id, (await json(req, 1000))?.n, levelOf(game.total(me.id))), won = game.earn(me.id, 'parcel'); return { ...r, won, ...game.state(me.id) }; },
     // what a pet has brought: GET looks, POST picks it up
     async 'GET /api/home/petfind'(req) { return pets.look(game.need(who(req)).id); },
     async 'POST /api/home/petfind'(req) { return pets.take(game.need(who(req)).id); },
-    async 'POST /api/home/parcels'(req) { const me = game.need(who(req)), r = post.open(me.id, (await json(req, 1000))?.n); return { ...r, won: game.earn(me.id, 'parcel'), points: game.total(me.id) }; },
+    // the day's small jobs. The smoking neighbour says sorry with a parcel
+    async 'POST /api/home/did'(req) { const me = game.need(who(req)), { what } = await json(req, 1000) || {}, won = game.did(me, what); if (won && what === 'smoke') post.add(me.id, { sender: 'smoke', wrap: 4 }); return { won, ...post.round(me.id), ...game.state(me.id) }; },
     // feedback goes to the founder alone, so residents still never read each other's typed words
     async 'GET /api/home/feedback'(req) { return game.sent(game.need(who(req)).id); },
     async 'POST /api/home/feedback'(req) { const me = game.need(who(req)); limit({ headers: { 'x-real-ip': me.id } }, 'feedback', 10, 60); room(); return game.send(me.id, await json(req, 450_000)); },
@@ -236,7 +238,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     async 'POST /api/home/leave'(req, url, res) { db.prepare('DELETE FROM sessions WHERE id=?').run(sessionOf(req)); cookie(res, '', 0); return { ok: true }; },
     async 'DELETE /api/home/me'(req, url, res) { db.prepare('DELETE FROM residents WHERE id=?').run(who(req, false).id); cookie(res, '', 0); return { ok: true }; },
   };
-  const QUIET = ['ask', 'enter', 'recover', 'add', 'design', 'visit', 'say', 'report', 'invite', 'leave', 'parcels', 'petfind', 'feedback', 'inbox'].map(k => 'POST /api/home/' + k);
+  const QUIET = ['ask', 'enter', 'recover', 'add', 'design', 'visit', 'say', 'report', 'invite', 'leave', 'parcels', 'petfind', 'feedback', 'inbox', 'did'].map(k => 'POST /api/home/' + k);
   for (const [k, f] of Object.entries(homes)) if (!k.startsWith('GET ') && !QUIET.includes(k)) homes[k] = async (...a) => { try { return await f(...a); } finally { changed++; } };
   return homes;
 }

@@ -18,7 +18,7 @@ const STANDARD=three=>{const o=three?[120,113]:[0,0],n=[],F=(t,st,x,y,r=0,q={})=
   F('bmat','plain',88,261,90);F('bmat','plain',298,283);F('srack','boxes',714,119);F('condenser','fan1',60,183,0,{y:-.15});F('condenser','fan1',140,183,0,{y:-.15})}
  else{
   F('kbase','sinkhob',668,148.6,0,{w:2.35});T('ktop','boards',-.32,-.2);T('ktop','jar',.52,-.18);T('counter','ricecooker',.93,-.08);W('kwall','hood',668,125,0,1.85,{w:2.35});F('fridge','duo',787.5,152.6);
-  at=n.length;F('kbase','plain',656,305,180,{w:2,d:.5});T('counter','kettle',-.72,-.02);T('ktop','fruit',.1,0);T('sprout','minifern',.8,-.06);
+  at=n.length;F('kbase','plain',664,305,180,{w:1.9,d:.5});T('counter','kettle',-.72,-.02);T('ktop','fruit',.1,0);T('sprout','minifern',.8,-.06);
   F('washer','stack',500,150);F('laundry','two',477,215);
   for(const[b,m,t,s,w,x]of[[[368,400],385,[361,342,-90],[278,348],[239.5,312],[332,398]],[[523,350],540,[419,418,90],[447,348],[421,312],[486,352]]]){at=n.length;F('basin','round',...b,-90);T('sprout','herb',-.2,-.07,{y:.78});W('bmirror','lit',m,b[1],-90,1.5);F('toilet','classic',...t);F('screen','towels',...s);W('shower','rain',...w,0,1.5);F('bmat','plain',...x,90)}
   F('srack','boxes',1043,233.6);F('condenser','fan1',260,268,0,{y:-.15});F('condenser','fan1',340,268,0,{y:-.15})}

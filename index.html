@@ -393,7 +393,7 @@ import {RoomEnvironment} from './vendor/three/RoomEnvironment.js';
 {
 const $=id=>document.getElementById(id);
 // models and map data keep their address until their contents change (tools/build.mjs writes the mark), so a browser that has them asks for nothing
-const asset=p=>window.claude?'./'+p:'./'+p+'?v=186e835f4300'+(p.endsWith('.bin')?'&tight=1':'');
+const asset=p=>window.claude?'./'+p:'./'+p+'?v=746401c3e20c'+(p.endsWith('.bin')?'&tight=1':'');
 // our server sends a model as differences, which pack smaller (app/tight.js); this puts the numbers back. Other hosts send the file as it is
 function untight(buf){const v=new DataView(buf);if(v.getUint32(0)!==0x54494748)return buf;const n=v.getUint32(4,true),list=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,n))),out=new Uint8Array(buf.slice(8+n));
  for(const[start,len,size,per,way]of list){const src=out.slice(start,start+len),c=len/size,rows=c/per,a=size===2?new Uint16Array(c):new Uint8Array(c),M=size===2?65535:255;let top=0;
@@ -564,7 +564,7 @@ const STANDARD=three=>{const o=three?[120,113]:[0,0],n=[],F=(t,st,x,y,r=0,q={})=
   F('bmat','plain',88,261,90);F('bmat','plain',298,283);F('srack','boxes',714,119);F('condenser','fan1',60,183,0,{y:-.15});F('condenser','fan1',140,183,0,{y:-.15})}
  else{
   F('kbase','sinkhob',668,148.6,0,{w:2.35});T('ktop','boards',-.32,-.2);T('ktop','jar',.52,-.18);T('counter','ricecooker',.93,-.08);W('kwall','hood',668,125,0,1.85,{w:2.35});F('fridge','duo',787.5,152.6);
-  at=n.length;F('kbase','plain',656,305,180,{w:2,d:.5});T('counter','kettle',-.72,-.02);T('ktop','fruit',.1,0);T('sprout','minifern',.8,-.06);
+  at=n.length;F('kbase','plain',664,305,180,{w:1.9,d:.5});T('counter','kettle',-.72,-.02);T('ktop','fruit',.1,0);T('sprout','minifern',.8,-.06);
   F('washer','stack',500,150);F('laundry','two',477,215);
   for(const[b,m,t,s,w,x]of[[[368,400],385,[361,342,-90],[278,348],[239.5,312],[332,398]],[[523,350],540,[419,418,90],[447,348],[421,312],[486,352]]]){at=n.length;F('basin','round',...b,-90);T('sprout','herb',-.2,-.07,{y:.78});W('bmirror','lit',m,b[1],-90,1.5);F('toilet','classic',...t);F('screen','towels',...s);W('shower','rain',...w,0,1.5);F('bmat','plain',...x,90)}
   F('srack','boxes',1043,233.6);F('condenser','fan1',260,268,0,{y:-.15});F('condenser','fan1',340,268,0,{y:-.15})}
@@ -1444,7 +1444,7 @@ function stretch(g,o){const b=new THREE.Box3().setFromObject(g);g.userData.nat={
 // Each is fetched the first time a design needs it; until then the simple shape stands in for it
 const SCAN=new Map(),lampOn={value:0};let scanTimer=0,scanWait=0,scanSince=0;const scanNew=new Set();
 // what each model weighs on its way here, in units of 10 KB (tools/build.mjs), and which ones this browser has fetched before. A browser may drop files by itself, so a size can be too hopeful
-const SIZES10={"furniture/arm.bin":10,"furniture/arm10.bin":10,"furniture/arm11.bin":8,"furniture/arm12.bin":16,"furniture/arm13.bin":11,"furniture/arm14.bin":9,"furniture/arm15.bin":9,"furniture/arm16.bin":7,"furniture/arm2.bin":11,"furniture/arm3.bin":8,"furniture/arm4.bin":8,"furniture/arm5.bin":11,"furniture/arm6.bin":9,"furniture/arm7.bin":15,"furniture/arm8.bin":10,"furniture/arm9.bin":6,"furniture/basket2.bin":10,"furniture/basket3.bin":10,"furniture/bean.bin":6,"furniture/bed.bin":18,"furniture/bed2.bin":25,"furniture/bed3.bin":14,"furniture/bed4.bin":14,"furniture/bed5.bin":20,"furniture/bed6.bin":10,"furniture/bed7.bin":27,"furniture/bed8.bin":9,"furniture/bed9.bin":18,"furniture/bench3.bin":7,"furniture/bench4.bin":6,"furniture/bench5.bin":6,"furniture/bench6.bin":7,"furniture/bin1.bin":2,"furniture/candle.bin":6,"furniture/chair.bin":11,"furniture/clock1.bin":4,"furniture/clock3.bin":7,"furniture/clock4.bin":3,"furniture/clock5.bin":4,"furniture/coffee.bin":7,"furniture/coffee2.bin":14,"furniture/coffee3.bin":16,"furniture/coffee4.bin":15,"furniture/coffee5.bin":4,"furniture/coffee6.bin":16,"furniture/coffee7.bin":8,"furniture/coffeeR.bin":19,"furniture/coffeeR2.bin":11,"furniture/coffeer3.bin":28,"furniture/console.bin":8,"furniture/dchair.bin":5,"furniture/dchair10.bin":7,"furniture/dchair2.bin":7,"furniture/dchair3.bin":7,"furniture/dchair4.bin":8,"furniture/dchair5.bin":7,"furniture/dchair6.bin":7,"furniture/dchair7.bin":14,"furniture/dchair8.bin":8,"furniture/dchair9.bin":5,"furniture/desk.bin":13,"furniture/desk2.bin":6,"furniture/desk3.bin":12,"furniture/desk5.bin":23,"furniture/desk6.bin":21,"furniture/deskfan1.bin":9,"furniture/dresser.bin":7,"furniture/dresser2.bin":15,"furniture/dresser3.bin":23,"furniture/dresser4.bin":11,"furniture/dresser5.bin":17,"furniture/dresser6.bin":8,"furniture/gchair.bin":12,"furniture/heater1.bin":7,"furniture/lamp.bin":4,"furniture/lamp2.bin":3,"furniture/lamp3.bin":5,"furniture/lamp4.bin":4,"furniture/lamp5.bin":4,"furniture/lamp6.bin":5,"furniture/lamp7.bin":4,"furniture/lamp8.bin":5,"furniture/lamp9.bin":4,"furniture/lantern1.bin":11,"furniture/lounge.bin":14,"furniture/night.bin":6,"furniture/night2.bin":8,"furniture/night3.bin":2,"furniture/night5.bin":10,"furniture/night6.bin":5,"furniture/pac1.bin":6,"furniture/pend10.bin":5,"furniture/pend3.bin":4,"furniture/pend5.bin":6,"furniture/pend6.bin":7,"furniture/pend7.bin":6,"furniture/pend8.bin":6,"furniture/pend9.bin":4,"furniture/pendant.bin":3,"furniture/pendant2.bin":16,"furniture/plant.bin":20,"furniture/pot2.bin":7,"furniture/potplant.bin":13,"furniture/pouf.bin":6,"furniture/pouf2.bin":9,"furniture/pouf3.bin":8,"furniture/pouf4.bin":5,"furniture/pouf5.bin":6,"furniture/rugberber.webp":6,"furniture/rugblush.webp":2,"furniture/rugbrush.webp":10,"furniture/rugchevron.webp":9,"furniture/rugcoastal.webp":12,"furniture/rugcoil.webp":10,"furniture/rugconfetti.webp":11,"furniture/rugdamask.webp":12,"furniture/rugdesert.webp":4,"furniture/rugherring.webp":11,"furniture/rugjapandi.webp":16,"furniture/rugjewel.webp":23,"furniture/rugjute.webp":12,"furniture/rugkilim.webp":19,"furniture/rugmedallion.webp":15,"furniture/rugmidnight.webp":20,"furniture/rugmoroccan.webp":12,"furniture/rugpersian.webp":11,"furniture/rugscandi.webp":13,"furniture/rugshards.webp":7,"furniture/rugsplash.webp":15,"furniture/rugstripe.webp":4,"furniture/rugsunny.webp":13,"furniture/rugterracotta.webp":15,"furniture/rugtrellis.webp":7,"furniture/sconce1.bin":4,"furniture/sconce2.bin":4,"furniture/sconce3.bin":3,"furniture/sconce5.bin":3,"furniture/shelf1.bin":12,"furniture/shelf2.bin":6,"furniture/shelf3.bin":15,"furniture/shelf4.bin":6,"furniture/shelf5.bin":3,"furniture/shelf6.bin":5,"furniture/shelf7.bin":7,"furniture/shelf8.bin":5,"furniture/shelf9.bin":5,"furniture/shoer1.bin":5,"furniture/side.bin":7,"furniture/side2.bin":9,"furniture/side3.bin":5,"furniture/side4.bin":5,"furniture/side5.bin":5,"furniture/side6.bin":8,"furniture/side7.bin":12,"furniture/sideb2.bin":26,"furniture/sideb3.bin":17,"furniture/sideboard.bin":27,"furniture/sofa.bin":9,"furniture/sofa10.bin":16,"furniture/sofa11.bin":28,"furniture/sofa12.bin":15,"furniture/sofa13.bin":16,"furniture/sofa14.bin":11,"furniture/sofa15.bin":14,"furniture/sofa16.bin":11,"furniture/sofa17.bin":15,"furniture/sofa18.bin":14,"furniture/sofa19.bin":21,"furniture/sofa2.bin":28,"furniture/sofa20.bin":19,"furniture/sofa21.bin":25,"furniture/sofa22.bin":32,"furniture/sofa23.bin":14,"furniture/sofa24.bin":10,"furniture/sofa3.bin":18,"furniture/sofa4.bin":25,"furniture/sofa5.bin":14,"furniture/sofa6.bin":9,"furniture/sofa7.bin":12,"furniture/sofa8.bin":26,"furniture/sofa9.bin":14,"furniture/steps1.bin":5,"furniture/stool.bin":13,"furniture/stool2.bin":5,"furniture/stool3.bin":7,"furniture/stool4.bin":5,"furniture/stool5.bin":8,"furniture/table.bin":19,"furniture/table2.bin":15,"furniture/table3.bin":12,"furniture/table5.bin":18,"furniture/table6.bin":8,"furniture/tallplant.bin":27,"furniture/tlamp.bin":4,"furniture/tlight10.bin":3,"furniture/tlight2.bin":3,"furniture/tlight3.bin":3,"furniture/tlight4.bin":5,"furniture/tlight5.bin":5,"furniture/tlight6.bin":4,"furniture/tlight7.bin":4,"furniture/tlight8.bin":3,"furniture/tlight9.bin":5,"furniture/tvc2.bin":16,"furniture/tvc3.bin":7,"furniture/tvc4.bin":7,"furniture/tvc5.bin":19,"furniture/tvc6.bin":4,"furniture/vase.bin":2,"furniture/vase10.bin":9,"furniture/vase11.bin":4,"furniture/vase2.bin":6,"furniture/vase3.bin":5,"furniture/vase4.bin":5,"furniture/vase5.bin":5,"furniture/vase6.bin":3,"furniture/vase7.bin":4,"furniture/vase8.bin":4,"furniture/vase9.bin":7,"people/baby.bin":39,"people/british.bin":29,"people/calico.bin":23,"people/cat.bin":24,"people/chair.bin":32,"people/chihuahua.bin":20,"people/child.bin":30,"people/cook.bin":47,"people/elder.bin":58,"people/jack.bin":18,"people/man.bin":46,"people/pom.bin":30,"people/poodle.bin":33,"people/pug.bin":23,"people/ragdoll.bin":34,"people/schnauzer.bin":26,"people/shihtzu.bin":33,"people/siamese.bin":20,"people/singapura.bin":23,"people/special.bin":22,"people/tall.bin":31,"people/woman.bin":38},GOT='186e835f4300';let got=new Set(),gotSoon=0;try{const q=JSON.parse(localStorage.getItem('unit152.got')||'null');if(q?.v===GOT&&Array.isArray(q.l))got=new Set(q.l)}catch(e){}
+const SIZES10={"furniture/arm.bin":10,"furniture/arm10.bin":10,"furniture/arm11.bin":8,"furniture/arm12.bin":16,"furniture/arm13.bin":11,"furniture/arm14.bin":9,"furniture/arm15.bin":9,"furniture/arm16.bin":7,"furniture/arm2.bin":11,"furniture/arm3.bin":8,"furniture/arm4.bin":8,"furniture/arm5.bin":11,"furniture/arm6.bin":9,"furniture/arm7.bin":15,"furniture/arm8.bin":10,"furniture/arm9.bin":6,"furniture/basket2.bin":10,"furniture/basket3.bin":10,"furniture/bean.bin":6,"furniture/bed.bin":18,"furniture/bed2.bin":25,"furniture/bed3.bin":14,"furniture/bed4.bin":14,"furniture/bed5.bin":20,"furniture/bed6.bin":10,"furniture/bed7.bin":27,"furniture/bed8.bin":9,"furniture/bed9.bin":18,"furniture/bench3.bin":7,"furniture/bench4.bin":6,"furniture/bench5.bin":6,"furniture/bench6.bin":7,"furniture/bin1.bin":2,"furniture/candle.bin":6,"furniture/chair.bin":11,"furniture/clock1.bin":4,"furniture/clock3.bin":7,"furniture/clock4.bin":3,"furniture/clock5.bin":4,"furniture/coffee.bin":7,"furniture/coffee2.bin":14,"furniture/coffee3.bin":16,"furniture/coffee4.bin":15,"furniture/coffee5.bin":4,"furniture/coffee6.bin":16,"furniture/coffee7.bin":8,"furniture/coffeeR.bin":19,"furniture/coffeeR2.bin":11,"furniture/coffeer3.bin":28,"furniture/console.bin":8,"furniture/dchair.bin":5,"furniture/dchair10.bin":7,"furniture/dchair2.bin":7,"furniture/dchair3.bin":7,"furniture/dchair4.bin":8,"furniture/dchair5.bin":7,"furniture/dchair6.bin":7,"furniture/dchair7.bin":14,"furniture/dchair8.bin":8,"furniture/dchair9.bin":5,"furniture/desk.bin":13,"furniture/desk2.bin":6,"furniture/desk3.bin":12,"furniture/desk5.bin":23,"furniture/desk6.bin":21,"furniture/deskfan1.bin":9,"furniture/dresser.bin":7,"furniture/dresser2.bin":15,"furniture/dresser3.bin":23,"furniture/dresser4.bin":11,"furniture/dresser5.bin":17,"furniture/dresser6.bin":8,"furniture/gchair.bin":12,"furniture/heater1.bin":7,"furniture/lamp.bin":4,"furniture/lamp2.bin":3,"furniture/lamp3.bin":5,"furniture/lamp4.bin":4,"furniture/lamp5.bin":4,"furniture/lamp6.bin":5,"furniture/lamp7.bin":4,"furniture/lamp8.bin":5,"furniture/lamp9.bin":4,"furniture/lantern1.bin":11,"furniture/lounge.bin":14,"furniture/night.bin":6,"furniture/night2.bin":8,"furniture/night3.bin":2,"furniture/night5.bin":10,"furniture/night6.bin":5,"furniture/pac1.bin":6,"furniture/pend10.bin":5,"furniture/pend3.bin":4,"furniture/pend5.bin":6,"furniture/pend6.bin":7,"furniture/pend7.bin":6,"furniture/pend8.bin":6,"furniture/pend9.bin":4,"furniture/pendant.bin":3,"furniture/pendant2.bin":16,"furniture/plant.bin":20,"furniture/pot2.bin":7,"furniture/potplant.bin":13,"furniture/pouf.bin":6,"furniture/pouf2.bin":9,"furniture/pouf3.bin":8,"furniture/pouf4.bin":5,"furniture/pouf5.bin":6,"furniture/rugberber.webp":6,"furniture/rugblush.webp":2,"furniture/rugbrush.webp":10,"furniture/rugchevron.webp":9,"furniture/rugcoastal.webp":12,"furniture/rugcoil.webp":10,"furniture/rugconfetti.webp":11,"furniture/rugdamask.webp":12,"furniture/rugdesert.webp":4,"furniture/rugherring.webp":11,"furniture/rugjapandi.webp":16,"furniture/rugjewel.webp":23,"furniture/rugjute.webp":12,"furniture/rugkilim.webp":19,"furniture/rugmedallion.webp":15,"furniture/rugmidnight.webp":20,"furniture/rugmoroccan.webp":12,"furniture/rugpersian.webp":11,"furniture/rugscandi.webp":13,"furniture/rugshards.webp":7,"furniture/rugsplash.webp":15,"furniture/rugstripe.webp":4,"furniture/rugsunny.webp":13,"furniture/rugterracotta.webp":15,"furniture/rugtrellis.webp":7,"furniture/sconce1.bin":4,"furniture/sconce2.bin":4,"furniture/sconce3.bin":3,"furniture/sconce5.bin":3,"furniture/shelf1.bin":12,"furniture/shelf2.bin":6,"furniture/shelf3.bin":15,"furniture/shelf4.bin":6,"furniture/shelf5.bin":3,"furniture/shelf6.bin":5,"furniture/shelf7.bin":7,"furniture/shelf8.bin":5,"furniture/shelf9.bin":5,"furniture/shoer1.bin":5,"furniture/side.bin":7,"furniture/side2.bin":9,"furniture/side3.bin":5,"furniture/side4.bin":5,"furniture/side5.bin":5,"furniture/side6.bin":8,"furniture/side7.bin":12,"furniture/sideb2.bin":26,"furniture/sideb3.bin":17,"furniture/sideboard.bin":27,"furniture/sofa.bin":9,"furniture/sofa10.bin":16,"furniture/sofa11.bin":28,"furniture/sofa12.bin":15,"furniture/sofa13.bin":16,"furniture/sofa14.bin":11,"furniture/sofa15.bin":14,"furniture/sofa16.bin":11,"furniture/sofa17.bin":15,"furniture/sofa18.bin":14,"furniture/sofa19.bin":21,"furniture/sofa2.bin":28,"furniture/sofa20.bin":19,"furniture/sofa21.bin":25,"furniture/sofa22.bin":32,"furniture/sofa23.bin":14,"furniture/sofa24.bin":10,"furniture/sofa3.bin":18,"furniture/sofa4.bin":25,"furniture/sofa5.bin":14,"furniture/sofa6.bin":9,"furniture/sofa7.bin":12,"furniture/sofa8.bin":26,"furniture/sofa9.bin":14,"furniture/steps1.bin":5,"furniture/stool.bin":13,"furniture/stool2.bin":5,"furniture/stool3.bin":7,"furniture/stool4.bin":5,"furniture/stool5.bin":8,"furniture/table.bin":19,"furniture/table2.bin":15,"furniture/table3.bin":12,"furniture/table5.bin":18,"furniture/table6.bin":8,"furniture/tallplant.bin":27,"furniture/tlamp.bin":4,"furniture/tlight10.bin":3,"furniture/tlight2.bin":3,"furniture/tlight3.bin":3,"furniture/tlight4.bin":5,"furniture/tlight5.bin":5,"furniture/tlight6.bin":4,"furniture/tlight7.bin":4,"furniture/tlight8.bin":3,"furniture/tlight9.bin":5,"furniture/tvc2.bin":16,"furniture/tvc3.bin":7,"furniture/tvc4.bin":7,"furniture/tvc5.bin":19,"furniture/tvc6.bin":4,"furniture/vase.bin":2,"furniture/vase10.bin":9,"furniture/vase11.bin":4,"furniture/vase2.bin":6,"furniture/vase3.bin":5,"furniture/vase4.bin":5,"furniture/vase5.bin":5,"furniture/vase6.bin":3,"furniture/vase7.bin":4,"furniture/vase8.bin":4,"furniture/vase9.bin":7,"people/baby.bin":39,"people/british.bin":29,"people/calico.bin":23,"people/cat.bin":24,"people/chair.bin":32,"people/chihuahua.bin":20,"people/child.bin":30,"people/cook.bin":47,"people/elder.bin":58,"people/jack.bin":18,"people/man.bin":46,"people/pom.bin":30,"people/poodle.bin":33,"people/pug.bin":23,"people/ragdoll.bin":34,"people/schnauzer.bin":26,"people/shihtzu.bin":33,"people/siamese.bin":20,"people/singapura.bin":23,"people/special.bin":22,"people/tall.bin":31,"people/woman.bin":38},GOT='746401c3e20c';let got=new Set(),gotSoon=0;try{const q=JSON.parse(localStorage.getItem('unit152.got')||'null');if(q?.v===GOT&&Array.isArray(q.l))got=new Set(q.l)}catch(e){}
 function gotIt(k){if(got.has(k))return;got.add(k);if(k[0]==='p')markPeople();clearTimeout(gotSoon);if(!VISIT)gotSoon=setTimeout(()=>{try{localStorage.setItem('unit152.got',JSON.stringify({v:GOT,l:[...got]}))}catch(e){}},400)}
 // megabytes still to fetch, as text; empty when everything is here
 const toFetch=l=>{let n=0;for(const k of l)if(!got.has(k))n+=SIZES10[k]||0;return n?(n<10?'0.'+n:(n/100).toFixed(1).replace(/^0\.0$/,'0.1'))+' MB':''};
@@ -2499,7 +2499,7 @@ drawnType('toilet','Toilet','Bathroom','top',[
  ['smart',.42,.6,.56,(t,c)=>{const m=fxWhite(c);rbox(t,.38,.4,.56,m,0,.2,0,.1);rbox(t,.385,.05,.57,m,0,.42,0,.02);rbox(t,.36,.11,.18,m,0,.48,-.19,.03);rbox(t,.35,.022,.4,m,0,.456,.08,.01);box(t,.12,.006,.002,lit2('#8fd0ff',.8),0,.5,-.099,false);fxRoll(t)}]],{bi:1,fx:1});
 drawnType('basin','Basin','Bathroom','cab',[
  ['round',.6,.44,.95,(t,c,p,k)=>{box(t,.56,.44,.37,M(k,{roughness:.5}),0,.53,-.02);doors(t,.555,.315,.745,.168,k,.28,fxHandle(p));rbox(t,.6,.03,.42,fxTop(p),0,.765,0,.006);const w=M('#f7f7f4',{roughness:.22,envMapIntensity:.6,side:THREE.DoubleSide});lat(t,'basin',[[0,0],[.09,0],[.15,.04],[.185,.115],[.187,.12],[.178,.12],[.142,.05],[.08,.018],[0,.014]],w,0,.78,.03);fxTap(t,0,.78,-.165,.2);cyl(t,.024,.026,.12,M(p.acc,{roughness:.35}),.24,.84,-.05)}],
- ['trough',.8,.46,.95,(t,c,p,k)=>{box(t,.78,.42,.42,M(k,{roughness:.5}),0,.5,-.02);doors(t,.775,.295,.705,.194,k,.39,fxHandle(p));const w=fxWhite(),i=M('#e9ebea',{roughness:.25});rbox(t,.8,.03,.08,w,0,.8,-.19,.006);rbox(t,.8,.03,.04,w,0,.8,.21,.006);for(const s of[-1,1])rbox(t,.06,.03,.46,w,s*.37,.8,0,.006);box(t,.68,.008,.36,i,0,.722,.02);for(const s of[-1,1]){box(t,.008,.09,.36,i,s*.34,.765,.02);box(t,.68,.09,.008,i,0,.765,.02+s*.18)}rbox(t,.8,.08,.46,w,0,.715,0,.01);cyl(t,.022,.022,.004,chrome(),0,.728,.02,20);fxTap(t,0,.815,-.19,.16)}],
+ ['trough',.8,.46,.95,(t,c,p,k)=>{box(t,.78,.42,.42,M(k,{roughness:.5}),0,.5,-.02);doors(t,.775,.295,.705,.194,k,.39,fxHandle(p));const w=fxWhite(),i=M('#e9ebea',{roughness:.25});rbox(t,.8,.07,.08,w,0,.78,-.19,.006);rbox(t,.8,.07,.04,w,0,.78,.21,.006);for(const s of[-1,1])rbox(t,.06,.07,.46,w,s*.37,.78,0,.006);box(t,.68,.008,.36,i,0,.722,.02);for(const s of[-1,1]){box(t,.008,.09,.36,i,s*.34,.765,.02);box(t,.68,.09,.008,i,0,.765,.02+s*.18)}rbox(t,.8,.08,.46,w,0,.715,0,.01);cyl(t,.022,.022,.004,chrome(),0,.728,.02,20);fxTap(t,0,.815,-.19,.16)}],
  ['pedestal',.56,.46,.98,(t,c)=>{const m=fxWhite(c),w=M(c||'#f7f7f4',{roughness:.22,envMapIntensity:.6,side:THREE.DoubleSide});lat(t,'ped',[[0,0],[.12,0],[.115,.02],[.08,.1],[.075,.5],[.1,.66],[0,.68]],m,0,0,-.05);const b=lat(t,'pedb',[[0,.64],[.1,.64],[.22,.74],[.27,.83],[.272,.845],[.25,.845],[.2,.76],[.08,.7],[0,.695]],w);b.scale.z=.8;rbox(t,.5,.05,.12,m,0,.825,-.17,.02);fxTap(t,0,.85,-.17,.13)}]],{bi:1,fx:1});
 const fxGlow=(g,ge)=>{const m=new THREE.Mesh(ge,cg('fxglow',()=>new THREE.MeshBasicMaterial({color:'#ffe9c4',transparent:true,opacity:.28})));m.position.z=.004;g.add(m)},fxFace=(g,ge,x,y,z,w=1,h=1)=>{const m=new THREE.Mesh(ge,mirM());m.userData.mirror=1;m.scale.set(w,h,1);m.position.set(x,y,z);g.add(m)},fxSheet=()=>cg('sheet',()=>new THREE.PlaneGeometry(1,1));
 drawnType('bmirror','Bathroom mirror','Bathroom','metal',[
@@ -3793,6 +3793,234 @@ async function openDuel(){if(VISIT)return;const m=location.hash.match(/^#c=(DUO1
   startDuel(o.l.map(q=>{if(typeof q==='string'){const i=/^p(\d+)$/.exec(q)?.[1];if(!PRESETS[i])throw Error('That link is damaged');return{src:work[q]?'':q,d:presetDesign(+i,true)}}return{src:'',d:cleanDesign({...q,...(R3?{h:3}:{})})}}))}
  catch(e){clean();toast(e.message)}}
 addEventListener('hashchange',openDuel);
+/* ---------- the main colour of every scanned piece, read off its shop picture by tools/shades.py ---------- */
+const SHADES=Object.fromEntries(`sofa.sofa d0c0ab
+sofa.sofa2 213632
+sofa.sofa3 855e32
+sofa.sofa4 895b34
+sofa.sofa5 ab6b33
+sofa.sofa6 e3e4e1
+sofa.sofa7 c1b3a6
+sofa.sofa8 2e4033
+sofa.sofa9 0c2034
+sofa.sofa10 ab8e47
+sofa.sofa11 d8cdc1
+sofa.sofa12 152f47
+sofa.sofa13 ae8d46
+sofa.sofa14 893623
+sofa.sofa15 ac6c34
+sofa.sofa16 846044
+sofa.sofa17 592f1d
+sofa.sofa18 b8b3b0
+sofa.sofa19 918b86
+sofa.sofa20 8d8984
+sofa.sofa21 6c6a66
+sofa.sofa22 6c6b64
+sofa.sofa23 344438
+sofa.sofa24 e5d8d2
+arm.arm 8d8d8c
+arm.arm2 b5683f
+arm.arm3 ab8b44
+arm.arm4 e2e1df
+arm.arm5 b9ac97
+arm.arm6 1e3e5c
+arm.arm7 643022
+arm.arm8 1c170d
+arm.arm9 1a4062
+arm.arm10 885b3d
+arm.arm11 c0b8af
+arm.arm12 0f1617
+arm.arm13 918984
+arm.arm14 1e3118
+arm.arm15 343e43
+arm.arm16 b2905c
+pouf.pouf cfbdab
+pouf.pouf2 224057
+pouf.pouf3 debe85
+pouf.pouf4 835e3d
+pouf.pouf5 b4b8b1
+coffee.coffee d7b380
+coffee.coffee2 af8e6b
+coffee.coffee3 b9816c
+coffee.coffee4 ae805a
+coffee.coffee5 b49262
+coffee.coffee6 997d67
+coffee.coffee7 a78e70
+coffeeR.coffeeR 8f6130
+coffeeR.coffeeR2 8c6944
+coffeeR.coffeer3 b18960
+side.side dcdcdc
+side.side2 050505
+side.side3 68401e
+side.side4 e5e4dd
+side.side5 e3e1d4
+side.side6 b5b5ae
+side.side7 0c141b
+tv.console 020404
+tv.tvc2 010203
+tv.tvc3 020406
+tv.tvc4 010203
+tv.tvc5 010203
+tv.tvc6 000203
+sideboard.sideboard 673e1c
+sideboard.sideb2 663b1e
+sideboard.sideb3 87806e
+bench.bench3 305638
+bench.bench4 eace7e
+bench.bench5 92908f
+bench.bench6 0f0a0b
+stool.stool 5f605b
+stool.stool2 ba8e60
+stool.stool3 6d3b1d
+stool.stool4 602213
+stool.stool5 69655b
+bed.bed d6d6d6
+bed.bed2 1a4139
+bed.bed3 e6e1d9
+bed.bed4 1b495a
+bed.bed5 babdc0
+bed.bed6 e3e4e3
+bed.bed7 d9d9d8
+bed.bed8 f5f5f5
+bed.bed9 e9e9e8
+night.night af8b6a
+night.night2 8b6139
+night.night3 deded6
+night.night5 846948
+night.night6 833e41
+dresser.dresser ac8868
+dresser.dresser2 8d5f35
+dresser.dresser3 a98a6c
+dresser.dresser4 d7d5d0
+dresser.dresser5 b88a58
+dresser.dresser6 ab885c
+desk.desk b9825d
+desk.desk2 02040e
+desk.desk3 04060d
+desk.desk5 574939
+desk.desk6 080614
+shelf.shelf1 a78b6e
+shelf.shelf2 e4d1b3
+shelf.shelf3 5b381e
+shelf.shelf4 958162
+shelf.shelf5 b9b7b2
+shelf.shelf6 3d3221
+shelf.shelf7 231d1c
+shelf.shelf8 806f5b
+shelf.shelf9 e3e2e0
+lamp.lamp b7b5b2
+lamp.lamp2 e0dde0
+lamp.lamp3 685a36
+lamp.lamp4 b59359
+lamp.lamp5 b5b3b2
+lamp.lamp6 b6b6b6
+lamp.lamp7 0f0809
+lamp.lamp8 4b4441
+lamp.lamp9 8e8d8a
+pendant.pendant2 e6e3df
+pendant.pendant 404140
+pendant.pend3 3a1b09
+pendant.pend5 090607
+pendant.pend6 1b1108
+pendant.pend7 080503
+pendant.pend8 855e37
+pendant.pend9 1b1315
+pendant.pend10 181108
+rug.japandi b9a98e
+rug.scandi cec0a9
+rug.terracotta af9681
+rug.midnight 676769
+rug.jewel 425d5b
+rug.coastal bbbeb7
+rug.chevron 928d86
+rug.berber bdbaab
+rug.kilim 666869
+rug.moroccan 949185
+rug.medallion 93826d
+rug.splash d0b290
+rug.stripe cecdd2
+rug.brush 608593
+rug.herring 6e7c7c
+rug.persian 653c3e
+rug.trellis b9aa95
+rug.desert a99680
+rug.confetti b8b6b0
+rug.shards b9bbb6
+rug.blush c5a290
+rug.sunny d3b973
+rug.damask 8ca9ad
+rugR.jute a98b69
+rugR.coil a98b68
+rugR.splash d0b28f
+rugR.confetti b7b5b0
+rugR.brush 608592
+altar.plain d9d6d0
+seat.dchair 8f673c
+seat.dchair2 1b425a
+seat.dchair3 10110e
+seat.dchair4 debd5f
+seat.dchair5 213120
+seat.dchair6 e2dfd3
+seat.dchair7 42413c
+seat.dchair8 65381c
+seat.dchair9 65595b
+seat.dchair10 7f8989
+tvcab.console 211b14
+tvcab.tvc2 896441
+tvcab.tvc3 b1a599
+tvcab.tvc4 f0eeed
+tvcab.tvc5 b39265
+tvcab.tvc6 e4e4ea
+wdesk.desk af8161
+wdesk.desk2 b06b3b
+wdesk.desk3 d9c2a4
+wdesk.desk5 57493a
+wdesk.desk6 090715
+dtable.table aa8f70
+dtable.table2 99542a
+dtable.table3 dfdfdd
+dtable.table5 5e3217
+dtable.table6 c2a486
+tlight.tlamp b4a597
+tlight.tlight2 dfdddb
+tlight.tlight3 b4ada7
+tlight.tlight4 d3d2c0
+tlight.tlight5 6a5849
+tlight.tlight6 6e5a3c
+tlight.tlight7 e8ddd1
+tlight.tlight8 dbdcda
+tlight.tlight9 968163
+tlight.tlight10 0c0c0c
+sconce.sconce1 1c1819
+sconce.sconce2 060606
+sconce.sconce3 b8b8b6
+sconce.sconce5 d6dadf
+vases.vase e2e0de
+vases.vase2 806f5c
+vases.vase3 aebab7
+vases.vase4 396161
+vases.vase5 594637
+vases.vase6 de9487
+vases.vase7 0c0b0f
+vases.vase8 bab2ab
+vases.vase9 dddcd6
+vases.vase10 d2bbb0
+vases.vase11 050313
+vases.candle d0af89
+clockw.clock1 cd957b
+clockw.clock3 090908
+clockw.clock4 050505
+clockw.clock5 8e6242
+baskets.basket2 6c675f
+baskets.basket3 b6aa93
+baskets.lantern1 1e3232
+utility.shoer1 64482e
+utility.steps1 b8b8b7
+utility.bin1 060505
+coolheat.pac1 b6b4b3
+coolheat.deskfan1 0a0706
+coolheat.heater1 363635
+sprout.potplant b2aea8`.split('\n').map(l=>{const[k,c]=l.split(' ');return[k,'#'+c]}));
 /* ---------- replace: a chosen piece gives its place to another of the same kind, tapped on a strip of pictures ---------- */
 // kinds that can stand in for each other. A piece's own kind comes first
 const KIN=['sofa','arm lounge bean gchair chair','coffee coffeeR','side night','dining dtable','seat stool chair','bench bench2 pouf','wardrobe tallcab','dresser sideboard cabinet tvcab basecab shelf openshelf','desk wdesk gdesk bidesk','tv tvcab','green plant tall','sprout vases ktop','hangp pendant','lamp','tlight','lsingle lfan ldown','rug rugR','clockw mirror artL artS artSq artW wallp','kwall upcab wshelf','kbase basecab','fridge','washer','cooker','counter ktop','air coolheat','audio computer','bmirror mirror','toilet','basin','shower','screen','bmat','bath','petcat petdog','srack shelf utility'].map(l=>l.split(' '));
@@ -3814,7 +4042,6 @@ function swapInto(o,t,st){const was={d:size(o).d||0,h:size(o).h||0,t:o.t},on=rid
  rebuildOne(o);settle(on,2.1);saveChange()}
 $('swapb').onclick=()=>{swapFor=swapFor?null:selected;drawSwap()};
 $('swaps').onclick=e=>{const b=e.target.closest('button'),o=b&&findItem(swapFor);if(o&&!b.classList.contains('on'))swapInto(o,b.dataset.t,b.dataset.st)};
-const SHADES={};
 /* ---------- seeds: a design packed into text. Reading one never trusts it: size is capped and every field is checked ---------- */
 const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 async function pack(tag,o){const z=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return tag+b64(new Uint8Array(await new Response(z).arrayBuffer()))}

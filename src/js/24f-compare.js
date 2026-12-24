@@ -25,7 +25,7 @@ const BAR=56,duelTall=()=>innerHeight>innerWidth;
 const duelHalf=(i,w=innerWidth,h=innerHeight)=>h>w?{x:0,y:i?(h+BAR)/2:0,w,h:(h-BAR)/2}:{x:i?w/2+1:0,y:0,w:w/2-1,h};
 function duelAspect(w,h){if(!duel)return 0;const q=duelHalf(0,w,h);return q.w/q.h}
 let duelT=0;
-function drawDuel(){const now=performance.now(),dt=Math.min(.05,(now-duelT)/1000),W=innerWidth,Hh=innerHeight,due=shadowsDue(),gone=[avatar,marker,mate?.g,...[...pals4.values()].map(p=>p.g)].filter(g=>g?.visible);duelT=now;for(const g of gone)g.visible=false;renderer.setScissorTest(true);
+function drawDuel(){const now=performance.now(),dt=Math.min(.05,(now-duelT)/1000),W=innerWidth,Hh=innerHeight,gone=[avatar,marker,mate?.g,...[...pals4.values()].map(p=>p.g)].filter(g=>g?.visible);duelT=now;for(const g of gone)g.visible=false;const due=shadowsDue();renderer.setScissorTest(true);
  for(const i of[0,1]){if(i&&!duel.homes)break;if(duel.homes)moveTo(i);if(duel.wait[i])continue;if(i){cutaway(dt);glowHere()}const q=duelHalf(mir<0&&!duelTall()?1-i:i),y=Hh-q.y-q.h;renderer.setViewport(q.x,y,q.w,q.h);renderer.setScissor(q.x,y,q.w,q.h);renderer.shadowMap.needsUpdate=due||!sun.shadow.map;renderer.render(scene,camera)}
  if(duel.homes)moveTo(0);renderer.setScissorTest(false);renderer.setViewport(0,0,W,Hh);for(const g of gone)g.visible=true}
 

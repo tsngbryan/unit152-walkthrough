@@ -29,8 +29,10 @@ function buildItem(o){const d=CAT[o.t];if(!d)return null;const g=new THREE.Group
 // the room a part takes up, for the soft shadows
 function noteParts(g){g.updateMatrixWorld(true);const B=new THREE.Box3(),out=[];g.traverse(m=>{if(m.isMesh){B.setFromObject(m);out.push([...B.min.toArray(),...B.max.toArray()])}});g.userData.parts=out;g.userData.partsAt=g.matrixWorld.clone()}
 const fuses=m=>m.isMesh&&!(m.userData.mirror||m.userData.own||m.isInstancedMesh||m.isSkinnedMesh||Array.isArray(m.material)||m.material.transparent);
+// a small part with nothing special about it joins the rest even when its material is the only one of its kind
+const loose=m=>m.geometry.attributes.position.count<600&&m.receiveShadow&&Object.keys(m.userData).every(k=>k==='root');
 function bake(g){noteParts(g);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),by=new Map(),mt=new THREE.Matrix4();g.traverse(m=>{if(!fuses(m))return;const k=m.material.uuid+m.castShadow;(by.get(k)||by.set(k,[]).get(k)).push(m)});
- const made=[],list=[...by.values()].filter(l=>l.length>1||l[0].geometry.attributes.position.count<600).sort((a,b)=>b[0].castShadow-a[0].castShadow);if(!list.length){g.userData.baked=made;return}
+ const made=[],list=[...by.values()].filter(l=>l.length>1||loose(l[0])).sort((a,b)=>b[0].castShadow-a[0].castShadow);if(!list.length){g.userData.baked=made;return}
  // everything goes into one set of numbers and each material draws its own stretch of it. What throws a shadow comes first, so that the whole piece throws it in a single draw
  let nv=0,ni=0;for(const l of list)for(const m of l){const a=m.geometry;nv+=a.attributes.position.count;ni+=a.index?a.index.count:a.attributes.position.count}
  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni),nm=new THREE.Matrix3(),plain=a=>a&&!a.isInterleavedBufferAttribute&&!a.normalized?a.array:null;let o=0,q=0;

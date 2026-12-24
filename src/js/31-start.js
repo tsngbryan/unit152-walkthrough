@@ -26,8 +26,8 @@ async function start(data){
  if(state.src==='live'){if(live){state.src='';openDesign('live')}else state.src=''}
  {const u=ui?.unit||UI0?.unit,n=ui?.storey||UI0?.storey;if(u)setUnit(u);if(n)setStorey(n);if(welcoming)welcome();persistUI()}drawStorey();findDuo();if(!VISIT){joinLive();openDuel()}
  // the flat goes on the screen before anything else is made. A tab in the background draws nothing, so it doesn't wait for long
- await new Promise(f=>{setTimeout(f,400);requestAnimationFrame(()=>setTimeout(f))});
- requestAnimationFrame(t=>{last=t;loop(t);loadPerson(who);setTimeout(buildSurroundings,350)});
+ const painted=()=>new Promise(f=>{setTimeout(f,400);requestAnimationFrame(()=>setTimeout(f))});await painted();
+ requestAnimationFrame(t=>{last=t;loop(t)});loadPerson(who);await painted();setTimeout(buildSurroundings,250);
 }
 // the corridor, lifts and neighbours come in after the flat shows, then the estate
 function buildSurroundings(){if(!showCtx)return;if(!ctxBuilt){buildStorey();bringIn(ctx,()=>showCtx)}if(!siteBuilt)setTimeout(()=>{if(showCtx){buildSite();bringIn(site,()=>showCtx)}},400)}

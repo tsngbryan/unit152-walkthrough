@@ -2500,8 +2500,10 @@ function buildItem(o){const d=CAT[o.t];if(!d)return null;const g=new THREE.Group
 // the room a part takes up, for the soft shadows
 function noteParts(g){g.updateMatrixWorld(true);const B=new THREE.Box3(),out=[];g.traverse(m=>{if(m.isMesh){B.setFromObject(m);out.push([...B.min.toArray(),...B.max.toArray()])}});g.userData.parts=out;g.userData.partsAt=g.matrixWorld.clone()}
 const fuses=m=>m.isMesh&&!(m.userData.mirror||m.userData.own||m.isInstancedMesh||m.isSkinnedMesh||Array.isArray(m.material)||m.material.transparent);
+// a small part with nothing special about it joins the rest even when its material is the only one of its kind
+const loose=m=>m.geometry.attributes.position.count<600&&m.receiveShadow&&Object.keys(m.userData).every(k=>k==='root');
 function bake(g){noteParts(g);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),by=new Map(),mt=new THREE.Matrix4();g.traverse(m=>{if(!fuses(m))return;const k=m.material.uuid+m.castShadow;(by.get(k)||by.set(k,[]).get(k)).push(m)});
- const made=[],list=[...by.values()].filter(l=>l.length>1||l[0].geometry.attributes.position.count<600).sort((a,b)=>b[0].castShadow-a[0].castShadow);if(!list.length){g.userData.baked=made;return}
+ const made=[],list=[...by.values()].filter(l=>l.length>1||loose(l[0])).sort((a,b)=>b[0].castShadow-a[0].castShadow);if(!list.length){g.userData.baked=made;return}
  // everything goes into one set of numbers and each material draws its own stretch of it. What throws a shadow comes first, so that the whole piece throws it in a single draw
  let nv=0,ni=0;for(const l of list)for(const m of l){const a=m.geometry;nv+=a.attributes.position.count;ni+=a.index?a.index.count:a.attributes.position.count}
  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni),nm=new THREE.Matrix3(),plain=a=>a&&!a.isInterleavedBufferAttribute&&!a.normalized?a.array:null;let o=0,q=0;
@@ -2761,7 +2763,8 @@ function cutaway(dt){
  const cdx=camera.position.x-focus.x,cdz=camera.position.z-focus.z,cl=Math.hypot(cdx,cdz)||1;
  // hysteresis: a wall drops once it is clearly between the camera and the player, and only comes back once it is clearly behind, so nothing pops on and off at the boundary
  const low=(b,u,n,next)=>{if(mode==='cut'&&u&&(next?besideIt(b):farWall(b,u,n))){u.lowS=false;return false}if(mode==='up'){if(u)u.lowS=false;return false}if(mode==='down'){if(u)u.lowS=true;return true}const qx=Math.max(b[0],Math.min(focus.x,b[2])),qz=Math.max(b[1],Math.min(focus.z,b[3]));const v=((qx-focus.x)*cdx+(qz-focus.z)*cdz)/cl;if(!u)return v>.3;u.lowS=u.lowS?v>-.15:v>.6;return u.lowS};
- wallMeshes.forEach(m=>{const u=m.userData,w=u.wall;const tgt=low(u.box,u)?Math.min(w.b,.3):w.b;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);const h=u.cur-w.a;if(h<.01){m.visible=false}else{m.visible=true;m.scale.y=h;m.position.y=w.a+h/2}});
+ // the underside of a wall over a window sits a hair above the window's frame, or the two would flicker through each other
+ wallMeshes.forEach(m=>{const u=m.userData,w=u.wall;const tgt=low(u.box,u)?Math.min(w.b,.3):w.b;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);const h=u.cur-w.a;if(h<.01){m.visible=false}else{m.visible=true;m.scale.y=h;m.position.y=w.a+h/2+(w.a?.002:0)}});
  ctxCut.forEach(m=>{const u=m.userData.cut;const tgt=!outside&&low(u.box,u,null,true)?(u.cap?0:Math.min(u.h,.3)):u.h;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);if(u.cur<.01){m.visible=false}else{m.visible=true;if(!u.cap){m.scale.y=u.cur;m.position.y=u.y0+u.cur/2}}});
  glassMeshes.forEach(g=>{g.visible=!low(g.userData.box,g.userData)});
  // door frames sink with their walls instead of blinking out
@@ -3646,7 +3649,7 @@ const BAR=56,duelTall=()=>innerHeight>innerWidth;
 const duelHalf=(i,w=innerWidth,h=innerHeight)=>h>w?{x:0,y:i?(h+BAR)/2:0,w,h:(h-BAR)/2}:{x:i?w/2+1:0,y:0,w:w/2-1,h};
 function duelAspect(w,h){if(!duel)return 0;const q=duelHalf(0,w,h);return q.w/q.h}
 let duelT=0;
-function drawDuel(){const now=performance.now(),dt=Math.min(.05,(now-duelT)/1000),W=innerWidth,Hh=innerHeight,due=shadowsDue(),gone=[avatar,marker,mate?.g,...[...pals4.values()].map(p=>p.g)].filter(g=>g?.visible);duelT=now;for(const g of gone)g.visible=false;renderer.setScissorTest(true);
+function drawDuel(){const now=performance.now(),dt=Math.min(.05,(now-duelT)/1000),W=innerWidth,Hh=innerHeight,gone=[avatar,marker,mate?.g,...[...pals4.values()].map(p=>p.g)].filter(g=>g?.visible);duelT=now;for(const g of gone)g.visible=false;const due=shadowsDue();renderer.setScissorTest(true);
  for(const i of[0,1]){if(i&&!duel.homes)break;if(duel.homes)moveTo(i);if(duel.wait[i])continue;if(i){cutaway(dt);glowHere()}const q=duelHalf(mir<0&&!duelTall()?1-i:i),y=Hh-q.y-q.h;renderer.setViewport(q.x,y,q.w,q.h);renderer.setScissor(q.x,y,q.w,q.h);renderer.shadowMap.needsUpdate=due||!sun.shadow.map;renderer.render(scene,camera)}
  if(duel.homes)moveTo(0);renderer.setScissorTest(false);renderer.setViewport(0,0,W,Hh);for(const g of gone)g.visible=true}
 
@@ -4624,8 +4627,8 @@ async function start(data){
  if(state.src==='live'){if(live){state.src='';openDesign('live')}else state.src=''}
  {const u=ui?.unit||UI0?.unit,n=ui?.storey||UI0?.storey;if(u)setUnit(u);if(n)setStorey(n);if(welcoming)welcome();persistUI()}drawStorey();findDuo();if(!VISIT){joinLive();openDuel()}
  // the flat goes on the screen before anything else is made. A tab in the background draws nothing, so it doesn't wait for long
- await new Promise(f=>{setTimeout(f,400);requestAnimationFrame(()=>setTimeout(f))});
- requestAnimationFrame(t=>{last=t;loop(t);loadPerson(who);setTimeout(buildSurroundings,350)});
+ const painted=()=>new Promise(f=>{setTimeout(f,400);requestAnimationFrame(()=>setTimeout(f))});await painted();
+ requestAnimationFrame(t=>{last=t;loop(t)});loadPerson(who);await painted();setTimeout(buildSurroundings,250);
 }
 // the corridor, lifts and neighbours come in after the flat shows, then the estate
 function buildSurroundings(){if(!showCtx)return;if(!ctxBuilt){buildStorey();bringIn(ctx,()=>showCtx)}if(!siteBuilt)setTimeout(()=>{if(showCtx){buildSite();bringIn(site,()=>showCtx)}},400)}

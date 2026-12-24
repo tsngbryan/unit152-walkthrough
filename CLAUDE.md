@@ -27,6 +27,7 @@
 - While visiting (`VISIT`) nothing may be written to the browser.
 - A new static file needs a line in `app/server.js` and the `Dockerfile`. Fetch models with `asset()`.
 - Anything built again and again must give its shapes and pictures back: `unbake(group)` before removing a group that went through `bake`, `dispose()` for textures. A mesh whose colour or visibility changes by itself gets `userData.own=1` so that `bake` leaves it alone.
+- Adding or removing a piece: `putIn(o)`, `takeOut(o)`, then `saveChange()` (13). Little plans of the home come from `roomPlan()` or `planBox()` (24a), menu pictures from `cornerPic()` (24).
 - Phones: the loop runs at 30 pictures a second while nothing moves and shadows are redrawn only when `shadowMark()` changes (16). A new number of lights means new shaders for every material, so lights go on and off through `setLights()` and `hangLamps()` (24b), and a big new group comes in through `bringIn()`.
 - Comparing two designs keeps a second home in the scene. Anything new at the top level that belongs to one home (a group, a list, a cache of its pieces) goes into `homeNow()`, `beHome()` and `emptyHome()` in 24f, and work every home needs goes through `eachHome()`.
 - A new piece or style needs a name in `CALLED`, a shelf in `AISLES` and a picture: `node tools/shop-pictures.mjs <port> <folder>`, then `python3 tools/shop-pictures.py <folder> shop`.

@@ -38,7 +38,7 @@ function layAutos(){const want=new Map();for(const i of LIT_ROOMS){const l=litOf
  // lights that were moved in or out from under a lowered panel
  for(const g of[...furn.children]){const o=g.userData.item;if(CAT[o.t].lk&&!autos.has(o.id)&&g.userData.low!==underPanel(o.x,o.z)){unbuild(o.id);buildItem(o)}}}
 // the first touch: the lights of that room become part of the design
-function keepLamps(i){const l=litOf(i);let o=l.o;if(o?.s===1)return;if(!o){const[x,z]=mid1(i);o={id:uid(),t:'lit',x:+x.toFixed(3),z:+z.toFixed(3),r:0,st:l.st,c:l.c};state.items.push(o);buildItem(o)}o.s=1;for(const[id,q]of autos)if(id.startsWith('lamp'+i+'x')){autos.delete(id);state.items.push(q)}}
+function keepLamps(i){const l=litOf(i);let o=l.o;if(o?.s===1)return;if(!o){const[x,z]=mid1(i);o={id:uid(),t:'lit',x:+x.toFixed(3),z:+z.toFixed(3),r:0,st:l.st,c:l.c};putIn(o)}o.s=1;for(const[id,q]of autos)if(id.startsWith('lamp'+i+'x')){autos.delete(id);state.items.push(q)}}
 const touchLamp=id=>{if(autos.has(id))keepLamps(+id.slice(4).split('x')[0])};
 // a faint pane with a fine edge where the ceiling is, so that the lights are seen to be set into something when the ceiling itself is open
 let veil=null,veilKey='';const paneV=new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide}),edgeV=new THREE.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.6,depthWrite:false});
@@ -84,7 +84,7 @@ function lightLit(){if(!dark())return;groundOf();const key=litGround+litL.join('
  const soft=A[0].slice();for(let n=0;n<26;n++){const b=soft.slice();for(let j=1;j<D-1;j++)for(let i=1;i<W-1;i++){const o=j*W+i;if(blk[o]){soft[o]=0;continue}let v=0,m=0;for(const q of[o-1,o+1,o-W,o+W])if(!blk[q]){v+=b[q];m++}soft[o]=m?v/m:0}}
  for(let o=0;o<W*D;o++)if(!blk[o]){A[0][o]=A[0][o]*.8+soft[o]*.3;A[1][o]=A[1][o]*.7+soft[o]*.42;A[2][o]=A[2][o]*.45+soft[o]*.45}
  for(let n=0;n<3;n++)for(const a of[...A,T]){const b=a.slice();for(let j=1;j<D-1;j++)for(let i=1;i<W-1;i++){const o=j*W+i;if(!blk[o]||a[o])continue;let v=0,m=0;for(const q of[o-1,o+1,o-W,o+W])if(b[q]){v+=b[q];m++}if(m)a[o]=v/m}}
- const d=new Uint8Array(W*D*4);for(let o=0;o<W*D;o++){for(let q=0;q<3;q++)d[o*4+q]=Math.min(255,A[q][o]/3*255);d[o*4+3]=T[o]*255}litMap.value.dispose();const t=new THREE.DataTexture(d,W,D);t.magFilter=t.minFilter=THREE.LinearFilter;t.needsUpdate=true;litMap.value=t}
+ const d=new Uint8Array(W*D*4);for(let o=0;o<W*D;o++){for(let q=0;q<3;q++)d[o*4+q]=Math.min(255,A[q][o]/3*255);d[o*4+3]=T[o]*255}lightPic(litMap,d,W,D)}
 // while the lights are being arranged it is evening and they show in every view; the time of day comes back afterwards
 let lighting=false,litWas=null,lampLayer=false,layWas=false;
 const arranging=()=>editing&&(curCat==='Lighting'||!!CAT[findItem(selected)?.t]?.lk)||document.body.classList.contains('drawer')&&tab==='designs'&&folds.designs==='lights';
@@ -96,12 +96,11 @@ function setLamps(on){lampLayer=layWas=on;$('lamp').classList.toggle('on',on);$(
 $('lamp').onclick=()=>setLamps(!lampLayer);
 /* the choice itself: tap a room on the little plan, or keep the whole home, then tap a kind of light */
 let litRoom=-1;
-function drawLit(){const xs=ROOMS.flatMap(r=>r.r),x0=Math.min(...xs.map(q=>q[0])),y0=Math.min(...xs.map(q=>q[1])),x1=Math.max(...xs.map(q=>q[2])),y1=Math.max(...xs.map(q=>q[3]));
- $('litplan').innerHTML=`<svg viewBox="${x0-8} ${y0-8} ${x1-x0+16} ${y1-y0+16}">`+LIT_ROOMS.map(i=>{const on=litRoom<0||litRoom===i;return`<g data-r="${i}" class="${on?'on':''}" role="button" tabindex="0" aria-label="${ROOMS[i].n}">${ROOMS[i].r.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}"/>`).join('')}</g>`}).join('')+litL.slice(0,halos?.userData.n||0).map(q=>`<circle class="src" cx="${q[0]/S+OX}" cy="${q[2]/S+OY}" r="20"/>`).join('')+'</svg>';
+function drawLit(){$('litplan').innerHTML=roomPlan(()=>'',i=>litRoom<0||litRoom===i,litL.slice(0,halos?.userData.n||0).map(q=>`<circle class="src" cx="${q[0]/S+OX}" cy="${q[2]/S+OY}" r="20"/>`).join(''));
  const sel=litRoom<0?LIT_ROOMS.filter(i=>ROOMS[i].f==='wood'):[litRoom],one=k=>new Set(sel.map(i=>litOf(i)[k])).size===1?litOf(sel[0])[k]:'';
  $('litname').textContent=litRoom<0?'Whole home':ROOMS[litRoom].n;$('litkind').innerHTML=Object.entries(LITS).map(([k,n])=>`<button data-k="${k}" class="${one('st')===k?'on':''}"><img src="${thumb('lit',k)}" alt="">${n}</button>`).join('');
  $('litc').innerHTML=TEMPS.map((c,i)=>`<button data-c="${c}" class="${one('c')===c?'on':''}" aria-label="${['Warm','Neutral','Cool'][i]} light" title="${['Warm','Neutral','Cool'][i]}"><i style="background:${c}"></i>${['Warm','Neutral','Cool'][i]}</button>`).join('')}
 // a new kind lays the room's lights out afresh; a new warmth keeps them where they are
-function setLit(ch){pushUndo(snapshot());const to=litRoom<0?LIT_ROOMS.filter(i=>ch.c||ROOMS[i].f==='wood'):[litRoom];select(null);for(const i of to){const l=litOf(i);let o=l.o;if(!o){const[x,z]=mid1(i);o={id:uid(),t:'lit',x:+x.toFixed(3),z:+z.toFixed(3),r:0,st:l.st,c:l.c};state.items.push(o);buildItem(o)}Object.assign(o,ch);const own=lampsIn(i);if(ch.st){delete o.s;for(const q of own)unbuild(q.id);state.items=state.items.filter(q=>!own.includes(q))}else for(const q of own){q.c=ch.c;unbuild(q.id);buildItem(q)}}refreshLights();persist();drawLit()}
+function setLit(ch){pushUndo(snapshot());const to=litRoom<0?LIT_ROOMS.filter(i=>ch.c||ROOMS[i].f==='wood'):[litRoom];select(null);for(const i of to){const l=litOf(i);let o=l.o;if(!o){const[x,z]=mid1(i);o={id:uid(),t:'lit',x:+x.toFixed(3),z:+z.toFixed(3),r:0,st:l.st,c:l.c};putIn(o)}Object.assign(o,ch);const own=lampsIn(i);if(ch.st){delete o.s;own.forEach(takeOut)}else for(const q of own){q.c=ch.c;unbuild(q.id);buildItem(q)}}refreshLights();persist();drawLit()}
 $('litmove').onclick=()=>{setDrawer(false);setEdit(true);curCat='Lighting';checkLighting()};
 $('litplan').onclick=e=>{const r=e.target.closest('[data-r]')?.dataset.r;litRoom=r===undefined||+r===litRoom?-1:+r;drawLit()};$('litkind').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)setLit({st:k})};$('litc').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(c)setLit({c})};

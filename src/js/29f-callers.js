@@ -83,17 +83,18 @@ async function letIn(q){if(!q||calling||VISIT||making||unboxing||duel)return;if(
  const[dx,dz]=doorAt();setView('first');player.target=null;player.x=dx;player.z=dz-.12;player.face=0;player.fpPitch=-.1;step.visible=false;
  try{const s=await(K.k==='lion'?lionScene(q.name||'Your neighbour'):K.k==='dragon'?dragonScene():agentScene(K.k));if(calling!==c){s.drop();return}c.scene=s;if(s.A)interview(c)}catch(e){if(calling===c){endCall();toast('Nobody came. Check your connection')}}}
 // the owner's eyes follow whoever is there, until a finger or the mouse turns them
-function gaze(c,q,dt){if(c.free||c.turned!==undefined&&Math.abs(player.face-c.turned)>1e-6){c.free=true;return}const f=Math.max(-.75,Math.min(.75,Math.atan2(player.x-q.x,player.z-q.z)));player.face+=(f-player.face)*Math.min(1,dt*2.2);c.turned=player.face}
+function gaze(c,q,dt){if(c.free||c.turned!==undefined&&Math.abs(player.face-c.turned)>1e-6){c.free=true;return}const f=Math.max(-.75,Math.min(.75,Math.atan2(player.x-q.x,player.z-q.z)));player.face+=(f-player.face)*Math.min(1,dt*2.2);c.turned=player.face;if(c.over)player.fpPitch+=(-.34-player.fpPitch)*Math.min(1,dt*2.2)}
 function tickCall(dt){const c=calling;player.target=null;busy();const s=c.scene;if(!s)return;s.tick(Math.min(dt,.12));gaze(c,s.focus(),dt);playBand(s.beat);if(s.t>s.long&&!c.over){c.over=true;finish(c)}}
 // after a dance: thank the sender, or just close
-function finish(c){const q=c.q;talk(q.name||c.K.t,'Wishing you peace and joy in your home.',[...(q.id?[['💛 Thank you',()=>{home('say',{id:q.id,say:3}).then(()=>toast('Thank you sent')).catch(e=>toast(e.message));endCall(true)}]]:[]),['Close',()=>endCall(true)]])}
+// one low row, and the eyes drop a little, so that the scroll stays in full view
+function finish(c){const q=c.q;document.body.classList.add('thanks');talk(q.name||c.K.t,'Peace and joy',[...(q.id?[['💛 Thank you',()=>{home('say',{id:q.id,say:3}).then(()=>toast('Thank you sent')).catch(e=>toast(e.message));endCall(true)}]]:[]),['Close',()=>endCall(true)]])}
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 async function interview(c){const s=c.scene,A=s.A,on=()=>calling===c,shut=['🚪 Close the door',()=>{if(c.gone)return;c.gone=true;s.mood('shut');talk(A.name,A.shut,[]);if(!band.off&&band.ctx)drum(band.ctx.currentTime+.02,.6);setTimeout(()=>on()&&s.mood('leave'),1500);setTimeout(()=>on()&&endCall(false),4200)}];
  while(on()&&!s.here)await pause(120);if(!on())return;s.mood('knock');knocks();await pause(1100);if(!on()||c.gone)return;s.mood('hello');
  const put=(text,l)=>new Promise(r=>{talk(A.name+' · '+A.firm,text,[...l.map(([t,back])=>[t,async()=>{if(c.gone)return;s.mood('nod');talk(A.name+' · '+A.firm,back,[]);await pause(1900);r()}]),shut])});
  setTimeout(()=>on()&&!c.gone&&s.mood('talk'),1900);await put(A.hello,A.yes);for(const[t,l]of s.pick){if(!on()||c.gone)return;s.mood('talk');await put(t,l)}
  if(!on()||c.gone)return;c.gone=true;s.mood('hello');talk(A.name,A.bye,[]);await pause(1700);if(!on())return;s.mood('leave');await pause(2600);if(on())endCall(true)}
-function endCall(done){const c=calling;if(!c)return;calling=null;if(eventOn===c)eventOn=null;talk();c.scene?.drop();document.body.classList.remove('calling');$('call').hidden=true;step.visible=true;const w=c.was;setView(w.view);Object.assign(player,{x:w.x,z:w.z,face:w.face,yaw:w.yaw,fpPitch:w.pitch});redraw=true;
+function endCall(done){const c=calling;if(!c)return;calling=null;if(eventOn===c)eventOn=null;talk();c.scene?.drop();document.body.classList.remove('calling','thanks');$('call').hidden=true;step.visible=true;const w=c.was;setView(w.view);Object.assign(player,{x:w.x,z:w.z,face:w.face,yaw:w.yaw,fpPitch:w.pitch});redraw=true;
  if(c.q.n){queue=queue.filter(q=>q.n!==c.q.n);drawCalls();home('callers',{n:c.q.n,done:!!done}).then(r=>reward(r,done?c.K.t:'')).catch(()=>{});drawHoodTab()}}
 $('callx').onclick=()=>endCall(false);$('calls').onclick=()=>{bandOff=band.off=!band.off;$('calls').textContent=band.off?'🔇':'🔊'};
 $('callb').onclick=()=>queue[0]&&letIn(queue[0]);document.addEventListener('visibilitychange',()=>{if(document.hidden)band.ctx?.suspend?.();else if(calling)band.ctx?.resume?.()});

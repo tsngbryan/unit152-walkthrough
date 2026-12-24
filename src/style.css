@@ -80,9 +80,8 @@ body.mir #c,body.mir .plan img{transform:scaleX(-1)}
 .sw button{min-height:28px;padding:0;border-radius:7px;border:1px solid var(--line)}
 #hint{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:14px;padding:8px 14px;font-size:13px;color:var(--soft);text-align:center;max-width:calc(100% - 340px)}
 body.edit #hint{bottom:160px}
-#mini{right:12px;bottom:12px;padding:6px;cursor:pointer}
+#mini{right:12px;bottom:12px;padding:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}#mini.held{cursor:grabbing}
 #mini canvas{display:block;width:200px;height:157px}
-body.edit #mini{bottom:160px}
 body.nomini #mini,body.roam #mini,body.roam #rule{display:none}
 #labels div{position:fixed;z-index:1;transform:translate(-50%,-50%);font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--panel);pointer-events:none;white-space:nowrap;text-align:center;line-height:1.2}
 #labels div small{display:block;font-weight:400;color:var(--soft)}

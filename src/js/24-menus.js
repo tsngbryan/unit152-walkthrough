@@ -173,7 +173,7 @@ const drawPics=()=>{if(document.body.classList.contains('drawer')&&'lights'===fo
 const drawLay=()=>{$('layouts').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===state.lay));$('curlay').textContent=LAYOUTS[state.lay]?.n||''};
 function drawSide(){const strip=p=>`<i>${(p.set||[p.wall,p.floor,p.fab1,p.fab2,p.acc]).map(c=>`<b style="background:${c}"></b>`).join('')}</i>`;
  $('pals').innerHTML=Object.entries(MOODS).map(([m,l])=>`<h2>${m}</h2><div class="pals">${Object.keys(l).map(k=>`<button class="pal ${k===state.pal?'on':''}" data-p="${k}">${strip(PALS[k])}${PALS[k].n}</button>`).join('')}</div>`).join('');$('curpal').innerHTML=strip(PAL())+PAL().n;
- $('layouts').innerHTML=Object.entries(LAYOUTS).map(([k,l])=>`<button data-l="${k}" class="${state.lay===k?'on':''}">${l.n}</button>`).join('');drawLay();
+ $('layouts').innerHTML=Object.entries(LAYOUTS).filter(([,l])=>l.n).map(([k,l])=>`<button data-l="${k}" class="${state.lay===k?'on':''}">${l.n}</button>`).join('');drawLay();
  openFold(folds.designs,'designs');openFold(folds.custom,'custom');drawFloors();
  $('kitchen').querySelectorAll('button').forEach(b=>{const on=b.dataset.k===state.kitchen;b.classList.toggle('on',on);if(on)$('curkit').textContent=b.textContent});
  drawPics();$('wallsg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===wallMode));

@@ -168,10 +168,23 @@ body.playing #editbtn,body.playing #rule,body.playing #sun,body.playing #sunbar,
 #fbtext{display:block;width:100%;margin:10px 0;padding:12px;font:inherit;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit;resize:vertical}#fbgo{width:100%;min-height:50px;font-weight:700;background:#2f5d49;color:#fff}#fbkinds .on,#intabs .on{background:var(--ink);color:var(--bg)}
 #inlist article{margin:12px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}#inlist img{display:block;width:100%;max-height:60vh;object-fit:contain;background:#0002}#inlist .pic{width:100%;border-radius:0;min-height:52px}#inlist .say{padding:12px 14px}#inlist small{display:block;color:var(--soft)}#inlist p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}#inlist .grp{margin-top:8px}
 @media(max-width:760px){#mode{right:6px;top:64px}#mode button{padding:6px 9px}}
+<<<<<<< HEAD
 #today{z-index:4;left:12px;top:72px;width:min(320px,calc(100% - 24px));padding:12px}#today[hidden],#lvup[hidden]{display:none}#today h3{margin:0;flex:1;font-size:18px}#today .row{display:flex;align-items:center}#today .lv{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;margin:8px 0 10px}#today .lv .bar{height:12px;border-radius:7px}.opens{display:flex;align-items:center;gap:6px;margin-bottom:10px;color:var(--soft)}.fp{width:52px;height:40px;object-fit:contain;font-style:normal;font-size:26px;display:inline-grid;place-items:center}
 .job{display:grid;grid-template-columns:34px 1fr auto;align-items:center;width:100%;min-height:50px;margin-top:6px;text-align:left}.job span{font-size:22px}.job em{font-style:normal;font-weight:700;color:light-dark(#8a5c00,#f2c14f)}.job.did{opacity:.65}.job.did em{color:light-dark(#2f5d49,#8fc7a6)}.job:disabled{cursor:default}#today .try{margin-top:8px}
 #lvup{z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,calc(100% - 40px));padding:20px;text-align:center;animation:pop .35s cubic-bezier(.3,1.6,.6,1)}#lvup>span{font-size:52px}#lvup h2{margin:2px 0;font-size:24px;text-transform:none;letter-spacing:0;color:var(--ink)}#lvup small{display:block;margin-top:12px;color:var(--soft)}#lvok{width:100%;min-height:46px;margin-top:14px;font-weight:700;background:#2f5d49;color:#fff}@keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
 #pins{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}.pin{--k:0%;position:absolute;left:0;top:0;display:none;width:48px;height:48px;min-height:0;padding:4px;border-radius:50%;pointer-events:auto;background:conic-gradient(#3f9ad0 var(--k),#fffdf8 0);box-shadow:0 3px 12px #0005;touch-action:none}.pin span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fffdf8;font-size:21px;pointer-events:none}
+=======
+/* two designs side by side */
+#duelgo{display:flex;width:100%;gap:8px;align-items:center;justify-content:center;margin:2px 0 10px;min-height:44px;font-weight:700}#duelgo svg,#duel nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+body.duel>.ui:not(#dpick,#toast),body.duel #joy,body.duel #games,body.duel #labels,body.duel #dims,body.duel .rail,body.duel #aim,body.duel .petsay{display:none!important}
+#duel{position:fixed;inset:0;z-index:3;pointer-events:none}#duel[hidden],#dpick[hidden]{display:none}#duel section{position:absolute;overflow:hidden}#duel button{pointer-events:auto}
+#duel section>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:12%;background:var(--bg);opacity:0;transition:opacity .35s}#duel .wait>img{opacity:1;transition:none}body.mir #duel img,body.mir #dpick img{transform:scaleX(-1)}
+#duel .who,#duel .keep{position:absolute;top:calc(10px + env(safe-area-inset-top));min-height:44px;border-radius:22px;padding:0 16px;font-weight:700;background:var(--panel);border:1px solid var(--line);box-shadow:0 3px 14px rgba(0,0,0,.14)}#duel .who{left:10px;max-width:calc(100% - 130px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#duel .who::after{content:"▾";margin-left:8px;opacity:.6}#duel .keep{right:10px;background:var(--ink);color:var(--bg);border-color:transparent}#duel .wait .keep{opacity:.4}
+#duel nav{position:absolute;display:flex;gap:6px;align-items:center;justify-content:space-between;padding:0 8px;height:56px;background:var(--panel);pointer-events:auto}#duel nav button{flex:none;width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;font-size:18px}#duel nav button.on{background:var(--ink);color:var(--bg)}#duel nav button:disabled{opacity:.35}#duel nav span{display:flex;align-items:center;flex:1;min-width:0;max-width:300px}#duel nav b{flex:1;min-width:0;text-align:center;font-size:14px;line-height:1.15}
+#dpick{z-index:4;display:flex;gap:8px;padding:10px;overflow-x:auto;overscroll-behavior:contain;max-width:calc(100% - 12px)}#dpick button{flex:none;width:132px;padding:6px;text-align:left}#dpick img{display:block;width:100%;border-radius:7px}#dpick b{display:block;font-size:13px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (orientation:portrait){#duel section{left:0;right:0;height:calc(50% - 28px)}#duel section[data-i="0"]{top:0}#duel section[data-i="1"]{bottom:0}#duel section[data-i="1"] :is(.who,.keep){top:10px}#duel nav{left:0;right:0;top:calc(50% - 28px)}#dpick{left:6px;right:6px}#dpick[data-i="0"]{top:calc(62px + env(safe-area-inset-top))}#dpick[data-i="1"]{top:calc(50% + 90px)}}
+@media (orientation:landscape){#duel section{top:0;bottom:0;width:calc(50% - 1px)}#duel section[data-i="0"]{left:0}#duel section[data-i="1"]{right:0}#duel nav{bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:18px;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.14)}#duel nav span{width:230px}#dpick{top:62px;max-width:calc(50% - 12px)}#dpick[data-i="0"]{left:6px}#dpick[data-i="1"]{right:6px}}
+>>>>>>> origin/main
 </style>
 <link rel="modulepreload" href="./vendor/three/three.module.min.js">
 </head>
@@ -319,6 +332,13 @@ body.playing #editbtn,body.playing #rule,body.playing #sun,body.playing #sunbar,
 <div id="inbox" class="page" role="dialog" aria-label="Inbox" hidden><div class="in"><div class="bar"><h2>Inbox</h2><button id="inx" aria-label="Close">✕</button></div><div class="grp" id="intabs"></div><div id="inlist"></div></div></div>
 <div id="unbox" hidden><button id="ubx" class="ui" aria-label="Close">✕</button><div id="ubhint" class="ui"></div><div id="ubfound" class="ui" hidden><h3 id="ubname"></h3><div class="row"><button id="ubkeep">Keep</button><button id="ubuse"></button></div><button id="ubnext" hidden></button></div></div>
 <div id="guestbar" class="ui" hidden><b></b><button data-say="2">❤️</button><button id="gohome">Go home</button></div>
+<div id="duel" hidden><section data-i="0"><img alt=""><button class="who"></button><button class="keep">✓ Keep</button></section><section data-i="1"><img alt=""><button class="who"></button><button class="keep">✓ Keep</button></section><nav>
+ <button id="dlx" aria-label="Close" title="Close (Esc)">✕</button>
+ <span><button id="dlprev" aria-label="Previous room" title="Previous room ([)">‹</button><b id="dlname"></b><button id="dlnext" aria-label="Next room" title="Next room (])">›</button></span>
+ <button id="dleye" aria-label="Stand in the room" title="Stand in the room (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12s3.500-6.500 9.500-6.500S21.500 12 21.500 12s-3.500 6.500-9.500 6.500S2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg></button>
+ <button id="dleve" aria-label="Evening" title="Evening (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg></button>
+ <button id="dlsend" aria-label="Send this comparison" title="Send this comparison"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.500M7.500 8 12 3.500 16.500 8M5 12v8h14v-8"/></svg></button></nav></div>
+<div id="dpick" class="ui" hidden></div>
 <div id="toast" class="ui"></div>
 <img id="carry" alt="">
 
@@ -347,7 +367,7 @@ let VISIT=null;try{VISIT=JSON.parse(sessionStorage.getItem('visit')||'null')}cat
 const three=u=>u===136||u===150||u===154,R3=three(UI0?.unit),in125=u=>u>=130&&u<=142,B5=in125(UI0?.unit),LS=R3?'unit152.3.':'unit152.';
 
 /* ---------- plan geometry, in pixels of the north-up floor plan ---------- */
-const WALLS=[],GLASS=[],THRESH=[];
+let WALLS=[],GLASS=[],THRESH=[];
 // g: the removable wall a piece belongs to, one letter for each; pieces without one stay
 let g_=null;
 const sw=(x1,y1,x2,y2,k='s')=>WALLS.push({r:[x1,y1,x2,y2],a:0,b:H,k,g:g_});
@@ -654,7 +674,8 @@ let nextId=1;const uid=()=>'i'+(nextId++)+Math.random().toString(36).slice(2,10)
 const PAL=()=>PALS[state.pal]||PALS.japandi;
 
 /* ---------- shell: floors, walls, fixtures ---------- */
-const shell=new THREE.Group(),furn=new THREE.Group(),fixtures=new THREE.Group();scene.add(shell,furn,fixtures);
+// not constants: comparing two designs (24f) keeps a second home and changes places with it
+let shell=new THREE.Group(),furn=new THREE.Group(),fixtures=new THREE.Group();scene.add(shell,furn,fixtures);
 let doorFrames=[],wallMeshes=[],glassMeshes=[],ceiling,colliders=[],floorMeshes=[],shellTex=[],trim=null;
 function floorRect([a,b,c,d],mat,y=0,uvs=1.2){const w=(c-a)*S,dd=(d-b)*S;const g=new THREE.PlaneGeometry(w,dd);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/uvs+X(a)/uvs,(uv.getY(i)-1)*dd/uvs-Z(b)/uvs);const m=new THREE.Mesh(g,mat);m.rotation.x=-Math.PI/2;m.position.set(X(a)+w/2,y,Z(b)+dd/2);m.receiveShadow=true;return m}
 function buildShell(){
@@ -1325,7 +1346,7 @@ function scanMat(k,i,part,tint,glow){const key=k+i+(tint||'')+glow;if(scanM.has(
 function scan(g,k,{w,d,h,x=0,y=0,z=0,r=0,c=null,glow=99}={}){const e=SCAN.get(k);if(!e){SCAN.set(k,{});scanWait++;fetchScan(k).then(v=>{SCAN.set(k,v);scanNew.add(k)},()=>{}).then(()=>{scanWait--;if(!scanNew.size)return;scanSince||=performance.now();clearTimeout(scanTimer);scanTimer=setTimeout(scansIn,scanWait?Math.max(60,1500-performance.now()+scanSince):60)});return false}if(!e.parts)return false;
  const[a,b,f]=e.size,s=w?w/a:d?d/f:h?h/b:1,q=new THREE.Group();q.scale.set(w?w/a:s,h?h/b:s,d?d/f:s);q.position.set(x,y,z);q.rotation.y=r;e.parts.forEach((p,i)=>{const m=new THREE.Mesh(p.g,scanMat(k,i,p,c||p.q.mean||null,glow));m.castShadow=m.receiveShadow=true;q.add(m)});g.add(q);return true}
 // new scans have arrived: put them in place of the simple shapes, all together where they come in close to each other
-function scansIn(){if(wanted&&pickBig)queueMicrotask(()=>wanted&&drawPick());const porch=['plant','tallplant','potplant','vase'].some(k=>scanNew.has(k));scanNew.clear();scanSince=0;thumbs.clear();rebuildAll();if(ctxBuilt&&porch){dressPorches();applyLighting()}if(editing)drawCats();if(document.body.classList.contains('drawer'))drawSide()}
+function scansIn(){if(wanted&&pickBig)queueMicrotask(()=>wanted&&drawPick());const porch=['plant','tallplant','potplant','vase'].some(k=>scanNew.has(k));scanNew.clear();scanSince=0;thumbs.clear();eachHome(rebuildAll);if(ctxBuilt&&porch){dressPorches();applyLighting()}if(editing)drawCats();if(document.body.classList.contains('drawer'))drawSide()}
 // each theme mixes its own styles: which scan stands for each kind of piece
 const MIX={japandi:{sofa:'sofa6'},scandi:{shelf:'shelf2',sofa:'sofa10',lamp:'lamp2'},terracotta:{shelf:'shelf3',sofa:'sofa5',arm:'arm2',lamp:'lamp3',coffeeR:'coffeeR2',pendant:'pendant'},midnight:{shelf:'shelf6',sofa:'sofa4',bed:'bed2',dchair:'dchair2',lamp:'lamp3',pendant:'pendant'},jewel:{shelf:'shelf4',sofa:'sofa8',arm:'arm2',bed:'bed2',dchair:'dchair2',pendant:'pendant'},coastal:{shelf:'shelf5',sofa:'sofa7',bed:'bed3',lamp:'lamp2',coffeeR:'coffeeR2'}},
  BASEMIX={sofa:'sofa',arm:'arm',bed:'bed',dchair:'dchair',lamp:'lamp',pendant:'pendant2',coffeeR:'coffeeR',shelf:'shelf1',altar:'classic',bike:'city'},
@@ -1961,7 +1982,7 @@ CAT.grow.b=(g,o,p,c)=>{
  // the day it was put down is the day it starts
  if(o.id&&!o.pl)o.pl=today8();const e=SEED[o.st]?o.st:'marigold',[,pot,pc,,,,f,fruit]=SEED[e],t=grownK(o),R=e==='marigold'?.075:e==='pandan'?.085:.1,y=POT[pot](g,R,R*1.45,o.c||pc);grown(g,'grow'+e+t.toFixed(2),(L,S,r)=>f(L,S,r,t),y);if(t===1)fruit?.(g,y)};
 /* ---------- build items ---------- */
-const objById=new Map();
+let objById=new Map();
 // how far off the floor a piece is: wall pieces hang by their middle, everything else stands on its base, which can be the top of another piece
 const baseY=o=>CAT[o.t].wall?(o.y||1.5):o.y||0;
 // small pieces that go on top of whatever they are dropped on
@@ -2209,7 +2230,12 @@ function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);key
   camera.position.set(tx+Math.sin(arm.yaw)*Math.cos(arm.pitch)*arm.dist,ty+Math.sin(arm.pitch)*arm.dist,tz+Math.cos(arm.yaw)*Math.cos(arm.pitch)*arm.dist);camera.lookAt(tx,ty,tz)}
  camera.near=view==='first'?.1:roam?Math.max(.5,Math.min(1.5,arm.dist*.04)):view==='top'?Math.max(.5,topCam.dist*.04):.25;camera.far=view==='top'?Math.max(1500,topCam.dist*12):1500;
  camera.updateProjectionMatrix();
- // walls cutaway
+ tickLight(dt);cutaway(dt);if(!roam){bringBack();over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
+ if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
+ camera.updateMatrixWorld();drawLabels();drawMini();drawMeasure();
+}
+// what the camera needs out of its way: walls sink, and pieces and lights show or hide with them
+function cutaway(dt){
  const fp=view==='first';const whole=roam&&free.whole>.02,mode=fp||whole?'up':wallMode;const at3=view==='top'?topCam:look3||player,focus=new THREE.Vector3(at3.x,0,at3.z);
  // panning just past the edge of the home must not raise the walls in front of it
  if(view==='top'||look3?.free){const W=WALK.slice(0,-1),in1=(v,i,j)=>Math.max(Math.min(...W.map(q=>q[i]))+.6,Math.min(Math.max(...W.map(q=>q[j]))-.6,v)),x=in1(at3.x,0,2),z=in1(at3.z,1,3);if(Math.hypot(x-at3.x,z-at3.z)<10)focus.set(x,0,z)}
@@ -2223,9 +2249,13 @@ function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);key
  doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
  const wire=showWire||editing&&curCat==='Wiring';
  furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil)g.visible=!!(fp||lampLayer||mode==='up'&&!d.lk||d.e&&wire);if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
+<<<<<<< HEAD
  ceiling.visible=lits.visible=fp;{const afar=roam&&free.whole>.98&&arm.dist>90;furn.visible=fixtures.visible=!afar;for(const g of PORCH)g.visible=!afar}tickLight(dt);tickLit(fp);over.visible=fp||whole;if(!roam){bringBack();over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
  if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
  camera.updateMatrixWorld();drawLabels();drawPins();drawMini();drawMeasure();
+=======
+ ceiling.visible=lits.visible=fp;{const afar=roam&&free.whole>.98&&arm.dist>90;furn.visible=fixtures.visible=!afar;for(const g of PORCH)g.visible=!afar}tickLit(fp);over.visible=fp||whole;
+>>>>>>> origin/main
 }
 let running=true;
 /* mirrors: the nearest one in view shows the room for real, drawn into a small picture just before the main frame */
@@ -2249,7 +2279,7 @@ function reflect(){for(const m of mirList)m.material.uniforms.on.value=0;if(!mir
 let shN=0,shWas=0,shAt=-99;const shadowMark=()=>{let h=sun.position.x*3+sun.position.y*5+sun.position.z*7;const w=o=>{if(!o.visible||o.isBone)return;if(o.castShadow){const e=o.matrixWorld.elements;h=(h*1.3+e[0]+e[2]*1.7+e[5]*2.3+e[12]*3.1+e[13]*5.3+e[14]*7.7+o.id)%1e6}for(const c of o.children)w(c)};w(scene);return h};
 function shadowsDue(){if(!lit3.sun||sun.intensity<.001)return false;if(!coarse)return true;if(shN++%3)return false;const h=shadowMark();if(h===shWas&&shN-shAt<30)return false;shWas=h;shAt=shN;return true}
 renderer.shadowMap.autoUpdate=false;
-function draw(){if(making||unboxing){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;const k=envK.value;envK.value=1;making?renderer.render(stage,stageCam):renderer.render(boxStage,boxCam);envK.value=k;renderer.toneMappingExposure=x;return}reflect();renderer.shadowMap.needsUpdate=shadowsDue();const calm=tremble();renderer.render(scene,camera);calm?.()}
+function draw(){if(making||unboxing){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;const k=envK.value;envK.value=1;making?renderer.render(stage,stageCam):renderer.render(boxStage,boxCam);envK.value=k;renderer.toneMappingExposure=x;return}if(duel)return drawDuel();reflect();renderer.shadowMap.needsUpdate=shadowsDue();const calm=tremble();renderer.render(scene,camera);calm?.()}
 // Phones: at most about 90 pictures a second, and 30 while nothing but breathing and pets moves, which keeps the phone cool. Any touch, key or camera movement brings back full speed at once
 let drawn=false,busyAt=0;const camWas=new THREE.Matrix4(),busy=()=>{busyAt=performance.now()};if(coarse)for(const e of['pointerdown','pointermove','pointerup','wheel','keydown','input'])addEventListener(e,busy,{capture:true,passive:true});
 // and when pictures still come slowly, they are drawn a little smaller. If that doesn't help (a phone saving battery caps the rate by itself) the size goes back
@@ -2260,7 +2290,7 @@ function fitSize(ms){if(sizeLock||ms>250||performance.now()-busyAt>300){return}s
 let redraw=false;// a small picture was drawn on the canvas, so the next frame can't be skipped
 function loop(t){if(running)requestAnimationFrame(loop);const ms=t-last;if(coarse&&!redraw&&ms<(performance.now()-busyAt>1500?30:9.5))return;redraw=false;last=t;resize();update(Math.min(.05,ms/1000));if(coarse){if(!camWas.equals(camera.matrixWorld)){camWas.copy(camera.matrixWorld);busy()}fitSize(ms)}draw()}
 let lastSize='';
-function resize(){const w=innerWidth,h=innerHeight,k=w+'x'+h;if(k!==lastSize){lastSize=k;renderer.setSize(w,h,false);camera.aspect=w/h;document.body.classList.toggle('narrow',w<760||h<500)}}
+function resize(){const w=innerWidth,h=innerHeight,k=w+'x'+h;if(k!==lastSize){lastSize=k;renderer.setSize(w,h,false);camera.aspect=duelAspect(w,h)||w/h;document.body.classList.toggle('narrow',w<760||h<500)}}
 
 /* ---------- labels and minimap ---------- */
 const labEls=ROOMS.map(r=>{const d=document.createElement('div');d.textContent=r.n;if(r.sz){const s=document.createElement('small');s.textContent=r.sz;d.append(s)}$('labels').append(d);return d});
@@ -2330,7 +2360,7 @@ const pinch=()=>{const[a,b]=[...fingers.values()];return{d:Math.hypot(a.x-b.x,a.
 const pan=(dx,dy)=>{if(roam)return panFree(dx,dy);const s=topCam.dist*.0016;topCam.x-=(Math.cos(topCam.yaw)*dx+Math.sin(topCam.yaw)*dy)*s;topCam.z-=(-Math.sin(topCam.yaw)*dx+Math.cos(topCam.yaw)*dy)*s};
 // overhead: the right button turns the view, and the wheel zooms it, around the point that was last clicked, which stays put on screen
 // third person and overhead stay close to the home; only the free view may leave it for the estate
-let roam=false,homeBox=null;const maxDist=()=>roam?270:view==='top'?Math.max(18,Math.min(40,8.5/(.466*innerWidth/innerHeight))):innerWidth<innerHeight?12:9.5;
+let roam=false,homeBox=null;const maxDist=()=>roam?270:view==='top'?Math.max(18,Math.min(40,8.5/(.466*camera.aspect))):innerWidth<innerHeight?12:9.5;
 function keepNear(){if(view==='first')return;const c=view==='top'?topCam:player;c.dist=Math.min(c.dist,maxDist());if(view!=='top')return;const lim=(v,a,b)=>Math.max(a,Math.min(b,v));if(roam){topCam.x=lim(topCam.x,-300,300);topCam.z=lim(topCam.z,-300,300);topCam.y=lim(topCam.y,GY,130);return}
  topCam.pitch=Math.max(.45,topCam.pitch);if(!homeBox){const W=WALK.slice(0,-1);homeBox=[0,1,2,3].map(i=>Math[i<2?'min':'max'](...W.map(q=>q[i])))}const[a,b,d,e]=homeBox;topCam.x=lim(topCam.x,Math.min(a-1.5,player.x),Math.max(d+1.5,player.x));topCam.z=lim(topCam.z,Math.min(b-1.5,player.z),Math.max(e+1.5,player.z))}
 let pivot=null;const PV=new THREE.Vector3(),atOf=c=>new THREE.Vector3(c.x+Math.sin(c.yaw)*Math.cos(c.pitch)*c.dist,Math.sin(c.pitch)*c.dist,c.z+Math.cos(c.yaw)*Math.cos(c.pitch)*c.dist);
@@ -2356,7 +2386,7 @@ function landing(o,e,off){setRay(e);if(off){ndc.x+=off[0];ndc.y+=off[1];ray.setF
 // take hold of a piece: select it and let the pointer carry it, with whatever stands on it
 function grab(g,e){const o=g.userData.item;select(o.id);drag.item=o;drag.before=snapshot();drag.on=ridersOf(o);if(!CAT[o.t].wall){setRay(e);const x=ndc.x,y=ndc.y;v3.set(o.x,CAT[o.t].ceil?H-.1:baseY(o),o.z).project(camera);drag.off=[v3.x-x,v3.y-y]}}
 // a double click, a double tap, or holding still on a piece picks it up from any view
-const liftable=e=>!roam&&!editing&&!placing&&!VISIT&&!measuring&&pickItem(e);
+const liftable=e=>!duel&&!roam&&!editing&&!placing&&!VISIT&&!measuring&&pickItem(e);
 function pickUp(e){const g=liftable(e);if(!g)return false;navigator.vibrate?.(15);player.target=null;marker.visible=false;setEdit(true);if(drag)grab(g,e);else select(g.userData.item.id);return true}
 let tapped=null;
 // the piece in hand trembles a little. Only the drawn frame moves, so sizes, shadows and the saved spot stay exact
@@ -2382,7 +2412,7 @@ canvas.addEventListener('pointercancel',e=>{fingers.delete(e.pointerId);two=null
 canvas.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);clearTimeout(hold);if(two){if(!fingers.size)two=null;return}const d=drag;drag=null;if(!d)return;
  if(placing){if(!d.moved)finishPlace(e);return}
  if(d.item){endDrag(d);return}
- if(d.moved){if(roam&&d.btn!==2)throwFree();return}if(roam)return;
+ if(d.moved){if(roam&&d.btn!==2)throwFree();return}if(roam||duel)return;
  const now=e.timeStamp,twice=tapped&&now-tapped.t<500&&Math.hypot(e.clientX-tapped.x,e.clientY-tapped.y)<(d.mouse?8:24);tapped=d.btn||twice?null:{t:now,x:e.clientX,y:e.clientY};if(twice&&pickUp(e))return;
  if(measuring&&!editing){held=lookAt(e);looked=view==='first'?performance.now()+4000:0;return}
  if(editing){select(null);return}
@@ -2502,7 +2532,7 @@ function undo(){if(!undoS.length)return;redoS.push(snapshot());restore(undoS.pop
 function redo(){if(!redoS.length)return;undoS.push(snapshot());restore(redoS.pop());persist();drawUndo()}
 
 /* ---------- keys ---------- */
-function handleKey(e){const k=e.code;if(k==='Digit4'){setMeasure(!measuring);return}
+function handleKey(e){const k=e.code;if(duel)return duelKey(e);if(k==='Digit4'){setMeasure(!measuring);return}
 
  if((e.ctrlKey||e.metaKey)&&k==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo();return}
  if((e.ctrlKey||e.metaKey)&&k==='KeyY'){e.preventDefault();redo();return}
@@ -2684,11 +2714,11 @@ function drawSide(){const strip=p=>`<i>${(p.set||[p.wall,p.floor,p.fab1,p.fab2,p
  $('reset').disabled=!(state.src?.[0]==='p'&&work[state.src]);drawDesignTabs()}
 function drawDesignTabs(){const card=(src,name,pal,items,ed,out)=>`<button class="plan ${state.src===src?'on':''}" data-src="${src}"><img src="${planPic(pal,items,out||[])}" alt=""><strong>${esc(name)}</strong>${ed?'<em title="Edited"></em>':''}</button>`,cur=src=>state.src===src?state:null;
  $('curname').textContent=state.name;if(!document.body.classList.contains('drawer')||tab!=='designs')return;
- let h=live?`<h2>Together</h2><div class="plans">${(d=>card('live',d.name,d.pal,d.items,0))(cur('live')||designOf(live.cur))}</div>`:'';h+=saved.length?`<h2>My looks</h2><div class="plans">${saved.map((d,i)=>{const q=cur('s'+i)||d;return`<div style="position:relative">${card('s'+i,d.name,q.pal,q.items,0).replace('class="plan','style="width:100%" class="plan')}<button class="x" data-delete="${i}" aria-label="Delete ${esc(d.name)}">✕</button></div>`}).join('')}</div><h2>Ready-made</h2>`:'<div style="height:10px"></div>';
+ let h=VISIT?'':'<button id="duelgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h7v14h-7zM13.5 5h7v14h-7z"/></svg>Compare two</button>';h+=live?`<h2>Together</h2><div class="plans">${(d=>card('live',d.name,d.pal,d.items,0))(cur('live')||designOf(live.cur))}</div>`:'';h+=saved.length?`<h2>My looks</h2><div class="plans">${saved.map((d,i)=>{const q=cur('s'+i)||d;return`<div style="position:relative">${card('s'+i,d.name,q.pal,q.items,0).replace('class="plan','style="width:100%" class="plan')}<button class="x" data-delete="${i}" aria-label="Delete ${esc(d.name)}">✕</button></div>`}).join('')}</div><h2>Ready-made</h2>`:'<div style="height:10px"></div>';
  h+=`<div class="plans">${THEMES.map(i=>{const d=PRESETS[i],w=work['p'+i],q=cur('p'+i)||w||{pal:d.pal,items:LAYOUTS[d.lay].items};return card('p'+i,d.name,q.pal,q.items,!!w)}).join('')}</div>`;
  $('dlist').innerHTML=h}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-$('dlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.src){openDesign(b.dataset.src);openFold('floors');$('side').querySelector('section.on').scrollTop=0;return}
+$('dlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='duelgo')return startDuel();if(b.dataset.src){openDesign(b.dataset.src);openFold('floors');$('side').querySelector('section.on').scrollTop=0;return}
  if(b.dataset.delete){const i=+b.dataset.delete;if(b.dataset.sure){saved.splice(i,1);saveStore();if(state.src==='s'+i)state.src='';else if(state.src?.[0]==='s'&&+state.src.slice(1)>i)state.src='s'+(+state.src.slice(1)-1);saveCurrent();drawSide()}else{b.dataset.sure=1;b.textContent='Delete?'}}};
 $('pals').onclick=e=>{const k=e.target.closest('button')?.dataset.p;if(!k)return;state.pal=k;applyPalette();drawSide();persist()};
 $('layouts').onclick=e=>{const k=e.target.closest('button')?.dataset.l;if(!k)return;pushUndo(snapshot());state.items=[...fresh(LAYOUTS[k].items),...state.items.filter(o=>o.t==='floor')];state.lay=k;rebuildAll();persist();drawSide();toast(LAYOUTS[k].n+' layout')};
@@ -2726,7 +2756,7 @@ function floorArt({st,c,u}){const r=rng(11),k=kindOf(st),tone=(a=.08)=>shade(c,1
  if(st==='peranakan')return{W:n*u,H:n*u,turn:0,f:x=>{base(x,'#8f887c');const d=shade(c,.62),l='#f4ecdb',y='#d9a24b';cell(x,gap,()=>{x.fillStyle=l;x.fillRect(0,0,u,u);const arc=(p,q,R,f)=>{x.fillStyle=f;x.beginPath();x.arc(p*u,q*u,R*u,0,7);x.fill()};for(const[p,q]of[[0,0],[1,0],[0,1],[1,1]]){arc(p,q,.36,c);arc(p,q,.28,l);arc(p,q,.2,y);arc(p,q,.11,d)}x.save();x.translate(u/2,u/2);for(let i=0;i<8;i++){x.rotate(Math.PI/4);x.fillStyle=i%2?c:d;x.beginPath();x.moveTo(0,0);x.quadraticCurveTo(u*.13,u*.17,0,u*(i%2?.4:.31));x.quadraticCurveTo(-u*.13,u*.17,0,0);x.fill()}x.restore();arc(.5,.5,.085,y);arc(.5,.5,.045,l)})}};
  return{W:n*u,H:n*u,turn:0,f:x=>{base(x,shade(c,.6));cell(x,gap,()=>{x.fillStyle=tone(.025);x.fillRect(0,0,u,u);cloud(x,u,.05,[shade(c,1.1),shade(c,.85)],3)})}}}
 // one material for each floor in use, and the ones no longer used are given back
-const floorMats=new Map(),floorScale=(t,a,uv)=>{t.center.set(0,0);t.rotation=a.turn;t.repeat.set(uv/a.W,uv/a.H)};
+let floorMats=new Map();const floorScale=(t,a,uv)=>{t.center.set(0,0);t.rotation=a.turn;t.repeat.set(uv/a.W,uv/a.H)};
 function floorMat(f,uv){const key=[f.st,f.c,f.u,uv].join();if(!floorMats.has(key)){const a=floorArt(f),px=coarse?768:1024,t=texCanvas(px,px,x=>{x.scale(px/a.W,px/a.H);a.f(x)});t.anisotropy=8;floorScale(t,a,uv);const[ro,env]={parquet:[.42,.4],marble:[.14,.95],vinyl:[.5,.3],tiles:[.26,.7]}[f.k];floorMats.set(key,new THREE.MeshStandardMaterial({map:t,color:f.k==='marble'||f.k==='tiles'?'#b2b2b2':'#f0f0f0',roughness:f.st==='vinstone'?.7:ro,envMapIntensity:env}))}return floorMats.get(key)}
 function layFloors(){const used=new Set();for(const m of floorMeshes){const i=m.userData.room;if(i===undefined)continue;const f=floorOf(i);m.userData.plain??=m.material;m.material=f?floorMat(f,m.userData.uv):m.userData.plain;used.add(m.material)}for(const[k,m]of floorMats)if(!used.has(m)){m.map.dispose();m.dispose();floorMats.delete(k)}miniBase=null}
 /* the choice itself: tap a room on the little plan, or keep all living rooms and bedrooms */
@@ -2755,7 +2785,7 @@ $('floorcm').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 // Everything that changes with the light is mixed between its day and its night value in paintLight(), so nothing switches over in one step
 const ramp=(v,a,b)=>{const k=Math.min(1,Math.max(0,(v-a)/(b-a)));return k*k*(3-2*k)},mix=(a,b,k)=>a+(b-a)*k,LB=new THREE.Color(),blend=(to,day,nt,k)=>to.set(day).lerp(LB.set(nt),k);
 const nightGoal=()=>evening?1:real?1-ramp(solar(rsDate,rsMin).al,-.13,.06):0,lampGoal=()=>ramp(nightGoal(),.05,.7),hallGoal=()=>evening||real&&(rsMin>=1140||rsMin<420)?1:0,dark=()=>nightGoal()>.05;
-let nightK=-1,lampK=0,hallK=0,wasDark=false,sunDay=4.2,hemiDay=1.05,hemiC='#fff9f0';const FILL=2.2,shadeMs=new Set();
+let nightK=-1,lampK=0,hallK=0,wasDark=false,sunDay=4.2,hemiDay=1.05,hemiC='#fff9f0';const FILL=2.2;let shadeMs=new Set();
 let sunTo=1;
 function placeSun(){sunTo=1;
  if(!real){sun.position.set(CEN.x-11,12.5,CEN.z+11);sun.color.set('#fff0d8');sunDay=4.2;hemiDay=1.05;hemiC='#fff9f0';skyMix.uS.value=1;skyMix.uD.value=0;return}
@@ -2769,9 +2799,10 @@ function paintLight(){const n=nightK,l=lampK,h=hallK;hallOn.value=h;litOn.value=
  sun.intensity=sunDay*(1-n);setLights();hemi.intensity=mix(hemiDay,.2,n);blend(hemi.color,hemiC,'#6878a0',n);blend(hemi.groundColor,'#efe6da','#a08c74',n);
  skyMix.uN.value=n;renderer.toneMappingExposure=mix(.85,1.15,n);const u=skyMix.uD.value;if(scene.background?.isColor)blend(scene.background,'#cfdde6','#0f1424',n);if(scene.fog)blend(scene.fog.color,'#dfe7ec','#141a2a',n).lerp(LB.set('#d9a58a'),u*.55*(1-n*.75));
  PLAMP.emissiveIntensity=mix(.2,2.4,h);M('#fdfcf8',LAMP).emissiveIntensity=mix(.8,2.2,h);hallCeil().emissiveIntensity=mix(.5,.06,n);blend(wallPaint.color,'#ffffff','#7d8494',n);airK.value=mix(.26,.02,n);
- paneM[1].emissive.set('#ffffff');paneM[1].emissiveIntensity=1.25*h;for(const m of shadeMs)m.emissiveIntensity=.9*l;for(const q of lampLights)q.intensity=q.userData.full*l;for(const m of litOnM)m.emissiveIntensity=2.6*l;for(const m of glowMs.values())m.opacity=.75*l;haloM.opacity=l;townLight();streetLight(h)}
+ paneM[1].emissive.set('#ffffff');paneM[1].emissiveIntensity=1.25*h;glowHere();for(const m of litOnM)m.emissiveIntensity=2.6*l;for(const m of glowMs.values())m.opacity=.75*l;haloM.opacity=l;townLight();streetLight(h)}
+const glowHere=()=>{for(const m of shadeMs)m.emissiveIntensity=.9*lampK;for(const q of lampLights)q.intensity=q.userData.full*lampK};
 // eases towards the time that was picked, so that a tap on Evening fades too
-function tickLight(dt){const G=[nightGoal(),lampGoal(),hallGoal()],N=[nightK,lampK,hallK];if(dark()!==wasDark){wasDark=dark();refreshLights()}if(G.every((g,i)=>g===N[i]))return;const k=Math.min(1,dt*4.5);[nightK,lampK,hallK]=N.map((v,i)=>Math.abs(G[i]-v)<.004?G[i]:v+(G[i]-v)*k);paintLight()}
+function tickLight(dt){const G=[nightGoal(),lampGoal(),hallGoal()],N=[nightK,lampK,hallK];if(dark()!==wasDark){wasDark=dark();eachHome(refreshLights)}if(G.every((g,i)=>g===N[i]))return;const k=Math.min(1,dt*4.5);[nightK,lampK,hallK]=N.map((v,i)=>Math.abs(G[i]-v)<.004?G[i]:v+(G[i]-v)*k);paintLight()}
 // Every material's shader depends on how many lights there are, so a change of lights means new shaders. They are built in the background, and the lights change once they are ready, so nothing stops meanwhile
 let lit3={sun:true,lamps:[]},shadersFor='';const shaderSets=new Set(),built=()=>renderer.info.programs.every(p=>p.isReady()),lightKey=q=>q.sun+'/'+q.lamps.length;
 function putLights(q){for(const l of lit3.lamps)if(!q.lamps.includes(l))scene.remove(l);for(const l of q.lamps)if(l.parent!==scene)scene.add(l);sun.visible=q.sun;scene.environment=q.sun?envTex:null;lit3=q}
@@ -2815,7 +2846,7 @@ function autoSpots(i){const st=litOf(i).st,R=roomBox(i),out=[],grid=(q,e=.55,sk=
  else{let done=false;[...R].sort((a,b)=>areaOf(b)-areaOf(a)).forEach(q=>{if(areaOf(q)<(done?4:0))return;let x=(q[0]+q[2])/2,z=(q[1]+q[3])/2;const k=st==='fan'&&(!done||areaOf(q)>6)?'fan':'single',pn=k==='fan'&&state.items.find(o=>o.t==='pendant'&&Math.hypot(o.x-x,o.z-z)<1);if(pn){const a=Math.atan2(z-pn.z,x-pn.x)||0;x=Math.max(q[0]+.75,Math.min(q[2]-.75,pn.x+Math.cos(a)*1.05));z=Math.max(q[1]+.75,Math.min(q[3]-.75,pn.z+Math.sin(a)*1.05))}out.push([x,z,k]);done=true})}
  return out}
 // the lights nobody has touched yet, drawn like any piece
-const autos=new Map(),allItems=()=>[...state.items,...autos.values()],lampsIn=i=>state.items.filter(o=>CAT[o.t]?.lk&&roomIn1(o.x,o.z)===i);
+let autos=new Map();const allItems=()=>[...state.items,...autos.values()],lampsIn=i=>state.items.filter(o=>CAT[o.t]?.lk&&roomIn1(o.x,o.z)===i);
 function layAutos(){const want=new Map();for(const i of LIT_ROOMS){const l=litOf(i);if(l.o?.s===1)continue;autoSpots(i).forEach(([x,z,k],n)=>{const id='lamp'+i+'x'+n;want.set(id,{id,t:LAMPS[k],x:+x.toFixed(3),z:+z.toFixed(3),r:0,c:l.c})})}
  for(const[id,o]of autos){const w=want.get(id);if(state.items.some(q=>q.id===id))autos.delete(id);else if(!w||!objById.has(id)||w.t!==o.t||w.x!==o.x||w.z!==o.z||w.c!==o.c||objById.get(id).userData.low!==underPanel(w.x,w.z)){unbuild(id);autos.delete(id)}}
  for(const[id,o]of want)if(!autos.has(id)&&!state.items.some(q=>q.id===id)){autos.set(id,o);buildItem(o)}
@@ -3021,6 +3052,94 @@ const hexOf=t=>{const m=/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(t.trim());return m
 // colours somebody mixed stay at hand, the newest first
 let dyes=[];try{dyes=JSON.parse(localStorage.getItem('unit152.dyes')||'[]').filter(c=>/^#[0-9a-f]{6}$/.test(c)).slice(0,8)}catch(e){}
 const myDyes=()=>dyes;function keepDye(c){dyes=[c,...dyes.filter(k=>k!==c)].slice(0,8);if(!VISIT)try{localStorage.setItem('unit152.dyes',JSON.stringify(dyes))}catch(e){}}
+/* ---------- two designs side by side ----------
+   There are two homes in the scene, and one of them is `here`: the names the rest of the script uses (state, furn, shell, colliders and so on) point at it. moveTo(i) changes places.
+   Between frames home 0 is always the one that is here. Only one home is visible while its half of the picture is drawn. Nothing is saved until somebody keeps one */
+let duel=null;
+const homeNow=()=>({state,WALLS,GLASS,THRESH,WALK,shell,furn,fixtures,doorFrames,wallMeshes,glassMeshes,ceiling,colliders,floorMeshes,shellTex,trim,doorLeaves,clads,objById,autos,floorMats,shadeMs,lampLights,lits,halos,litKey,litMapKey,spins,litL,litDirty,mirList,room:roomMap.value,lit:litMap.value,shade:sun.shadow.map});
+function beHome(h){({state,WALLS,GLASS,THRESH,WALK,shell,furn,fixtures,doorFrames,wallMeshes,glassMeshes,ceiling,colliders,floorMeshes,shellTex,trim,doorLeaves,clads,objById,autos,floorMats,shadeMs,lampLights,lits,halos,litKey,litMapKey,spins,litL,litDirty,mirList}=h);roomMap.value=h.room;litMap.value=h.lit;sun.shadow.map=h.shade}
+// an empty home, ready for buildHere()
+function emptyHome(){const g=()=>{const q=new THREE.Group();scene.add(q);return q},px=v=>{const t=new THREE.DataTexture(new Uint8Array(v),1,1);t.needsUpdate=true;return t};
+ return{state:{...state,items:[]},WALLS:[],GLASS:GLASS.slice(0,NB),THRESH:[],WALK,shell:g(),furn:g(),fixtures:g(),doorFrames:[],wallMeshes:[],glassMeshes:[],ceiling:null,colliders:[],floorMeshes:[],shellTex:[],trim:null,doorLeaves:[],clads:[],objById:new Map(),autos:new Map(),floorMats:new Map(),shadeMs:new Set(),lampLights:[],lits:new THREE.Group(),halos:null,litKey:'',litMapKey:'',spins:[],litL:[],litDirty:false,mirList:[],room:px([0,255,0,128]),lit:px([0,255,0,128]),shade:null}}
+const showHere=on=>{for(const g of[shell,furn,fixtures,lits,halos])if(g)g.visible=on};
+function moveTo(i){if(i===duel.at)return;showHere(false);duel.homes[duel.at]=homeNow();duel.at=i;beHome(duel.homes[i]);duel.homes[i]=null;showHere(true);
+ // the lamps change places only with as many others, so that no shader has to be made again
+ if(lit3.lamps!==lampLights&&lit3.lamps.length===lampLights.length)putLights({...lit3,lamps:lampLights})}
+// something every home needs: new scans, another time of day
+function eachHome(f){f();if(!duel?.homes)return;moveTo(1);f();moveTo(0);joinWalls()}
+function buildHere(d,src){Object.assign(state,{name:d.name,pal:d.pal,lay:d.lay||'',kitchen:d.kitchen||'slide',out:cleanOut(d.out),items:d.items.map(o=>({...o,id:o.id||uid()})),src});setKitchen(state.kitchen);buildShell();buildFixtures();rebuildAll();paintLight();glowHere()}
+// gives back everything of the home that is here
+function dropHere(){furn.children.forEach(unbake);fixtures.children.forEach(unbake);[trim,...doorFrames,...glassMeshes,lits].forEach(unbake);for(const m of[...floorMeshes,...ceiling?ceiling.children:[]])m.geometry.dispose();for(const t of shellTex)t.dispose();for(const m of floorMats.values()){m.map.dispose();m.dispose()}for(const m of shadeMs)m.dispose();
+ halos?.geometry.dispose();for(const g of[shell,furn,fixtures,lits,halos])g?.removeFromParent();roomMap.value.dispose();litMap.value.dispose();sun.shadow.map?.dispose()}
+// walking stops at the furniture of both
+function joinWalls(){const a=duel.homes[1].colliders;colliders=[...colliders,...a]}
+
+/* the picture: one above the other on an upright screen, next to each other on a wide one */
+const BAR=56,duelTall=()=>innerHeight>innerWidth;
+const duelHalf=(i,w=innerWidth,h=innerHeight)=>h>w?{x:0,y:i?(h+BAR)/2:0,w,h:(h-BAR)/2}:{x:i?w/2+1:0,y:0,w:w/2-1,h};
+function duelAspect(w,h){if(!duel)return 0;const q=duelHalf(0,w,h);return q.w/q.h}
+let duelT=0;
+function drawDuel(){const now=performance.now(),dt=Math.min(.05,(now-duelT)/1000),W=innerWidth,Hh=innerHeight,due=shadowsDue(),gone=[avatar,marker,mate?.g,...[...pals4.values()].map(p=>p.g)].filter(g=>g?.visible);duelT=now;for(const g of gone)g.visible=false;renderer.setScissorTest(true);
+ for(const i of[0,1]){if(i&&!duel.homes)break;if(duel.homes)moveTo(i);if(duel.wait[i])continue;if(i){cutaway(dt);glowHere()}const q=duelHalf(mir<0&&!duelTall()?1-i:i),y=Hh-q.y-q.h;renderer.setViewport(q.x,y,q.w,q.h);renderer.setScissor(q.x,y,q.w,q.h);renderer.shadowMap.needsUpdate=due||!sun.shadow.map;renderer.render(scene,camera)}
+ if(duel.homes)moveTo(0);renderer.setScissorTest(false);renderer.setViewport(0,0,W,Hh);for(const g of gone)g.visible=true}
+
+/* where to look from: the whole home, then room by room */
+const duelStops=()=>[-1,...LIT_ROOMS.filter(i=>ROOMS[i].sz)];
+function duelLook(){const i=duel.stop,a=duelAspect(innerWidth,innerHeight);$('dlname').textContent=i<0?'Whole home':ROOMS[i].n;$('dleye').disabled=i<0;$('dleye').classList.toggle('on',i>=0&&duel.eye);$('dleve').classList.toggle('on',dark());look3=null;player.target=null;
+ if(i<0){setView('top');topCam.yaw=0;topCam.pitch=1.2;topCam.dist=Math.max(12.5,Math.min(40,7.7/(.466*a)));return}
+ // passages belong to the room on paper, but nobody looks at a design from there
+ const all=roomBox(i),wide=all.filter(q=>Math.min(q[2]-q[0],q[3]-q[1])>1.5),R=wide.length?wide:all,big=[0,1,2,3].map(k=>Math[k<2?'min':'max'](...R.map(q=>q[k]))),cx=(big[0]+big[2])/2,cz=(big[1]+big[3])/2,L=[];for(const q of R)for(let x=q[0]+.3;x<q[2]-.25;x+=.15)for(let z=q[1]+.3;z<q[3]-.25;z+=.15)if(!colliders.some(c=>inBox(x,z,c)))L.push([x,z,Math.hypot(x-cx,z-cz)]);
+ L.sort((p,q)=>duel.eye?q[2]-p[2]:p[2]-q[2]);const[x,z]=L[0]||[cx,cz];player.x=x;player.z=z;player.face=duel.eye?Math.atan2(x-cx,z-cz):0;setView(duel.eye?'first':'third');
+ player.yaw=0;player.pitch=.95;player.dist=Math.max(3.6,Math.min(maxDist(),Math.max((big[2]-big[0])/(.932*a),(big[3]-big[1])/.932)*1.15+.8));look3={x:cx,z:cz,px:x,pz:z,free:1}}
+function duelStep(n){const l=duelStops();duel.stop=l[(l.indexOf(duel.stop)+n+l.length)%l.length];duelLook()}
+function duelKey(e){const k=e.code;if(k==='Escape')$('dpick').hidden?endDuel():$('dpick').hidden=true;if(k==='KeyN'){toggleEvening();$('dleve').classList.toggle('on',dark())}if(k==='KeyV')$('dleye').click();if(k==='BracketLeft'||k==='BracketRight')duelStep(k==='BracketLeft'?-1:1);if(k.startsWith('Arrow')||k==='Space')e.preventDefault()}
+
+/* the two designs. A choice is {src, d}: where it comes from and the design itself */
+const duelOf=src=>src==='live'?designOf(live.cur):src[0]==='p'?presetDesign(+src.slice(1)):JSON.parse(JSON.stringify(saved[+src.slice(1)]));
+const duelCards=()=>{const l=[];if(!order().includes(duel.was.src))l.push({src:duel.was.src,d:duel.was});for(const q of duel.sent||[])if(!q.src)l.push(q);return[...l,...order().map(src=>({src,d:src===duel.was.src?duel.was:duelOf(src)}))]};
+const sameChoice=(p,q)=>p&&q&&(p.src?p.src===q.src:p.d===q.d);
+function duelNames(){for(const i of[0,1]){const s=$('duel').children[i],q=duel.pick[i];s.querySelector('.who').textContent=q?.d.name||'';s.querySelector('img').src=q?planPic(q.d.pal,q.d.items,q.d.out||[]):''}}
+// puts a design into one of the halves. Its plan stands in until the home is built and its shaders are ready
+function duelSet(i,q){duel.pick[i]=q;duel.wait[i]=true;duelNames();const D=duel,s=$('duel').children[i],n=D.turn[i]=(D.turn[i]||0)+1;s.classList.add('wait');
+ return new Promise(done=>setTimeout(()=>{if(duel!==D||D.turn[i]!==n)return done();
+  if(!D.homes){D.at=0;D.homes=[null,emptyHome()];for(const g of['shell','furn','fixtures'])D.homes[1][g].visible=false}
+  moveTo(i);if(!(i===0&&q.d===D.was&&state===D.mine)){if(state===D.mine)state={...state};buildHere(q.d,q.src)}for(const m of mirList)m.material.uniforms.on.value=0;renderer.compile(scene,camera);moveTo(0);refreshColliders();joinWalls();
+  whenBuilt(()=>{if(duel===D&&D.turn[i]===n){D.wait[i]=false;s.classList.remove('wait')}done()})},40))}
+async function startDuel(sent){if(duel||VISIT||making||unboxing)return;if(editing)setEdit(false);if(measuring)setMeasure(false);if(roam)setView('third');setDrawer(false);select(null);placing=null;letGo();
+ const lamps=lampLayer;lampLayer=false;const was={...curDesign(),src:state.src};
+ duel={was,mine:state,at:0,homes:null,pick:[],wait:[false,true],turn:[],stop:-1,eye:false,sent,lamps,back:{view,player:{x:player.x,z:player.z,face:player.face,yaw:player.yaw,pitch:player.pitch,dist:player.dist,fpPitch:player.fpPitch},top:{...topCam},evening,real}};
+ for(const m of mirList)m.material.uniforms.on.value=0;document.body.classList.add('duel');$('duel').hidden=false;$('dpick').hidden=true;lastSize='';resize();
+ const a=sent?.[0]||{src:was.src,d:was},l=order(),b=sent?.[1]||{src:l[(l.indexOf(was.src)+1)%l.length]};b.d||=duelOf(b.src);duel.pick=[a,b];duelLook();if(sent)await duelSet(0,a);else duelNames();await duelSet(1,b);if(duel&&!sent)openPicks(1)}
+// closes the comparison; keep is the half that stays, or nothing to go back to how it was
+function endDuel(keep){if(!duel)return;const D=duel,q=keep===undefined?null:D.pick[keep],same=!q||q.d===D.was||q.src&&q.src===D.was.src;
+ if(D.homes){const at=keep??[0,1].find(i=>D.pick[i].d===D.was)??0;moveTo(at?0:1);dropHere();D.at=at?0:1;const h=D.homes[at];beHome(h);showHere(true);if(lit3.lamps!==lampLights&&lit3.lamps.length===lampLights.length)putLights({...lit3,lamps:lampLights})}
+ duel=null;for(const g of[mate?.g])if(g)g.visible=false;document.body.classList.remove('duel');$('duel').hidden=true;$('dpick').hidden=true;
+ const o=D.back;evening=o.evening;real=o.real;drawTod();lampLayer=D.lamps;Object.assign(player,o.player);
+ if(q&&!same){if(!D.was.src)keepCopy(D.was);undoS=[];redoS=[]}
+ else{if(state!==D.mine&&state.items!==D.mine.items){state=D.mine;setKitchen(state.kitchen);applyPalette()}else state=D.mine}
+ setLights();applyLighting();refreshColliders();joinRooms();miniBase=null;lastSize='';resize();setView(o.view);Object.assign(topCam,o.top);standClear();drawSide();if(q)saveCurrent();persistUI();if(q)toast(state.name)}
+
+/* choosing: a strip of plans */
+let pickHalf=0;
+function openPicks(i){pickHalf=i;const p=$('dpick'),now=duel.pick[i],other=duel.pick[1-i];p.dataset.i=i;duel.cards=duelCards().filter(q=>!sameChoice(q,other));p.innerHTML=duel.cards.map((q,n)=>`<button data-n="${n}" class="${sameChoice(q,now)?'on':''}"><img src="${planPic(q.d.pal,q.d.items,q.d.out||[])}" alt=""><b>${esc(q.d.name)}</b></button>`).join('');p.hidden=false;p.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'})}
+$('dpick').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('dpick').hidden=true;const q=duel.cards[b.dataset.n];if(!sameChoice(q,duel.pick[pickHalf]))duelSet(pickHalf,q)};
+$('duel').onclick=e=>{const b=e.target.closest('button'),i=+b?.closest('section')?.dataset.i;if(!b)return;if(b.className==='who'){if(!$('dpick').hidden&&pickHalf===i)$('dpick').hidden=true;else openPicks(i)}if(b.className==='keep'&&!duel.wait[i])endDuel(i)};
+$('dlx').onclick=()=>endDuel();$('dlprev').onclick=()=>duelStep(-1);$('dlnext').onclick=()=>duelStep(1);$('dleye').onclick=()=>{if(duel.stop<0)return;duel.eye=!duel.eye;duelLook()};
+$('dleve').onclick=()=>{toggleEvening();$('dleve').classList.toggle('on',dark())};
+canvas.addEventListener('pointerdown',()=>{if(duel)$('dpick').hidden=true});
+
+/* a link that opens the same comparison somewhere else. Ready-made designs travel by name, own ones as seeds, all of it in the part of the address that never reaches the server */
+const duelRef=q=>/^p\d+$/.test(q.src)&&!work[q.src]?q.src:{m:2,name:q.d.name,pal:q.d.pal,kitchen:q.d.kitchen,...(q.d.out?.length?{out:q.d.out}:{}),items:q.d.items.map(({id,...o})=>o)};
+$('dlsend').onclick=async()=>{const url=location.origin+location.pathname+'#c='+await pack('DUO1-',{...(R3?{h:3}:{}),l:duel.pick.map(duelRef)})+'&h='+unit+'-'+storey;
+ try{if(coarse&&navigator.share)await navigator.share({title:'Which one?',url});else{await navigator.clipboard.writeText(url);toast('Link copied')}}catch(e){if(e.name!=='AbortError')toast('This browser blocked the copy')}};
+async function openDuel(){if(VISIT)return;const m=location.hash.match(/^#c=(DUO1-[\w-]+)&h=(\d{3})-(\d{1,2})$/);if(!m)return;const from=+m[2],fl=+m[3],back=m[0],clean=()=>history.replaceState(null,'',location.pathname);
+ try{const o=await unpack('DUO1-',m[1]);if(!Array.isArray(o.l)||o.l.length!==2)throw Error('That link is damaged');
+  // a newcomer lands in the sender's home; designs for a 3-room home can only be shown in one
+  if(UNITS[+in125(from)][from]&&(guest||(o.h===3)!==R3)&&from!==unit){guest=false;setUnit(from,fl);if(leaving)return;setStorey(fl);drawStorey();persistUI()}
+  clean();if((o.h===3)!==R3)throw Error('Those designs are for another kind of home');
+  startDuel(o.l.map(q=>{if(typeof q==='string'){const i=/^p(\d+)$/.exec(q)?.[1];if(!PRESETS[i])throw Error('That link is damaged');return{src:work[q]?'':q,d:presetDesign(+i,true)}}return{src:'',d:cleanDesign(q)}}))}
+ catch(e){clean();toast(e.message)}}
+addEventListener('hashchange',openDuel);
 /* ---------- seeds: a design packed into text. Reading one never trusts it: size is capped and every field is checked ---------- */
 const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 async function pack(tag,o){const z=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return tag+b64(new Uint8Array(await new Response(z).arrayBuffer()))}
@@ -3043,7 +3162,7 @@ function saveCurrent(){if(VISIT)return;try{localStorage.setItem(LS+'current.v2',
 function saveWork(){if(VISIT)return;try{localStorage.setItem(LS+'work',JSON.stringify(work))}catch(e){}}
 // every change is kept with the design it was made in, so switching designs and coming back keeps it
 function persist(){trimFinds();const d=curDesign();if(state.src?.[0]==='s'){const i=+state.src.slice(1);if(saved[i]){saved[i]={...d,name:saved[i].name};saveStore()}}else if(state.src?.[0]==='p'){work[state.src]=d;saveWork();drawDesignTabs()}else if(state.src==='home')keepHome();else if(state.src==='live'&&live){live.cur=docsOf(d);saveLive();clearTimeout(pushSoon);pushSoon=setTimeout(pushLive,350)}saveCurrent()}
-function persistUI(){if(!VISIT&&!leaving&&!welcoming)try{localStorage.setItem('unit152.ui',JSON.stringify({view:roam?'free':view,fov:wideFov,who,looks,storey,unit,evening:!litWas&&evening,real:litWas?litWas.real:real,rsMin,rsd:dayStr(rsDate),lamps:layWas,nomini:document.body.classList.contains('nomini')}))}catch(e){}}
+function persistUI(){if(!VISIT&&!leaving&&!welcoming&&!duel)try{localStorage.setItem('unit152.ui',JSON.stringify({view:roam?'free':view,fov:wideFov,who,looks,storey,unit,evening:!litWas&&evening,real:litWas?litWas.real:real,rsMin,rsd:dayStr(rsDate),lamps:layWas,nomini:document.body.classList.contains('nomini')}))}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>({r3:R3,b5:B5,cur:{m:2,name:state.name,pal:state.pal,kitchen:state.kitchen,out:state.out,items:state.items,src:state.src},player:{x:player.x,z:player.z,face:player.face},view,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),editing}));
 
 /* ---------- designing together: both phones hold the same design, only changed pieces travel ---------- */
@@ -3474,7 +3593,7 @@ async function start(data){
  setKitchen(state.kitchen);
  let ui=data;if(!ui?.view)try{ui=JSON.parse(localStorage.getItem('unit152.ui')||'null')}catch(e){}
  if(VISIT){ui={...ui,unit:VISIT.unit,storey:VISIT.storey};showCtx=VISIT.known}
- guest=!ui;try{localStorage.setItem('unit152.t','1');localStorage.removeItem('unit152.t');welcoming=!ui&&!cur&&!/^#(d|sun)[-=]/.test(location.hash)}catch(e){}
+ guest=!ui;try{localStorage.setItem('unit152.t','1');localStorage.removeItem('unit152.t');welcoming=!ui&&!cur&&!/^#(c|d|sun)[-=]/.test(location.hash)}catch(e){}
  if(ui?.fov>=60&&ui.fov<=100)wideFov=+ui.fov;$('fov').value=wideFov;if(ui){if(ui.lamps)setTimeout(()=>setLamps(true));evening=!!ui.evening;real=!!ui.real&&!evening;if(ui.rsMin)rsMin=ui.rsMin;if(ui.rsd){const[y,m,d]=ui.rsd.split('-').map(Number);rsDate=new Date(y,m-1,d)}if(ui.nomini)document.body.classList.add('nomini')}
  {const h=location.hash.match(/^#sun-(\d{4})-(\d\d)-(\d\d)-(\d{3,4})$/);if(h){rsDate=new Date(+h[1],h[2]-1,+h[3]);rsMin=Math.min(1430,+h[4]);real=true;evening=false}}
  if(coarse&&!ui)document.body.classList.add('nomini');
@@ -3487,7 +3606,7 @@ async function start(data){
  $('load').remove();requestAnimationFrame(t=>{last=t;loop(t)});
  standClear();
  if(state.src==='live'){if(live){state.src='';openDesign('live')}else state.src=''}
- {const u=ui?.unit||UI0?.unit,n=ui?.storey||UI0?.storey;if(u)setUnit(u);if(n)setStorey(n);if(welcoming)welcome();persistUI()}drawStorey();findDuo();if(!VISIT)joinLive();
+ {const u=ui?.unit||UI0?.unit,n=ui?.storey||UI0?.storey;if(u)setUnit(u);if(n)setStorey(n);if(welcoming)welcome();persistUI()}drawStorey();findDuo();if(!VISIT){joinLive();openDuel()}
  loadPerson(who);
  setTimeout(buildSurroundings,350);
 }

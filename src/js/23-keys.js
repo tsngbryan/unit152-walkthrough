@@ -1,5 +1,5 @@
 /* ---------- keys ---------- */
-function handleKey(e){const k=e.code;if(k==='Digit4'){setMeasure(!measuring);return}
+function handleKey(e){const k=e.code;if(duel)return duelKey(e);if(k==='Digit4'){setMeasure(!measuring);return}
 
  if((e.ctrlKey||e.metaKey)&&k==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo();return}
  if((e.ctrlKey||e.metaKey)&&k==='KeyY'){e.preventDefault();redo();return}

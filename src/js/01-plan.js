@@ -1,5 +1,5 @@
 /* ---------- plan geometry, in pixels of the north-up floor plan ---------- */
-const WALLS=[],GLASS=[],THRESH=[];
+let WALLS=[],GLASS=[],THRESH=[];
 // g: the removable wall a piece belongs to, one letter for each; pieces without one stay
 let g_=null;
 const sw=(x1,y1,x2,y2,k='s')=>WALLS.push({r:[x1,y1,x2,y2],a:0,b:H,k,g:g_});

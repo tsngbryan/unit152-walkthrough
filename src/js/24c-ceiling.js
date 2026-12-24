@@ -31,7 +31,7 @@ function autoSpots(i){const st=litOf(i).st,R=roomBox(i),out=[],grid=(q,e=.55,sk=
  else{let done=false;[...R].sort((a,b)=>areaOf(b)-areaOf(a)).forEach(q=>{if(areaOf(q)<(done?4:0))return;let x=(q[0]+q[2])/2,z=(q[1]+q[3])/2;const k=st==='fan'&&(!done||areaOf(q)>6)?'fan':'single',pn=k==='fan'&&state.items.find(o=>o.t==='pendant'&&Math.hypot(o.x-x,o.z-z)<1);if(pn){const a=Math.atan2(z-pn.z,x-pn.x)||0;x=Math.max(q[0]+.75,Math.min(q[2]-.75,pn.x+Math.cos(a)*1.05));z=Math.max(q[1]+.75,Math.min(q[3]-.75,pn.z+Math.sin(a)*1.05))}out.push([x,z,k]);done=true})}
  return out}
 // the lights nobody has touched yet, drawn like any piece
-const autos=new Map(),allItems=()=>[...state.items,...autos.values()],lampsIn=i=>state.items.filter(o=>CAT[o.t]?.lk&&roomIn1(o.x,o.z)===i);
+let autos=new Map();const allItems=()=>[...state.items,...autos.values()],lampsIn=i=>state.items.filter(o=>CAT[o.t]?.lk&&roomIn1(o.x,o.z)===i);
 function layAutos(){const want=new Map();for(const i of LIT_ROOMS){const l=litOf(i);if(l.o?.s===1)continue;autoSpots(i).forEach(([x,z,k],n)=>{const id='lamp'+i+'x'+n;want.set(id,{id,t:LAMPS[k],x:+x.toFixed(3),z:+z.toFixed(3),r:0,c:l.c})})}
  for(const[id,o]of autos){const w=want.get(id);if(state.items.some(q=>q.id===id))autos.delete(id);else if(!w||!objById.has(id)||w.t!==o.t||w.x!==o.x||w.z!==o.z||w.c!==o.c||objById.get(id).userData.low!==underPanel(w.x,w.z)){unbuild(id);autos.delete(id)}}
  for(const[id,o]of want)if(!autos.has(id)&&!state.items.some(q=>q.id===id)){autos.set(id,o);buildItem(o)}

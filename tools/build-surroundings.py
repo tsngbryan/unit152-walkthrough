@@ -39,12 +39,17 @@ for at in ((37, -10), (5, -55)):
     own.append(min((p for p, _ in builds if p.area > 400), key=lambda p: p.distance(Point(at))))
 print('own blocks', [(round(p.area), [round(v) for v in p.bounds]) for p in own])
 own_zone = unary_union(own).buffer(1)
+# the estate's pavilion, walkways and play areas are modelled by the page from the brochure's site plan (picture points)
+def plan(a, b): return ((a * 1.0667 - 416) * .25 + 6.06, -(b * 1.0667 - 424) * .25 - 5.29)
+halls = unary_union([Point(plan(470, 503)).buffer(12), Point(plan(506, 528)).buffer(8)])
+made = [halls] + [Point(plan(a, b)).buffer(max(x, y) * .2667 + 1) for a, b, x, y in ((349, 452, 21, 16), (402, 470, 27, 20), (311, 425, 13, 19), (372, 352, 13, 15), (684, 229, 29, 11), (428, 436, 13, 13), (337, 483, 13, 13))]
+made += [LineString([plan(*q) for q in l]).buffer(2.6) for l in (((236, 461), (291, 489), (349, 403), (364, 403)), ((468, 349), (467, 309), (541, 313), (640, 386)), ((561, 405), (641, 451)))]
 
 # style: 0 homes, 1 glass and offices, 2 sheds and halls, 3 carpark
 B, solids = [], []
 for p, r in builds:
     d, a = p.distance(HOME), p.area
-    if a < 25 or p.intersection(own_zone).area > .3 * a: continue
+    if a < 25 or p.intersection(own_zone).area > .3 * a or p.intersection(halls).area > .3 * a: continue
     cls, sub = r['class'] or '', r['subtype'] or ''
     h = r['height'] or (r['num_floors'] or 0) * 3
     if not h:
@@ -79,7 +84,7 @@ GREEN = {'park', 'grass', 'garden', 'recreation_ground', 'cemetery', 'village_gr
 land = []
 for g, c in uses:
     k = 0 if c in GREEN else 1 if c == 'residential' else 2 if c == 'construction' else 3 if c in ('playground', 'pitch', 'track') else 4 if c in ('industrial', 'retail', 'commercial', 'garages') else None
-    if k is None: continue
+    if k is None or k == 3 and any(g.distance(m) < 4 for m in made): continue
     for p in parts(g, 'Polygon'): land.append([5 if k == 2 and p.distance(own[0]) < 5 else k] + flat(p.simplify(.6).exterior.coords[:-1]))
 woods = []
 for g, r in rows('land'):
@@ -100,7 +105,7 @@ for g, r in rows('water'):
 
 # trees: the mapped ones, then along the roads, in the parks and between the homes
 tar = [l.buffer(w / 2 + 1.2) for l, w in wide_lines]
-stop = [s.buffer(3) for s in solids] + tar + wet + [own_zone.buffer(5)]
+stop = [s.buffer(3) for s in solids] + tar + wet + [own_zone.buffer(5)] + made
 tree, trees, cell = STRtree(stop), [], {}
 def plant(x, y, size, force=False):
     p = Point(x, y); d = p.distance(HOME)
@@ -133,6 +138,8 @@ for g, c in uses:
     if 'Polygon' not in g.geom_type: continue
     if c in GREEN: scatter(g, 130, 6, 10)
     elif c == 'residential': scatter(g, 240, 4.5, 7.5)
+for g, c in uses:
+    if c == 'construction' and 'Polygon' in g.geom_type and g.distance(own[0]) < 5: scatter(g, 26, 3.5, 6.5)
 scatter(own_zone.buffer(45), 130, 4, 6.5)
 for p in wet:
     if p.area > 3000: scatter(p.buffer(9).difference(p.buffer(3)), 60, 6, 9)

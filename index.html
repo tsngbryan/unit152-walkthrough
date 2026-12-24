@@ -197,6 +197,14 @@ body.edit #task,body.drawer.narrow #task,body.writing #task,body.unboxing #task{
 /* how full the home is: beside the shop and on top of it */
 .meter{flex:none!important;display:flex;align-items:center;gap:5px;padding:0 4px;min-height:38px;cursor:pointer}.meter svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}.meter b{display:block;width:46px;height:10px;border-radius:5px;background:#dcd3c3;overflow:hidden}.meter i{display:block;height:100%;border-radius:5px;background:#5e8f5a;transition:width .3s}.meter[data-at=near] i{background:#dba43a}.meter[data-at=full] i{background:#3d4a63}
 .mb{display:block;font-size:11px;font-weight:400;opacity:.7;line-height:1.3}.mb.here{color:#4c7a48;opacity:1}.on>.mb.here{color:#a9cfa3}#pkgo small{font-weight:400;opacity:.8}.faces .mb{text-align:center}
+#folk{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}.tag{position:absolute;left:0;top:0;display:none;width:0;height:0}.tag>div{position:absolute;left:0;bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:max-content;max-width:200px}.tag b{padding:3px 10px;border-radius:12px;background:#fffdf8e6;color:#2b2722;font-size:13px;box-shadow:0 1px 5px #0003}.tag b.hosts::before{content:'🏠 '}.tag i{font-style:normal;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:10px;background:#2f5f47;color:#fff}
+.tag p{margin:0;padding:8px 13px;border-radius:16px;background:#fffdf8;color:#2b2722;font-size:15px;box-shadow:0 2px 10px #0004;animation:pop .25s}.tag p.big{background:none;box-shadow:none;font-size:44px;line-height:1;animation:rise 2.4s forwards}@keyframes pop{from{transform:scale(.6);opacity:0}}@keyframes rise{0%{transform:translateY(14px) scale(.5);opacity:0}15%{transform:none;opacity:1}70%{opacity:1}to{transform:translateY(-34px);opacity:0}}
+#chatb{z-index:4;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px;min-height:52px;padding:0 16px;border-radius:26px;font-size:22px}#chatb b{font-size:15px}#chat{z-index:5;right:12px;bottom:calc(74px + env(safe-area-inset-bottom));width:min(330px,calc(100% - 24px));padding:10px}#chatb[hidden],#chat[hidden]{display:none}#emotes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}#emotes button{min-height:48px;padding:0;font-size:25px}#lines{display:flex;flex-wrap:wrap;gap:6px}#lines button{min-height:42px;font-size:14px}
+body.edit #folk,body.edit #chatb,body.edit #chat,body.drawer.narrow #chatb,body.drawer.narrow #chat,body.duel #folk,body.duel #chatb,body.unboxing #folk,body.unboxing #chatb,body.unboxing #chat,body.making #folk,body.making #chatb,body.making #chat,body.talking #chatb,body.talking #chat,body.writing #folk,body.writing #chatb{display:none}
+@media(prefers-reduced-motion:reduce){.tag p,.tag p.big{animation:none}}
+body.calling>.ui:not(#toast,#talk),body.calling #joy,body.calling #games,body.calling #labels,body.calling #dims,body.calling .rail,body.calling #aim,body.calling #pins,body.calling .petsay{display:none!important}
+#call{position:fixed;inset:0;pointer-events:none;z-index:6}#call[hidden],#callb[hidden]{display:none}#call>*{position:absolute;pointer-events:auto;left:50%;transform:translateX(-50%)}#callt{top:12px;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;max-width:calc(100% - 24px)}#callt span{font-size:22px}#callt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#callt button{width:44px;height:44px;flex:none}
+#callb{display:flex;align-items:center;gap:6px;font-size:20px}#callb small{font-size:13px;font-weight:700}
 </style>
 <link rel="modulepreload" href="./vendor/three/three.module.min.js">
 </head>
@@ -335,14 +343,15 @@ body.edit #task,body.drawer.narrow #task,body.writing #task,body.unboxing #task{
 <div id="joy"><b></b></div>
 <div id="maker" class="ui" hidden><div class="mtabs" role="tablist"><button data-m="body" aria-label="Body">🧍</button><button data-m="face" aria-label="Face">🙂</button><button data-m="hair" aria-label="Hair">💇</button><button data-m="fit" aria-label="Clothes">👕</button><button data-m="dice" aria-label="Surprise me">🎲</button><button data-m="done" class="go">Done</button></div><div id="mpane"></div></div>
 <div id="mode" class="ui seg" role="group" aria-label="Mode" hidden><button id="m-design">🛋️ Design</button><button id="m-play">🎈 Experience</button></div>
-<div id="games" hidden><button id="stars" class="ui" aria-label="Homemaker points"><span>⭐</span><b></b></button><button id="parcelb" class="ui" aria-label="Open the parcel at your door" title="A parcel is at your door" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 7.500 12 3l8.500 4.500v9L12 21l-8.500-4.500zM3.500 7.500 12 12l8.500-4.500M12 12v9M7.700 5.200l8.600 4.600"/></svg><b></b></button><button id="fbb" class="ui" aria-label="Tell us what you think" title="Tell us what you think">💬</button></div>
-<div id="fade" hidden></div><div id="task" class="ui" hidden><b></b><button id="taskx" aria-label="Stop">✕</button></div><div id="talk" class="ui" role="dialog" aria-label="Talk" hidden><b></b><p></p><div id="talkc"></div></div><div id="today" class="ui" hidden></div><div id="pins"></div>
+<div id="games" hidden><button id="stars" class="ui" aria-label="Homemaker points"><span>⭐</span><b></b></button><button id="parcelb" class="ui" aria-label="Open the parcel at your door" title="A parcel is at your door" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 7.500 12 3l8.500 4.500v9L12 21l-8.500-4.500zM3.500 7.500 12 12l8.500-4.500M12 12v9M7.700 5.200l8.600 4.600"/></svg><b></b></button><button id="callb" class="ui" hidden><span></span><small></small></button><button id="fbb" class="ui" aria-label="Tell us what you think" title="Tell us what you think">💬</button></div>
+<div id="fade" hidden></div><div id="task" class="ui" hidden><b></b><button id="taskx" aria-label="Stop">✕</button></div><div id="talk" class="ui" role="dialog" aria-label="Talk" hidden><b></b><p></p><div id="talkc"></div></div><div id="today" class="ui" hidden></div><div id="pins"></div><div id="folk"></div><button id="chatb" class="ui" aria-label="Say something" hidden><span>👋</span><b></b></button><div id="chat" class="ui" hidden><div id="emotes"></div><div id="lines"></div></div>
 <div id="lvup" class="ui" role="dialog" aria-label="New level" hidden><span>⭐</span><h2 id="lvn"></h2><b id="lvt"></b><small>Now in your parcels</small><div id="lvo"></div><button id="lvok">Lovely</button></div>
 <div id="fb" class="page" role="dialog" aria-label="Feedback" hidden><div class="in"><div class="bar"><h2>Tell us what you think</h2><button id="fbx" aria-label="Close">✕</button></div>
  <div id="fbform"><div id="fbshot"><canvas id="fbcv" aria-label="Draw on the picture"></canvas><button id="fbno" aria-label="Send without the picture">✕</button><button id="fbback" aria-label="Undo the last line" hidden>↶</button></div><p class="note">Draw on the picture to point at something.</p>
  <div class="grp" id="fbkinds"></div><textarea id="fbtext" maxlength="500" rows="4" placeholder="What happened, or what would you like?" aria-label="Your words"></textarea><button id="fbgo">Send</button><p class="note">Only the person who runs this site sees it.</p><button id="fbold">What I sent before</button></div>
  <div id="fbmade" hidden><div id="fblist"></div><button id="fbnew">Write another</button></div></div></div>
 <div id="inbox" class="page" role="dialog" aria-label="Inbox" hidden><div class="in"><div class="bar"><h2>Inbox</h2><button id="inx" aria-label="Close">✕</button></div><div class="grp" id="intabs"></div><div id="inlist"></div></div></div>
+<div id="call" hidden><div id="callt" class="ui"><span></span><b></b><button id="calls" aria-label="Sound on or off">🔊</button><button id="callx" aria-label="Send them off">✕</button></div></div>
 <div id="unbox" hidden><button id="ubx" class="ui" aria-label="Close">✕</button><div id="ubhint" class="ui"></div><div id="ubfound" class="ui" hidden><h3 id="ubname"></h3><div class="row"><button id="ubkeep">Keep</button><button id="ubuse"></button></div><button id="ubnext" hidden></button></div></div>
 <div id="book" class="page" role="dialog" aria-label="Collections" hidden><div class="in"><div class="bar"><h2>Collections</h2><button id="bookx" aria-label="Close">✕</button></div><div id="booklist"></div></div></div>
 <div id="prize" class="ui" role="dialog" aria-label="Collection complete" hidden><small id="pzset"></small><img id="pzimg" alt="" width="240" height="180"><h2 id="pzname"></h2><div class="row"><button id="pzkeep">Keep</button><button id="pzuse">Place it</button></div></div>
@@ -2196,6 +2205,174 @@ drawnType('collw','Collection piece','Decor','acc',[
   const b=rbox(g,.055,.075,.04,M('#d8a63a',{roughness:.4}),.31,.185,.075,.004);b.rotation.z=.15;const cn=tinted('cane',64,64,x=>{x.fillStyle='#fbf7ee';x.fillRect(0,0,64,64);x.fillStyle='#c8262e';x.beginPath();x.moveTo(0,0);x.lineTo(32,0);x.lineTo(64,64);x.lineTo(32,64);x.fill()},{roughness:.2});cn.map.repeat.set(12,1);bent(g,'cane',[[-.3,.14,.075],[-.298,.215,.075],[-.285,.242,.075],[-.262,.24,.075],[-.256,.215,.075]],.0065,cn,26);const br=MF('#a9743f');sph(g,.034,br,0,.19,.075);for(const s of[-1,1]){sph(g,.0135,br,s*.026,.217,.072,1,1,.6);sph(g,.0036,M('#17120e',{roughness:.2}),s*.012,.196,.107)}sph(g,.014,MF('#dcb88a'),0,.184,.1,1.1,.85,.8);sph(g,.0045,M('#17120e',{roughness:.2}),0,.189,.1115,1.2,.8,.7);
   grown(g,'stgar',L=>{const r=rng(3);for(let i=0;i<90;i++)L('fir').add([(i/89-.5)*.93,.222+r()*.012,.03+r()*.03],r()*6.3,.1+r()*.5,.075,.045,.3,.1,(r()-.5)*1.4,2)});dots(g,'stlt',()=>Array.from({length:16},(_,i)=>[(i/15-.5)*.9,.24+(i%2)*.01,.055+(i%3)*.006,.0075]),warm(1.5),1)}],
 ],{wall:1,gift:1});SMALL_MORE.push('colls');
+/* ---------- the lion: a papier-mâché head carried by one dancer, and a sequinned cloth over both. Built when one is about to call, never before ---------- */
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z),lerp=(a,b,k)=>a+(b-a)*k,
+// a value between the rows of a table, smoothly
+ along=(T,t)=>{const n=T.length-1,f=Math.max(0,Math.min(n-1e-6,t*n)),i=f|0,k=f-i,p=T[Math.max(0,i-1)],a=T[i],b=T[i+1],c=T[Math.min(n,i+2)];return a.map((v,j)=>.5*(2*v+(b[j]-p[j])*k+(2*p[j]-5*v+4*b[j]-c[j])*k*k+(3*v-p[j]-3*b[j]+c[j])*k*k*k))};
+const grid=(rows,cols,P,U)=>{const q=new THREE.BufferGeometry(),I=[];for(let i=0;i<rows-1;i++)for(let j=0;j<cols-1;j++){const a=i*cols+j,b=a+cols;I.push(a,b,a+1,a+1,b,b+1)}q.setAttribute('position',new THREE.BufferAttribute(P,3));q.setAttribute('uv',new THREE.BufferAttribute(U,2));q.setIndex(I);q.computeVertexNormals();return q};
+// fur is ribbons of drawn hair, several deep; one hair each would be too much for a phone
+const furTex=()=>cg('furT',()=>{const r=rng(9),t=texCanvas(512,256,x=>{for(let i=0;i<1500;i++){const a=r()*512,L=(.5+r()*.5)*250,b=a+(r()-.5)*46,w=1.6+r()*2.8,k=150+r()*105|0;for(const o of[-512,0,512]){x.strokeStyle=`rgb(${k},${k},${k})`;x.lineWidth=w;x.lineCap='round';x.beginPath();x.moveTo(a+o,-4);x.quadraticCurveTo(a+o,L*.55,b+o,L);x.stroke()}}x.globalCompositeOperation='source-atop';const q=x.createLinearGradient(0,0,0,256);q.addColorStop(0,'rgba(60,52,44,.4)');q.addColorStop(.4,'rgba(60,52,44,0)');x.fillStyle=q;x.fillRect(0,0,512,256)});t.wrapT=THREE.ClampToEdgeWrapping;return t});
+// hair is lit the way it points, on both of its sides
+const hairy=m=>{const b=THREE.MeshStandardMaterial.prototype.onBeforeCompile;m.onBeforeCompile=function(o){b.call(this,o);o.fragmentShader=o.fragmentShader.replace('#include <normal_fragment_begin>',THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0','1.0'))};m.customProgramCacheKey=()=>'hairy';return m};
+const furM=c=>cg('furM'+c,()=>hairy(new THREE.MeshStandardMaterial({map:furTex(),color:c,roughness:.95,envMapIntensity:.5,alphaTest:.38,side:THREE.DoubleSide,emissive:c,emissiveIntensity:.32})));
+// L: spots along a line as [x,y,z, way the hair points]; the ribbon bends towards the floor
+function fur(g,L,len,c='#fbf7ee',deep=3,sag=.35){const n=L.length,P=new Float32Array(deep*n*3*3),U=new Float32Array(deep*n*3*2),Q=new Float32Array(deep*n*3*3),I=[],r=rng(n);let o=0;for(let d=0;d<deep;d++){let run=d*.37;for(let i=0;i<n;i++){const[x,y,z,a,b,e]=L[i],s=(d-(deep-1)/2)*.32,l=len*(.86+r()*.28)*(1-d*.05);if(i)run+=Math.hypot(x-L[i-1][0],y-L[i-1][1],z-L[i-1][2]);const t=L[Math.min(n-1,i+1)],p=L[Math.max(0,i-1)],T=V3(t[0]-p[0],t[1]-p[1],t[2]-p[2]).normalize(),D=V3(a,b,e).normalize(),N=T.cross(D).normalize();D.addScaledVector(N,s).normalize();
+   for(let k=0;k<3;k++){const h=k/2,q=o*3;P[q]=x+D.x*l*h+N.x*s*.012;P[q+1]=y+D.y*l*h-sag*l*h*h;P[q+2]=z+D.z*l*h;U[o*2]=run/(len*2.4);U[o*2+1]=1-h;const w2=V3(D.x+N.x*s,D.y+N.y*s+.55,D.z+N.z*s).normalize();Q.set([w2.x,w2.y,w2.z],q);if(i<n-1&&k<2){const w=o;I.push(w,w+3,w+1,w+1,w+3,w+4)}o++}}}
+ const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(P,3));q.setAttribute('uv',new THREE.BufferAttribute(U,2));q.setAttribute('normal',new THREE.BufferAttribute(Q,3));q.setIndex(I);const m=new THREE.Mesh(q,furM(c));m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+// a silk ball: discs of hair crossing each other
+function pompom(g,x,y,z,R,c){const o=new THREE.Group();o.position.set(x,y,z);g.add(o);const m=cg('pomM'+c,()=>hairy(new THREE.MeshStandardMaterial({map:cg('pomT',()=>texCanvasRaw(128,128,x=>{const r=rng(4);x.translate(64,64);for(let i=0;i<900;i++){const a=r()*PI2,l=30+r()*32,k=130+r()*125|0;x.strokeStyle=`rgb(${k},${k},${k})`;x.lineWidth=1.5;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a)*l,Math.sin(a)*l);x.stroke()}})),color:c,alphaTest:.4,side:THREE.DoubleSide,roughness:.95,emissive:c,emissiveIntensity:.2})));for(let i=0;i<11;i++){const d=new THREE.Mesh(cg('disc',()=>{const q=new THREE.PlaneGeometry(2,2),n=q.attributes.normal,a=q.attributes.position;for(let i=0;i<4;i++)n.setXYZ(i,a.getX(i)*.5,a.getY(i)*.5,.6);return q}),m);d.scale.setScalar(R);d.rotation.set(i*.9,i*1.3,i*.5);d.castShadow=true;o.add(d)}return o}
+// two looks: red with gold, and gold with red
+const LIONS=[{base:'#b3141c',deep:'#6d0b12',swirl:['#f0b32c','#1f8a55','#f6efe0'],cloth:['#b8151f','#f2bd45'],fur:'#fbf7ee'},{base:'#e2a21d',deep:'#9a5f0c',swirl:['#b3141c','#1f8a55','#f6efe0'],cloth:['#e0a21f','#c21f26'],fur:'#fbf7ee'}];
+// clouds and flames, the same on both cheeks, outlined in white and black and pricked with sequins
+const lionPaint=L=>cg('lionP'+L.base,()=>texCanvas(1024,1024,(x,W)=>{const r=rng(12),q=x.createLinearGradient(0,0,0,W);q.addColorStop(0,L.base);q.addColorStop(.5,shade(L.base,1.08));q.addColorStop(1,L.deep);x.fillStyle=q;x.fillRect(0,0,W,W);
+ const curl=(X,Y,s,a,c)=>{for(const f of[-1,1]){x.save();x.translate(512+f*X,Y);x.scale(f*s,s);x.rotate(a);x.lineCap='round';for(const[w,k]of[[34,'#1b100d'],[28,'#fdf6e4'],[18,c],[6,shade(c,1.35)]]){x.strokeStyle=k;x.lineWidth=w;x.beginPath();x.moveTo(-66,40);x.bezierCurveTo(-40,-56,46,-62,52,-6);x.bezierCurveTo(54,34,2,38,4,4);x.stroke()}x.restore()}},
+ flame=(X,Y,s,a,c)=>{for(const f of[-1,1]){x.save();x.translate(512+f*X,Y);x.scale(f*s,s);x.rotate(a);for(const[k,o]of[['#1b100d',1.16],['#fdf6e4',1.06],[c,.86]]){x.fillStyle=k;x.beginPath();x.moveTo(-40*o,48*o);x.bezierCurveTo(-60*o,0,-10*o,-20*o,-26*o,-74*o);x.bezierCurveTo(26*o,-50*o,20*o,-22*o,34*o,-40*o);x.bezierCurveTo(64*o,10*o,40*o,56*o,0,56*o);x.closePath();x.fill()}x.restore()}},[A,B,C]=L.swirl;
+ // rows run from the lip (bottom) over the brow to the nape (top)
+ const wire=(Y,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(0,Y);for(let X=0;X<=W;X+=16)x.lineTo(X,Y+10*Math.cos((X-512)/W*PI2*3));x.stroke()};
+ // bands of small flames and clouds, each closed off with a gold cord
+ [[930,.5,A],[840,.46,C],[742,.46,B],[640,.42,C],[566,.42,A],[482,.44,B],[396,.46,C],[306,.48,A],[214,.5,B],[118,.5,C],[36,.5,A]].forEach(([Y,k,c],i)=>{wire(Y+44,'#5a0a0c',9);wire(Y+44,'#f1c65a',4);for(let n=0;n<7;n++){const X=38+n*76+(i&1)*30;(n+i)%3===2?curl(X,Y,k*.9,.1,c===C?B:C):flame(X,Y-4,k,(n&1?.12:-.08)+X*.0004,(n&1)?c:c===A?C:A)}});
+ for(let i=0;i<3600;i++){const k=r();x.fillStyle=k<.6?'rgba(255,236,170,.85)':k<.8?'rgba(255,255,255,.8)':'rgba(40,10,8,.35)';x.beginPath();x.arc(r()*W,r()*W,1.2+r()*1.5,0,7);x.fill()}}));
+// sequins sewn in scales, with a gold edge on each
+const sequins=(c,e)=>cg('seq'+c+e,()=>texCanvas(512,512,x=>{x.fillStyle=c;x.fillRect(0,0,512,512);for(let j=17;j>=-1;j--)for(let i=-1;i<17;i++){const X=i*32+(j&1)*16+16,Y=j*32;const q=x.createRadialGradient(X-4,Y+8,2,X,Y+6,30);q.addColorStop(0,shade(c,1.55));q.addColorStop(.5,c);q.addColorStop(1,shade(c,.55));x.fillStyle=q;x.beginPath();x.ellipse(X,Y+4,17,30,0,0,PI2);x.fill();x.strokeStyle=e;x.lineWidth=2.6;x.stroke();x.fillStyle='#fff3c8';x.beginPath();x.arc(X,Y+24,2.2,0,7);x.fill()}}));
+// centre line of the head from the lip over the crown to the nape: forward, up, half width, where the side ends (forward, up)
+const LHEAD=[[.45,-.075,.36,.30,-.09],[.455,-.045,.365,.30,-.06],[.40,-.015,.345,.27,-.05],[.315,.01,.31,.22,-.07],[.285,.07,.30,.18,-.09],[.325,.17,.315,.16,-.10],[.35,.29,.325,.12,-.11],[.30,.42,.325,.06,-.12],[.15,.515,.32,-.02,-.12],[-.05,.52,.315,-.10,-.12],[-.23,.44,.31,-.18,-.12],[-.34,.28,.305,-.25,-.12],[-.375,.10,.30,-.30,-.12]];
+const headAt=(v,a)=>{const[z,y,w,zb,yb]=along(LHEAD,v),k=1-Math.cos(Math.abs(a)*Math.PI/2),s=Math.sin(a*Math.PI/2);return[Math.sign(s)*w*Math.abs(s)**.82,lerp(y,yb,k)+(v<.18?.075*a*a*(1-v/.18):0),lerp(z,zb,k**1.15)]};
+function lionHead(k=0){const L=LIONS[k],h=new THREE.Group(),n=60,m=48,P=new Float32Array(n*m*3),U=new Float32Array(n*m*2);for(let i=0;i<n;i++)for(let j=0;j<m;j++){const v=i/(n-1),a=j/(m-1)*2-1,o=i*m+j;P.set(headAt(v,-a),o*3);U[o*2]=.5-a*.5;U[o*2+1]=v}
+ const paint=new THREE.MeshPhysicalMaterial({map:lionPaint(L),roughness:.42,clearcoat:.5,clearcoatRoughness:.3,envMapIntensity:.7,side:THREE.DoubleSide}),gold=new THREE.MeshStandardMaterial({color:'#e0a93b',metalness:.8,roughness:.28}),gloss=(c,r=.18)=>new THREE.MeshStandardMaterial({color:c,roughness:r,envMapIntensity:.9}),white=gloss('#fbf6ea',.3),dark=new THREE.MeshStandardMaterial({color:'#3b0a0d',roughness:.9,side:THREE.DoubleSide}),add=(p,ge,mt,x=0,y=0,z=0)=>{const o=new THREE.Mesh(ge,mt);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o},ball=()=>cg('ball32',()=>new THREE.SphereGeometry(1,32,22)),S=(p,mt,x,y,z,a,b=a,c=a)=>{const o=add(p,ball(),mt,x,y,z);o.scale.set(a,b,c);return o};
+ add(h,grid(n,m,P,U),paint);
+ const F=c=>L.fur&&(c||L.fur),line=(f,n=44)=>Array.from({length:n},(_,i)=>f(i/(n-1)*2-1));
+ // palate and upper teeth
+ {const N=24,Q=new Float32Array(N*2*3),W=new Float32Array(N*4);for(let i=0;i<N;i++){const a=i/(N-1)*2-1,p=headAt(.02,a);Q.set([p[0]*.95,p[1]+.004,p[2]-.014],i*6);Q.set([p[0]*.7,.02,-.2],i*6+3)}add(h,grid(N,2,Q,W),dark)}
+ // fur along the bottom edge, from the cheek round the nape
+ for(const f of[-1,1])fur(h,Array.from({length:30},(_,i)=>{const q=headAt(.24+i/29*.76,f);return[q[0]*1.01,q[1]+.01,q[2],f*.35,-1,-.15]}),.13,L.fur,3,.2);fur(h,Array.from({length:24},(_,i)=>{const a=i/23*2-1,q=headAt(1,a);return[q[0],q[1],q[2],a*.3,-.8,-.6]}),.16,L.fur,3,.2);
+ for(let i=0;i<17;i++){const a=(i/16*2-1)*.8,p=headAt(.0,a),t=box(h,.03,.028,.012,white,p[0]*.95,p[1]-.008,p[2]-.022);t.rotation.y=a*1.2}
+ // nose with two flared nostrils
+ S(h,gloss('#1c7d4d',.25),0,.02,.44,.066,.05,.05);for(const s of[-1,1]){S(h,gloss('#1c7d4d',.25),s*.055,.005,.425,.036,.032,.036);S(h,dark,s*.052,.002,.455,.014,.012,.01)}
+ const eyes=[],ears=[],springs=[];
+ for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.158,.135,.285);e.rotation.set(-.06,s*.15,0);h.add(e);
+  // a painted socket, the ball, and a lid that can close
+  const so=add(e,cg('sock',()=>new THREE.TorusGeometry(.088,.02,14,40)),gold,0,0,.012);so.scale.set(1.08,.96,1);const s2=add(e,cg('sock2',()=>new THREE.TorusGeometry(.112,.017,12,40)),gloss('#1c7d4d',.35),0,.002,-.012);s2.scale.set(1.08,.97,1);
+  S(e,white,0,0,.0,.084,.08,.075);S(e,gloss('#c77a17',.12),0,-.004,.052,.046,.046,.028);S(e,gloss('#0c0908',.06),0,-.004,.068,.028,.028,.016);S(e,new THREE.MeshBasicMaterial({color:'#fff'}),.012,.012,.083,.006);
+  const lid=new THREE.Group();e.add(lid);const lm=add(lid,cg('lidg',()=>new THREE.SphereGeometry(1,32,14,0,PI2,0,Math.PI*.5)),new THREE.MeshPhysicalMaterial({color:L.swirl[0],roughness:.35,clearcoat:.4}));lm.scale.set(.091,.088,.088);fur(lid,line(a=>{const t=a*1.25;return[Math.sin(t)*.088,.004,Math.cos(t)*.086,Math.sin(t)*.8,.35,Math.cos(t)]},20),.03,L.fur,3,-.6);eyes.push(lid);
+  // brows and the tufts under the eyes
+  fur(h,line(a=>{const x=s*(.155+a*.13),y=.255+.045*(1-a*a)-(a*a>.6?.02:0);return[x,y,.335-Math.abs(x)*.16,a*s*.35,.9,.55]},26),.105,F(),4,.25);
+  fur(h,line(a=>{const t=a*1.35;return[s*.158+Math.sin(t)*.128,.135-Math.cos(t)*.112,.30-Math.abs(Math.sin(t)*.128+s*0+.158)*.14,Math.sin(t)*.9,-Math.cos(t),.5]},24),.05,F(),3,.2);
+  // cheek balls and ears
+  pompom(h,s*.315,-.005,.25,.062,'#d8232b');const ear=new THREE.Group();ear.position.set(s*.30,.235,-.03);ear.scale.setScalar(.82);ear.rotation.set(.1,s*.35,-s*1.0);h.add(ear);const EG=cg('earg',()=>{const n=16,m=14,P=new Float32Array(n*m*3),U=new Float32Array(n*m*2);for(let i=0;i<n;i++)for(let j=0;j<m;j++){const v=i/(n-1),a=j/(m-1)*2-1,w=.085*Math.sin(Math.PI*(.14+.86*v))**.8*(1-v*.25),o=i*m+j;P.set([a*w,v*.21,-(1-a*a)*.055*(1-v*.5)],o*3);U.set([.3+j/m*.4,.3+v*.5],o*2)}return grid(n,m,P,U)});add(ear,EG,paint);const inn=add(ear,EG,gloss('#e58c93',.7),0,.012,.006);inn.scale.set(.74,.8,.8);
+  fur(ear,line(a=>{const t=(a+1)/2,v=1-Math.abs(a),w=.085*Math.sin(Math.PI*(.14+.86*v))**.8*(1-v*.25);return[Math.sign(a)*w,v*.21,0,Math.sign(a)*.9,.5,.1]},30),.055,F(),3,.15);ears.push(ear);
+  // balls on springs over the brow
+  const sp=new THREE.Group();sp.position.set(s*.10,.45,.26);h.add(sp);add(sp,cg('spr'+s,()=>{const Q=[];for(let i=0;i<=90;i++){const t=i/90,a=t*PI2*9;Q.push(V3(s*t*.055+Math.cos(a)*.008,t*.15,t*.05+Math.sin(a)*.008))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Q),180,.0019,5)}),gold);pompom(sp,s*.058,.165,.053,.05,s>0?'#d8232b':'#f0b32c');springs.push(sp)}
+ // the mirror on the forehead and the horn
+ {const o=new THREE.Group();o.position.set(0,.36,.338);o.rotation.x=-.36;h.add(o);const c=add(o,cg('mirc',()=>new THREE.CircleGeometry(.05,40)),new THREE.MeshStandardMaterial({color:'#f3f7f9',metalness:.85,roughness:.16,envMapIntensity:2.4}),0,0,.012);c.castShadow=false;add(o,cg('mirr',()=>new THREE.TorusGeometry(.055,.012,14,44)),gold,0,0,.006);for(let i=0;i<12;i++){const a=i/12*PI2;S(o,i%2?gloss('#d8232b'):gloss('#1c7d4d'),Math.cos(a)*.078,Math.sin(a)*.078,.002,.0115)}
+  const cv=new THREE.CatmullRomCurve3([V3(0,.48,.15),V3(0,.58,.155),V3(0,.65,.11),V3(0,.675,.05)]);for(let i=0;i<11;i++){const p=cv.getPoint(i/10),r=.058*(1-i*.062);S(h,i%2?gold:gloss(L.swirl[1],.35),p.x,p.y,p.z,r,.026,r)}fur(h,line(a=>{const t=a*Math.PI;return[Math.sin(t)*.062,.49,.145+Math.cos(t)*.062,Math.sin(t),.5,Math.cos(t)]},28),.06,F(),3,.2)}
+ // fur: along the lip, over the crown and around the back of the head
+ fur(h,line(a=>{const p=headAt(.045,a*.96);return[p[0],p[1]+.012,p[2]+.004,a*1.1,.12,1-.5*Math.abs(a)]},60),.075,F(),4,.3);
+ for(const v of[.74,.87])fur(h,line(a=>{const p=headAt(v,a*.98);return[p[0],p[1],p[2],a*.9,1-Math.abs(a)*.8,v>.8?-.9:-.25]},56),.105,F(),3,.35);
+ fur(h,line(a=>{const p=headAt(.98,a);return[p[0]*1.02,p[1]*1.02,p[2],a*1.2,.55-Math.abs(a)*.4,-1]},60),.17,F(),4,.4);
+ // the jaw, on a hinge
+ const jaw=new THREE.Group();jaw.position.set(0,-.10,-.02);h.add(jaw);const jn=22,jm=36,JP=new Float32Array(jn*jm*3),JU=new Float32Array(jn*jm*2),jawAt=(r,a)=>[Math.sin(a)*.325*r,-.085*Math.sqrt(Math.max(0,1-r*r)),.02+Math.cos(a)*(.40*r)];for(let i=0;i<jn;i++)for(let j=0;j<jm;j++){const r=i/(jn-1),a=(j/(jm-1)*2-1)*1.65,o=i*jm+j;JP.set(jawAt(r,a),o*3);JU.set([.5+a*.25,r*.4],o*2)}add(jaw,grid(jn,jm,JP,JU),paint);
+ const bed=add(jaw,cg('jawbed',()=>new THREE.CircleGeometry(1,40,-.08,Math.PI+.16)),dark,0,-.014,.02);bed.rotation.x=-Math.PI/2;bed.rotation.z=Math.PI;bed.scale.set(.31,.385,1);const tg=S(jaw,gloss('#d2525d',.35),0,.0,.20,.12,.018,.19);tg.rotation.x=-.1;
+ for(let i=0;i<13;i++){const a=(i/12*2-1)*1.15,p=jawAt(.94,a),t=box(jaw,.03,.026,.012,white,p[0],.01,p[2]);t.rotation.y=a}
+ fur(jaw,line(a=>{const p=jawAt(1,a*1.45);return[p[0],p[1]-.004,p[2],Math.sin(a*1.45),-.35,Math.cos(a*1.45)]},56),.08,F(),4,.4);fur(jaw,line(a=>{const p=jawAt(.72,a*1.1);return[p[0],p[1]-.02,p[2],Math.sin(a)*.4,-1,.35]},34),.26,F(),5,.1);
+ const pose={jaw:0,lid:0,ear:0};h.userData={jaw,eyes,ears,springs,pose,set(o){Object.assign(pose,o);jaw.rotation.x=.04+pose.jaw*.62;for(const e of eyes)e.rotation.x=lerp(-.55,1.32,pose.lid);ears.forEach((e,i)=>{e.rotation.z=(i?-1:1)*(1+pose.ear*.5)})}};h.userData.set({});for(const q of[jaw,...eyes,...ears,...springs])still1(q);bake(h);return h}
+// joins what moves as one, and keeps it apart from the rest
+const still1=g=>{bake(g);g.traverse(m=>{if(m.isMesh)m.userData.own=1})};
+
+/* the cloth: red and gold strips of sequins with fur between, laid over a line that runs from the head to the tail */
+const LROW=37,LCOL=25,TIERS=6;
+const lionSilk=L=>cg('silk'+L.base,()=>{const[a,b]=L.cloth,t=texCanvas(512,1024,x=>{for(let i=0;i<4;i++){x.drawImage(sequins(a,shade(a,.62)).image,(i&1)*256,(i>>1)*256,256,256);x.drawImage(sequins(b,shade(b,.7)).image,(i&1)*256,512+(i>>1)*256,256,256)};for(const y of[0,488,512,1000]){x.fillStyle='#8c1016';x.fillRect(0,y,512,24);x.fillStyle='#f4cf6a';x.fillRect(0,y+3,512,5);x.fillRect(0,y+16,512,5);for(let i=0;i<32;i++){x.beginPath();x.arc(i*16+8,y+12,3.4,0,7);x.fill()}}});return new THREE.MeshStandardMaterial({map:t,roughness:.38,metalness:.25,envMapIntensity:1,side:THREE.DoubleSide})});
+const lionTrousers=L=>cg('trou'+L.base,()=>{const t=sequins(L.cloth[0],'#e9b84a').clone();t.repeat.set(3,3);t.needsUpdate=true;return new THREE.MeshStandardMaterial({map:t,roughness:.4,metalness:.2})});
+function lionCloth(L){const P=new Float32Array(LROW*LCOL*3),U=new Float32Array(LROW*LCOL*2);for(let i=0;i<LROW;i++)for(let j=0;j<LCOL;j++)U.set([j/(LCOL-1)*3,i/(LROW-1)*TIERS/2],(i*LCOL+j)*2);const ge=grid(LROW,LCOL,P,U),g=new THREE.Group(),m=new THREE.Mesh(ge,lionSilk(L));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;g.add(m);
+ // each strip of fur hangs from a row of the cloth, or from its two hems
+ const strips=[],strip=(n,len,deep,at)=>{for(let d=0;d<deep;d++){const p=new Float32Array(n*9),u=new Float32Array(n*6),q=new THREE.BufferGeometry(),I=[];for(let i=0;i<n;i++)for(let k=0;k<3;k++){u.set([i/(n-1)*n*.055/len*.5+d*.31,1-k/2],(i*3+k)*2);if(i<n-1&&k<2){const w=i*3+k;I.push(w,w+3,w+1,w+1,w+3,w+4)}}q.setAttribute('position',new THREE.BufferAttribute(p,3));q.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n*9),3));q.setAttribute('uv',new THREE.BufferAttribute(u,2));q.setIndex(I);const o=new THREE.Mesh(q,furM(L.fur));o.frustumCulled=false;g.add(o);strips.push({q,n,len,d,deep,at})}};
+ for(let t=1;t<=TIERS;t++)strip(LCOL,t===TIERS?.2:.13,3,i=>[Math.round(t*(LROW-1)/TIERS),i,0]);for(const e of[0,LCOL-1])strip(LROW,.12,3,i=>[i,e,1]);strip(LROW,.1,3,i=>[i,(LCOL-1)/2,2]);
+ // spine: [x,y,z,how far the sides hang,half width] from the neck to the tail
+ const T=new THREE.Vector3(),Xx=new THREE.Vector3(),Up=new THREE.Vector3(0,1,0),D=new THREE.Vector3(),N=new THREE.Vector3(),nr=ge.attributes.normal;
+ g.userData.lay=(sp,t)=>{const c=[];for(let i=0;i<LROW;i++)c.push(along(sp,i/(LROW-1)));const tan=i=>{const a=c[Math.max(0,i-1)],b=c[Math.min(LROW-1,i+1)];return T.set(a[0]-b[0],a[1]-b[1],a[2]-b[2]).normalize()};
+  for(let i=0;i<LROW;i++){const[x,y,z,dr,w]=c[i];Xx.crossVectors(Up,tan(i)).normalize();const v=i/(LROW-1)*TIERS;for(let j=0;j<LCOL;j++){const s=j/(LCOL-1)*2-1,a=Math.abs(s),q=(i*LCOL+j)*3,arc=Math.min(1,a/.5),f=Math.max(0,(a-.42)/.58),puff=.022*Math.sin(Math.PI*(v%1))*(1-f*.4),wave=f*(.03*Math.sin(v*5.2+s*3+t*2.6)+.016*Math.sin(v*11-t*4.1+s)),k=(Math.sin(arc*Math.PI/2)*(w+puff)+f*.05+wave)*(Math.sign(s)||0);P[q]=x+Xx.x*k;P[q+2]=z+Xx.z*k;P[q+1]=y-(1-Math.cos(arc*Math.PI/2))*w*.62+puff-(a>.5?(a-.5)/.5*dr:0)+f*.012*Math.sin(t*5+v*4)}}
+  ge.attributes.position.needsUpdate=true;ge.computeVertexNormals();
+  for(const S of strips){const p=S.q.attributes.position,n=S.q.attributes.normal,o=(S.d-(S.deep-1)/2)*.3;for(let i=0;i<S.n;i++){const[a,b,k]=S.at(i),q=(a*LCOL+b)*3,L2=S.len*(1-.12*Math.abs(Math.sin(i*7.3+S.d)));{const o=(a*LCOL+(LCOL-1>>1))*3+1,f=nr.array[o]<0?-1:1;N.set(nr.array[q]*f,nr.array[q+1]*f,nr.array[q+2]*f)}if(k===0)D.copy(tan(a)).multiplyScalar(-1).addScaledVector(N,.55+o).addScaledVector(Up,-.35);else if(k===1)D.copy(N).multiplyScalar(.35+o).addScaledVector(Up,-1);else D.copy(N).addScaledVector(tan(a),-.7+o).addScaledVector(Xx.crossVectors(Up,tan(a)),o*1.6);D.normalize();for(let h=0;h<3;h++){const e=i*3+h,f=h/2*L2;p.setXYZ(e,P[q]+D.x*f+N.x*.004,P[q+1]+D.y*f-.25*L2*h*h/4+N.y*.004,P[q+2]+D.z*f+N.z*.004);n.setXYZ(e,D.x*.6+N.x*.5,D.y*.4+N.y*.5+.45,D.z*.6+N.z*.5)}}p.needsUpdate=n.needsUpdate=true}};return g}
+
+/* the two dancers */
+// they are ordinary figures in sequinned trousers with fur at the knee and the ankle
+// felt shoes, set on while the figure still stands straight
+function shoe(p,c){p.g.updateWorldMatrix(true,true);for(const s of['l','r']){const f=p.B['foot_'+s],w=f.getWorldPosition(new THREE.Vector3()),o=new THREE.Group(),up=new THREE.Mesh(cg('ball32',()=>new THREE.SphereGeometry(1,32,22)),M(c,.8)),so=new THREE.Mesh(cg('sole',()=>new THREE.SphereGeometry(1,20,10)),M('#f3ede0',.8));up.scale.set(.054,.05,.145);up.position.y=.012;so.scale.set(.056,.02,.15);so.position.y=-.02;o.add(up,so);p.g.worldToLocal(w);o.position.set(w.x,.04,w.z+.065);p.g.add(o);f.attach(o)}}
+async function lionDancer(L){const p=await makePerson('man',[170,-10,7,7,0,-1]);dress(p,[170,-10,7,7,0,-1]);for(const m of p.soft)if(m.part==='legs')m.material.dispose(),m.material=lionTrousers(L);else if(m.part==='top')m.material.color.set(L.deep);
+ // their arms are inside the costume
+ for(const q of['l','r'])p.B['upperarm_'+q].scale.setScalar(.01);p.body.traverse(m=>{m.frustumCulled=false});
+ const mk=(b,y,r,len,n=26)=>{const o=new THREE.Group(),c=1/p.k;fur(o,Array.from({length:n},(_,i)=>{const a=i/(n-1)*PI2;return[Math.sin(a)*r*c,0,Math.cos(a)*r*c,Math.sin(a),-.9,Math.cos(a)]}),len*c,L.fur,3,.1);const w=new THREE.Vector3(),q=new THREE.Quaternion();b.updateWorldMatrix(true,false);b.getWorldQuaternion(q);o.quaternion.copy(q.invert());const hang=b.children.find(q=>q.isBone)?.position.clone()||new THREE.Vector3();o.position.copy(hang).multiplyScalar(y);b.add(o)};
+ for(const s of['l','r']){mk(p.B['calf_'+s],.1,.082,.1);mk(p.B['calf_'+s],.8,.068,.12)}
+ shoe(p,'#8c1016');
+ p.leg=[p.B.calf_l.position.length(),p.B.foot_l.position.length()];return p}
+// knees bent by a, body leaning by b, arms up by c
+function squat(p,a,b,c,wide=.12){const{B}=p;for(const s of['l','r']){turnX(B['thigh_'+s].quaternion,-a);B['thigh_'+s].quaternion.premultiply(qx.setFromAxisAngle(v0.set(0,0,1),(s==='l'?1:-1)*wide));turnX(B['calf_'+s].quaternion,a*1.9);turnX(B['foot_'+s].quaternion,-a*.9);if(c){turnX(B['upperarm_'+s].quaternion,-c);elbow(p,s,-.75)}}B.pelvis.position.y-=(p.leg[0]*(1-Math.cos(a))+p.leg[1]*(1-Math.cos(a*.9)));B.spine_01.rotation.x=b*.4;B.spine_02.rotation.x=b*.35;B.spine_03.rotation.x=b*.25;B.neck_01.rotation.x=-b*.3}
+async function makeLion(k=0){const L=LIONS[k],g=new THREE.Group(),h=lionHead(k),cloth=lionCloth(L),[A,B]=await Promise.all([lionDancer(L),lionDancer(L)]);B.B.head.scale.setScalar(.01);h.rotation.order='YXZ';g.add(h,cloth,A.g,B.g);
+ // o: how it stands now. yaw, pitch and roll of the head, up: head height, low: knees, rear: the front one lifted, sway: the back steps aside
+ const o={yaw:0,pitch:0,roll:0,up:0,low:.25,rear:0,sway:0,speed:0,jaw:.2,lid:.06,ear:0},st={t:0,wag:0};g.userData={o,head:h,A,B};
+ g.userData.tick=dt=>{st.t+=dt;const t=st.t,step=(st.w=(st.w||0)+dt*(o.speed*4.4)),lift=o.rear*.62,bob=.012*Math.sin(t*2.2);
+  A.g.position.set(0,lift,.5-o.rear*.42);B.g.position.set(o.sway,0,-.62);A.room=B.room=1;stride(dt,o.speed,A,step);stride(dt,o.speed,B,step+1.2);squat(A,o.low+o.rear*.55,.1,2.2-.25*o.rear);squat(B,o.low+.28+o.rear*.15,1.1-o.rear*.75,2.4-o.rear*.4,.16);
+  const hy=1.3+lift+o.up-(1-Math.cos(o.low+o.rear*.3))*.75+bob,hz=.72-o.rear*.38;h.position.set(o.yaw*.12,hy,hz);h.rotation.set(o.pitch,o.yaw,o.roll);h.userData.set({jaw:o.jaw,lid:o.lid,ear:o.ear});h.userData.springs.forEach((q,i)=>{q.rotation.set(.12*Math.sin(t*9+i)*(.3+Math.abs(o.roll)*3+o.speed*.5),0,.16*Math.sin(t*8.1+i*2)*(.3+Math.abs(o.yaw)))});
+  const c=Math.cos(o.yaw),n=Math.sin(o.yaw),nx=h.position.x-n*.33,nz=hz-c*.33,ny=hy+.33-o.pitch*.3,by=1.2+o.rear*.28-(o.low)*.3;st.wag=Math.sin(t*7)*.09*(1+o.speed);
+  cloth.userData.lay([[nx,ny,nz,.42,.3],[nx*.5,ny-.07-o.rear*.06,nz-.24,.52,.36],[o.sway*.25,lerp(ny,by,.45)-.02,lerp(nz,-.6,.4),.58,.35],[o.sway*.7,by+.05,-.42,.56,.32],[o.sway,by+.03,-.78,.52,.31],[o.sway,by-.12,-1.06,.4,.26],[o.sway+st.wag,by-.36,-1.22,.2,.12]],t)};
+ g.userData.tick(0);return g}
+// gives the figures back; what the head and the cloth are made of stays for the next visit
+const dropLion=g=>{for(const p of[g.userData.A,g.userData.B])scrap(p.g);g.removeFromParent()};
+/* ---------- the dragon: a head, a long body of sewn scales and a pearl, all carried on poles ---------- */
+const DRAGON={skin:'#b8151f',scale:'#e9b13c',mane:'#1f8a6a',fur:'#f0b02c',belly:'#f6e3b4'};
+// a closed loft along z: [z, middle, half width, up, down] at each station
+function loft(st,n,m,uv=1){const P=new Float32Array(n*m*3),U=new Float32Array(n*m*2);for(let i=0;i<n;i++){const[z,y,w,a,b]=along(st,i/(n-1));for(let j=0;j<m;j++){const t=j/(m-1)*PI2-Math.PI/2,c=Math.cos(t),s=Math.sin(t),o=i*m+j;P.set([Math.sign(c)*Math.abs(c)**.85*w,y+(s>0?a:b)*Math.sign(s)*Math.abs(s)**.9,z],o*3);U.set([j/(m-1)*2,i/(n-1)*uv],o*2)}}return grid(n,m,P,U)}
+const horn=(pts,r,mt,n=24)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>V3(...p))),q=new THREE.Mesh(new THREE.TubeGeometry(c,n,r,8),mt),a=q.geometry.attributes.position;for(let i=0;i<=n;i++){const e=c.getPointAt(i/n),k=1-.8*(i/n)**1.4;for(let j=0;j<9;j++){const o=i*9+j;a.setXYZ(o,lerp(e.x,a.getX(o),k),lerp(e.y,a.getY(o),k),lerp(e.z,a.getZ(o),k))}}return q};
+const dragonCloth=()=>cg('dragonCloth',()=>{const t=texCanvas(512,512,x=>{const q=sequins(DRAGON.skin,DRAGON.scale).image;for(let i=0;i<4;i++)x.drawImage(q,(i&1)*256,(i>>1)*256,256,256)});return new THREE.MeshStandardMaterial({map:t,roughness:.32,metalness:.35,envMapIntensity:1.1})});
+function dragonHead(){const D=DRAGON,h=new THREE.Group(),lac=(c,r=.3)=>new THREE.MeshPhysicalMaterial({color:c,roughness:r,clearcoat:.5,clearcoatRoughness:.25,envMapIntensity:.9}),red=lac(D.skin),gold=new THREE.MeshStandardMaterial({color:'#e8b040',metalness:.75,roughness:.3}),ivory=lac('#fbf3dd',.35),dark=new THREE.MeshStandardMaterial({color:'#4a0a10',roughness:.8,side:THREE.DoubleSide}),black=lac('#0d0808',.08),add=(p,ge,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(ge,m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o},B=(p,m,x,y,z,a,b=a,c=a)=>{const o=add(p,cg('ball32',()=>new THREE.SphereGeometry(1,32,22)),m,x,y,z);o.scale.set(a,b,c);return o};
+ // skull and snout, scales over the brow, a gold muzzle
+ const skull=[[.562,.02,.001,.001,.001],[.558,.02,.045,.03,.02],[.545,.02,.085,.06,.035],[.50,.035,.125,.095,.045],[.42,.035,.13,.075,.05],[.32,.04,.12,.075,.055],[.22,.05,.13,.10,.06],[.12,.075,.165,.14,.07],[.0,.09,.19,.165,.10],[-.14,.07,.19,.16,.14],[-.28,.03,.17,.15,.15],[-.42,0,.155,.15,.15]];
+ add(h,loft(skull,64,36,3),cg('dragonFace',()=>new THREE.MeshPhysicalMaterial({map:texCanvas(1024,1024,(x,W)=>{x.drawImage(sequins(D.skin,'#f0c050').image,0,0,W,W);x.strokeStyle='#f4cf6a';x.lineWidth=5;for(const y of[180,420,700]){x.beginPath();for(let i=0;i<=W;i+=16)x.lineTo(i,y+22*Math.sin(i/W*PI2*4));x.stroke()}}),roughness:.35,metalness:.15,clearcoat:.45,envMapIntensity:.9})));
+ B(h,gold,0,.10,.50,.075,.05,.055);for(const s of[-1,1]){B(h,gold,s*.075,.10,.49,.048,.044,.055);B(h,dark,s*.082,.103,.532,.02,.02,.014)}
+ for(const s of[-1,1])add(h,new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[.04,-.005,.55],[.115,-.01,.49],[.138,.0,.38],[.135,-.02,.26],[.165,-.05,.12]].map(p=>V3(s*p[0],p[1],p[2]))),30,.014,8),gold);
+ // jaw
+ const jaw=new THREE.Group();jaw.position.set(0,-.05,.06);h.add(jaw);add(jaw,loft([[.425,-.01,.001,.001,.001],[.42,-.01,.03,.01,.018],[.40,-.01,.07,.015,.035],[.32,-.02,.10,.016,.045],[.18,-.03,.112,.018,.05],[.04,-.02,.125,.02,.06],[-.06,0,.10,.02,.05]],24,24),red);{const o=B(jaw,lac('#e8606e',.35),0,.012,.22,.05,.016,.17);o.rotation.x=-.14}
+ const tooth=(p,x,y,z,k,up)=>{const o=add(p,cg('fang',()=>new THREE.ConeGeometry(.5,1,10)),ivory,x,y,z);o.scale.set(.02*k,.05*k,.02*k);if(!up)o.rotation.x=Math.PI};
+ for(const s of[-1,1]){tooth(h,s*.07,-.045,.505,1.3);for(let i=0;i<6;i++)tooth(h,s*(.105+.012*Math.sin(i)),-.035-.003*i,.45-i*.048,.62);tooth(jaw,s*.062,.02,.375,1.15,1);for(let i=0;i<5;i++)tooth(jaw,s*(.082+i*.004),.01,.32-i*.05,.55,1)}
+ // eyes under gold brows
+ const eyes=[];for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.103,.148,.172);e.rotation.set(-.12,s*.55,0);h.add(e);add(e,cg('dsock',()=>new THREE.TorusGeometry(.052,.013,12,32)),gold,0,0,.004);B(e,ivory,0,0,0,.05,.048,.045);B(e,lac('#d8481a',.1),0,-.002,.03,.027,.027,.019);B(e,black,0,-.002,.041,.012,.02,.011);const w=add(e,cg('spark',()=>new THREE.SphereGeometry(.004,8,6)),new THREE.MeshBasicMaterial({color:'#fff'}),.008,.01,.053);eyes.push(e);
+  fur(h,Array.from({length:18},(_,i)=>{const k=i/17;return[s*(.05+k*.14),.212+.035*Math.sin(k*2.6),.215-k*.15,s*(.35+k*.6),.9,.35-k]}),.10,D.fur,3,.2);
+  // antlers with two tines, the ears, and a fan of flame-shaped fins on the cheek
+  h.add(horn([[s*.09,.22,-.02],[s*.13,.34,-.10],[s*.16,.44,-.24],[s*.14,.55,-.34],[s*.19,.62,-.44]],.022,gold),horn([[s*.13,.35,-.11],[s*.20,.43,-.10],[s*.23,.52,-.13]],.015,gold,12),horn([[s*.155,.46,-.26],[s*.22,.53,-.30],[s*.24,.60,-.30]],.013,gold,12));
+  const ear=B(h,red,s*.21,.13,-.10,.03,.05,.11);ear.rotation.set(.5,s*.7,0);
+  for(let i=0;i<5;i++){const a=-.9+i*.42;h.add(horn([[s*.165,.03,.02],[s*(.23+.02*i),.03+Math.sin(a)*.10,-.08],[s*.25,.03+Math.sin(a)*.24,-.22]],.022-.002*i,i&1?gold:red,10))}
+  fur(h,Array.from({length:22},(_,i)=>{const k=i/21;return[s*(.135+.05*k),-.03-.05*k,.10-.32*k,s*.7,-.5,-.7]}),.17,D.mane,4,.25)}
+ // mane round the neck, beard under the chin
+ for(const[z,l,c]of[[-.12,.2,D.mane],[-.24,.24,D.fur],[-.36,.26,D.mane]])fur(h,Array.from({length:40},(_,i)=>{const a=-.35+i/39*(Math.PI+.7),q=along(skull,(.56-z)/.98);return[Math.cos(a)*.18,.05+Math.sin(a)*.17,z,Math.cos(a)*.7,Math.sin(a)*.7+.15,-.9]}),l,c,3,.2);
+ fur(jaw,Array.from({length:24},(_,i)=>{const a=(i/23*2-1)*1.3;return[Math.sin(a)*.095,-.045,.12+Math.cos(a)*.24,Math.sin(a)*.3,-1,.1]}),.2,D.mane,4,.2);
+ // whiskers
+ const wh=[];for(const s of[-1,1]){const w=new THREE.Group();w.position.set(s*.10,.05,.50);w.add(horn([[0,0,0],[s*.10,.05,.06],[s*.20,.0,.03],[s*.28,-.12,-.05],[s*.36,-.14,-.2]],.012,gold,30));h.add(w);wh.push(w)}
+ for(const q of[jaw,...wh])still1(q);bake(h);h.userData.set=(j,t)=>{jaw.rotation.x=.08+j*.5;wh.forEach((w,i)=>w.rotation.set(.12*Math.sin(t*3+i),.16*Math.sin(t*2.3+i*2),0))};return h}
+/* the body follows the head along the same path: d metres behind the nose of the dragon */
+const DBODY=4.7,DROW=96,DCOL=17,DHANDS=[-1.25,.1,1.55,3,4.45];
+function dragonBody(){const D=DRAGON,g=new THREE.Group(),P=new Float32Array(DROW*DCOL*3),U=new Float32Array(DROW*DCOL*2);for(let i=0;i<DROW;i++)for(let j=0;j<DCOL;j++)U.set([j/(DCOL-1)*2,i/(DROW-1)*9],(i*DCOL+j)*2);
+ const ge=grid(DROW,DCOL,P,U),m=new THREE.Mesh(ge,dragonCloth());m.castShadow=true;m.frustumCulled=false;g.add(m);
+ const strips=[],strip=(c,len,ang,sp)=>{const n=DROW,q=new THREE.BufferGeometry(),u=new Float32Array(n*6),I=[];for(let i=0;i<n;i++)for(let k=0;k<3;k++){u.set([i*.16+sp,1-k/2],(i*3+k)*2);if(i<n-1&&k<2){const w=i*3+k;I.push(w,w+3,w+1,w+1,w+3,w+4)}}q.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*9),3));q.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(n*9),3));q.setAttribute('uv',new THREE.BufferAttribute(u,2));q.setIndex(I);const o=new THREE.Mesh(q,furM(c));o.frustumCulled=false;g.add(o);strips.push({q,len,ang,sp})};
+ for(const k of[-.22,0,.22])strip(D.fur,.17,k,k);strip(D.mane,.12,-.5,.4);strip(D.mane,.12,.5,.7);for(const s of[-1,1])for(const k of[0,.12])strip(D.fur,.09,s*(2.2+k),k);
+ const T=V3(),R=V3(),N=V3(),UP=V3(0,1,0);
+ // at(d) gives the middle of the body: [x, y, z]
+ g.userData.lay=at=>{const c=[];for(let i=0;i<DROW;i++)c.push(at(.3+i/(DROW-1)*DBODY));for(let i=0;i<DROW;i++){const a=c[Math.max(0,i-1)],b=c[Math.min(DROW-1,i+1)],k=i/(DROW-1),r=.15*Math.min(1,(1-k)*7+.12)*(1-.25*k);T.set(a[0]-b[0],a[1]-b[1],a[2]-b[2]).normalize();R.crossVectors(UP,T).normalize();N.crossVectors(T,R);
+   for(let j=0;j<DCOL;j++){const t=j/(DCOL-1)*PI2-Math.PI/2,x=Math.cos(t)*r,y=Math.sin(t)*r*1.08,o=(i*DCOL+j)*3;for(let e=0;e<3;e++)P[o+e]=c[i][e]+R.getComponent(e)*x+N.getComponent(e)*y}
+   for(const S of strips){const sx=Math.sin(S.ang),cy=Math.cos(S.ang),p=S.q.attributes.position,n=S.q.attributes.normal,l=S.len*(.8+.2*Math.sin(i*.9))*Math.min(1,(1-k)*9+.3);for(let h=0;h<3;h++){const f=h/2*l,w=i*3+h;let v=[0,0,0];for(let e=0;e<3;e++)v[e]=c[i][e]+(R.getComponent(e)*sx+N.getComponent(e)*cy*1.06)*(r+f)-T.getComponent(e)*f*(S.ang<1&&S.ang>-1?.7:.4);p.setXYZ(w,...v);n.setXYZ(w,R.x*sx+N.x*cy,R.y*sx+N.y*cy+.5,R.z*sx+N.z*cy)}}}
+  for(const S of strips)S.q.attributes.position.needsUpdate=S.q.attributes.normal.needsUpdate=true;ge.attributes.position.needsUpdate=true;ge.computeVertexNormals()};return g}
+async function makeDragon(){const D=DRAGON,g=new THREE.Group(),h=dragonHead(),body=dragonBody(),men=await Promise.all(DHANDS.map(async(d,i)=>{const l=[166+(i*7)%13,-10+(i*13)%30,-1,-1,0,-1],p=await makePerson('man',l);dress(p,l);return p}));h.rotation.order='YXZ';h.scale.setScalar(1.25);
+ // the troupe: gold shirts, red trousers, a sash
+ const poles=men.map(p=>{for(const m of p.soft)if(m.part==='top')m.material.color.set('#d99a1c');else if(m.part==='legs')m.material.color.set('#8e1018');p.body.traverse(o=>{o.frustumCulled=false});shoe(p,'#1b1512');const o=cyl(g,.016,.016,1,M('#8a1a1c',.5),0,0,0);o.userData.own=1;return o});
+ // the pearl in its cage of flames
+ const pearl=new THREE.Group(),glow=new THREE.Mesh(cg('ball32',()=>new THREE.SphereGeometry(1,32,22)),new THREE.MeshPhysicalMaterial({color:'#fff4d8',emissive:'#ffb648',emissiveIntensity:.35,roughness:.12,clearcoat:1}));glow.scale.setScalar(.1);pearl.add(glow);for(let i=0;i<6;i++){const a=i/6*PI2;pearl.add(horn([[Math.cos(a)*.10,-.08,Math.sin(a)*.10],[Math.cos(a+.3)*.15,.02,Math.sin(a+.3)*.15],[Math.cos(a+.8)*.12,.14,Math.sin(a+.8)*.12],[Math.cos(a+1.4)*.15,.24,Math.sin(a+1.4)*.15]],.014,M(i&1?'#c21f26':'#e8b040',.4),14))}bake(pearl);
+ g.add(h,body,pearl,...men.map(p=>p.g));
+ const o={speed:1,high:1.98,wave:.2,jaw:.3},st={t:0,w:0};g.userData={o,men,head:h};
+ // at(d): where on the floor the path is, d metres behind the head
+ g.userData.tick=(dt,at)=>{st.t+=dt;st.w+=dt*o.speed*4.4;const y=d=>o.high+o.wave*Math.sin(st.t*3.1-d*1.9)*(d<0?.6:1),pt=d=>{const q=at(d);return[q[0],y(d),q[1]]};body.userData.lay(pt);
+  const a=pt(0),b=pt(.5),f=pt(-.4);h.position.set(...a);h.rotation.set(Math.atan2(b[1]-a[1],.5)*.5+.12,Math.atan2(f[0]-a[0],f[2]-a[2])+.22*Math.sin(st.t*2.1),.12*Math.sin(st.t*1.7));h.userData.set(o.jaw+.25*Math.sin(st.t*4),st.t);
+  men.forEach((p,i)=>{const d=DHANDS[i],q=pt(d),n=at(d+.3),c=at(d-.2),yaw=Math.atan2(c[0]-n[0],c[1]-n[1]);p.g.position.set(q[0]-Math.sin(yaw)*.4,0,q[2]-Math.cos(yaw)*.4);p.g.rotation.y=yaw;p.room=1;stride(dt,o.speed,p,st.w+i*1.3);const up=(q[1]-1.95)*.9;for(const s of['l','r']){turnX(p.B['upperarm_'+s].quaternion,s==='r'?-1.75-up:-1.05-up*.6);p.B['upperarm_'+s].quaternion.premultiply(qx.setFromAxisAngle(v0.set(0,1,0),s==='r'?.42:-.42));elbow(p,s,s==='r'?-.75:-1.15)}
+   const top=i?q[1]-(i===1?.05:.1):q[1]-.08,low=.95+up*.4;poles[i].position.set(q[0],(top+low)/2,q[2]);poles[i].scale.y=top-low});
+  const q=pt(DHANDS[0]);pearl.position.set(...q);pearl.rotation.y=st.t*2.4};return g}
+const dropDragon=g=>{for(const p of g.userData.men)scrap(p.g);g.removeFromParent()};
 /* ---------- build items ---------- */
 let objById=new Map();
 // how far off the floor a piece is: wall pieces hang by their middle, everything else stands on its base, which can be the top of another piece
@@ -2441,7 +2618,7 @@ function farWall(b,u,n){const cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2,k=b.join();if(u.
  return u.far.some(([x,z])=>(camera.position.x-cx)*x+(camera.position.z-cz)*z<0)}
 function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);keyWatch(dt);
  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
- if(isText(document.activeElement))ix=iz=0;press.walked=ix||iz?.35:Math.max(0,press.walked-dt);ix*=mir;
+ if(calling||isText(document.activeElement))ix=iz=0;press.walked=ix||iz?.35:Math.max(0,press.walked-dt);ix*=mir;
  const yaw=view==='first'?player.face:view==='top'?topCam.yaw:player.yaw;
  const run=(keys.ShiftLeft||keys.ShiftRight?2:1)*(WHO[who].v||1);let speed=0;
  if(view==='top'&&(ix||iz)){const sp=(roam?Math.max(6,topCam.dist*.6):6)*dt;topCam.x+=(Math.cos(yaw)*ix+Math.sin(yaw)*iz)*sp;topCam.z+=(-Math.sin(yaw)*ix+Math.cos(yaw)*iz)*sp}
@@ -3455,8 +3632,10 @@ function showMate(o){if(!o||state.src!=='live'){if(mate)mate.g.visible=false;doc
  if(!mate){mate={g:new THREE.Group(),t:0,x:o.x,z:o.z,f:o.f};mate.g.position.set(o.x,0,o.z);scene.add(mate.g)}else if(!mate.g.visible)mate.g.position.set(o.x,0,o.z);
  if(!mate.g.visible||!mate.w){for(let i=0;i<12&&Math.hypot(player.x-o.x,player.z-o.z)<.6;i++){const a=Math.random()*6.3;tryMove(Math.cos(a)*.3,Math.sin(a)*.3)}}
  Object.assign(mate,{x:o.x,z:o.z,f:o.f});mate.g.visible=true;const w=Object.hasOwn(WHO,o.w)?o.w:'man',l=isLook(o.l,w)?o.l:WHO[w].you?newYou(0):null,lk=JSON.stringify(l);if(mate.lk!==lk){mate.lk=lk;mate.l=l;if(mate.p&&mate.w===w&&l){if(mate.p.parts===partsOf(w,l))dress(mate.p,l);else mate.w=''}}if(mate.w!==w){mate.w=w;makePerson(w,l).then(p=>{if(!p||mate.w!==w)return;dress(p,mate.l||lookOf(w).map((v,i)=>i?i>1?-1:0:WHO[w].h||0));if(mate.p){mate.g.remove(mate.p.g);scrap(mate.p.g)}mate.p=p;mate.g.add(p.g)}).catch(()=>{mate.w=''})}}
-function walkMate(dt){if(!mate?.g.visible)return;const g=mate.g,dx=mate.x-g.position.x,dz=mate.z-g.position.z,dd=Math.hypot(dx,dz),sp=dd<.03?0:dd>5?dd/dt:Math.min(4.4,Math.max(.6,dd*1.4)),st=Math.min(dd,sp*dt);if(dd){g.position.x+=dx/dd*st;g.position.z+=dz/dd*st}
- const f=dd>.15?Math.atan2(dx,dz):mate.f,df=Math.atan2(Math.sin(f-g.rotation.y),Math.cos(f-g.rotation.y));g.rotation.y+=df*Math.min(1,dt*8);mate.t+=dt*Math.min(sp,3)*3.6;stride(dt,Math.min(sp,3),mate.p,mate.t)}
+function walkMate(dt){if(mate?.g.visible)pace(mate,dt)}
+// a figure m {g, p, x, z, f, t} walks to the last place it was told
+function pace(m,dt){const g=m.g,dx=m.x-g.position.x,dz=m.z-g.position.z,dd=Math.hypot(dx,dz),sp=dd<.03?0:dd>5?dd/dt:Math.min(4.4,Math.max(.6,dd*1.4)),st=Math.min(dd,sp*dt);if(dd){g.position.x+=dx/dd*st;g.position.z+=dz/dd*st}
+ const f=dd>.15?Math.atan2(dx,dz):m.f,df=Math.atan2(Math.sin(f-g.rotation.y),Math.cos(f-g.rotation.y));g.rotation.y+=df*Math.min(1,dt*8);m.t+=dt*Math.min(sp,3)*3.6;stride(dt,Math.min(sp,3),m.p,m.t)}
 /* ---------- pets that live here: each has a bed, and spends the day as it likes. Also their toys, the button that swaps you with your pet, and how people fidget ---------- */
 const pals4=new Map(),CELL=.14;let petMap=null,petLook=0,wasIn=true;
 // how each kind likes to spend its time: walking, napping, sitting, company, running about; then pace
@@ -3684,7 +3863,7 @@ $('mpane').onkeydown=e=>{if(e.key==='Enter'&&e.target.type==='number')e.target.b
 /* ---------- the neighbourhood: sign in, one home on the server, visits, messages from a list ---------- */
 // the same list, in the same order, as app/residents.js
 const PHRASES=['Hello!','Want to come visit?','Love this!','Thank you!',"You're welcome",'Come again soon','On my way!','Not now, maybe later','Great idea!','Good night!'],REASONS=['Bad words made from objects','Rude or offensive','Bothering me','Private details shown'],KINFOLK=Object.keys(WHO),GROWN=k=>!!WHO[k]&&!WHO[k].you&&!['child','baby'].includes(k);
-let my=null,hood=[],notes=[],desk=null,joinCode='',more='',newCode='',homeSoon=0,homeBusy=false,heard=0,hoodV='';
+let my=null,hood=[],notes=[],desk=null,joinCode='',more='',newCode='',homeSoon=0,homeBusy=false,heard=0,hoodV='',awake=[];
 const unb=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),b64k=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function home(path,body,method){const r=await fetch('./api/home/'+path,{method:method||(body?'POST':'GET'),headers:{'Content-Type':'application/json'},body:body&&JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok){const e=Error(j.error||'Could not connect');e.code=r.status;throw e}return j}
 const youFrom=l=>Array.from({length:l.a25?26:25},(_,i)=>l['a'+i]);
@@ -3716,9 +3895,10 @@ async function openHood(){$('hoodt').hidden=false;const j=location.hash.match(/^
  if(my&&!VISIT){if(sessionStorage.getItem('openhome')){sessionStorage.removeItem('openhome');openHome().catch(e=>toast(e.message))}else if(state.src==='home'){if(my.rev>homeRev())openHome().catch(()=>{});else keepHome()}}
  await freshen(true);if(j&&!my)setDrawer(true,'hood')}
 const seen=v=>{try{if(v===undefined)return+localStorage.getItem('unit152.heard')||0;if(!VISIT)localStorage.setItem('unit152.heard',v)}catch(e){return 0}};
-async function freshen(first){if(my?.state==='in')try{{const h=await home('neighbours'+(hood.length?'?v='+hoodV:''));if(!h.same)hood=h.neighbours;hoodV=h.v}notes=(await home('notes')).notes;await fetchPost();if(my.founder)desk=await home('desk');const n=notes[0];if(n&&n.at>Math.max(heard,seen())){heard=n.at;toast(n.name+': '+PHRASES[n.say])}}catch(e){if(e.code===401||e.code===403)my=null}
+async function freshen(first){if(my?.state==='in')try{{const h=await home('neighbours'+(hood.length?'?v='+hoodV:''));if(!h.same)hood=h.neighbours;hoodV=h.v;awake=h.awake||[]}notes=(await home('notes')).notes;await fetchPost();await fetchCalls();if(my.founder)desk=await home('desk');const n=notes[0];if(n&&n.at>Math.max(heard,seen())){heard=n.at;toast(n.name+': '+PHRASES[n.say])}}catch(e){if(e.code===401||e.code===403)my=null}
  else if(my&&!first)try{my=await home('me')}catch(e){my=null}
  if(my?.state!=='in')fetchPost();
+ meetFolk();
  if(!$('hood').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')drawHoodTab()}
 let hoodTick=0;setInterval(()=>{if(!my||document.hidden)return;const open=document.body.classList.contains('drawer')&&tab==='hood';if(++hoodTick%(open?1:4)===0)freshen()},15000);
 const btn=(a,t,x='')=>`<button data-a="${a}"${x}>${t}</button>`,ago=t=>{const m=(Date.now()-t)/6e4;return m<1?'now':m<60?Math.round(m)+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
@@ -3726,16 +3906,16 @@ function drawHoodTab(){const h=$('hood');try{if(my)localStorage.setItem('unit152
  if(newCode){h.innerHTML=`<h2>Your recovery code</h2><p class="note">Keep it somewhere safe. It opens your home if you lose this phone, and it is shown only once.</p><div class="code">${esc(newCode)}</div><div class="grp">${btn('copycode','Copy')}${btn('gotcode','I have saved it')}</div>`;return}
  if(!my){h.innerHTML=(joinCode?`<h2>Join your neighbours</h2><div class="who">${faceOf(myLook())}<div><b>${$('mine').textContent}</b><small>Only friends you choose see this</small></div></div><div class="grp"><button data-a="avatar">${looks.me?'Change my look':'Make your avatar'}</button>${btn('move','Change home')}</div>
   <input type="text" id="alias" maxlength="20" autocomplete="off" placeholder="Your alias" aria-label="Your alias"><label><input type="checkbox" id="agree"><span>I am 18 or older, I own a home here, and I accept the <a href="/terms" target="_blank" rel="noopener" style="color:inherit">terms of use</a></span></label>${btn('join','Join with a passkey',' class="go"')}<h2>Already joined?</h2>`:'<h2>Neighbours</h2><p class="none">New here? Open the link from the group chat.</p>')+`<div class="grp">${btn('enter','Sign in')}${btn('lost','Lost phone')}</div><div id="lostbox" hidden><input type="text" id="lostcode" autocomplete="off" placeholder="Recovery code" aria-label="Recovery code"><div class="grp">${btn('recover','Open my home')}</div></div>`;return}
- const D=[['closed','🔒 Only me'],['some','🤝 Friends'],['all','🏘️ Everyone']],row=(n,b)=>`<div class="who">${faceOf(n.look)}<div><b>${esc(n.name)}</b><small>${n.waiting?'Knocked on your door':n.friend?'Your friend':''}</small></div>${b}</div>`;
+ const D=[['closed','🔒 Only me'],['some','🤝 Friends'],['all','🏘️ Everyone']],row=(n,b)=>`<div class="who">${faceOf(n.look)}<div><b>${esc(n.name)}</b><small>${n.waiting?'Knocked on your door':awake.includes(n.id)?'🟢 At home now':n.friend?'Your friend':''}</small></div>${b}</div>`;
  h.innerHTML=`<div class="who">${faceOf(my.look)}<div><b>${esc(my.name)}</b><small>${my.address?'#'+String(my.address.storey).padStart(2,'0')+'-'+my.address.unit:''}</small></div>${btn('leave','Sign out')}</div>`
  +(my.state==='waiting'?'<p class="note">Waiting for approval. You can design your home meanwhile.</p>':'')
  +(VISIT?'':`<h2>My home</h2><div class="grp">${state.src==='home'?'<button disabled>✓ Saving as you design</button>':btn('keep',my.rev?'Replace with this design':'Make this design my home')+(my.rev?btn('open','Open my home'):'')}</div>`)
- +(post.waiting.length&&!VISIT?`<h2>At your door</h2><div class="grp">${btn('unwrap','📦 Open a parcel ('+post.waiting.length+')')}</div>`:'')
+ +((post.waiting.length||queue.length)&&!VISIT?`<h2>At your door</h2><div class="grp">${post.waiting.length?btn('unwrap','📦 Open a parcel ('+post.waiting.length+')'):''}${queue.map(q=>btn('greet',CALLS[q.kind].i+' From '+esc(q.name),` data-id="${q.n}"`)).join('')}</div>`:'')
  +`<h2>Who can come in</h2><div class="grp">${D.map(([k,t])=>`<button data-a="door" data-id="${k}" class="${my.door===k?'on':''}">${t}</button>`).join('')}</div>`
- +(my.state!=='in'?'':`<h2>Neighbours</h2>${[...hood].sort((a,b)=>b.waiting-a.waiting||b.open-a.open).map(n=>row(n,(n.waiting?btn('yes','Let in',` data-id="${n.id}"`):n.open?btn('visit','Visit',` data-id="${n.id}" class="on"`):`<button data-a="knock" data-id="${n.id}" ${n.knocked?'disabled':''}>${n.knocked?'Knocked':'Knock'}</button>`)+btn('more','⋯',` data-id="${n.id}" aria-label="More for ${esc(n.name)}"`))+(more===n.id?`<div class="more"><div class="grp">${PHRASES.map((t,i)=>`<button data-a="say" data-id="${n.id}" data-n="${i}">${t}</button>`).join('')}</div><div class="grp">${n.friend?btn('no','Remove friend',` data-id="${n.id}"`):btn('yes','Make friend',` data-id="${n.id}"`)}${btn('block','Block',` data-id="${n.id}"`)}</div><h2>Report</h2><div class="grp">${REASONS.map((t,i)=>`<button data-a="report" data-id="${n.id}" data-n="${i}">${t}</button>`).join('')}</div></div>`:'')).join('')||'<p class="none">Nobody else has moved in yet</p>'}`
+ +(my.state!=='in'?'':`<h2>Neighbours</h2>${[...hood].sort((a,b)=>b.waiting-a.waiting||awake.includes(b.id)-awake.includes(a.id)||b.open-a.open).map(n=>row(n,(n.waiting?btn('yes','Let in',` data-id="${n.id}"`):n.open?btn('visit','Visit',` data-id="${n.id}" class="on"`):`<button data-a="knock" data-id="${n.id}" ${n.knocked?'disabled':''}>${n.knocked?'Knocked':'Knock'}</button>`)+btn('more','⋯',` data-id="${n.id}" aria-label="More for ${esc(n.name)}"`))+(more===n.id?`<div class="more">${callRow(n.id)}<div class="grp">${PHRASES.map((t,i)=>`<button data-a="say" data-id="${n.id}" data-n="${i}">${t}</button>`).join('')}</div><div class="grp">${n.friend?btn('no','Remove friend',` data-id="${n.id}"`):btn('yes','Make friend',` data-id="${n.id}"`)}${btn('block','Block',` data-id="${n.id}"`)}</div><h2>Report</h2><div class="grp">${REASONS.map((t,i)=>`<button data-a="report" data-id="${n.id}" data-n="${i}">${t}</button>`).join('')}</div></div>`:'')).join('')||'<p class="none">Nobody else has moved in yet</p>'}`
  +(notes.length?`<h2>Messages</h2>${notes.slice(0,12).map(n=>`<div class="who"><div><b>${esc(n.name)}</b><small>${PHRASES[n.say]} · ${ago(n.at)}</small></div></div>`).join('')}`:''))
  +(desk?`<h2>Founder’s desk</h2><div class="grp">${btn('link','Copy group link')}${btn('inbox','📥 Inbox'+(desk.news?' ('+desk.news+')':''))}</div><div class="grp">${btn('open2',desk.open?'🎈 Experience is open to everyone':'🎈 Experience: only you',desk.open?' class="on"':'')}</div>${desk.waiting.map(n=>`<div class="who"><div><b>${esc(n.name)}</b><small>wants to join · ${ago(n.at)}</small></div>${btn('in','Approve',` data-id="${n.id}"`)}${btn('deny','✕',` data-id="${n.id}" aria-label="Decline"`)}</div>`).join('')}${desk.reports.map(q=>`<div class="who"><div><b>${esc(q.name)}</b><small>${REASONS[q.why]} · ${ago(q.at)}</small></div></div><div class="grp">${q.design?btn('look','See the home',` data-n="${q.n}"`):''}${btn('ban','Ban',` data-id="${q.id}"`)}${btn('drop','Dismiss',` data-n="${q.n}"`)}</div>`).join('')}${desk.banned.map(n=>`<div class="who"><div><b>${esc(n.name)}</b><small>Banned</small></div>${btn('in','Undo',` data-id="${n.id}"`)}</div>`).join('')}`:'')
- +`<h2>Account</h2><div class="grp">${btn('avatar','Change my look')}${btn('addkey','Add a passkey')}${my.play?btn('feedback','💬 Feedback'):''}${btn('erase','Delete account')}</div><p class="note"><a href="/terms" target="_blank" rel="noopener" style="color:inherit">Terms of use</a></p>`;
+ +`<h2>Account</h2><div class="grp">${btn('avatar','Change my look')}${btn('addkey','Add a passkey')}${my.play?btn('feedback','💬 Feedback')+btn('agents',agentsOk?'🚪 Agents may knock':'🚫 No agents, please',agentsOk?'':' class="on"'):''}${btn('erase','Delete account')}</div><p class="note"><a href="/terms" target="_blank" rel="noopener" style="color:inherit">Terms of use</a></p>`;
  for(const i of h.querySelectorAll('img[data-you]'))portrait('me',i.dataset.you.split(',').map(Number)).then(u=>{i.src=u}).catch(()=>{});
  if(document.body.classList.contains('drawer')&&tab==='hood'&&notes[0])seen(notes[0].at)}
 const twice=(b,t)=>{if(b.dataset.sure)return true;const was=b.textContent;b.dataset.sure=1;b.textContent=t;setTimeout(()=>{delete b.dataset.sure;b.textContent=was},3000);return false};
@@ -3872,7 +4052,7 @@ $('inlist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;co
 /* ---------- today: homemaker level, the day's small jobs, and pins that stand on things in the home ---------- */
 // the same list as in app/experience.js
 const LEVELS=[0,20,50,100,170,260,380,550],LEVEL_NAME=['New neighbour','Settling in','Homebody','Homemaker','Proud homemaker','Great host','Heart of the block','Top homemaker'];
-const WORTH={parcel:5,water:3,smoke:20,rain:15};
+const WORTH={parcel:5,water:3,smoke:20,rain:15,visit:10,host:10,bless:5,agent:5};
 // what a level lets parcels hold: places in FINDS, as in app/parcels.js
 const OPENS={2:[19,24],3:[3,25],4:[14,17,26],5:[2,27]};
 const levelOf=n=>LEVELS.filter(v=>v<=n).length,didToday=w=>!!post.today?.includes(w);
@@ -3887,12 +4067,14 @@ function drawToday(){const p=post.points||0,l=levelOf(p),b=LEVELS[l],ev=EVENT[po
  +(OPENS[l+1]?`<div class="opens"><small>Level ${l+1} opens</small>${OPENS[l+1].map(findPic).join('')}</div>`:'')
  +row('parcel','📦',post.waiting.length?'Open a parcel':'Next parcel tomorrow',didToday('parcel')&&!post.waiting.length,post.waiting.length)
  +row('water','💧',pl?'Water the plants':'Put a plant in your home',didToday('water'),pl)
+ +row('visit','🚪',hood.some(n=>n.open)?'Visit a neighbour':'Meet your neighbours',didToday('visit'),true)
+ +queue.map(q=>`<button data-j="call" data-n="${q.n}" class="job"><span>${CALLS[q.kind].i}</span><b>From ${esc(q.name)}</b><em>+${WORTH[CALLS[q.kind].w]}</em></button>`).join('')
  +(ev?row(post.event,ev[0],ev[1],didToday(post.event),!!window.EVENTS_ON):'')
  +`<button data-j="book" class="job"><span>📖</span><b>Collections</b><em>${setCount().join(' / ')}</em></button>`
- +(my?.founder&&window.EVENTS_ON?`<div class="grp try"><button data-j="smoke!">Try 💨</button><button data-j="rain!">Try 🌧️</button><button data-j="pet!">Try 🐾</button></div>`:'')}
+ +(my?.founder&&window.EVENTS_ON?`<div class="grp try"><button data-j="smoke!">Try 💨</button><button data-j="rain!">Try 🌧️</button><button data-j="pet!">Try 🐾</button>${CALLS.map((q,i)=>`<button data-j="try" data-n="${i}" aria-label="Try the ${q.t.toLowerCase()}">Try ${q.i}</button>`).join('')}</div>`:'')}
 function openToday(on){$('today').hidden=!on;if(on)drawToday()}
 $('stars').onclick=()=>openToday($('today').hidden);
-$('today').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const j=b.dataset.j;openToday(false);if(j==='parcel')openParcel();else if(j==='water'){const t=thirsty()[0];if(t)walkBy(t.x,t.z);toast('Tap the 💧 on each plant')}else if(j==='book')openBook(true);else if(j==='pet!')tryFind();else if(j!=='x')startEvent?.(j.replace('!',''))};
+$('today').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const j=b.dataset.j;openToday(false);if(j==='parcel')openParcel();else if(j==='visit')setDrawer(true,'hood');else if(j==='call')letIn(queue.find(q=>q.n===+b.dataset.n));else if(j==='try')letIn({kind:+b.dataset.n});else if(j==='water'){const t=thirsty()[0];if(t)walkBy(t.x,t.z);toast('Tap the 💧 on each plant')}else if(j==='book')openBook(true);else if(j==='pet!')tryFind();else if(j!=='x')startEvent?.(j.replace('!',''))};
 $('lvok').onclick=()=>{$('lvup').hidden=true};
 let startEvent=null;
 /* pins: small round buttons that stay on a spot in the 3D view, with a ring that fills */
@@ -3900,7 +4082,7 @@ const pinList=[];
 function addPin(icon,x,y,z,fn,label=''){const el=document.createElement('button');el.className='pin';el.innerHTML=`<span>${icon}</span>`;if(label)el.setAttribute('aria-label',label);const p={el,x,y,z,fn,show:null};el.onclick=e=>{e.stopPropagation();p.fn?.(p)};$('pins').append(el);pinList.push(p);redraw=true;return p}
 const dropPin=p=>{const i=pinList.indexOf(p);if(i>=0)pinList.splice(i,1);p.el.remove()},fillPin=(p,k)=>p.el.style.setProperty('--k',Math.round(k*100)+'%');
 const inPlay=()=>canPlay()&&playing&&!editing&&!unboxing&&!making;
-function drawPins(){const on=inPlay()&&view!=='top'&&!document.body.classList.contains('writing');for(const p of pinList)pin(p.el,on&&(!p.show||p.show()),p.x,p.y,p.z)}
+function drawPins(){const on=inPlay()&&view!=='top'&&!document.body.classList.contains('writing');for(const p of pinList)pin(p.el,on&&(!p.show||p.show()),p.x,p.y,p.z);drawFolk()}
 // walk to a free spot near (x, z), or as near as the way there allows
 function walkBy(x,z){const w=wayTo(player,nearest(x,z));if(!w?.length)return false;stroll=w.slice(0,-1);const[a,b]=w[w.length-1];stroll.push([a,b]);return true}
 let stroll=[];
@@ -3914,7 +4096,7 @@ function watchPlants(){const want=inPlay()&&!didToday('water')&&!eventOn;if(!wan
  const l=thirsty(),k=l.map(o=>[o.id,o.x,o.z,o.y||0]).join('|');if(k===watchPlants.k&&waterPins.length===l.length)return;watchPlants.k=k;waterPins.forEach(dropPin);waterPins=l.map(o=>{const b=new THREE.Box3().setFromObject(objById.get(o.id));return addPin('💧',o.x,b.max.y+.12,o.z,p=>{sprinkle(o.x,b.max.y,o.z);soaked.add(o.id);dropPin(p);waterPins=waterPins.filter(q=>q!==p);if(!thirsty().length)doneJob('water','The plants say thank you').catch(e=>toast(e.message))},'Water the plant')})}
 let eventOn=null,daySeen=today8();
 function playFrame(dt){if(splash1.length){redraw=true;for(const d of[...splash1]){d.t+=dt;const p=d.o.geometry.attributes.position;for(let i=0;i<d.V.length;i++){const v=d.V[i];v[1]-=dt*4;p.setXYZ(i,p.getX(i)+v[0]*dt,p.getY(i)+v[1]*dt,p.getZ(i)+v[2]*dt)}p.needsUpdate=true;if(d.t>.9){scene.remove(d.o);d.o.geometry.dispose();splash1.splice(splash1.indexOf(d),1)}}}
- strollOn();eventOn?.tick(dt);maybeEvent(dt);if((playFrame.n=(playFrame.n||0)+1)%15===0){watchPlants();
+ strollOn();walkFolk(dt);eventOn?.tick(dt);maybeEvent(dt);if((playFrame.n=(playFrame.n||0)+1)%15===0){watchPlants();
   // past midnight the seedlings have grown
   if(daySeen!==today8()){daySeen=today8();for(const o of state.items)if(o.t==='grow')buildItem(o)}}}
 /* ---------- small events at home: smoke drifting in from a neighbour, and rain through an open window. One plays at a time, as eventOn; its tick() runs with the frame ---------- */
@@ -4017,6 +4199,111 @@ function rainIn(){const W=bigWindow();if(!W)return;const cam0=[player.pitch,play
 /* the day's event begins by itself a little after Experience opens, once */
 let begun=0,settled=0;
 function maybeEvent(dt){if(!inPlay()||eventOn||begun===today8()||!post.event||didToday(post.event)||!ctxBuilt||!$('today').hidden||!$('lvup').hidden||post.waiting.length){settled=0;return}settled+=dt;if(settled>12){begun=today8();startEvent(post.event)}}
+/* ---------- callers at the front door: a lion dance, a dragon dance, or an agent with questions, sent by a neighbour. app/callers.js keeps the queue ---------- */
+// the same list, in the same order, as app/callers.js
+const CALLS=[{k:'lion',w:'bless',i:'🦁',t:'Lion dance'},{k:'dragon',w:'bless',i:'🐉',t:'Dragon dance'},{k:'finance',w:'agent',i:'💼',t:'Financial agent'},{k:'housing',w:'agent',i:'🏠',t:'Housing agent'}];
+const doorAt=()=>[X(R3?705:906),Z(R3?262:268)];
+// which way somebody at (x, z) turns to look at the person in the doorway
+const toDoor=(x,z)=>{const[a,b]=doorAt();return Math.atan2(a-x,b-.12-z)};
+/* the way to the door: from the doorstep out along the corridor, keeping to the middle, in steps of 5 cm */
+function wayIn(far=9.5){const[dx,dz]=doorAt(),s=.15,n=161,h=80,ok=new Uint8Array(n*n),cost=new Float32Array(n*n),D=new Float32Array(n*n).fill(1e9),from=new Int32Array(n*n).fill(-1),at=i=>[dx+(i%n-h)*s,dz-.45+((i/n|0)-h)*s];
+ for(let i=0;i<n*n;i++){const[x,z]=at(i);if(indoors(x,z)||!inWalk(x,z))continue;ok[i]=1;let c=0;for(const r of[.4,.6,.8,1])for(let a=0;a<8;a++)if(!onFloor(x+Math.cos(a*Math.PI/4)*r,z+Math.sin(a*Math.PI/4)*r)||indoors(x+Math.cos(a*Math.PI/4)*r,z+Math.sin(a*Math.PI/4)*r))c++;cost[i]=1+c*.12}
+ // straight out first, as far as the open space before the door goes
+ let deep=.5;while(deep<3&&inWalk(dx,dz-deep-.65)&&!indoors(dx,dz-deep-.65))deep+=.05;let start=-1,b=9;for(let i=0;i<n*n;i++)if(ok[i]){const[x,z]=at(i),d=Math.hypot(x-dx,z-dz+deep);if(d<b){b=d;start=i}}if(start<0)return null;
+ const len=new Float32Array(n*n);D[start]=0;let Q=[start];while(Q.length){const N=[];for(const i of Q)for(const[a,e]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const x=i%n+a,y=(i/n|0)+e,j=y*n+x;if(x<0||y<0||x>=n||y>=n||!ok[j])continue;const l=Math.hypot(a,e)*s,c=D[i]+l*cost[j];if(c<D[j]-1e-4){D[j]=c;len[j]=len[i]+l;from[j]=i;N.push(j)}}Q=N}
+ let end=start,best=-1;for(let i=0;i<n*n;i++)if(D[i]<1e8&&len[i]<=far){const v=len[i]-cost[i]*.8;if(v>best){best=v;end=i}}
+ let P=[];for(let i=end;i>=0;i=from[i])P.push(at(i));P.reverse();const L0=[];for(let e=.1;e<deep;e+=.15)L0.push([dx,dz-e]);P.unshift(...L0);const keep=L0.length*.65|0;for(let k=0;k<14;k++)P=P.map((p,i)=>i<keep||i===P.length-1?p:[0,1].map(a=>(P[i-1][a]+2*p[a]+P[i+1][a])/4));
+ const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const long=L.at(-1);
+ // d metres from the door, o metres to the side
+ const on=d=>{d=Math.max(0,d);if(d>=long){const a=P.at(-1),b=P.at(-4),k=(d-long)/Math.hypot(a[0]-b[0],a[1]-b[1]);return[a[0]+(a[0]-b[0])*k,a[1]+(a[1]-b[1])*k]}let i=1;while(L[i]<d)i++;const k=(d-L[i-1])/(L[i]-L[i-1]);return[lerp(P[i-1][0],P[i][0],k),lerp(P[i-1][1],P[i][1],k)]};
+ return{long,at:(d,o=0)=>{const a=on(d);if(!o)return a;const p=on(d-.2),q=on(d+.2),l=Math.hypot(q[0]-p[0],q[1]-p[1])||1;return[a[0]-(q[1]-p[1])/l*o,a[1]+(q[0]-p[0])/l*o]}}}
+/* drum, gong and cymbals, played from nothing but noise and falling notes */
+const band={ctx:null,off:false,next:0,n:0,rate:.2};
+function wakeBand(){if(!band.ctx)try{band.ctx=new(window.AudioContext||window.webkitAudioContext)();band.out=band.ctx.createGain();band.out.gain.value=.5;const c=band.ctx.createDynamicsCompressor();band.out.connect(c).connect(band.ctx.destination);const b=band.noise=band.ctx.createBuffer(1,band.ctx.sampleRate,band.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){}band.ctx?.resume?.();band.next=0;band.n=0}
+function hit(t,f0,f1,len,vol,type='sine'){const c=band.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+len*.6);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(band.out);o.start(t);o.stop(t+len)}
+function hiss(t,f,len,vol,q=.7,kind='highpass'){const c=band.ctx,s=c.createBufferSource(),b=c.createBiquadFilter(),g=c.createGain();s.buffer=band.noise;s.loop=true;b.type=kind;b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(b).connect(g).connect(band.out);s.start(t,Math.random()*.5);s.stop(t+len)}
+const drum=(t,v=1)=>{hit(t,150,62,.34,.9*v);hiss(t,900,.05,.35*v,.8,'bandpass')},rim=(t,v=1)=>hiss(t,1900,.045,.5*v,3,'bandpass'),clash=(t,v=1)=>{hiss(t,5200,.42,.26*v);for(const f of[3130,4210,5480])hit(t,f,f*.995,.3,.03*v,'square')},gong=(t,v=1)=>{for(const[f,g]of[[196,.3],[262,.16],[371,.12],[524,.07]])hit(t,f*1.03,f,1.7,g*v)};
+// D drum, d soft drum, r rim, C cymbals with the drum, G gong and all, . rest
+const BEATS={walk:'D.dCd.DC',roll:'dddddddd',still:'r...r...',high:'DCdCDCDC',bow:'G...D.C.'};
+function playBand(kind){const c=band.ctx;if(!c||band.off||c.state!=='running'||!kind)return;const now=c.currentTime;if(band.next<now)band.next=now+.03;while(band.next<now+.14){const p=BEATS[kind],k=p[band.n++%p.length],t=band.next;if(k==='D')drum(t);if(k==='d')drum(t,.5);if(k==='r')rim(t);if(k==='C'){drum(t,.6);clash(t)}if(k==='G'){drum(t);clash(t);gong(t)}band.next+=kind==='roll'?.095:kind==='high'?.15:.19}}
+const knocks=()=>{if(!band.ctx||band.off)return;const t=band.ctx.currentTime+.05;for(const d of[0,.24,.48]){hit(t+d,210,120,.1,.9);hiss(t+d,1300,.05,.5,1.2,'bandpass')}};
+/* red and gold paper in the air */
+function confetti(g,[cx,cz],n=110){const m=new THREE.InstancedMesh(new THREE.PlaneGeometry(.022,.04),new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:.4,metalness:.3}),n),r=rng(5),q=[],o=new THREE.Object3D();for(let i=0;i<n;i++){q.push([(r()-.5)*1.7,1.4+r()*2.6,(r()-.5)*2,.35+r()*.35,r()*6,r()*4+2]);m.setColorAt(i,new THREE.Color(['#d8232a','#f3c044','#ffe28a','#b5121b'][i%4]))}m.frustumCulled=false;m.visible=false;m.position.set(cx,0,cz);g.add(m);let t=0;
+ return{go(dt){m.visible=true;t+=dt;q.forEach(([x,y,z,v,a,w],i)=>{const h=Math.max(.01,y+.4-t*v);o.position.set(x+Math.sin(t*1.7+a)*.1,h,z);o.rotation.set(h>.012?t*w+a:Math.PI/2,a,h>.012?t*w*.6:0);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.instanceMatrix.needsUpdate=true},drop(){m.geometry.dispose();m.material.dispose();m.dispose()}}}
+// the scroll that rolls out of the lion's mouth, with the sender's name on it
+function scroll(name){const w=.3,h=.78,t=texCanvasRaw(384,1000,(x,W,H)=>{x.fillStyle='#b5121b';x.fillRect(0,0,W,H);x.strokeStyle='#f3c755';x.lineWidth=7;x.strokeRect(16,16,W-32,H-32);x.lineWidth=2.5;x.strokeRect(29,29,W-58,H-58);x.fillStyle='#f7d060';x.textAlign='center';x.textBaseline='middle';x.font='700 190px "Noto Serif CJK SC","Songti SC","STSong","SimSun",serif';[...'平安喜乐'].forEach((c,i)=>x.fillText(c,W/2,196+i*178,W-80));let f=44;x.font=`700 ${f}px Manrope,Arial,sans-serif`;while(x.measureText(name).width>W-80&&f>20)x.font=`700 ${--f}px Manrope,Arial,sans-serif`;x.fillText(name,W/2,920)});
+ const g=new THREE.Group(),ge=new THREE.PlaneGeometry(w,h);ge.translate(0,-h/2,0);const m=new THREE.Mesh(ge,new THREE.MeshStandardMaterial({map:t,roughness:.6,side:THREE.DoubleSide}));g.add(m);const a=cyl(g,.013,.013,w+.05,M('#e2ae3c',.3),0,0,0),b=cyl(g,.013,.013,w+.05,M('#e2ae3c',.3),0,0,0);a.rotation.z=b.rotation.z=Math.PI/2;g.visible=false;if(mir<0)m.scale.x=-1;
+ return{g,open(k){g.visible=k>.01;m.scale.y=Math.max(.01,k);t.repeat.y=k;t.offset.y=1-k;b.position.y=-h*k},drop(){t.dispose();ge.dispose();m.material.dispose()}}}
+// the greens that hang by the door for the lion: lettuce with a red packet
+function greens(){const g=new THREE.Group(),r=rng(8),leaf=cg('leafy',()=>{const p=new THREE.PlaneGeometry(1,1,6,6),a=p.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i)+.5;a.setXYZ(i,x*(1.1-.5*Math.abs(y-.6)),y,.25*x*x+.12*Math.sin(x*14)*y+.35*y*y)}p.computeVertexNormals();return p});for(let i=0;i<16;i++){const o=new THREE.Mesh(leaf,cg('leafM'+i%3,()=>new THREE.MeshStandardMaterial({color:['#4f7d24','#6a9636','#3f6a20'][i%3],roughness:.7,side:THREE.DoubleSide}))),a=i*2.4;o.scale.setScalar(.10+r()*.05);o.rotation.set(-.5-r()*.7,a,0,'YXZ');o.rotation.x=Math.PI-.35-(i/16)*.9;o.castShadow=true;g.add(o)}
+ const p=box(g,.055,.085,.006,M('#c8141e',.45),0,-.05,.09);box(g,.03,.03,.002,M('#f0c040',.3),0,-.045,.094);box(g,.004,.5,.004,M('#c8141e',.6),0,.27,0);p.castShadow=true;return g}
+const ease=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)},span=(t,a,b)=>ease((t-a)/(b-a));
+/* the lion: walks in, looks about, plays, stands up for the greens, and lets a scroll fall from its mouth */
+async function lionScene(name){const way=wayIn(7),g=await makeLion(Math.floor(Math.random()*2)),U=g.userData,o=U.o,S=new THREE.Group(),near=2.3,far=Math.min(6.4,way.long-1.1);S.add(g);const gr=greens(),[dx,dz]=doorAt(),sc=scroll(name),cf=confetti(S,way.at(1.5));S.add(gr);gr.position.set(...(([x,z])=>[x,1.86,z])(way.at(near-.95)));U.head.add(sc.g);sc.g.position.set(0,-.07,.44);scene.add(S);
+ let t=0,d=far,beat='walk',eaten=false;
+ return{S,long:25,focus:()=>g.position,get beat(){return beat},get t(){return t},tick(dt){t+=dt;const goal=lerp(far,near,span(t,0,5.4)),v=Math.abs(goal-d)/Math.max(dt,.001);d=goal;const[x,z]=way.at(d),a=way.at(d-.6),b=way.at(d+.6);g.position.set(x,0,z);g.rotation.y=lerp(Math.atan2(a[0]-b[0],a[1]-b[1]),toDoor(x,z),span(t,3.9,5.4));
+  const w=(f,p=0)=>Math.sin(t*f+p),on=(a,b,e=.4)=>span(t,a,a+e)*(1-span(t,b-e,b)),walk=1-span(t,4.8,5.4),look=on(5.4,8.4),play=on(8.4,11.6),up=on(12.6,17.6,.7),bow=on(20,24.6);
+  o.speed=v>.05?Math.min(1.4,v*.9):play*.9;o.yaw=walk*.28*w(3)+look*.62*w(2.1)+play*.34*w(9)+up*.12*w(5);o.roll=walk*.16*w(3,1)+look*.2*w(4.2)+play*.3*w(9,1);o.pitch=walk*.1*w(6)+look*-.05+play*.22*w(6.5)-up*.18+bow*.62*Math.max(0,w(2.05*1.0,-t*0+1.2));o.up=play*.05*w(13)+walk*.03*w(6);
+  o.low=.22+play*.42+bow*.42*Math.max(0,w(2.05,1.2));o.rear=up;o.sway=look*.12*w(2.1)+play*.16*w(4.5);
+  const snapAt=Math.max(on(15.2,15.9,.18),play*.5*(1+w(13))/2);o.jaw=.12+walk*.12*(1+w(6))+look*.1+up*.75*(1-span(t,15.5,15.7))+snapAt*.35+span(t,17.8,18.2)*.45;
+  o.lid=Math.max(.06,look*(w(7)>.8?1:0),play*(w(5)>.86?1:0),bow*.55*Math.max(0,w(2.05,1.2)));o.ear=walk*.3*w(8)+look*w(9)*.7+play*w(14);
+  if(t>15.6&&!eaten){eaten=true;gr.visible=false}if(!eaten)gr.rotation.set(.05*w(2),t*.4,.06*w(2.6));
+  U.tick(dt);sc.open(span(t,18,19.4));if(t>12.9)cf.go(dt);beat=t<5.4?'walk':t<8.4?'still':t<11.8?'high':t<15.4?'roll':t<20?'high':t<25?'bow':''},drop(){sc.drop();cf.drop();dropLion(g);S.removeFromParent()}}}
+/* the dragon: comes round to the door after its pearl, turns, and goes back past its own tail */
+async function dragonScene(){const way=wayIn(9.5),g=await makeDragon(),S=new THREE.Group(),cf=confetti(S,way.at(1.5),90),lane=.36,turn=1.75,ring=Math.PI*lane;S.add(g);scene.add(S);let t=0,run=1.6;
+ // one long line: in along one side, round in front of the door, out along the other
+ const inn=Math.min(9,way.long),at=s=>{if(s<inn-turn)return way.at(inn-s,-lane);const e=s-(inn-turn);if(e<ring){const a=e/lane,[x,z]=way.at(turn-lane*Math.sin(a),-lane*Math.cos(a));return[x,z]}return way.at(turn+e-ring,lane)};
+ return{S,long:17.5,focus:()=>g.userData.head.position,get beat(){return t<17?(t%6<4?'walk':'high'):''},get t(){return t},tick(dt){t+=dt;const v=1.05*(1-.75*span(t,5.2,6)*(1-span(t,8.4,9.2)));run+=v*dt;g.userData.o.speed=v;g.userData.o.wave=.13+.05*Math.sin(t*.7);g.userData.o.high=1.92;g.userData.tick(dt,d=>at(run-d));if(t>5)cf.go(dt)},drop(){cf.drop();dropDragon(g);S.removeFromParent()}}}
+/* agents: made-up people from made-up firms. Three questions, a few answers each, and the door can be closed at any time */
+const AGENTS={finance:{who:'man',look:[172,-20,1,7,0,-1],name:'Darren',firm:'Umbrella Buddies',hello:'Hello! Do you have two minutes?',yes:[['Two minutes','Wonderful. I brought a chart.'],['I am cooking','Smells good. I can wait.']],
+ ask:[['If your sofa could retire, at what age?',[['55','Very wise. The sofa needs a plan.'],['It already has','Early retirement! Teach me.']]],['Is your cat insured against the curtains?',[['I have no cat','Then you are saving a lot already.'],['The curtains need it more','I will write that down.']]],['How many umbrellas do you own?',[['One','Risky. What if it rains twice?'],['I lost count','A diversified portfolio!']]],['Do you prefer pie charts or real pies?',[['Pie charts','A serious person. I like that.'],['Real pies','Same here, to be honest.']]]],
+ bye:'Here is my card. Have a good day!',shut:'I will slip my card under the door.'},
+ housing:{who:'woman',look:[162,-10,5,7,0,-1],name:'Shirley',firm:'Very Nice Flats',hello:'Hi! Lovely corridor. Are you thinking of selling?',yes:[['I just moved in','Just moved in is the best time.'],['Never','Never is a very long time.']],
+ ask:[['My buyer loves your doormat. How much for it?',[['It stays with me','I will tell them: negotiable.'],['A million','With the flat, or only the mat?']]],['Would you say the view is nice, or very nice?',[['Very nice','I will write: stunning.'],['It is a car park','I will write: open and airy.']]],['Which way does the wind blow in here?',[['North to south','Buyers love a breeze.'],['It depends on the cooking','I will write: full of character.']]],['Do you know a neighbour who wants to move?',[['Nobody','Happy block! That raises the price.'],['The cat downstairs','Does the cat have a letter?']]]],
+ bye:'Call me when you are ready. Bye bye!',shut:'No problem, I will try the unit upstairs.'}};
+// a tablet held against the chest, and a lanyard with a card
+function kitOut(p,k){p.g.updateWorldMatrix(true,true);const w=b=>p.g.worldToLocal(b.getWorldPosition(new THREE.Vector3())),c=w(p.B.spine_03),tag=new THREE.Group(),m=k==='finance'?'#1f5fae':'#c2571a';box(tag,.058,.082,.004,M('#ffffff',.4),0,0,0);box(tag,.058,.02,.0045,M(m,.4),0,.031,0);for(const s of[-1,1]){const a=box(tag,.008,.27,.003,M(m,.7),s*.045,.17,-.012);a.rotation.z=-s*.33}p.g.add(tag);tag.position.set(0,c.y+.0,c.z+(k==='finance'?.172:.145));p.B.spine_03.attach(tag);
+ const h=p.B.hand_l,q=new THREE.Group();box(q,.2,.27,.012,M('#22262b',.35),0,0,0);const s=box(q,.18,.245,.002,M('#f4f6f7',.3),0,0,.007);s.castShadow=false;const bar=(x,y,c)=>box(q,.026,y,.002,M(c,.5),x,-.09+y/2,.009);[.05,.08,.07,.12,.16].forEach((v,i)=>bar(-.06+i*.03,v,i===4?m:'#9db4c8'));p.g.add(q);p.slate=q}
+async function agentScene(kind){const A=AGENTS[kind],way=wayIn(7),S=new THREE.Group(),p=await makePerson(A.who,A.look);dress(p,A.look);shoe(p,'#1b1512');kitOut(p,kind);p.body.traverse(m=>{m.frustumCulled=false});S.add(p.g);scene.add(S);let t=0,d=Math.min(6.5,way.long),w=0,mood='come',at=0,shake=0,nod=0;const near=1.3,H=new THREE.Vector3();
+ const pick=[...A.ask].sort(()=>Math.random()-.5).slice(0,2);
+ return{S,long:1e9,focus:()=>p.g.position,beat:'',A,pick,get t(){return t},get here(){return d<=near+.01},mood(m){mood=m;at=t;if(m==='nod')nod=t;if(m==='shut')shake=t},
+ tick(dt){t+=dt;const go=mood==='leave'?1.25:mood==='come'&&d>near?1.15:0,was=d;d=mood==='leave'?Math.min(way.long+1,d+go*dt):Math.max(near,d-go*dt);const v=Math.abs(d-was)/Math.max(dt,1e-3);w+=dt*v*3.9;const[x,z]=way.at(d),a=way.at(d-.25),b=way.at(d+.25);p.g.position.set(x,0,z);const f=mood==='leave'?Math.atan2(b[0]-a[0],b[1]-a[1]):d<=near+.01?toDoor(x,z):Math.atan2(a[0]-b[0],a[1]-b[1]);let e=f-p.g.rotation.y;e=Math.atan2(Math.sin(e),Math.cos(e));p.g.rotation.y+=e*Math.min(1,dt*5);p.room=1;stride(dt,v,p,w);
+  const{B}=p,q=t-at,talk=mood==='talk'||mood==='nod';
+  // the left arm carries the tablet, the right one knocks, waves or explains
+  turnX(B.upperarm_l.quaternion,-.35);elbow(p,'l',-1.35);const kn=mood==='knock'?Math.abs(Math.sin(q*13))*(q<.75?1:0):0,wave=mood==='hello'?ease(q*3)*(1-ease((q-1.6)*3)):0,ex=talk?.5+.5*Math.sin(t*1.7):0;
+  if(mood==='knock'){turnX(B.upperarm_r.quaternion,-1.05);elbow(p,'r',-1.2-kn*.45)}else if(wave>.01){turnX(B.upperarm_r.quaternion,-1.9*wave);elbow(p,'r',-1.1*wave+.4*wave*Math.sin(t*10))}else if(ex){turnX(B.upperarm_r.quaternion,-.3-ex*.22);elbow(p,'r',-1.05-ex*.35)}
+  B.head.rotation.x=(t-nod<.9?.2*Math.sin((t-nod)*14)*(1-(t-nod)/.9):0)+(mood==='shut'&&q<1.4?.3:0);B.head.rotation.y+=talk?.07*Math.sin(t*1.1):0;B.head.rotation.z=talk?.05*Math.sin(t*.9):0;
+  p.g.updateWorldMatrix(true,true);p.g.worldToLocal(B.hand_l.getWorldPosition(H));p.slate.position.set(H.x-.07,H.y+.09,H.z+.075);p.slate.rotation.set(-.35,-.15,.06)},
+ drop(){scrap(p.g);S.removeFromParent()}}}
+/* one caller at a time. While it plays the owner stands in the doorway and can look around */
+let calling=null,queue=[],agentsOk=true,callsAt=0,bandOff=false;
+const manFiles=k=>['people/'+(AGENTS[CALLS[k].k]?.who||'man')+'.bin'];
+// q: {n, name, kind} from the server; without n it is a try-out and nothing is sent
+async function letIn(q){if(!q||calling||VISIT||making||unboxing||duel)return;if(eventOn)stopEvent();const K=CALLS[q.kind];if(editing)setEdit(false);if(measuring)setMeasure(false);if(roam)setView('third');setDrawer(false);select(null);beHuman();wakeBand();band.off=bandOff;
+ stroll=[];const c=calling=eventOn={tick:tickCall,end:()=>calling===c&&endCall(false),q,K,scene:null,was:{view,x:player.x,z:player.z,face:player.face,pitch:player.fpPitch,yaw:player.yaw}};document.body.classList.add('calling');$('call').hidden=false;$('callt').querySelector('span').textContent=K.i;$('callt').querySelector('b').textContent=q.name?'From '+q.name:K.t;$('calls').textContent=band.off?'🔇':'🔊';
+ const[dx,dz]=doorAt();setView('first');player.target=null;player.x=dx;player.z=dz-.12;player.face=0;player.fpPitch=-.1;step.visible=false;
+ try{const s=await(K.k==='lion'?lionScene(q.name||'Your neighbour'):K.k==='dragon'?dragonScene():agentScene(K.k));if(calling!==c){s.drop();return}c.scene=s;if(s.A)interview(c)}catch(e){if(calling===c){endCall();toast('Nobody came. Check your connection')}}}
+// the owner's eyes follow whoever is there, until a finger or the mouse turns them
+function gaze(c,q,dt){if(c.free||c.turned!==undefined&&Math.abs(player.face-c.turned)>1e-6){c.free=true;return}const f=Math.max(-.75,Math.min(.75,Math.atan2(player.x-q.x,player.z-q.z)));player.face+=(f-player.face)*Math.min(1,dt*2.2);c.turned=player.face}
+function tickCall(dt){const c=calling;player.target=null;busy();const s=c.scene;if(!s)return;s.tick(Math.min(dt,.12));gaze(c,s.focus(),dt);playBand(s.beat);if(s.t>s.long&&!c.over){c.over=true;finish(c)}}
+// after a dance: thank the sender, or just close
+function finish(c){const q=c.q;talk(q.name||c.K.t,'Wishing you peace and joy in your home.',[...(q.id?[['💛 Thank you',()=>{home('say',{id:q.id,say:3}).then(()=>toast('Thank you sent')).catch(e=>toast(e.message));endCall(true)}]]:[]),['Close',()=>endCall(true)]])}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function interview(c){const s=c.scene,A=s.A,on=()=>calling===c,shut=['🚪 Close the door',()=>{if(c.gone)return;c.gone=true;s.mood('shut');talk(A.name,A.shut,[]);if(!band.off&&band.ctx)drum(band.ctx.currentTime+.02,.6);setTimeout(()=>on()&&s.mood('leave'),1500);setTimeout(()=>on()&&endCall(false),4200)}];
+ while(on()&&!s.here)await pause(120);if(!on())return;s.mood('knock');knocks();await pause(1100);if(!on()||c.gone)return;s.mood('hello');
+ const put=(text,l)=>new Promise(r=>{talk(A.name+' · '+A.firm,text,[...l.map(([t,back])=>[t,async()=>{if(c.gone)return;s.mood('nod');talk(A.name+' · '+A.firm,back,[]);await pause(1900);r()}]),shut])});
+ setTimeout(()=>on()&&!c.gone&&s.mood('talk'),1900);await put(A.hello,A.yes);for(const[t,l]of s.pick){if(!on()||c.gone)return;s.mood('talk');await put(t,l)}
+ if(!on()||c.gone)return;c.gone=true;s.mood('hello');talk(A.name,A.bye,[]);await pause(1700);if(!on())return;s.mood('leave');await pause(2600);if(on())endCall(true)}
+function endCall(done){const c=calling;if(!c)return;calling=null;if(eventOn===c)eventOn=null;talk();c.scene?.drop();document.body.classList.remove('calling');$('call').hidden=true;step.visible=true;const w=c.was;setView(w.view);Object.assign(player,{x:w.x,z:w.z,face:w.face,yaw:w.yaw,fpPitch:w.pitch});redraw=true;
+ if(c.q.n){queue=queue.filter(q=>q.n!==c.q.n);drawCalls();home('callers',{n:c.q.n,done:!!done}).then(r=>reward(r,done?c.K.t:'')).catch(()=>{});drawHoodTab()}}
+$('callx').onclick=()=>endCall(false);$('calls').onclick=()=>{bandOff=band.off=!band.off;$('calls').textContent=band.off?'🔇':'🔊'};
+$('callb').onclick=()=>queue[0]&&letIn(queue[0]);document.addEventListener('visibilitychange',()=>{if(document.hidden)band.ctx?.suspend?.();else if(calling)band.ctx?.resume?.()});
+function drawCalls(){const b=$('callb'),q=queue[0];b.hidden=!q;if(q){b.querySelector('span').textContent=CALLS[q.kind].i;const t=toFetch(manFiles(q.kind));b.querySelector('small').textContent=q.name+(t?' · '+t:'');b.setAttribute('aria-label',CALLS[q.kind].t+' from '+q.name+' at your door')}}
+function gotCalls(r){const old=queue.length;queue=r.callers.filter(q=>CALLS[q.kind]);agentsOk=r.agents;if(queue.length>old&&canPlay()&&playing&&!calling)toast(CALLS[queue[0].kind].i+' '+queue[0].name+' sent somebody to your door');drawCalls()}
+// asked together with the messages, about once a minute
+async function fetchCalls(){if(!canPlay()){queue=[];drawCalls();return}gotCalls(await home('callers'))}
+const callRow=id=>my?.play?`<h2>Send to their door</h2><div class="grp">${CALLS.map((q,i)=>`<button data-a="call" data-id="${id}" data-n="${i}">${q.i} ${q.t}</button>`).join('')}</div>`:'';
+Object.assign(DOES,{async call(b){await home('call',{id:b.dataset.id,kind:+b.dataset.n});toast(CALLS[b.dataset.n].i+' On the way to their door');more=''},greet(b){letIn(queue.find(q=>q.n===+b.dataset.id)||queue[0]);return 1},async agents(){gotCalls(await home('callers',{agents:!agentsOk}))}});
 /* ---------- collections: a book of the sets, with what you have and the shapes of what is missing. The last piece brings the prize, which app/collections.js gives ---------- */
 // the same list, in the same order, as app/collections.js
 const BOOK=[{n:'Kopitiam',i:'☕',items:[9,36,37,38,39,40],prize:41},{n:'Childhood games',i:'🪀',items:[31,32,34,42,43],prize:44},{n:'Small finds of nature',i:'🪶',items:[28,29,30,33,35],prize:45},{n:'Corridor garden',i:'🌱',items:[22,23,24,25,26,27],prize:46},{n:'Chinese New Year',i:'🧧',items:[1,11,13,47,48],when:'January and February'},{n:'Hari Raya',i:'🌙',items:[12,49,50],when:'February and March'},{n:'Deepavali',i:'🪔',items:[7,51,52],when:'October and November'},{n:'Christmas',i:'🎄',items:[0,4,5,10,53,54],when:'November and December'}];
@@ -4034,6 +4321,58 @@ function wonPrizes(l){if(!l?.length)return;prizeQ.push(...l);nextPrize()}
 function nextPrize(){clearTimeout(prizeT);if(!prizeQ.length||!$('prize').hidden)return;if(unboxing||making||!$('petgift').hidden||!$('lvup').hidden){prizeT=setTimeout(nextPrize,700);return}const i=prizeQ.shift(),s=BOOK.find(q=>q.prize===i),[t,st]=FINDS[i];$('pzset').textContent=s.i+' '+s.n+' complete';$('pzimg').src=asset(`shop/${t}.${st}.webp`);$('pzname').textContent=calledOf(t,st);$('pzuse').dataset.i=i;$('prize').hidden=false}
 $('pzkeep').onclick=()=>{$('prize').hidden=true;toast('Kept in the shop, under Parcels');nextPrize()};
 $('pzuse').onclick=()=>{$('prize').hidden=true;placeFind(+$('pzuse').dataset.i);nextPrize()};
+/* ---------- walking together: residents inside the same home see each other move, wave and say things from the list ---------- */
+// the server (app/together.js) sends who comes, goes and moves. Where I am goes out only while somebody is there to see it
+const EMOTES=['👋','❤️','👏','😂','🎉','🙏'],folk=new Map();
+let line=null,lineOf='',ticket='',lineWait=0,sentAt='',sendingAt=false,sentAs='',selfTag=null,folkQ=Promise.resolve(),freshSoon=0,hiddenAt=0;
+const inside=()=>my?.state==='in'&&my.play&&!duel?VISIT?VISIT.id:state.src==='home'?my.id:'':'';
+/* looks travel as short names and whole numbers, as in myLook() */
+function asNow(){const w=KINFOLK.indexOf(who),l=lookOf(who);return WHO[who].you?{w,...Object.fromEntries(l.map((v,i)=>['a'+i,v]))}:{w,h:l[0],b:l[1],t:l[2],l:l[3],r:l[4],a:l[5]}}
+function figureOf(l){const w=WHO[KINFOLK[l?.w]]?KINFOLK[l.w]:'man';if(WHO[w].you){const a=youFrom(l);return[w,isYou(a)?a:newYou(0)]}const a=[l?.h,l?.b,l?.t,l?.l,l?.r,l?.a].map((v,i)=>v??(i>1?-1:0));return[w,isLook(a,w)?a:[0,0,-1,-1,-1,-1]]}
+function tagFor(name,o={}){const el=document.createElement('div');el.className='tag';const d=document.createElement('div');el.append(d);if(o.title){const i=document.createElement('i');i.textContent=o.title;d.append(i)}if(name){const b=document.createElement('b');b.textContent=name;if(o.host)b.className='hosts';d.append(b)}$('folk').append(el);return el}
+// one bubble at a time over each head
+function bubble(el,text,big){el.querySelector('p')?.remove();const p=document.createElement('p');p.textContent=text;if(big)p.className='big';el.firstChild.prepend(p);clearTimeout(el.soon);el.soon=setTimeout(()=>p.remove(),big?2400:5000)}
+function comeIn(o,here){goOut(o.k);const g=new THREE.Group(),[x,z,f,a]=o.at,m={k:o.k,name:o.name,g,p:null,x,z,f,a,t:0,el:tagFor(o.name,o)};g.position.set(x,0,z);g.rotation.y=f;g.visible=false;scene.add(g);folk.set(o.k,m);wearAs(m,o.look);if(!here)toast(o.name+' is here');countFolk()}
+// figures are made one after another, so a full house doesn't freeze a phone
+function wearAs(m,look){const[w,l]=figureOf(look);folkQ=folkQ.then(async()=>{if(folk.get(m.k)!==m)return;const p=await makePerson(w,l);if(folk.get(m.k)!==m){scrap(p.g);return}dress(p,l[0]?l:l.map((v,i)=>i?v:WHO[w].h));if(m.p){m.g.remove(m.p.g);scrap(m.p.g)}m.p=p;m.g.add(p.g);bringIn(p.g);redraw=true}).catch(()=>{})}
+function goOut(k){const m=folk.get(k);if(!m)return;folk.delete(k);scene.remove(m.g);if(m.p)scrap(m.p.g);clearTimeout(m.el.soon);m.el.remove();countFolk();redraw=true}
+function countFolk(){const n=folk.size;$('chatb').hidden=!n;$('chatb').lastElementChild.textContent=n?n+1:'';if(!n)$('chat').hidden=true}
+function hangUp(){line?.close();line=null;lineOf=ticket='';for(const k of[...folk.keys()])goOut(k)}
+function meetFolk(){const to=document.hidden&&Date.now()-hiddenAt>30000?'':inside();if(to===lineOf||to&&Date.now()<lineWait)return;hangUp();if(!to)return;
+ lineOf=to;const l=line=new EventSource('./api/home/live?id='+encodeURIComponent(to));
+ l.onmessage=e=>{if(l===line)hear(JSON.parse(e.data))};
+ // the browser joins again by itself after a dropped line, and gets the whole list anew. Refused (closed or full): try later
+ l.onerror=()=>{if(l!==line)return;for(const k of[...folk.keys()])goOut(k);ticket='';if(l.readyState===2){hangUp();lineWait=Date.now()+30000}}}
+function hear(d){
+ if(d.you){for(const k of[...folk.keys()])goOut(k);ticket=d.ticket;sentAt=sentAs='';arrive(d.all);for(const o of d.all)comeIn(o,true);if(VISIT&&d.all.length)toast(d.all.map(o=>o.name).join(', ')+(d.all.length>1?' are':' is')+' here');tellWhere()}
+ else if(d.in){comeIn(d.in);sentAt='';tellWhere()}
+ else if(d.out){const m=folk.get(d.out);if(m)toast(m.name+' left');goOut(d.out)}
+ else if(d.m){for(const[k,x,z,f,a]of d.m){const m=folk.get(k);if(m)Object.assign(m,{x,z,f,a})}}
+ else if(d.say){const m=folk.get(d.say[0]);if(m)bubble(m.el,PHRASES[d.say[1]])}
+ else if(d.do){const m=folk.get(d.do[0]);if(m){bubble(m.el,EMOTES[d.do[1]],true);act(m.p,d.do[1])}}
+ else if(d.as){const m=folk.get(d.as[0]);if(m)wearAs(m,d.as[1])}
+ else if(d.home)again();
+ else if(d.won){if(!VISIT)postDay=0;toast(d.from==='visit'?`+${d.won} ⭐ Thanks for visiting`:`+${d.won} ⭐ You had a visitor`);if(!VISIT)fetchPost().catch(()=>{})}
+ // moved: this account is in a home on another phone. It gets the line back when this one is picked up again
+ else if(d.bye){hangUp();lineWait=d.bye==='moved'?Infinity:Date.now()+30000;if(d.bye==='closed'&&VISIT){toast('This home has closed its door');setTimeout(goHome,1800)}}}
+// a guest starts just inside the front door, a step away from anybody already there
+let arrived=!VISIT;function arrive(all){if(!arrived){arrived=true;player.x=X(R3?705:906);player.z=Z(R3?262:268)+.9;player.target=null;player.yaw=2.5;player.face=0;standClear()}for(let i=0;i<12&&all.some(o=>Math.hypot(player.x-o.at[0],player.z-o.at[1])<.6);i++){const a=Math.random()*6.3;tryMove(Math.cos(a)*.3,Math.sin(a)*.3)}}
+const act=(p,n)=>{if(p&&!p.cat&&(n===0||n===4))p.wave=.7};
+// the owner moved something: look again, at most every few seconds
+function again(){clearTimeout(freshSoon);freshSoon=setTimeout(async()=>{const d=await seeHome();if(!d)return;const at=[player.x,player.z];loadDesign(d,'visit');[player.x,player.z]=at;standClear()},2500)}
+async function tell(o){if(!ticket)return;await home('move',{t:ticket,...o})}
+async function tellWhere(){if(!ticket||!folk.size||sendingAt)return;const as=JSON.stringify(asNow()),at=[+player.x.toFixed(2),+player.z.toFixed(2),+player.face.toFixed(1),liftHome||roam?1:0],o={};if(at+''!==sentAt)o.at=at;if(as!==sentAs)o.as=JSON.parse(as);if(!o.at&&!o.as)return;
+ sendingAt=true;try{await tell(o);if(o.at)sentAt=at+'';if(o.as)sentAs=as}catch(e){if(o.as&&e.code===400)sentAs=as;if(e.code===404&&line?.readyState!==0)hangUp()}finally{sendingAt=false}}
+setInterval(tellWhere,250);setInterval(meetFolk,3000);
+addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else{lineWait=Math.min(lineWait,Date.now());meetFolk()}});
+/* in the frame loop */
+const headOf=p=>(p?.eye||1.5)+(p?.cat?.25:.32);
+function walkFolk(dt){for(const m of folk.values()){m.g.visible=!m.a&&!duel&&!!m.p;if(m.g.visible){if(Math.abs(m.x-m.g.position.x)+Math.abs(m.z-m.g.position.z)>.03)redraw=true;pace(m,dt)}}}
+function drawFolk(){for(const m of folk.values())pin(m.el,m.g.visible,m.g.position.x,headOf(m.p),m.g.position.z);if(selfTag)pin(selfTag,view!=='first'&&!!selfTag.querySelector('p'),avatar.position.x,headOf(person),avatar.position.z)}
+/* saying something */
+$('emotes').innerHTML=EMOTES.map((e,i)=>`<button data-do="${i}">${e}</button>`).join('');$('lines').innerHTML=PHRASES.map((t,i)=>`<button data-say="${i}">${t}</button>`).join('');
+$('chatb').onclick=()=>{$('chat').hidden=!$('chat').hidden};
+$('chat').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset.do,o=d?{do:+d}:{say:+b.dataset.say};$('chat').hidden=true;try{await tell(o);selfTag||=tagFor('');bubble(selfTag,d?EMOTES[d]:PHRASES[o.say],!!d);if(d)act(person,+d)}catch(x){toast(x.message)}};
 /* ---------- plan sheets for a contractor: one for building work, one for power and lights, drawn to scale from the design ---------- */
 const SHW=1654,SHH=2339;
 // a wall-mounted point's distance to the nearest corner along its wall

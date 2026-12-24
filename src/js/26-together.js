@@ -35,5 +35,7 @@ function showMate(o){if(!o||state.src!=='live'){if(mate)mate.g.visible=false;doc
  if(!mate){mate={g:new THREE.Group(),t:0,x:o.x,z:o.z,f:o.f};mate.g.position.set(o.x,0,o.z);scene.add(mate.g)}else if(!mate.g.visible)mate.g.position.set(o.x,0,o.z);
  if(!mate.g.visible||!mate.w){for(let i=0;i<12&&Math.hypot(player.x-o.x,player.z-o.z)<.6;i++){const a=Math.random()*6.3;tryMove(Math.cos(a)*.3,Math.sin(a)*.3)}}
  Object.assign(mate,{x:o.x,z:o.z,f:o.f});mate.g.visible=true;const w=Object.hasOwn(WHO,o.w)?o.w:'man',l=isLook(o.l,w)?o.l:WHO[w].you?newYou(0):null,lk=JSON.stringify(l);if(mate.lk!==lk){mate.lk=lk;mate.l=l;if(mate.p&&mate.w===w&&l){if(mate.p.parts===partsOf(w,l))dress(mate.p,l);else mate.w=''}}if(mate.w!==w){mate.w=w;makePerson(w,l).then(p=>{if(!p||mate.w!==w)return;dress(p,mate.l||lookOf(w).map((v,i)=>i?i>1?-1:0:WHO[w].h||0));if(mate.p){mate.g.remove(mate.p.g);scrap(mate.p.g)}mate.p=p;mate.g.add(p.g)}).catch(()=>{mate.w=''})}}
-function walkMate(dt){if(!mate?.g.visible)return;const g=mate.g,dx=mate.x-g.position.x,dz=mate.z-g.position.z,dd=Math.hypot(dx,dz),sp=dd<.03?0:dd>5?dd/dt:Math.min(4.4,Math.max(.6,dd*1.4)),st=Math.min(dd,sp*dt);if(dd){g.position.x+=dx/dd*st;g.position.z+=dz/dd*st}
- const f=dd>.15?Math.atan2(dx,dz):mate.f,df=Math.atan2(Math.sin(f-g.rotation.y),Math.cos(f-g.rotation.y));g.rotation.y+=df*Math.min(1,dt*8);mate.t+=dt*Math.min(sp,3)*3.6;stride(dt,Math.min(sp,3),mate.p,mate.t)}
+function walkMate(dt){if(mate?.g.visible)pace(mate,dt)}
+// a figure m {g, p, x, z, f, t} walks to the last place it was told
+function pace(m,dt){const g=m.g,dx=m.x-g.position.x,dz=m.z-g.position.z,dd=Math.hypot(dx,dz),sp=dd<.03?0:dd>5?dd/dt:Math.min(4.4,Math.max(.6,dd*1.4)),st=Math.min(dd,sp*dt);if(dd){g.position.x+=dx/dd*st;g.position.z+=dz/dd*st}
+ const f=dd>.15?Math.atan2(dx,dz):m.f,df=Math.atan2(Math.sin(f-g.rotation.y),Math.cos(f-g.rotation.y));g.rotation.y+=df*Math.min(1,dt*8);m.t+=dt*Math.min(sp,3)*3.6;stride(dt,Math.min(sp,3),m.p,m.t)}

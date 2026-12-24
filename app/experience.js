@@ -1,0 +1,43 @@
+// Experience, the game side: who may see it, homemaker points, and feedback for the founder.
+// It opens for the founder first; the founder's desk opens it to every resident.
+import { sgDay } from './parcels.js';
+
+// points for each thing, once a day. The page plays the scene, so the server only decides what it is worth and how often
+export const WORTH = { parcel: 5 };
+// the same lists, in the same order, as src/js/29c-feedback.js; the database keeps the place in the list, so add at the end
+const KINDS = 3, REPLIES = 4, STATES = 3;
+const KEEP = 90 * 86_400_000, HELD = 40;
+
+export function experience({ db, tx, Refuse, seal, unseal }) {
+  db.exec(`CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS points(resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, day INTEGER NOT NULL, what TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(resident, day, what));
+    CREATE TABLE IF NOT EXISTS feedback(n INTEGER PRIMARY KEY, resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, kind INTEGER NOT NULL, data BLOB NOT NULL, shot BLOB, at INTEGER NOT NULL, state INTEGER NOT NULL DEFAULT 0, reply INTEGER, done INTEGER);`);
+  const open = () => db.prepare("SELECT v FROM settings WHERE k='experience'").get()?.v === 'all';
+  const plays = r => !!r.founder || r.state === 'in' && open();
+  const need = r => { if (!plays(r)) throw new Refuse(404, 'Not found.'); return r; };
+  const openTo = all => db.prepare("INSERT INTO settings VALUES('experience', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(all ? 'all' : 'founder');
+
+  // returns what was added: nothing the second time on the same day
+  function earn(id, what, now = Date.now()) { return db.prepare('INSERT OR IGNORE INTO points VALUES(?,?,?,?)').run(id, sgDay(now), what, WORTH[what]).changes ? WORTH[what] : 0; }
+  const total = id => db.prepare('SELECT coalesce(sum(n), 0) n FROM points WHERE resident=?').get(id).n;
+
+  function send(id, b, now = Date.now()) {
+    const text = typeof b?.text === 'string' ? b.text.replace(/[\p{Cc}\p{Cf}]/gu, c => c === '\n' ? c : '').trim() : '', about = typeof b?.about === 'string' ? b.about.replace(/[\p{Cc}\p{Cf}]/gu, ' ').slice(0, 300) : '';
+    if (!Number.isInteger(b?.kind) || b.kind < 0 || b.kind >= KINDS || !text || text.length > 500) throw new Refuse(400, 'Write a few words first, 500 letters at most.');
+    if (b.shot !== undefined && (typeof b.shot !== 'string' || b.shot.length > 400_000 || !/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(b.shot))) throw new Refuse(400, 'That picture could not be sent.');
+    if (db.prepare('SELECT count(*) n FROM feedback WHERE resident=? AND state<2').get(id).n >= HELD) throw new Refuse(429, 'Thank you! Your earlier notes are still being read.');
+    db.prepare('INSERT INTO feedback(resident, kind, data, shot, at) VALUES(?,?,?,?,?)').run(id, b.kind, seal(id, { text, about }), b.shot ? seal(id, b.shot) : null, now); return { ok: true };
+  }
+  const sent = id => ({ sent: db.prepare('SELECT n, kind, data, at, state, reply FROM feedback WHERE resident=? ORDER BY n DESC LIMIT 20').all(id).map(({ data, ...q }) => ({ ...q, text: unseal(id, data).text })) });
+  const inbox = () => ({ inbox: db.prepare('SELECT f.n, f.resident, r.name, f.kind, f.data, f.shot IS NOT NULL shot, f.at, f.state, f.reply FROM feedback f JOIN residents r ON r.id=f.resident ORDER BY f.n DESC LIMIT 300').all().map(({ data, resident, ...q }) => ({ ...q, shot: !!q.shot, ...unseal(resident, data) })) });
+  function shot(n) { const q = db.prepare('SELECT resident, shot FROM feedback WHERE n=?').get(Number(n) || 0); if (!q?.shot) throw new Refuse(404, 'Not found.'); return { shot: unseal(q.resident, q.shot) }; }
+  function sort(b, now = Date.now()) {
+    const { n, state, reply, drop } = b || {}; if (!Number.isInteger(n)) throw new Refuse(400, 'The request could not be read.');
+    if (drop === true) { db.prepare('DELETE FROM feedback WHERE n=?').run(n); return { ok: true }; }
+    if (state !== undefined && !(Number.isInteger(state) && state >= 0 && state < STATES) || reply !== undefined && !(Number.isInteger(reply) && reply >= 0 && reply < REPLIES)) throw new Refuse(400, 'The request could not be read.');
+    tx(() => { if (state !== undefined) db.prepare('UPDATE feedback SET state=?, done=? WHERE n=?').run(state, state === 2 ? now : null, n); if (reply !== undefined) db.prepare('UPDATE feedback SET reply=? WHERE n=?').run(reply, n); }); return { ok: true };
+  }
+  const news = () => db.prepare('SELECT count(*) n FROM feedback WHERE state=0').get().n;
+  const sweep = (now = Date.now()) => db.prepare('DELETE FROM feedback WHERE state=2 AND done<?').run(now - KEEP);
+  return { open, plays, need, openTo, earn, total, send, sent, inbox, shot, sort, news, sweep };
+}

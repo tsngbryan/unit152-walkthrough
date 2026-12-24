@@ -46,7 +46,7 @@ test('joining needs an invite, the terms, a clean name and a real home', async t
 });
 test('signing in on another phone, and refusing forged or replayed sign-ins', async t => {
   const a = await boot(t, 4113), k = chip(); await join(a.phone(), k, FOUNDER);
-  const c = a.phone(); assert.equal((await c('GET', 'me')).s, 401); assert.deepEqual((({ id, ...o }) => o)((await enter(c, k)).j), { name: 'Mei', look: {}, door: 'closed', state: 'in', founder: true, address: { unit: 152, storey: 7 }, rev: 0 });
+  const c = a.phone(); assert.equal((await c('GET', 'me')).s, 401); assert.deepEqual((({ id, ...o }) => o)((await enter(c, k)).j), { name: 'Mei', look: {}, door: 'closed', state: 'in', founder: true, play: true, address: { unit: 152, storey: 7 }, rev: 0 });
   assert.equal((await enter(a.phone(), k, { key: crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).privateKey })).s, 401);
   assert.equal((await enter(a.phone(), k, { count: 1 })).s, 401); assert.equal((await enter(a.phone(), k, { origin: 'https://evil.test' })).s, 400); assert.equal((await enter(a.phone(), chip())).s, 401);
   const d = a.phone(), once = k.use((await d('POST', 'ask', { to: 'enter' })).j.challenge); assert.equal((await d('POST', 'enter', once)).s, 200); assert.equal((await d('POST', 'enter', once)).s, 400);
@@ -78,7 +78,7 @@ test('homes stay private, messages come from the list, and abuse can be stopped'
   await arif('POST', 'me', { door: 'some' }); const v = (await visit(tan)).j; assert.deepEqual(v.design, { items: [{ t: 'bed' }] }); assert.deepEqual(v.address, { unit: 146, storey: 12 }); assert.equal((await visit(mei)).s, 404);
   // a report from someone who cannot see the home carries no copy of it
   await mei('POST', 'report', { id: A, why: 1 }); assert.equal((await mei('GET', 'desk')).j.reports[0].design, null);
-  await arif('POST', 'me', { door: 'all' }); assert.equal((await visit(mei)).j.address, null); assert.doesNotMatch(JSON.stringify((await mei('GET', 'neighbours')).j) + JSON.stringify((await mei('GET', 'desk')).j), /146|storey/);
+  await arif('POST', 'me', { door: 'all' }); assert.equal((await visit(mei)).j.address, null); assert.doesNotMatch(JSON.stringify((await mei('GET', 'neighbours')).j) + JSON.stringify((await mei('GET', 'desk')).j), /\b146\b|storey/);
   await tan('POST', 'report', { id: A, why: 0 }); assert.equal((await mei('GET', 'desk')).j.reports[0].design.items.length, 1);
   assert.equal((await tan('POST', 'say', { id: A, say: 2 })).s, 200); for (const say of ['hi', 99, -1, 1.5]) assert.equal((await tan('POST', 'say', { id: A, say })).s, 400);
   assert.deepEqual((await arif('GET', 'notes')).j.notes.map(n => [n.name, n.say]), [['Uncle Tan', 2]]);

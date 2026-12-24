@@ -1,0 +1,30 @@
+/* ---------- feedback: a picture of the view, a circle drawn on it, a few words; only the founder reads them ---------- */
+// the same lists, in the same order, as app/experience.js
+const FBK=['🐞 Something broke','💡 Idea','❤️ I like this'],FBR=['Thank you, we are looking into it','Fixed. Thank you!','Good idea, it is on the list','We could not repeat it. Can you send another picture?'],FBS=['New','Doing','Done'];
+let fbKind=0,fbPic=null,fbPen=[],fbShown=0;
+// the 3D view only: no menus, names or labels
+function snap(){draw();const k=Math.min(1,900/Math.max(canvas.width,canvas.height)),c=document.createElement('canvas');c.width=Math.round(canvas.width*k);c.height=Math.round(canvas.height*k);c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);return c}
+function openFeedback(){if(document.body.classList.contains('writing'))return;fbPic=snap();fbPen=[];setDrawer(false);document.body.classList.add('writing');$('fb').hidden=false;$('fbmade').hidden=true;$('fbform').hidden=false;$('fbshot').hidden=false;const c=$('fbcv');c.width=fbPic.width;c.height=fbPic.height;drawPen();drawKinds()}
+const closeFeedback=()=>{document.body.classList.remove('writing');$('fb').hidden=true;fbPic=null;$('fbcv').width=1;redraw=true};
+const drawKinds=()=>{$('fbkinds').innerHTML=FBK.map((t,i)=>`<button data-k="${i}" class="${i===fbKind?'on':''}">${t}</button>`).join('')};
+function drawPen(){const c=$('fbcv'),x=c.getContext('2d');x.drawImage(fbPic,0,0);x.lineCap=x.lineJoin='round';const w=Math.max(c.width,c.height)/110;for(const[m,s]of[[1.9,'rgba(40,28,0,.55)'],[1,'#ffc21a']]){x.lineWidth=w*m;x.strokeStyle=s;for(const l of fbPen){x.beginPath();l.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()}}$('fbback').hidden=!fbPen.length}
+{const c=$('fbcv'),at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*c.width,(e.clientY-r.top)/r.height*c.height]};let on=null;c.addEventListener('pointerdown',e=>{e.preventDefault();c.setPointerCapture(e.pointerId);on=[at(e)];on.push([on[0][0]+.1,on[0][1]]);fbPen.push(on);drawPen()});c.addEventListener('pointermove',e=>{if(on){on.push(at(e));drawPen()}});for(const k of['pointerup','pointercancel'])c.addEventListener(k,()=>{on=null})}
+$('fbkinds').onclick=e=>{const b=e.target.closest('button');if(b){fbKind=+b.dataset.k;drawKinds()}};$('fbback').onclick=()=>{fbPen.pop();drawPen()};$('fbno').onclick=()=>{$('fbshot').hidden=true};$('fbx').onclick=closeFeedback;$('fbb').onclick=openFeedback;
+$('fbgo').onclick=async()=>{const text=$('fbtext').value.trim();if(!text){$('fbtext').focus();toast('Write a few words first');return}$('fbgo').disabled=true;
+ try{const shot=$('fbshot').hidden?undefined:$('fbcv').toDataURL('image/jpeg',.72).split(',')[1],about=[canPlay()&&playing?'Experience':'Design',view,innerWidth+'x'+innerHeight,'x'+devicePixelRatio,state.items.length+' pieces',navigator.userAgent.slice(0,180)].join(' · ');await home('feedback',{kind:fbKind,text,shot,about});$('fbtext').value='';closeFeedback();toast('Sent. Thank you!');listSent()}catch(e){toast(e.message)}finally{$('fbgo').disabled=false}};
+$('fbold').onclick=async()=>{$('fbform').hidden=true;$('fbmade').hidden=false;await listSent()};$('fbnew').onclick=()=>{$('fbform').hidden=false;$('fbmade').hidden=true};
+async function listSent(){try{const{sent}=await home('feedback');$('fblist').innerHTML=sent.map(q=>`<div class="who"><div><b>${esc(q.text.slice(0,90))}</b><small>${FBS[q.state]} · ${ago(q.at)}${q.reply!==null?'<br>💬 '+FBR[q.reply]:''}</small></div></div>`).join('')||'<p class="none">Nothing sent yet.</p>'}catch(e){toast(e.message)}}
+/* the founder's inbox */
+let inbox=[],inTab=0;
+async function openInbox(){setDrawer(false);document.body.classList.add('writing');$('inbox').hidden=false;try{inbox=(await home('inbox')).inbox}catch(e){toast(e.message);inbox=[]}drawInbox()}
+function closeInbox(){$('inbox').hidden=true;document.body.classList.remove('writing');redraw=true;freshen(true)}
+function drawInbox(){$('intabs').innerHTML=FBS.map((t,i)=>`<button data-s="${i}" class="${i===inTab?'on':''}">${t} ${inbox.filter(q=>q.state===i).length||''}</button>`).join('');
+ $('inlist').innerHTML=inbox.filter(q=>q.state===inTab).map(q=>`<article data-n="${q.n}">${q.shot?`<button class="pic" data-a="pic">🖼 Show the picture</button>`:''}<div class="say"><b>${FBK[q.kind]}</b><small>${esc(q.name)} · ${ago(q.at)}</small><p>${esc(q.text)}</p><details><summary>Phone and view</summary><small>${esc(q.about)}</small></details>${q.reply!==null?`<small>💬 ${FBR[q.reply]}</small>`:''}
+  <div class="grp">${FBS.map((t,i)=>i===q.state?'':`<button data-a="to" data-v="${i}">${['↩ New','▶ Doing','✓ Done'][i]}</button>`).join('')}<button data-a="answer">💬 Reply</button><button data-a="copy">Copy for Claude</button><button data-a="drop" aria-label="Delete">🗑</button></div><div class="grp" data-r hidden>${FBR.map((t,i)=>`<button data-a="reply" data-v="${i}">${t}</button>`).join('')}</div></div></article>`).join('')||'<p class="none">Nothing here.</p>'}
+$('intabs').onclick=e=>{const b=e.target.closest('button');if(b){inTab=+b.dataset.s;drawInbox()}};$('inx').onclick=closeInbox;
+$('inlist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const el=b.closest('article'),q=inbox.find(q=>q.n===+el.dataset.n),v=+b.dataset.v;if(!q)return;
+ try{const a=b.dataset.a;if(a==='pic'){const i=new Image();i.src='data:image/jpeg;base64,'+(await home('inbox?n='+q.n)).shot;i.alt='What they saw';b.replaceWith(i)}
+  else if(a==='to'){await home('inbox',{n:q.n,state:v});q.state=v;drawInbox()}else if(a==='answer')el.querySelector('[data-r]').hidden^=1;
+  else if(a==='reply'){await home('inbox',{n:q.n,reply:v});q.reply=v;drawInbox();toast('Reply sent')}
+  else if(a==='copy'){await navigator.clipboard.writeText(`Feedback ${q.n} (${FBK[q.kind].replace(/^\S+ /,'')})\n${q.text}\n${q.about}`);toast('Copied')}
+  else if(a==='drop'){if(!twice(b,'Sure?'))return;await home('inbox',{n:q.n,drop:true});inbox=inbox.filter(z=>z!==q);drawInbox()}}catch(x){toast(x.message)}};

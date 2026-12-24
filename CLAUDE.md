@@ -18,11 +18,12 @@
 | 14 to 18 | people, walking, cameras, the frame loop, labels, minimap |
 | 19 to 23 | pointer, measuring, placing, selecting, undo, keys; 19a is the free camera |
 | 24 to 26 | menus, seeds, designing with a partner; 24a is flooring, 24b daylight and dusk, 24c ceiling lights, 24d the shop (`AISLES`, names in `CALLED`, where a piece lands), 24e the colour wheel |
-| 27 to 30 | pets, avatars, neighbours, plan sheets |
+| 27 to 30 | pets, avatars, neighbours, plan sheets; 29a parcels (`FINDS`, same list in `app/parcels.js`), 29b the Design and Experience switch, 29c feedback and the founder's inbox |
 
 ## Easy to break
 
 - Saved designs, seeds, invite links and accounts must keep working. `PHRASES`, the keys of `WHO`, item types and avatar numbers are stored by position or name: add at the end, never reorder or rename.
+- Experience (the game) shows only when the server says `play` (`app/experience.js`): the founder, or everyone once the founder's desk opens it. Server lists such as `FINDS`, `FBK` and `FBR` are stored by position.
 - While visiting (`VISIT`) nothing may be written to the browser.
 - A new static file needs a line in `app/server.js` and the `Dockerfile`. Fetch models with `asset()`.
 - Anything built again and again must give its shapes and pictures back: `unbake(group)` before removing a group that went through `bake`, `dispose()` for textures. A mesh whose colour or visibility changes by itself gets `userData.own=1` so that `bake` leaves it alone.
@@ -34,4 +35,5 @@
 
 - `npm test`: the server, accounts, backups, the small form of models (`app/tight.js`) and the build (Node 24). `BACKUPS.md` says how to restore.
 - `bash tools/check/all.sh <older copy>`: about 100 pictures and saved states of five homes, compared with an older copy.
+- `node tools/check/parcels.mjs . 4300`: the first parcel, points and feedback on a phone screen.
 - `node tools/check/people.mjs . 4300`: joining, approving, visiting, the avatar maker and partner editing in a browser.

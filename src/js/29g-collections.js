@@ -8,7 +8,7 @@ function openBook(on){$('book').hidden=!on;if(on)drawBook()}
 function whereFrom(i,s){if(s.prize===i)return'The prize for the whole set';if(FINDS[i][0]==='petfind')return'A pet brings this one';const l=+Object.keys(OPENS).find(k=>OPENS[k].includes(i));return s.when?'In parcels in '+s.when:l>levelOf(post.points||0)?'In parcels from level '+l:'In your parcels, one day'}
 $('bookx').onclick=()=>openBook(false);
 $('booklist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(!b.classList.contains('on'))return toast(whereFrom(i,BOOK[b.dataset.s]));openBook(false);placeFind(i)};
-function placeFind(i){const[t,st]=FINDS[i],mine=state.items.filter(o=>o.t===t&&styleOf(o)===st);setMode(false);setEdit(true);if(mine.length>=hasOf(t,st))select(mine[0].id);else putDown({t,st})}
+function placeFind(i){const[t,st]=FINDS[i],mine=state.items.filter(o=>o.t===t&&styleOf(o)===st);borrowDesign();if(mine.length>=hasOf(t,st))select(mine[0].id);else putDown({t,st})}
 /* a finished set */
 const prizeQ=[];let prizeT=0;
 function wonPrizes(l){if(!l?.length)return;prizeQ.push(...l);nextPrize()}

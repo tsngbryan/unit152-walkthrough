@@ -1,7 +1,11 @@
 /* ---------- two modes: Design, for decorating, and Experience, the game. A resident sees the switch once the server says so (my.play) ---------- */
 let playing=false;try{playing=localStorage.getItem('unit152.mode')==='play'}catch(e){}
 const canPlay=()=>!!my?.play&&!VISIT;
-function setMode(on){playing=!!on;if(!VISIT)try{localStorage.setItem('unit152.mode',on?'play':'design')}catch(e){}if(on){if(editing)setEdit(false);if(measuring)setMeasure(false);setDrawer(false);if(roam)setView('third')}drawMode()}
+// something from the game is being put up in Design: Done brings the game back
+let fromPlay=false;function borrowDesign(){const was=playing;setMode(false);fromPlay=was;setEdit(true)}
+// the game is played in your own home. The first time, the design on screen becomes it
+function comeHome(){if(!canPlay()||state.src==='home'||state.src==='live')return;if(my.rev)openHome().catch(e=>toast(e.message));else{homeRev(0);state.src='home';saveCurrent();drawSide();pushHome()}}
+function setMode(on){playing=!!on;fromPlay=false;if(on)comeHome();if(!VISIT)try{localStorage.setItem('unit152.mode',on?'play':'design')}catch(e){}if(on){if(editing)setEdit(false);if(measuring)setMeasure(false);setDrawer(false);if(roam)setView('third')}drawMode()}
 function drawMode(){const can=canPlay(),on=can&&playing;$('mode').hidden=!can;document.body.classList.toggle('playing',on);$('m-design').classList.toggle('on',!on);$('m-play').classList.toggle('on',on);$('games').hidden=!on;
  $('parcelb').hidden=!post.waiting.length;$('parcelb').lastElementChild.textContent=post.waiting.length;$('m-play').classList.toggle('news',!on&&!!post.waiting.length);drawStars();if(!on)openToday(false);lightUp()}
 $('m-design').onclick=()=>setMode(false);$('m-play').onclick=()=>setMode(true);

@@ -11,7 +11,7 @@ function farWall(b,u,n){const cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2,k=b.join();if(u.
  return u.far.some(([x,z])=>(camera.position.x-cx)*x+(camera.position.z-cz)*z<0)}
 function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);keyWatch(dt);
  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
- if(calling||isText(document.activeElement))ix=iz=0;press.walked=ix||iz?.35:Math.max(0,press.walked-dt);ix*=mir;
+ if(calling||eventOn?.scene||isText(document.activeElement))ix=iz=0;press.walked=ix||iz?.35:Math.max(0,press.walked-dt);ix*=mir;
  const yaw=view==='first'?player.face:view==='top'?topCam.yaw:player.yaw;
  const run=(keys.ShiftLeft||keys.ShiftRight?2:1)*(WHO[who].v||1);let speed=0;
  if(view==='top'&&(ix||iz)){const sp=(roam?Math.max(6,topCam.dist*.6):6)*dt;topCam.x+=(Math.cos(yaw)*ix+Math.sin(yaw)*iz)*sp;topCam.z+=(-Math.sin(yaw)*ix+Math.cos(yaw)*iz)*sp}
@@ -24,7 +24,7 @@ function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);key
  // camera
  keepNear();if(view==='first'){camera.fov=camera.aspect<1?Math.min(100,wideFov+14):wideFov;camera.position.set(player.x,eye,player.z);const p=player.fpPitch;camera.lookAt(player.x-Math.sin(player.face)*Math.cos(p),eye+Math.sin(p),player.z-Math.cos(player.face)*Math.cos(p))}
  else if(roam)freeCam(dt);
- else{const c=view==='top'?topCam:player;if(look3&&(view!=='third'||!editing&&!look3.free||Math.hypot(player.x-look3.px,player.z-look3.pz)>.05))look3=null;const F=view==='top'?topCam:look3||player,tx=glide.x+=(F.x-glide.x)*(look3||glide.t>0?Math.min(1,dt*7):1),tz=glide.z+=(F.z-glide.z)*(look3||glide.t>0?Math.min(1,dt*7):1),ty=view==='top'?0:eye*.62;glide.t=look3?.6:Math.max(0,glide.t-dt);camera.fov=50;outside=view==='third'&&(!look3||look3.free)&&showCtx&&!indoors(player.x,player.z);climb+=(climbFor(c,player.x,player.z)-climb)*Math.min(1,dt*6);const pitch=c.pitch+(view==='third'?climb:0);
+ else{const c=view==='top'?topCam:player;if(look3&&(view!=='third'||!editing&&!look3.free||!look3.hold&&Math.hypot(player.x-look3.px,player.z-look3.pz)>.05))look3=null;const F=view==='top'?topCam:look3||player,tx=glide.x+=(F.x-glide.x)*(look3||glide.t>0?Math.min(1,dt*7):1),tz=glide.z+=(F.z-glide.z)*(look3||glide.t>0?Math.min(1,dt*7):1),ty=view==='top'?0:eye*.62;glide.t=look3?.6:Math.max(0,glide.t-dt);camera.fov=50;outside=view==='third'&&(!look3||look3.free)&&showCtx&&!indoors(player.x,player.z);climb+=(climbFor(c,look3?.hold?look3.x:player.x,look3?.hold?look3.z:player.z)-climb)*Math.min(1,dt*6);const pitch=c.pitch+(view==='third'?climb:0);
   // the camera hangs on an arm from what it looks at: turning and zooming ease the arm, so its length only changes when zooming
   const u=view==='top'?1:Math.min(1,dt*12),turned=c.yaw-arm.yaw;arm.yaw+=Math.atan2(Math.sin(turned),Math.cos(turned))*u;arm.pitch+=(pitch-arm.pitch)*u;arm.dist+=(c.dist-arm.dist)*u;
   camera.position.set(tx+Math.sin(arm.yaw)*Math.cos(arm.pitch)*arm.dist,ty+Math.sin(arm.pitch)*arm.dist,tz+Math.cos(arm.yaw)*Math.cos(arm.pitch)*arm.dist);camera.lookAt(tx,ty,tz)}

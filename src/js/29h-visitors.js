@@ -45,7 +45,7 @@ addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();
 /* in the frame loop */
 const headOf=p=>(p?.eye||1.5)+(p?.cat?.25:.32);
 function walkFolk(dt){for(const m of folk.values()){m.g.visible=!m.a&&!duel&&!!m.p;if(m.g.visible){if(Math.abs(m.x-m.g.position.x)+Math.abs(m.z-m.g.position.z)>.03)redraw=true;pace(m,dt)}}}
-function drawFolk(){for(const m of folk.values())pin(m.el,m.g.visible,m.g.position.x,headOf(m.p),m.g.position.z);if(selfTag)pin(selfTag,view!=='first'&&!!selfTag.querySelector('p'),avatar.position.x,headOf(person),avatar.position.z)}
+function drawFolk(){for(const m of folk.values())pin(m.el,m.g.visible,m.g.position.x,headOf(m.p),m.g.position.z);if(eventOn?.tag)pin(eventOn.tag,!!eventOn.tag.querySelector('p'),...eventOn.head());if(selfTag)pin(selfTag,view!=='first'&&!!selfTag.querySelector('p'),avatar.position.x,headOf(person),avatar.position.z)}
 /* saying something */
 $('emotes').innerHTML=EMOTES.map((e,i)=>`<button data-do="${i}">${e}</button>`).join('');$('lines').innerHTML=PHRASES.map((t,i)=>`<button data-say="${i}">${t}</button>`).join('');
 $('chatb').onclick=()=>{$('chat').hidden=!$('chat').hidden};

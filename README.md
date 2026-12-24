@@ -27,6 +27,16 @@ Seeds are for sharing a build with anyone else. A seed is text that recreates th
 - Pages write nothing to the browser console and expose no debugging objects.
 - Pasted seeds are size-limited and every field is checked before use.
 
+## Accounts for the virtual neighbourhood
+
+`app/residents.js` lets invited adults sign in with a passkey and keep one home design on the server. It stays off, and every route answers 404, until these are set on Railway:
+
+- `NEIGHBOURS=on`
+- `ADDRESS_KEY`: 32 random bytes in base64. It encrypts the real unit. Losing it makes the stored units unreadable, so keep a copy somewhere safe.
+- `FOUNDER_INVITE`: 32 letters or digits. It admits the first resident and then stops working.
+
+Passkeys belong to the domain in `SITE_HOST`, so set that first. No email, phone number or password is stored.
+
 ## Using a custom domain
 
 Once the domain works in Railway, set `SITE_HOST` to it (for example `example.com`). The old Railway address, set by `OLD_HOST`, then carries each visitor's saved plan and designs over once, and sends old private links on to the new address.

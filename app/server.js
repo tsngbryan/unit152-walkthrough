@@ -5,6 +5,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { DatabaseSync } from 'node:sqlite';
+import { residents } from './residents.js';
 
 const here = import.meta.dirname, root = path.join(here, '..');
 const onRailway = !!process.env.RAILWAY_ENVIRONMENT_ID || !!process.env.RAILWAY_ENVIRONMENT;
@@ -152,6 +153,8 @@ const api = {
 
 const SCANS = fs.readdirSync(path.join(root, 'furniture')).filter(f => /^[a-zA-Z0-9]+\.(bin|webp)$/.test(f));
 const PEOPLE = ['man', 'woman', 'tall', 'elder', 'chair', 'child', 'cook', 'baby', 'cat', 'british', 'siamese', 'ragdoll', 'singapura', 'calico', 'poodle', 'shihtzu', 'pug', 'chihuahua', 'jack', 'pom', 'schnauzer', 'special'];
+const homes = residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, newId, origin: 'https://' + (SITE || OLD), env: process.env });
+if (homes) Object.assign(api, homes);
 // a figure's look: height, build and four colour choices, all whole numbers
 const isLook = l => Array.isArray(l) && l.length === 6 && l.every(n => Number.isInteger(n) && n >= -100 && n <= 210);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp', bin: 'application/octet-stream', json: 'application/json' };
@@ -173,7 +176,7 @@ http.createServer(async (req, res) => {
   const sendJson = (code, o) => send(code, JSON.stringify(o), { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   try {
     const url = new URL(req.url, 'http://x'), p = url.pathname;
-    if (p === '/health') return sendJson(200, { ok: true, sharing: !!db });
+    if (p === '/health') return sendJson(200, { ok: true, sharing: !!db, neighbours: !!homes });
     if (p === '/site') return sendJson(200, { host: SITE, old: OLD });
     const host = String(req.headers.host || '').toLowerCase();
     if (SITE && host === 'www.' + SITE) return send(301, '', { Location: 'https://' + SITE + '/' });
@@ -181,7 +184,7 @@ http.createServer(async (req, res) => {
       const f = api[req.method + ' ' + p]; if (!f) throw new Refuse(404, 'Not found.');
       if (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin') throw new Refuse(403, 'Not allowed.');
       if (!db) throw new Refuse(503, 'Sharing is not set up on this site yet.');
-      return sendJson(200, await f(req, url));
+      return sendJson(200, await f(req, url, res));
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') throw new Refuse(405, 'Not allowed.');
     if (p.startsWith('/photo/')) {

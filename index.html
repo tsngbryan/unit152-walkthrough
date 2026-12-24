@@ -139,6 +139,7 @@ body.visiting #editbtn,body.visiting .mine,body.visiting #hint,body.visiting .ta
 #sheet{position:fixed;inset:0;z-index:60;background:#d9d4ca;display:flex;flex-direction:column}#sheet[hidden]{display:none}#sheet .bar{display:flex;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:var(--bg)}#sheet .bar span{flex:1}#sheet .bar button{min-height:44px;padding:8px 16px}#shpics{flex:1;overflow:auto;padding:12px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start}#shpics img{width:min(100%,760px);background:#fff;border-radius:6px;box-shadow:0 2px 12px #0002}
 @media(max-height:500px) and (min-width:600px){.plans{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* the shop and the colour wheel */
+#buildx{flex:none;width:40px;min-height:38px;padding:0;font-size:16px;font-weight:700}#editbtn[hidden]{display:none}
 .shelfbar{display:flex;gap:8px;min-width:0}.shelfbar #cats{flex:1;min-width:0}#shopb{flex:none;display:flex;gap:7px;align-items:center;min-height:38px;padding:4px 16px 4px 12px;background:var(--ink);color:var(--bg);font-weight:700}#shopb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 #shop{left:12px;top:68px;bottom:12px;width:396px;z-index:5;display:flex;flex-direction:column;gap:8px;padding:10px;user-select:none;-webkit-user-select:none}#shop[hidden]{display:none}#shop>.row{flex:none;display:flex;gap:8px}#shopx{flex:none;width:42px;padding:0}
 #aisles{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}#aisles button{flex:none;width:74px;padding:4px 2px 5px;background:none;font-size:11.5px;display:grid;justify-items:center;gap:1px;white-space:normal;line-height:1.15}#aisles img{width:58px;height:43px;object-fit:contain}#aisles .on{background:var(--chip);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 2px var(--ink)}
@@ -341,14 +342,14 @@ body.thanks #talk{padding:10px 12px}body.thanks #talk b,body.thanks #talk p{disp
 </div>
 
 <div id="shop" class="ui" hidden>
-  <div class="row"><input type="text" id="find" placeholder="Search the shop" aria-label="Search the shop" autocomplete="off" enterkeyhint="search"><span class="meter" role="meter" aria-label="How full the home is" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500V20H4z"/></svg><b><i></i></b></span><button id="shopx" aria-label="Close the shop">✕</button></div>
+  <div class="row"><input type="text" id="find" placeholder="Search assets" aria-label="Search assets" autocomplete="off" enterkeyhint="search"><span class="meter" role="meter" aria-label="How full the home is" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500V20H4z"/></svg><b><i></i></b></span><button id="shopx" aria-label="Close assets">✕</button></div>
   <div id="aisles"></div>
   <div id="goods"></div>
   <div id="one"><button id="pkback" aria-label="Back to the shelf">‹</button><img id="pkimg" alt="" draggable="false"><div class="row"><h3 id="pkname"></h3><b id="pksize"></b></div><div id="pkkinds"></div><div id="pkdyes" class="dots"></div><div class="row"><button id="pkmine"></button><button id="pkgo">Place</button></div></div>
 </div>
 <div id="wheel" class="ui" hidden><div class="disc"><canvas id="wcv" width="440" height="440" aria-label="Colour wheel"></canvas><span id="wdrop" hidden><i></i></span></div><div class="row"><i id="wnow"></i><input type="text" id="whex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Colour code"><button id="wx" aria-label="Done">✓</button></div></div>
 <div id="build" class="ui">
-  <div class="shelfbar"><button id="shopb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 9h15l-1.200 11H5.700zM8.500 9V7.500a3.500 3.500 0 0 1 7 0V9"/></svg>Shop</button><span class="meter" role="meter" aria-label="How full the home is" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500V20H4z"/></svg><b><i></i></b></span><div id="cats"></div></div>
+  <div class="shelfbar"><button id="shopb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Assets</button><span class="meter" role="meter" aria-label="How full the home is" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500V20H4z"/></svg><b><i></i></b></span><div id="cats"></div><button id="buildx" aria-label="Close decorating" title="Close (B)">✕</button></div>
   <div id="cat"></div>
 </div>
 <div id="hint" class="ui"></div>
@@ -2957,7 +2958,7 @@ canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){document.b
 canvas.addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set(e.pointerId,{x:px(e),y:e.clientY});
  if(two&&fingers.size===2){const n=pinch(),dx=n.x-two.x,dy=n.y-two.y;if(view==='first'){player.face-=dx*.005}else{if(roam)zoomFree(two.d/n.d);else zoomBy(two.d/n.d);if(view==='top'){if(roam){turnFree(0,dy*.005);pan(dx,0)}else pan(dx,dy);let t=n.a-two.a;t=Math.atan2(Math.sin(t),Math.cos(t));topCam.yaw+=t}else{player.yaw-=dx*.006;player.pitch=Math.max(.12,Math.min(1.5,player.pitch+dy*.005))}}two=n;return}
  if(!drag)return;const dx=px(e)-drag.x,dy=e.clientY-drag.y;drag.x=px(e);drag.y=e.clientY;if(Math.hypot(px(e)-drag.sx,e.clientY-drag.sy)>(drag.mouse?5:8))drag.moved=true;
- if(drag.item){if(!drag.moved)return;const o=drag.item;if(CAT[o.t].wall){const h=pickWall(e);if(h){const n=h.face.normal.clone();{const y=o.y;placeWall(o,h.point,n,!e.shiftKey);if(CAT[o.t].y0){o.y=y}}}}else landing(o,e,drag.off);place(o);carryAlong(o,drag.on);return}
+ if(drag.item){if(!drag.moved)return;const o=drag.item;if(CAT[o.t].wall){const g=o.t==='curtain'&&pickWindow(e),h=!g&&pickWall(e);if(g)onWindow(o,g);else if(h){const n=h.face.normal.clone();{const y=o.y;placeWall(o,h.point,n,!e.shiftKey);if(CAT[o.t].y0){o.y=y}}}}else landing(o,e,drag.off);if(o.t==='curtain'&&o.w!==drag.w){drag.w=o.w;unbuild(o.id);buildItem(o);selBox?.setFromObject(objById.get(o.id))}place(o);carryAlong(o,drag.on);return}
  const panning=drag.mouse?drag.btn!==2&&!e.shiftKey:view==='top';
  if(view==='first'){player.face-=dx*.005;player.fpPitch=Math.max(-1.2,Math.min(1.2,player.fpPitch-dy*.004))}
  else if(panning){if(drag.moved)view==='top'?pan(dx,dy):press.walked||player.target||slide3(dx,dy)}
@@ -3038,9 +3039,19 @@ function freeCam(dt){mapSolids();free.fly=Math.max(0,free.fly-dt);
 let placing=null;
 // built-ins stand with their back against the nearest wall
 function snapToWall(o){const{d}=size(o);let best=null;wallMeshes.forEach(m=>{const w=m.userData.wall;if(w.a>.5||w.b<2)return;const[a,b,c,e]=m.userData.box;for(const[f,ax,n]of[[a,'x',-1],[c,'x',1],[b,'z',-1],[e,'z',1]]){const along=ax==='x'?o.z:o.x,[lo,hi]=ax==='x'?[b,e]:[a,c];if(along<lo-.05||along>hi+.05)continue;const gap=(o[ax]-f)*n;if(gap<0||gap>d/2+.45)continue;if(!best||gap<best.gap)best={gap,f,ax,n}}});if(!best)return;o[best.ax]=+(best.f+best.n*(d/2+.005)).toFixed(3);o.r=best.ax==='x'?90*best.n:best.n>0?0:180}
+// how far the wall runs to both sides of a spot on it, within its room: [from, to] along x or z
+function runOf(x,z,n){const side=Math.abs(n.x)>.5,u=x+n.x*.12,v=z+n.z*.12,i=roomIn1(u,v);if(i<0)return null;const go=s=>{let k=0;while(k<9&&roomIn1(side?u:u+s*(k+.02),side?v+s*(k+.02):v)===i)k+=.02;return k};const c=side?z:x;return[c-go(-1),c+go(1)]}
+// a wall piece never sticks out past the end of its wall. A curtain that is too wide gets as narrow as the wall
+function keepOnWall(o){const a=o.r*D2R,n={x:Math.sin(a),z:Math.cos(a)},k=Math.abs(n.x)>.5?'z':'x',q=runOf(o.x,o.z,n);if(!q)return;const L=q[1]-q[0];if(o.t==='curtain'&&size(o).w+.24>L)o.w=+Math.max(.3,L-.26).toFixed(2);const w=size(o).w/2+(o.t==='curtain'?.12:0);o[k]=+(w*2>L?(q[0]+q[1])/2:Math.max(q[0]+w,Math.min(q[1]-w,o[k]))).toFixed(3)}
+// curtains go to windows: the window under the pointer, or null
+function pickWindow(e){setRay(e);const hit=new THREE.Vector3();let best=null,d=pickWall(e)?.distance??1e9;setRay(e);for(const g of glassMeshes){if(!g.visible)continue;const[a,b,c,f]=g.userData.box,k=new THREE.Box3(new THREE.Vector3(a-.1,0,b-.1),new THREE.Vector3(c+.1,H,f+.1));if(!ray.ray.intersectBox(k,hit))continue;const l=hit.distanceTo(ray.ray.origin);if(l<d+.4&&(!best||l<best.l))best={l,g}}return best?.g}
+// hangs a curtain in front of a window, a little wider than the glass and as far as the wall allows
+function onWindow(o,g){const[a,b,c,f]=g.userData.box,x=(a+c)/2,z=(b+f)/2,side=f-b>c-a,h=(side?c-a:f-b)/2,s=[1,-1].find(s=>roomIn1(side?x+s*(h+.15):x,side?z:z+s*(h+.15))>=0);if(!s)return false;const n=side?{x:s,z:0}:{x:0,z:s};o.x=+(x+n.x*(h+.02)).toFixed(3);o.z=+(z+n.z*(h+.02)).toFixed(3);o.y=1.31;o.r=Math.round(Math.atan2(n.x,n.z)/D2R);o.w=+((side?f-b:c-a)+.2).toFixed(2);keepOnWall(o);return true}
+// the nearest window that has no curtain yet, in this room if there is one
+function bareWindow(){const room=roomHere(),taken=g=>{const[a,b,c,f]=g.userData.box;return state.items.some(o=>o.t==='curtain'&&o.x>a-.3&&o.x<c+.3&&o.z>b-.3&&o.z<f+.3)},L=glassMeshes.filter(g=>!taken(g)).map(g=>{const o={t:'curtain'};return onWindow(o,g)&&{o,v:(roomWith(o)===room?0:100)+Math.hypot(o.x-player.x,o.z-player.z)}}).filter(Boolean);return L.sort((p,q)=>p.v-q.v)[0]?.o}
 function placeWall(o,pt,n,snap=true){const s=snap?.05:.001;o.x=+(pt.x+n.x*.005).toFixed(3);o.z=+(pt.z+n.z*.005).toFixed(3);if(Math.abs(n.x)>.5)o.z=+(Math.round(o.z/s)*s).toFixed(3);else o.x=+(Math.round(o.x/s)*s).toFixed(3);const d=CAT[o.t],h=o.h||d.h;o.y=+Math.max(h/2+.02,Math.min(H-h/2-.01,Math.round(pt.y/s)*s)).toFixed(3);if(snap===true&&d.y0&&!o.set){o.y=Math.min(d.y0,H-h/2-.01);o.set=0;delete o.set}
- if(o.t==='paint'||o.t==='slats'||o.t==='curtain')o.y=+(o.t==='paint'?H/2:o.t==='curtain'?1.31:1.25).toFixed(3);o.r=Math.round(Math.atan2(n.x,n.z)/D2R)}
-function finishPlace(e){const h=pickWall(e);if(!h){toast('Tap a wall');return}if(!roomFor()){placing=null;hint();return}const before=snapshot();const o={id:uid(),t:placing,x:0,z:0,y:1.5,r:0};if(CAT[placing].c==='Art'&&placing.startsWith('art'))o.s=Math.floor(Math.random()*1e5);Object.assign(o,placeWish);placeWish=null;placeWall(o,h.point,h.face.normal,true);if(placing.startsWith('art'))o.y=1.55;if(placing==='slats')o.y=1.25;if(placing==='curtain')o.y=1.31;putIn(o);pushUndo(before);placing=null;hint();select(o.id);saveChange()}
+ if(o.t==='paint'||o.t==='slats'||o.t==='curtain')o.y=+(o.t==='paint'?H/2:o.t==='curtain'?1.31:1.25).toFixed(3);o.r=Math.round(Math.atan2(n.x,n.z)/D2R);if(o.t!=='paint')keepOnWall(o)}
+function finishPlace(e){const g=placing==='curtain'&&pickWindow(e),h=g?{point:g.position,face:{normal:v3.set(0,0,1)}}:pickWall(e);if(!h){toast('Tap a wall');return}if(!roomFor()){placing=null;hint();return}const before=snapshot();const o={id:uid(),t:placing,x:0,z:0,y:1.5,r:0};if(CAT[placing].c==='Art'&&placing.startsWith('art'))o.s=Math.floor(Math.random()*1e5);Object.assign(o,placeWish);placeWish=null;placeWall(o,h.point,h.face.normal,true);if(placing.startsWith('art'))o.y=1.55;if(placing==='slats')o.y=1.25;if(placing==='curtain'){o.y=1.31;if(g)onWindow(o,g)}putIn(o);pushUndo(before);placing=null;hint();select(o.id);saveChange()}
 
 /* ---------- selection and edit actions ---------- */
 let selected=null,selBox=null;
@@ -3059,7 +3070,7 @@ function drawDims(o){const d=CAT[o.t],ks=[...sizesOf(o),...(d.y0||!d.wall&&!d.fl
  $('dims').innerHTML=ks.map(k=>`<div title="${DN[k]}"><svg viewBox="0 0 24 24" role="img" aria-label="${DN[k]}">${DI[k]}</svg><button data-k="${k}" data-by="1" aria-label="${DN[k]} 5 cm more"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><input type="number" inputmode="numeric" data-k="${k}" value="${cm(dimVal(o,k))}" aria-label="${DN[k]} in cm"><button data-k="${k}" data-by="-1" aria-label="${DN[k]} 5 cm less"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>`).join('')}
 {let rep=0,o,before,on=[],sized=false;const show=()=>$('dims').querySelectorAll('input').forEach(e=>{e.value=cm(dimVal(o,e.dataset.k))});
  const set=(k,v)=>{const d=CAT[o.t];if(k==='y'&&!d.wall){setY(o,Math.max(0,Math.min(2.2,v)));place(o);carryAlong(o,on);selBox?.update();show();return}sized=k!=='y';
-  if(k==='y'){const h=size(o).h/2;o.y=+Math.max(h+.02,Math.min(H-h-.01,d.e?v:v+h)).toFixed(3)}else{const[a,b]=limitOf(o,k,objById.get(o.id));o[k]=+Math.max(a,Math.min(b,v)).toFixed(3);if(o.t==='dining'&&k!=='w'&&o.n>4)o.w??=1.9;if(d.wall&&k==='h')o.y=+Math.max(o.h/2,Math.min(o.y,H-o.h/2-.01)).toFixed(3);if(d.bi&&k==='d')snapToWall(o)}
+  if(k==='y'){const h=size(o).h/2;o.y=+Math.max(h+.02,Math.min(H-h-.01,d.e?v:v+h)).toFixed(3)}else{const[a,b]=limitOf(o,k,objById.get(o.id));o[k]=+Math.max(a,Math.min(b,v)).toFixed(3);if(o.t==='dining'&&k!=='w'&&o.n>4)o.w??=1.9;if(d.wall&&k==='h')o.y=+Math.max(o.h/2,Math.min(o.y,H-o.h/2-.01)).toFixed(3);if(d.wall&&k==='w'&&o.t!=='paint')keepOnWall(o);if(d.bi&&k==='d')snapToWall(o)}
   unbuild(o.id);buildItem(o);if(selBox)selBox.setFromObject(objById.get(o.id));show()};
  const start=()=>{o=findItem(selected);if(!o)return false;before=snapshot();sized=false;on=ridersOf(o);return true},done=()=>{if(before===snapshot())return;pushUndo(before);if(sized)settle(on,2.1);saveChange()},go=b=>set(b.dataset.k,dimVal(o,b.dataset.k)+.05*b.dataset.by),stop=()=>{if(!rep)return;clearInterval(rep);clearTimeout(rep);rep=0;done()};
  $('dims').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||!start())return;go(b);rep=setTimeout(()=>{rep=setInterval(()=>go(b),110)},400)});
@@ -3134,7 +3145,7 @@ function drawTod(){$('todg').querySelectorAll('button').forEach(b=>b.classList.t
 function setReal(on){litWas=null;real=on;if(evening)setEvening(false);else{drawTod();applyLighting();persistUI()}}
 function setEvening(on){litWas=null;evening=on;if(on)real=false;drawTod();applyLighting();persistUI()}
 function toggleEvening(){setEvening(!evening)}
-function setEdit(on){if(on&&VISIT)return;if(on&&roam)setView('top');editing=on;document.body.classList.toggle('edit',on);$('editbtn').classList.toggle('on',on);$('editbtn').textContent=on?'Done':'Decorate';if(on){curCat='';if(inRoom<0)inRoom=roomHere();drawCats();drawUndo()}if(!on){setShop(false);closeWheel();inRoom=-1;select(null);placing=null;standClear();if(fromPlay)setMode(true)}if(on&&document.body.classList.contains('narrow'))setDrawer(false);hint()}
+function setEdit(on){if(on&&VISIT)return;if(on&&roam)setView('top');editing=on;document.body.classList.toggle('edit',on);$('editbtn').hidden=on;if(on){curCat='';if(inRoom<0)inRoom=roomHere();drawCats();drawUndo()}if(!on){setShop(false);closeWheel();inRoom=-1;select(null);placing=null;standClear();if(fromPlay)setMode(true)}if(on&&document.body.classList.contains('narrow'))setDrawer(false);hint()}
 // the menu: one panel with four tabs
 let tab='designs';
 // the Designs and Rooms tabs fold: one part of each is open at a time
@@ -3154,7 +3165,7 @@ $('wallsg').onclick=e=>{const w=e.target.closest('button')?.dataset.w;if(w)setWa
 $('todg').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t==='real')setReal(true);else if(t){real=false;setEvening(t==='eve')}};
 $('rst').oninput=e=>{rsMin=+e.target.value;applyLighting()};$('rst').onchange=persistUI;$('rsd').oninput=e=>{rsDate=new Date(rsDate.getFullYear(),+e.target.value,21);applyLighting();drawTod()};$('rsd').onchange=persistUI;
 $('sun').onclick=()=>{if(real){real=false;setEvening(false)}else setReal(true)};
-$('editbtn').onclick=()=>setEdit(!editing);$('undo').onclick=undo;$('redo').onclick=redo;$('wire').onclick=()=>{showWire=!showWire;$('wire').classList.toggle('on',showWire)};
+$('editbtn').onclick=()=>setEdit(true);$('buildx').onclick=()=>setEdit(false);$('undo').onclick=undo;$('redo').onclick=redo;$('wire').onclick=()=>{showWire=!showWire;$('wire').classList.toggle('on',showWire)};
 // people first, then one card for cats and one for dogs that opens their breeds
 const face=([k,w])=>`<button data-who="${k}" aria-label="${w.n}" title="${w.n}"><img src="people/${k}.webp" alt="" width="54" height="72" loading="lazy"><small class="mb"></small></button>`,PET={cat:'cat',dog:'poodle'};
 $('whog').innerHTML=Object.entries(WHO).filter(([,w])=>!w.p&&!w.you).map(face).join('')+Object.keys(PET).map(p=>`<button data-pet="${p}" aria-label="${p==='cat'?'Cats':'Dogs'}"><img alt="" width="54" height="72"><small class="mb"></small></button>`).join('');
@@ -3218,9 +3229,9 @@ $('cat').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.bin){const
 let carry=null,carried=false;
 {const lift=e=>{const t=carry.t,d=CAT[t],up=e.pointerType==='touch'?46:0,at={clientX:e.clientX,clientY:e.clientY-up,shiftKey:e.shiftKey},on=document.elementFromPoint(e.clientX,Math.max(1,at.clientY))===canvas;let ok=false,o=carry.o;
   const img=$('carry');img.style.left=e.clientX+'px';img.style.top=e.clientY-(up?14:-30)+'px';
-  if(on){if(!o)o={id:uid(),t,x:0,z:0,r:0,...(d.wall?{y:1.5}:{}),...(t.startsWith('art')?{s:Math.floor(Math.random()*1e5)}:{}),...wish(carry)};if(d.wall){const h=pickWall(at);if(h){placeWall(o,h.point,h.face.normal,true);if(t.startsWith('art'))o.y=1.55;ok=true}}else if(landing(o,at)){ok=indoors(o.x,o.z);if(d.bi)snapToWall(o)}}
+  if(on){if(!o)o={id:uid(),t,x:0,z:0,r:0,...(d.wall?{y:1.5}:{}),...(t.startsWith('art')?{s:Math.floor(Math.random()*1e5)}:{}),...wish(carry)};if(d.wall){const g=t==='curtain'&&pickWindow(at),h=!g&&pickWall(at);if(g)ok=onWindow(o,g);else if(h){placeWall(o,h.point,h.face.normal,true);if(t.startsWith('art'))o.y=1.55;ok=true}}else if(landing(o,at)){ok=indoors(o.x,o.z);if(d.bi)snapToWall(o)}}
   if(ok&&!carry.o){carry.o=o;putIn(o)}
-  if(carry.o){const g=objById.get(carry.o.id);if(ok)place(o);g.scale.setScalar(ok?1:.0001)}carry.ok=ok;img.style.display=ok?'none':'block'},
+  if(carry.o){if(t==='curtain'&&o.w!==carry.w){carry.w=o.w;unbuild(o.id);buildItem(o)}const g=objById.get(carry.o.id);if(ok)place(o);g.scale.setScalar(ok?1:.0001)}carry.ok=ok;img.style.display=ok?'none':'block'},
  drop=keep=>{if(!carry)return;const c=carry;carry=null;document.body.classList.remove('carrying');$('carry').style.display='none';if(!c.live)return;setTimeout(()=>carried=false,60);if(c.o){if(keep&&c.ok){pushUndo(c.before);saveChange();setShop(false,true);select(c.o.id)}else{takeOut(c.o);refreshColliders()}drawCount()}};
  // with a mouse any drag lifts a piece; on a touch screen a sideways drag or a short hold does, so that the shelf still scrolls
  const start=(e,b,w)=>{if(!b||e.button||carry)return;carry={...w,x:e.clientX,y:e.clientY,id:e.pointerId,b};if(e.pointerType==='touch'){const c=carry;setTimeout(()=>{if(carry===c&&!c.live)go(e)},380)}},
@@ -3612,7 +3623,7 @@ function floorSpot(o,x0,z0){const z=size(o),R=Math.hypot(z.w,z.d)/2,free=(x,q,si
  const wall=BACKED.has(o.t)&&look(4.5,(x,q)=>{if(!indoors(x,q))return;const t={...o,x,z:q,r:null};snapToWall(t);return t.r!==null&&roomIn1(t.x,t.z)===roomIn1(x0,z0)&&free(t.x,t.z,Math.abs(t.r)===90)&&{x:t.x,z:t.z,r:t.r}});
  return wall||look(4.5,open)||{x:x0,z:z0}}
 function putDown(w){if(!roomFor())return;const d=CAT[w.t],o={id:uid(),t:w.t,x:0,z:0,r:0,...(w.t.startsWith('art')?{s:Math.floor(Math.random()*1e5)}:{}),...wish(w)},before=snapshot();placing=null;select(null);if(isFind(w.t)&&atHome(w.t,w.st).length>=hasOf(w.t,w.st)){toast('All of yours are placed already');find3d(atHome(w.t,w.st)[0]||player);return}
- if(d.wall){o.y=1.5;const h=wallSpot(o);if(!h){placing=w.t;placeWish=wish(w);hint('Tap a wall. Esc cancels.');toast('Tap a wall');return}placeWall(o,h.point,h.face.normal,true);if(w.t.startsWith('art'))o.y=1.55;else if(!d.y0&&!['paint','slats','curtain'].includes(w.t))o.y=(o.h||size(o).h||d.h)>1.2?1.2:1.5}// at eye height, wherever on the wall the free place was found
+ if(w.t==='curtain'&&bareWindow())Object.assign(o,bareWindow());else if(d.wall){o.y=1.5;const h=wallSpot(o);if(!h){placing=w.t;placeWish=wish(w);hint('Tap a wall. Esc cancels.');toast('Tap a wall');return}placeWall(o,h.point,h.face.normal,true);if(w.t.startsWith('art'))o.y=1.55;else if(!d.y0&&!['paint','slats','curtain'].includes(w.t))o.y=(o.h||size(o).h||d.h)>1.2?1.2:1.5}// at eye height, wherever on the wall the free place was found
  else{let x,z;if(view==='top'){x=topCam.x;z=topCam.z}else{const f=view==='third'?player.yaw+.5:player.face;// a little to the side, where the character does not hide it
   x=player.x-Math.sin(f)*1.5;z=player.z-Math.cos(f)*1.5}if(!indoors(x,z)){x=indoors(player.x,player.z)?player.x:CEN.x;z=indoors(player.x,player.z)?player.z:CEN.z}
   const s=SMALL.has(w.t)&&tableSpot(x,z)||(d.flat||d.ceil?{x,z}:floorSpot(o,x,z));o.x=+s.x.toFixed(2);o.z=+s.z.toFixed(2);if(s.r)o.r=s.r;if(s.y)o.y=s.y;if(d.bi)snapToWall(o)}
@@ -3979,7 +3990,7 @@ function bringOn(p,dt){const G=gift1;p.left-=dt;if(!G||G.p!==p||!G.held){p.do='s
  if((p.ask-=dt)<=0){p.ask=.8;p.way=wayTo(p,nearest(player.x,player.z))}}
 function tapFind(r){const G=gift1;if(!G||G.held||G.asked)return false;v0.copy(G.g.position);v0.y+=.03;if(r.distanceSqToPoint(v0)>.2**2||r.origin.distanceTo(v0)>12)return false;G.asked=true;pickFind(G);return true}
 async function pickFind(G){try{const r=G.trial?null:await home('petfind',{take:true}),f=FINDS[r?r.item:G.item];if(gift1===G)dropGift();if(r){giftDay=Math.floor((Date.now()+288e5)/864e5);gotPost({...post,finds:r.finds,prizes:r.prizes})}const b=$('petgift');b.querySelector('img').src=asset(`shop/${f[0]}.${f[1]}.webp`);b.querySelector('b').textContent=calledOf(f[0],f[1]);b.dataset.f=f.slice(0,2).join('.');$('pguse').hidden=!!G.trial;b.hidden=false;if(G.p.b)petSay(G.p,'💛')}catch(e){G.asked=false;toast(e.message)}}
-$('pgkeep').onclick=()=>{const t=!$('pguse').hidden;$('petgift').hidden=true;if(t)toast('Kept in the shop, under Parcels')};
+$('pgkeep').onclick=()=>{const t=!$('pguse').hidden;$('petgift').hidden=true;if(t)toast('Kept in Assets, under Parcels')};
 $('pguse').onclick=()=>{const[t,st]=$('petgift').dataset.f.split('.');$('petgift').hidden=true;setMode(false);setEdit(true);putDown({t,st})};
 /* ---------- the avatar creator: your figure on a plain stage, with parts, colours and sliders beside it ---------- */
 let making=false,stage=null,mtab='body',mspin=.35,mzoom=0,mgoal=0,mback=null;const stageCam=new THREE.PerspectiveCamera(26,1,.1,30),faces=new Map(),snaps=new Map();
@@ -4164,7 +4175,7 @@ function boxPose(dt){const u=unboxing,D=u.g.userData;u.cut+=(u.goal-u.cut)*Math.
  u.g.rotation.y=u.found?u.g.rotation.y:u.spin;u.g.position.y=Math.sin(u.hop*Math.PI)*.018;u.g.rotation.z=Math.sin(u.hop*Math.PI*3)*.02*u.hop;
  const W=innerWidth,Hh=innerHeight,a=W/Hh,e=u.rise?1-(1-u.rise)**2:0,wide=.72-e*.04,tall=.56+e*.34,t=Math.tan(15*D2R),d=Math.max(tall/2/t,wide/2/t/a)*1.12,ty=u.size.y*.42+e*.27,p=.5-e*.2;boxCam.aspect=a;boxCam.position.set(0,ty+Math.sin(p)*d,Math.cos(p)*d);boxCam.lookAt(0,ty-(.02+e*.06),0);boxCam.updateProjectionMatrix()}
 let drag2=null;canvas.addEventListener('pointerdown',e=>{if(unboxing){drag2={x:e.clientX,m:0};e.stopImmediatePropagation()}},true);addEventListener('pointermove',e=>{if(!drag2||!unboxing)return;const d=e.clientX-drag2.x;drag2.x=e.clientX;drag2.m+=Math.abs(d);unboxing.spin+=d*.01*mir;unboxing.vel=d*.002*mir});addEventListener('pointerup',()=>{if(!drag2)return;const m=drag2.m;drag2=null;if(unboxing&&m<8)tapParcel()});addEventListener('pointercancel',()=>{drag2=null});
-$('parcelb').onclick=()=>openParcel();$('ubx').onclick=()=>closeParcel();$('ubkeep').onclick=()=>{const w=unboxing?.wear;closeParcel();toast(w?'Kept with your clothes':'Kept in the shop, under Parcels')};$('ubnext').onclick=()=>{closeParcel();openParcel()};
+$('parcelb').onclick=()=>openParcel();$('ubx').onclick=()=>closeParcel();$('ubkeep').onclick=()=>{const w=unboxing?.wear;closeParcel();toast(w?'Kept with your clothes':'Kept in Assets, under Parcels')};$('ubnext').onclick=()=>{closeParcel();openParcel()};
 $('ubuse').onclick=()=>{const f=unboxing?.found;if(!f)return;closeParcel();if(f[0]==='wear'){const l=[...lookOf('me')];l[25]=f[1];looks.me=l;const w=WHO[who].you?who:'me';loadPerson(w);persistUI();home('me',{look:myLook()}).then(m=>{my=m;drawHoodTab()}).catch(e=>toast(e.message));toast('You are wearing it')}else{borrowDesign();putDown({t:f[0],st:f[1]})}};
 /* its own shelf in the shop */
 function findShelf(){const on=post.finds.some(([i])=>FINDS[i][0]!=='wear'),b=$('aisles').querySelector('[data-a=Parcels]');if(!b&&on){AISLES.push(['Parcels',['gift','gifts','giftw','grow','petfind','coll','colls','collw','collf']]);$('aisles').insertAdjacentHTML('afterbegin',`<button data-a="Parcels"><img src="${asset('shop/parcel.webp')}" alt="" draggable="false">Parcels</button>`)}if(on&&shopOn)drawShop()}
@@ -4551,7 +4562,7 @@ function placeFind(i){const[t,st]=FINDS[i],mine=state.items.filter(o=>o.t===t&&s
 const prizeQ=[];let prizeT=0;
 function wonPrizes(l){if(!l?.length)return;prizeQ.push(...l);nextPrize()}
 function nextPrize(){clearTimeout(prizeT);if(!prizeQ.length||!$('prize').hidden)return;if(unboxing||making||!$('petgift').hidden||!$('lvup').hidden){prizeT=setTimeout(nextPrize,700);return}const i=prizeQ.shift(),s=BOOK.find(q=>q.prize===i),[t,st]=FINDS[i];$('pzset').textContent=s.i+' '+s.n+' complete';$('pzimg').src=asset(`shop/${t}.${st}.webp`);$('pzname').textContent=calledOf(t,st);$('pzuse').dataset.i=i;$('prize').hidden=false}
-$('pzkeep').onclick=()=>{$('prize').hidden=true;toast('Kept in the shop, under Parcels');nextPrize()};
+$('pzkeep').onclick=()=>{$('prize').hidden=true;toast('Kept in Assets, under Parcels');nextPrize()};
 $('pzuse').onclick=()=>{$('prize').hidden=true;placeFind(+$('pzuse').dataset.i);nextPrize()};
 /* ---------- walking together: residents inside the same home see each other move, wave and say things from the list ---------- */
 // the server (app/together.js) sends who comes, goes and moves. Where I am goes out only while somebody is there to see it

@@ -28,7 +28,7 @@ function drawTod(){$('todg').querySelectorAll('button').forEach(b=>b.classList.t
 function setReal(on){litWas=null;real=on;if(evening)setEvening(false);else{drawTod();applyLighting();persistUI()}}
 function setEvening(on){litWas=null;evening=on;if(on)real=false;drawTod();applyLighting();persistUI()}
 function toggleEvening(){setEvening(!evening)}
-function setEdit(on){if(on&&VISIT)return;if(on&&roam)setView('top');editing=on;document.body.classList.toggle('edit',on);$('editbtn').classList.toggle('on',on);$('editbtn').textContent=on?'Done':'Decorate';if(on){curCat='';if(inRoom<0)inRoom=roomHere();drawCats();drawUndo()}if(!on){setShop(false);closeWheel();inRoom=-1;select(null);placing=null;standClear();if(fromPlay)setMode(true)}if(on&&document.body.classList.contains('narrow'))setDrawer(false);hint()}
+function setEdit(on){if(on&&VISIT)return;if(on&&roam)setView('top');editing=on;document.body.classList.toggle('edit',on);$('editbtn').hidden=on;if(on){curCat='';if(inRoom<0)inRoom=roomHere();drawCats();drawUndo()}if(!on){setShop(false);closeWheel();inRoom=-1;select(null);placing=null;standClear();if(fromPlay)setMode(true)}if(on&&document.body.classList.contains('narrow'))setDrawer(false);hint()}
 // the menu: one panel with four tabs
 let tab='designs';
 // the Designs and Rooms tabs fold: one part of each is open at a time
@@ -48,7 +48,7 @@ $('wallsg').onclick=e=>{const w=e.target.closest('button')?.dataset.w;if(w)setWa
 $('todg').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t==='real')setReal(true);else if(t){real=false;setEvening(t==='eve')}};
 $('rst').oninput=e=>{rsMin=+e.target.value;applyLighting()};$('rst').onchange=persistUI;$('rsd').oninput=e=>{rsDate=new Date(rsDate.getFullYear(),+e.target.value,21);applyLighting();drawTod()};$('rsd').onchange=persistUI;
 $('sun').onclick=()=>{if(real){real=false;setEvening(false)}else setReal(true)};
-$('editbtn').onclick=()=>setEdit(!editing);$('undo').onclick=undo;$('redo').onclick=redo;$('wire').onclick=()=>{showWire=!showWire;$('wire').classList.toggle('on',showWire)};
+$('editbtn').onclick=()=>setEdit(true);$('buildx').onclick=()=>setEdit(false);$('undo').onclick=undo;$('redo').onclick=redo;$('wire').onclick=()=>{showWire=!showWire;$('wire').classList.toggle('on',showWire)};
 // people first, then one card for cats and one for dogs that opens their breeds
 const face=([k,w])=>`<button data-who="${k}" aria-label="${w.n}" title="${w.n}"><img src="people/${k}.webp" alt="" width="54" height="72" loading="lazy"><small class="mb"></small></button>`,PET={cat:'cat',dog:'poodle'};
 $('whog').innerHTML=Object.entries(WHO).filter(([,w])=>!w.p&&!w.you).map(face).join('')+Object.keys(PET).map(p=>`<button data-pet="${p}" aria-label="${p==='cat'?'Cats':'Dogs'}"><img alt="" width="54" height="72"><small class="mb"></small></button>`).join('');
@@ -112,9 +112,9 @@ $('cat').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.bin){const
 let carry=null,carried=false;
 {const lift=e=>{const t=carry.t,d=CAT[t],up=e.pointerType==='touch'?46:0,at={clientX:e.clientX,clientY:e.clientY-up,shiftKey:e.shiftKey},on=document.elementFromPoint(e.clientX,Math.max(1,at.clientY))===canvas;let ok=false,o=carry.o;
   const img=$('carry');img.style.left=e.clientX+'px';img.style.top=e.clientY-(up?14:-30)+'px';
-  if(on){if(!o)o={id:uid(),t,x:0,z:0,r:0,...(d.wall?{y:1.5}:{}),...(t.startsWith('art')?{s:Math.floor(Math.random()*1e5)}:{}),...wish(carry)};if(d.wall){const h=pickWall(at);if(h){placeWall(o,h.point,h.face.normal,true);if(t.startsWith('art'))o.y=1.55;ok=true}}else if(landing(o,at)){ok=indoors(o.x,o.z);if(d.bi)snapToWall(o)}}
+  if(on){if(!o)o={id:uid(),t,x:0,z:0,r:0,...(d.wall?{y:1.5}:{}),...(t.startsWith('art')?{s:Math.floor(Math.random()*1e5)}:{}),...wish(carry)};if(d.wall){const g=t==='curtain'&&pickWindow(at),h=!g&&pickWall(at);if(g)ok=onWindow(o,g);else if(h){placeWall(o,h.point,h.face.normal,true);if(t.startsWith('art'))o.y=1.55;ok=true}}else if(landing(o,at)){ok=indoors(o.x,o.z);if(d.bi)snapToWall(o)}}
   if(ok&&!carry.o){carry.o=o;putIn(o)}
-  if(carry.o){const g=objById.get(carry.o.id);if(ok)place(o);g.scale.setScalar(ok?1:.0001)}carry.ok=ok;img.style.display=ok?'none':'block'},
+  if(carry.o){if(t==='curtain'&&o.w!==carry.w){carry.w=o.w;unbuild(o.id);buildItem(o)}const g=objById.get(carry.o.id);if(ok)place(o);g.scale.setScalar(ok?1:.0001)}carry.ok=ok;img.style.display=ok?'none':'block'},
  drop=keep=>{if(!carry)return;const c=carry;carry=null;document.body.classList.remove('carrying');$('carry').style.display='none';if(!c.live)return;setTimeout(()=>carried=false,60);if(c.o){if(keep&&c.ok){pushUndo(c.before);saveChange();setShop(false,true);select(c.o.id)}else{takeOut(c.o);refreshColliders()}drawCount()}};
  // with a mouse any drag lifts a piece; on a touch screen a sideways drag or a short hold does, so that the shelf still scrolls
  const start=(e,b,w)=>{if(!b||e.button||carry)return;carry={...w,x:e.clientX,y:e.clientY,id:e.pointerId,b};if(e.pointerType==='touch'){const c=carry;setTimeout(()=>{if(carry===c&&!c.live)go(e)},380)}},

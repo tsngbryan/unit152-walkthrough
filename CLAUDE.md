@@ -13,12 +13,12 @@
 | 01 to 03 | the floor plan, palettes, layouts and ready-made designs |
 | 04 | three.js, shaders for indoor light, helpers (`box`, `M`, `cg`, `geoOf`) |
 | 06 | the flat's own walls, floors, doors and fixtures |
-| 07, 08 | corridor, both blocks, the estate and the district; 08b night lamps, 08c the footbridge |
+| 07, 08 | corridor, both blocks, the estate and the district; 08b night lamps, 08c the footbridge, 08d the festive garden below each block (`LOOKS`, `setDeck(look, step)`) |
 | 09 to 13 | the furniture catalogue `CAT`, scans, `bake`, soft light; 12a more scanned pieces and their sizes (`STYDIM`), 12b drawn plants, 12c drawn appliances, 12f towers, beds and toys for pets |
 | 14 to 18 | people, walking, cameras, the frame loop, labels, minimap |
 | 19 to 23 | pointer, measuring, placing, selecting, undo, keys; 19a is the free camera |
 | 24 to 26 | menus, seeds, designing with a partner; 24a is flooring, 24b daylight and dusk, 24c ceiling lights, 24d the shop (`AISLES`, names in `CALLED`, where a piece lands), 24e the colour wheel, 24f comparing two designs |
-| 27 to 30 | pets and their play, the button that swaps you with a pet, how people fidget; avatars, neighbours, plan sheets; 12h the collection pieces, 29g the book of collections (`BOOK`, same list in `app/collections.js`), 27a the small finds a pet brings (`app/petfinds.js`; pieces in 12g), 29a parcels (`FINDS`, same list in `app/parcels.js`), 29b the Design and Experience switch, 29c feedback and the founder's inbox, 29d levels, daily jobs and pins (`LEVELS`, `OPENS`, `WORTH`, also in `app/`), 29e smoke hunt and rain (`eventOn` holds the running scene). 12e holds seedlings that grow by date (`o.pl`) |
+| 27 to 30 | pets and their play, the button that swaps you with a pet, how people fidget; avatars, neighbours, plan sheets; 12h the collection pieces, 29g the book of collections (`BOOK`, same list in `app/collections.js`), 27a the small finds a pet brings (`app/petfinds.js`; pieces in 12g), 29a parcels (`FINDS`, same list in `app/parcels.js`), 29b the Design and Experience switch, 29c feedback and the founder's inbox, 29d levels, daily jobs and pins (`LEVELS`, `OPENS`, `WORTH`, also in `app/`), 29e smoke hunt and rain (`eventOn` holds the running scene), 29j the block's goal and going down to see it (`app/blockgoal.js`). 12e holds seedlings that grow by date (`o.pl`) |
 
 ## Easy to break
 

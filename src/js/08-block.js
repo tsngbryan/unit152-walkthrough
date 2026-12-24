@@ -175,7 +175,7 @@ stairDoor(21.95,-4.19,0);
    B(ink,.06,.36,3,-3.85,H-.3,0);const span=a=>a.length>2?Math.min(...a)+'–'+Math.max(...a):a.join('  ');const S=(a,z,left)=>{if(!a.length)return;putSign(lg,sign(left?'← '+span(a):span(a)+' →',1.4,.28,{bg:'#23282c',fg:'#fff',size:.6,glow:.25}),-3.815,H-.3,z,Math.PI/2)};S(side[0],.72,true);S(side[1],-.72,false)}}
  flushParts(ctx);lightHall();
  // the roof slabs at the second storey seen far below
- ctx.traverse(m=>{if(m.isMesh)m.matrixAutoUpdate=true});ctxBuilt=true;dressPorches();applyLighting()}
+ ctx.traverse(m=>{if(m.isMesh)m.matrixAutoUpdate=true});ctxBuilt=true;dressPorches();deckG=null;dressBlock();applyLighting()}
 // site plan picture coordinates (1600 px wide) to metres in the unit's frame: each block is turned by TILT against the picture's axes
 const SP=(px,py)=>{const dx=(px-SITE[0])*.25,dy=(py-SITE[1])*.25,c=Math.cos(TILT*D2R),s=Math.sin(TILT*D2R);return[6.24*FIT+dx*c+dy*s,4.6*FIT-dx*s+dy*c]},SPF=(px,py)=>SP(px,py).map(v=>v/FIT);
 // the real neighbourhood from surroundings.json (map data (c) OpenStreetMap contributors, Overture Maps Foundation; see tools/build-surroundings.py). Built once in metres east and north of home 152; town carries it to wherever the chosen home sits
@@ -250,7 +250,7 @@ async function buildTown(far=false){const P=far?'far':'p';if(TOWN[P])return TOWN
  if(!far)nightLamps(g,streetLamps(D));
  g.traverse(m=>{m.castShadow=m.receiveShadow=false;m.matrixAutoUpdate=false;m.updateMatrix()});if(far)TOWN.g=g;town.add(g);bringIn(g,()=>!far||roam);town.updateMatrixWorld(true);TOWN.f.push([g,[...cuts.map(cutOut),...far?[]:[{p:bridgeRoof(),h:SPAN.h[1]+1.2,low:4.6}]],crownL]);townLight()})().catch(()=>{TOWN[P]=null})}
 // outside the free view a haze closes in behind the nearest blocks
-function reach(){if(TOWN.g)TOWN.g.visible=roam;if(scene.fog){scene.fog.near=roam?90:55;scene.fog.far=roam?1250:300}if(roam&&showCtx)buildTown(true)}
+function reach(){if(TOWN.g)TOWN.g.visible=roam;if(scene.fog){scene.fog.near=roam?90:55;scene.fog.far=roam?1250:300}if(roam&&showCtx&&!eventOn?.deck)buildTown(true)}
 // the estate's own grounds, traced from the brochure's site plan (points in its picture): brown-roofed pavilion, drop-off porch, covered walkways, shelters and play areas
 const PLAY={p:[[349,452,21,16,.2],[402,470,27,20,.15],[311,425,13,19,.35],[372,352,13,15,-.5],[684,229,29,11,.1]]};
 function grounds(){const g=new THREE.Group(),L0=deckLamps();site.add(g);const K=1.0667,at=(a,b)=>SP(a*K,b*K),brown=M('#7b6255',{roughness:.85}),edge=M('#5f4a40',{roughness:.85}),post=M('#eceeef',{roughness:.7}),timber=M('#8d6547',{roughness:.7}),dark=M('#3b4046',{roughness:.4}),glass=M('#5d7480',{roughness:.2,envMapIntensity:.8}),

@@ -7,9 +7,9 @@ let last=performance.now(),stuck=0;
 // an outer wall seen from its inner side can't hide any of the home, so it stays up wherever you stand. u.far holds the ways out through it with no home beyond; n is the way a piece on the wall faces
 function farWall(b,u,n){const cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2,k=b.join();if(u.farK!==k){u.farK=k;const w=b[2]-b[0],d=b[3]-b[1],L=Math.max(w,d)/2-.05,F=WALK.slice(0,-1);u.far=(n?[[-n[0],-n[1]]]:w<d?[[1,0],[-1,0]]:[[0,1],[0,-1]]).filter(([x,z])=>{for(const t of L>.1?[-.9,-.45,0,.45,.9]:[0]){const X0=cx+Math.abs(z)*t*L,Z0=cz+Math.abs(x)*t*L;for(let e=.25;e<14;e+=.25){const X1=X0+x*e,Z1=Z0+z*e;if(F.some(([a,c,f,g])=>X1>a&&X1<f&&Z1>c&&Z1<g))return false}}return true})}
  return u.far.some(([x,z])=>(camera.position.x-cx)*x+(camera.position.z-cz)*z<0)}
-function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);keyWatch(dt);
+function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);keyWatch(dt);if(calling)tickCall(dt);
  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
- if(isText(document.activeElement))ix=iz=0;press.walked=ix||iz?.35:Math.max(0,press.walked-dt);ix*=mir;
+ if(calling||isText(document.activeElement))ix=iz=0;press.walked=ix||iz?.35:Math.max(0,press.walked-dt);ix*=mir;
  const yaw=view==='first'?player.face:view==='top'?topCam.yaw:player.yaw;
  const run=(keys.ShiftLeft||keys.ShiftRight?2:1)*(WHO[who].v||1);let speed=0;
  if(view==='top'&&(ix||iz)){const sp=(roam?Math.max(6,topCam.dist*.6):6)*dt;topCam.x+=(Math.cos(yaw)*ix+Math.sin(yaw)*iz)*sp;topCam.z+=(-Math.sin(yaw)*ix+Math.cos(yaw)*iz)*sp}

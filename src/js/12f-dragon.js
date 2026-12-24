@@ -16,7 +16,7 @@ function dragonHead(){const D=DRAGON,h=new THREE.Group(),lac=(c,r=.3)=>new THREE
  for(const s of[-1,1]){tooth(h,s*.07,-.045,.505,1.3);for(let i=0;i<6;i++)tooth(h,s*(.105+.012*Math.sin(i)),-.035-.003*i,.45-i*.048,.62);tooth(jaw,s*.062,.02,.375,1.15,1);for(let i=0;i<5;i++)tooth(jaw,s*(.082+i*.004),.01,.32-i*.05,.55,1)}
  // eyes under gold brows
  const eyes=[];for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.103,.148,.172);e.rotation.set(-.12,s*.55,0);h.add(e);add(e,cg('dsock',()=>new THREE.TorusGeometry(.052,.013,12,32)),gold,0,0,.004);B(e,ivory,0,0,0,.05,.048,.045);B(e,lac('#d8481a',.1),0,-.002,.03,.027,.027,.019);B(e,black,0,-.002,.041,.012,.02,.011);const w=add(e,cg('spark',()=>new THREE.SphereGeometry(.004,8,6)),new THREE.MeshBasicMaterial({color:'#fff'}),.008,.01,.053);eyes.push(e);
-  fur(h,Array.from({length:18},(_,i)=>{const k=i/17;return[s*(.05+k*.14),.232+.035*Math.sin(k*2.6),.215-k*.15,s*(.35+k*.6),.9,.35-k]}),.10,D.fur,3,.2);
+  fur(h,Array.from({length:18},(_,i)=>{const k=i/17;return[s*(.05+k*.14),.212+.035*Math.sin(k*2.6),.215-k*.15,s*(.35+k*.6),.9,.35-k]}),.10,D.fur,3,.2);
   // antlers with two tines, the ears, and a fan of flame-shaped fins on the cheek
   h.add(horn([[s*.09,.22,-.02],[s*.13,.34,-.10],[s*.16,.44,-.24],[s*.14,.55,-.34],[s*.19,.62,-.44]],.022,gold),horn([[s*.13,.35,-.11],[s*.20,.43,-.10],[s*.23,.52,-.13]],.015,gold,12),horn([[s*.155,.46,-.26],[s*.22,.53,-.30],[s*.24,.60,-.30]],.013,gold,12));
   const ear=B(h,red,s*.21,.13,-.10,.03,.05,.11);ear.rotation.set(.5,s*.7,0);
@@ -40,7 +40,7 @@ function dragonBody(){const D=DRAGON,g=new THREE.Group(),P=new Float32Array(DROW
    for(let j=0;j<DCOL;j++){const t=j/(DCOL-1)*PI2-Math.PI/2,x=Math.cos(t)*r,y=Math.sin(t)*r*1.08,o=(i*DCOL+j)*3;for(let e=0;e<3;e++)P[o+e]=c[i][e]+R.getComponent(e)*x+N.getComponent(e)*y}
    for(const S of strips){const sx=Math.sin(S.ang),cy=Math.cos(S.ang),p=S.q.attributes.position,n=S.q.attributes.normal,l=S.len*(.8+.2*Math.sin(i*.9))*Math.min(1,(1-k)*9+.3);for(let h=0;h<3;h++){const f=h/2*l,w=i*3+h;let v=[0,0,0];for(let e=0;e<3;e++)v[e]=c[i][e]+(R.getComponent(e)*sx+N.getComponent(e)*cy*1.06)*(r+f)-T.getComponent(e)*f*(S.ang<1&&S.ang>-1?.7:.4);p.setXYZ(w,...v);n.setXYZ(w,R.x*sx+N.x*cy,R.y*sx+N.y*cy+.5,R.z*sx+N.z*cy)}}}
   for(const S of strips)S.q.attributes.position.needsUpdate=S.q.attributes.normal.needsUpdate=true;ge.attributes.position.needsUpdate=true;ge.computeVertexNormals()};return g}
-async function makeDragon(){const D=DRAGON,g=new THREE.Group(),h=dragonHead(),body=dragonBody(),men=await Promise.all(DHANDS.map((d,i)=>makePerson('man',[166+(i*7)%13,-10+(i*13)%30,-1,-1,0,-1])));h.rotation.order='YXZ';h.scale.setScalar(1.25);
+async function makeDragon(){const D=DRAGON,g=new THREE.Group(),h=dragonHead(),body=dragonBody(),men=await Promise.all(DHANDS.map(async(d,i)=>{const l=[166+(i*7)%13,-10+(i*13)%30,-1,-1,0,-1],p=await makePerson('man',l);dress(p,l);return p}));h.rotation.order='YXZ';h.scale.setScalar(1.25);
  // the troupe: gold shirts, red trousers, a sash
  const poles=men.map(p=>{for(const m of p.soft)if(m.part==='top')m.material.color.set('#d99a1c');else if(m.part==='legs')m.material.color.set('#8e1018');p.body.traverse(o=>{o.frustumCulled=false});shoe(p,'#1b1512');const o=cyl(g,.016,.016,1,M('#8a1a1c',.5),0,0,0);o.userData.own=1;return o});
  // the pearl in its cage of flames

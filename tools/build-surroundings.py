@@ -145,6 +145,8 @@ for p in wet:
     if p.area > 3000: scatter(p.buffer(9).difference(p.buffer(3)), 60, 6, 9)
 trees.sort()
 MID, NEAR = (5, -15), 130
+# the footbridge over the canal and the expressway is modelled in 08c-footbridge.js, so its path is not painted on the ground
+roads = [r for r in roads if not (r[0] < 2.5 and any(math.hypot(r[1] / 10 - 15, r[2] / 10 - y) < 2 for y in (136, 142)))]
 data = {'o': [flat(p.simplify(.4).exterior.coords[:-1]) for p in own], 'b': B, 'r': roads, 'l': land, 'w': water, 't': [v for d, x, y, s in trees for v in (round(x * 10), round(y * 10), round(s * 10))], 'n': sum(d < NEAR for d, *_ in trees)}
 # two files: the nearest blocks, which every visit loads, and the rest of the district, which only the free view loads
 def far_from(a, i=2): return min(math.hypot(a[k] / 10 - MID[0], a[k + 1] / 10 - MID[1]) for k in range(i, len(a) - 1, 2))

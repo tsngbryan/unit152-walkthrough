@@ -6,14 +6,15 @@ export const FINDS = [
   ['gifts', 'ginger', [11, 12]], ['gifts', 'globe', [11, 12]], ['gifts', 'lava'], ['gifts', 'diya', [10, 11]], ['gifts', 'tingkat'], ['gifts', 'kopi'],
   ['giftw', 'wreath', [11, 12]], ['giftw', 'lanterns', [1, 2, 9]], ['giftw', 'ketupat', [2, 3]], ['giftw', 'crackers', [1, 2]], ['giftw', 'neon'],
   ['wear', 1, [11, 12]], ['wear', 2], ['wear', 3], ['wear', 4], ['wear', 5], ['wear', 6], ['wear', 7, [11, 12]],
+  ['petfind', 'saga'], ['petfind', 'feather'], ['petfind', 'shell'], ['petfind', 'marbles'], ['petfind', 'stones'], ['petfind', 'frangipani'], ['petfind', 'gasing'], ['petfind', 'bell'], // never in a parcel: a pet brings these (petfinds.js)
 ];
-const WAIT = 3, WRAPS = 5, BASE = { gift: 'tree', gifts: 'ginger', giftw: 'wreath' };
+const WAIT = 3, WRAPS = 5, BASE = { gift: 'tree', gifts: 'ginger', giftw: 'wreath', petfind: 'saga' };
 export const sgDay = (t = Date.now()) => Math.floor((t + 8 * 3_600_000) / 86_400_000);
 const monthOf = t => new Date(t + 8 * 3_600_000).getUTCMonth() + 1;
 
 // something new first, and half of the time something of the season; a second copy of furniture only once everything has been found
 export function draw(owned, month, rand) {
-  const open = FINDS.map((f, i) => i).filter(i => !FINDS[i][2] || FINDS[i][2].includes(month)), fresh = open.filter(i => !owned.has(i));
+  const open = FINDS.map((f, i) => i).filter(i => FINDS[i][0] !== 'petfind').filter(i => !FINDS[i][2] || FINDS[i][2].includes(month)), fresh = open.filter(i => !owned.has(i));
   const season = fresh.filter(i => FINDS[i][2]), pool = season.length && rand(2) ? season : fresh.length ? fresh : open.filter(i => FINDS[i][0] !== 'wear');
   return pool[rand(pool.length)];
 }

@@ -71,7 +71,7 @@ function playOn(p,dt){const t=p.toy;p.left-=dt;if(!t||!toys.has(t.id)||t.by&&t.b
 // one jump, from here to there
 function leap(p,to,time=.45,high=.16){p.jump={a:[p.x,p.y,p.z],b:to,t:0,T:time,h:high}}
 // tap a toy to throw it
-function playTap(r){for(const o of petThings('pettoy')){const t=toys.get(o.id);if(t?.by)continue;v0.set(t?t.x:o.x,(t?t.y:0)+.04,t?t.z:o.z);if(r.distanceSqToPoint(v0)<.13**2&&r.origin.distanceTo(v0)<12){toss(toyOf(o));return true}}return strokePet(r)}
+function playTap(r){if(tapFind(r))return true;for(const o of petThings('pettoy')){const t=toys.get(o.id);if(t?.by)continue;v0.set(t?t.x:o.x,(t?t.y:0)+.04,t?t.z:o.z);if(r.distanceSqToPoint(v0)<.13**2&&r.origin.distanceTo(v0)<12){toss(toyOf(o));return true}}return strokePet(r)}
 const breed=styOf;
 function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.items.filter(o=>CAT[o.t]?.pet).slice(0,6),ids=new Set(own.map(o=>o.id));
   for(const[id,p]of pals4)if(!ids.has(id)||p.k!==breed(p.item=own.find(o=>o.id===id))){if(p.me)beHuman();scene.remove(p.g);if(p.b)scrap(p.b.g);p.tag.remove();p.gone=true;pals4.delete(id)}
@@ -80,7 +80,7 @@ function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.item
   const now=indoors(player.x,player.z);if(now&&!wasIn)for(const p of pals4.values())if(!p.me&&(p.b?.dog||Math.random()<.3))greet(p);wasIn=now;drawForm()}
  for(const p of pals4.values()){if(!p.b)continue;if(p.me){p.tag.style.display='none';continue}p.glad=Math.max(0,p.glad-dt);p.at+=dt;let sp=0;
   if(p.item.id===selected||carry?.o===p.item)Object.assign(p,{x:p.item.x,z:p.item.z,y:0,way:null,hops:null,jump:null,aim:null,do:'nap',act:'',left:4,spin:0,pad:.035});
-  if(p.do==='play'&&!p.jump)playOn(p,dt);
+  if(p.do==='play'&&!p.jump)playOn(p,dt);if(p.do==='bring'&&!p.jump)bringOn(p,dt);
   const at=p.way?.[0],up=p.lie+p.sit,j=p.jump;let dwell=false;
   if(j){j.t+=dt/j.T;const u=Math.min(1,j.t),e=u*u*(3-2*u),[ax,ay,az]=j.a,[bx,by,bz]=j.b;p.x=ax+(bx-ax)*e;p.z=az+(bz-az)*e;p.y=ay+(by-ay)*(by>ay?1-(1-u)**2:u*u)+Math.sin(u*Math.PI)*j.h;if(Math.hypot(bx-ax,bz-az)>.05)turnTo(p,Math.atan2(bx-ax,bz-az),dt*12);if(u>=1){p.y=by;p.jump=null;p.pause=.22}}
   // down from wherever it lay before going anywhere
@@ -89,6 +89,7 @@ function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.item
   else if(p.hops?.length){if((p.pause=(p.pause||0)-dt)<0){const h=p.hops.shift();leap(p,h,.34+(h[1]-p.y)*.22,.1)}}
   else if(p.do==='run'&&p.runs-->0)p.way=wayTo(p,anywhere);
   else if(p.do==='play'){if(p.stage==='go')dwell=true}
+  else if(p.do==='bring'){}
   else{dwell=true;const a=typeof p.aim==='function'?p.aim():p.aim;
    if(p.do==='nap'&&p.spin>0&&p.y<.01){sp=.32;const s=Math.min(p.spin,dt*4.2);p.spin-=s;p.face+=s*(p.curl||1);dwell=false}
    else if(a!=null)turnTo(p,a,dt*5);
@@ -100,7 +101,7 @@ function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.item
   p.lie=ease(p.lie,on&&p.do==='nap'?1:0,p.do==='nap'?2:5);p.sit=ease(p.sit,on&&(['sit','near','scratch','groom'].includes(p.do)||p.do==='play'&&p.b.dog)?1:0,5);p.ae=ease(p.ae,on&&p.act&&p.act===p.do?1:0,p.act==='chase'?4:6);p.curled=ease(p.curled||0,p.curl||0,3);p.pady=ease(p.pady,p.do==='nap'&&!p.way?.length&&p.y<.01?p.pad:0,5);if(!on){if(p.lie<.12)p.lie=0;if(p.sit<.12)p.sit=0}
   p.t+=dt*sp*3.6;p.g.position.set(p.x,p.y+p.pady,p.z);p.g.rotation.y=p.face;limber(p.b);prowl(p.b,dt,sp,p.t);rest(p);antics(p);blink(p.b,p.do==='nap'&&p.lie>.7?1:p.ae>.5&&(p.act==='scratch'||p.act==='groom')?.45:0,dt);
   p.sayT-=dt;const show=p.sayT>0&&p.g.visible;if(show){v0.set(p.x,p.y+p.b.eye*1.5+.12+(1.8-p.sayT)*.06,p.z).project(camera);p.tag.style.left=((v0.x*mir+1)/2*innerWidth)+'px';p.tag.style.top=((1-v0.y)/2*innerHeight)+'px'}p.tag.style.display=show&&v0.z<1?'block':'none'}
- if(stand){stand.p.idle=(stand.p.idle||0);stride(dt,0,stand.p,0)}if(person?.cat)blink(person,0,dt);liveToys(dt)}
+ if(stand){stand.p.idle=(stand.p.idle||0);stride(dt,0,stand.p,0)}if(person?.cat)blink(person,0,dt);liveToys(dt);liveFind(dt)}
 // every pose starts from straight limbs
 const limber=b=>{for(const k in b.B)b.B[k].rotation.set(0,0,0)};
 // how far a tail stands up, so that lying down can lay it on the floor

@@ -5,6 +5,7 @@
 // Residents never type to each other: messages are numbers in the list below.
 import crypto from 'node:crypto';
 import { parcels } from './parcels.js';
+import { petfinds } from './petfinds.js';
 import { experience } from './experience.js';
 
 const DAY = 86_400_000, MAX_HOME = 300_000, COOKIE = '__Host-home';
@@ -30,6 +31,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     CREATE TABLE IF NOT EXISTS reports(n INTEGER PRIMARY KEY, about TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, by TEXT NOT NULL, why INTEGER NOT NULL, home BLOB, at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS homes(resident TEXT PRIMARY KEY REFERENCES residents(id) ON DELETE CASCADE, rev INTEGER NOT NULL, data BLOB NOT NULL);`);
   const post = parcels({ db, tx, Refuse, rand: n => crypto.randomInt(n) });
+  const pets = petfinds({ db, tx, Refuse, rand: n => crypto.randomInt(n) });
   const game = experience({ db, tx, Refuse, seal, unseal });
   const sweep = () => { const t = Date.now(); game.sweep(t); db.prepare('DELETE FROM sessions WHERE until<?').run(t); db.prepare('DELETE FROM invites WHERE until<?').run(t); for (const [k, v] of asked) if (v.until < t) asked.delete(k); };
   const asked = new Map(); sweep(); setInterval(sweep, 60_000).unref();
@@ -173,6 +175,9 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     },
     // parcels are for approved residents. Opening one is what decides its contents
     async 'GET /api/home/parcels'(req) { const me = game.need(who(req)); return { ...post.round(me.id), points: game.total(me.id) }; },
+    // what a pet has brought: GET looks, POST picks it up
+    async 'GET /api/home/petfind'(req) { return pets.look(game.need(who(req)).id); },
+    async 'POST /api/home/petfind'(req) { return pets.take(game.need(who(req)).id); },
     async 'POST /api/home/parcels'(req) { const me = game.need(who(req)), r = post.open(me.id, (await json(req, 1000))?.n); return { ...r, won: game.earn(me.id, 'parcel'), points: game.total(me.id) }; },
     // feedback goes to the founder alone, so residents still never read each other's typed words
     async 'GET /api/home/feedback'(req) { return game.sent(game.need(who(req)).id); },
@@ -231,7 +236,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     async 'POST /api/home/leave'(req, url, res) { db.prepare('DELETE FROM sessions WHERE id=?').run(sessionOf(req)); cookie(res, '', 0); return { ok: true }; },
     async 'DELETE /api/home/me'(req, url, res) { db.prepare('DELETE FROM residents WHERE id=?').run(who(req, false).id); cookie(res, '', 0); return { ok: true }; },
   };
-  const QUIET = ['ask', 'enter', 'recover', 'add', 'design', 'visit', 'say', 'report', 'invite', 'leave', 'parcels', 'feedback', 'inbox'].map(k => 'POST /api/home/' + k);
+  const QUIET = ['ask', 'enter', 'recover', 'add', 'design', 'visit', 'say', 'report', 'invite', 'leave', 'parcels', 'petfind', 'feedback', 'inbox'].map(k => 'POST /api/home/' + k);
   for (const [k, f] of Object.entries(homes)) if (!k.startsWith('GET ') && !QUIET.includes(k)) homes[k] = async (...a) => { try { return await f(...a); } finally { changed++; } };
   return homes;
 }

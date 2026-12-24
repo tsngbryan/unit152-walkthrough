@@ -1,6 +1,6 @@
 // Offline cache for the walkthrough. Page files: network first, so updates show up.
 // Library and fonts from CDNs: cache first, since their URLs are versioned.
-const CACHE = 'unit152-v5';
+const CACHE = 'unit152-v6';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './vendor/three/three.module.min.js', './vendor/three/RoundedBoxGeometry.js', './vendor/three/RoomEnvironment.js'];
 self.addEventListener('install', e => {

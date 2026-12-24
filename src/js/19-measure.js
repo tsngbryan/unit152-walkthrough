@@ -34,25 +34,25 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 // two fingers zoom, turn and pan; holding a finger on furniture picks it up for editing
 const fingers=new Map();let two=null,hold=0;
 const pinch=()=>{const[a,b]=[...fingers.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2,a:Math.atan2(b.y-a.y,b.x-a.x)}};
-const pan=(dx,dy)=>{const s=topCam.dist*.0016;topCam.x-=(Math.cos(topCam.yaw)*dx+Math.sin(topCam.yaw)*dy)*s;topCam.z-=(-Math.sin(topCam.yaw)*dx+Math.cos(topCam.yaw)*dy)*s};
+const pan=(dx,dy)=>{if(roam)return panFree(dx,dy);const s=topCam.dist*.0016;topCam.x-=(Math.cos(topCam.yaw)*dx+Math.sin(topCam.yaw)*dy)*s;topCam.z-=(-Math.sin(topCam.yaw)*dx+Math.cos(topCam.yaw)*dy)*s};
 // overhead: the right button turns the view, and the wheel zooms it, around the point that was last clicked, which stays put on screen
 // third person and overhead stay close to the home; only the free view may leave it for the estate
-let roam=false,homeBox=null;const maxDist=()=>roam?160:view==='top'?Math.max(18,Math.min(40,8.5/(.466*innerWidth/innerHeight))):innerWidth<innerHeight?12:9.5;
-function keepNear(){if(view==='first')return;const c=view==='top'?topCam:player;c.dist=Math.min(c.dist,maxDist());if(view!=='top')return;const lim=(v,a,b)=>Math.max(a,Math.min(b,v));if(roam){topCam.x=lim(topCam.x,-300,300);topCam.z=lim(topCam.z,-300,300);return}
+let roam=false,homeBox=null;const maxDist=()=>roam?270:view==='top'?Math.max(18,Math.min(40,8.5/(.466*innerWidth/innerHeight))):innerWidth<innerHeight?12:9.5;
+function keepNear(){if(view==='first')return;const c=view==='top'?topCam:player;c.dist=Math.min(c.dist,maxDist());if(view!=='top')return;const lim=(v,a,b)=>Math.max(a,Math.min(b,v));if(roam){topCam.x=lim(topCam.x,-300,300);topCam.z=lim(topCam.z,-300,300);topCam.y=lim(topCam.y,GY,130);return}
  topCam.pitch=Math.max(.45,topCam.pitch);if(!homeBox){const W=WALK.slice(0,-1);homeBox=[0,1,2,3].map(i=>Math[i<2?'min':'max'](...W.map(q=>q[i])))}const[a,b,d,e]=homeBox;topCam.x=lim(topCam.x,Math.min(a-1.5,player.x),Math.max(d+1.5,player.x));topCam.z=lim(topCam.z,Math.min(b-1.5,player.z),Math.max(e+1.5,player.z))}
 let pivot=null;const PV=new THREE.Vector3(),atOf=c=>new THREE.Vector3(c.x+Math.sin(c.yaw)*Math.cos(c.pitch)*c.dist,Math.sin(c.pitch)*c.dist,c.z+Math.cos(c.yaw)*Math.cos(c.pitch)*c.dist);
 function pivotAt(e){setRay(e);const h=ray.intersectObjects([...floorMeshes,...wallMeshes.filter(m=>m.visible),...furn.children.filter(g=>g.visible)],true)[0];if(h)return pivot=h.point.clone();const p=new THREE.Vector3();if(!ray.ray.intersectPlane(floorPlane,p))return pivot=null;
  if(showCtx&&!onFloor(p.x,p.z)&&!STAND.some(o=>inObb(o,p.x,p.z)))ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-GY),p);pivot=p}
-const pivotNow=()=>{if(pivot){PV.copy(pivot).project(camera);if(PV.z<1&&Math.abs(PV.x)<1&&Math.abs(PV.y)<1)return pivot}return new THREE.Vector3(topCam.x,0,topCam.z)};
+const pivotNow=()=>{if(pivot){PV.copy(pivot).project(camera);if(PV.z<1&&Math.abs(PV.x)<1&&Math.abs(PV.y)<1)return pivot}return new THREE.Vector3(topCam.x,roam?topCam.y:0,topCam.z)};
 // put the overhead camera at a spot, looking down at the storey's floor
 function topAt(C,yaw,pitch){const d=C.y/Math.sin(pitch);if(!(d>=3.99&&d<=maxDist()+.01))return false;topCam.yaw=yaw;topCam.pitch=pitch;topCam.dist=d;topCam.x=C.x-Math.sin(yaw)*Math.cos(pitch)*d;topCam.z=C.z-Math.cos(yaw)*Math.cos(pitch)*d;return true}
-function orbitTop(dy,dp){const P=pivotNow(),r=atOf(topCam).sub(P),yaw=topCam.yaw+dy,c=Math.cos(dy),n=Math.sin(dy),x=r.x*c+r.z*n,z=r.z*c-r.x*n,p=Math.max(roam?.12:.45,Math.min(1.5,topCam.pitch+dp)),q=p-topCam.pitch,hx=Math.sin(yaw),hz=Math.cos(yaw),a=x*hx+z*hz,a2=a*Math.cos(q)-r.y*Math.sin(q),y2=a*Math.sin(q)+r.y*Math.cos(q);
+function orbitTop(dy,dp){if(roam)return turnFree(dy,dp);const P=pivotNow(),r=atOf(topCam).sub(P),yaw=topCam.yaw+dy,c=Math.cos(dy),n=Math.sin(dy),x=r.x*c+r.z*n,z=r.z*c-r.x*n,p=Math.max(roam?.12:.45,Math.min(1.5,topCam.pitch+dp)),q=p-topCam.pitch,hx=Math.sin(yaw),hz=Math.cos(yaw),a=x*hx+z*hz,a2=a*Math.cos(q)-r.y*Math.sin(q),y2=a*Math.sin(q)+r.y*Math.cos(q);
  if(!topAt(new THREE.Vector3(P.x+x+hx*(a2-a),P.y+y2,P.z+z+hz*(a2-a)),yaw,p))topAt(new THREE.Vector3(P.x+x,P.y+r.y,P.z+z),yaw,topCam.pitch)}
-function zoomTop(k){const P=pivotNow(),C=atOf(topCam),n=Math.sin(topCam.pitch),d=Math.max(4,Math.min(maxDist(),(P.y+(C.y-P.y)*k)/n));k=(d*n-P.y)/(C.y-P.y);if(k>0)topAt(C.sub(P).multiplyScalar(k).add(P),topCam.yaw,topCam.pitch)}
+function zoomTop(k){if(roam)return zoomFree(k);const P=pivotNow(),C=atOf(topCam),n=Math.sin(topCam.pitch),d=Math.max(4,Math.min(maxDist(),(P.y+(C.y-P.y)*k)/n));k=(d*n-P.y)/(C.y-P.y);if(k>0)topAt(C.sub(P).multiplyScalar(k).add(P),topCam.yaw,topCam.pitch)}
 // third person: the left button slides the view off the character; turning, zooming, walking or the button brings it back
 function slide3(dx,dy){const k=player.dist*.0016,c=Math.cos(player.yaw),n=Math.sin(player.yaw),f=look3||player,far=v=>Math.max(-6,Math.min(6,v));look3={x:player.x+far(f.x-(c*dx+n*dy)*k-player.x),z:player.z+far(f.z-(c*dy-n*dx)*k-player.z),px:player.x,pz:player.z,free:1};glide.x=look3.x;glide.z=look3.z}
 const backTo=()=>{if(look3?.free){look3=null;glide.t=.6}};
-function recenter(){if(view==='first')return;look3=null;if(view==='top'){topCam.x=player.x;topCam.z=player.z;pivot=null}glide.t=.6}
+function recenter(){if(view==='first')return;look3=null;if(roam){backFree()}else if(view==='top'){topCam.x=player.x;topCam.z=player.z;pivot=null}glide.t=.6}
 const zoomBy=k=>{const c=view==='top'?topCam:player;c.dist=Math.max(view==='top'?4:1.6,Math.min(maxDist(),c.dist*k))};
 // where a floor piece lands for this pointer: small ones on top of what is pointed at, the rest on the floor
 function landing(o,e,off){setRay(e);if(off){ndc.x+=off[0];ndc.y+=off[1];ray.setFromCamera(ndc,camera)}const s=e.shiftKey?.001:.05,snap=v=>+(Math.round(v/s)*s).toFixed(3),d=ray.ray.direction;
@@ -62,7 +62,7 @@ function landing(o,e,off){setRay(e);if(off){ndc.x+=off[0];ndc.y+=off[1];ray.setF
 // take hold of a piece: select it and let the pointer carry it, with whatever stands on it
 function grab(g,e){const o=g.userData.item;select(o.id);drag.item=o;drag.before=snapshot();drag.on=ridersOf(o);if(!CAT[o.t].wall){setRay(e);const x=ndc.x,y=ndc.y;v3.set(o.x,baseY(o),o.z).project(camera);drag.off=[v3.x-x,v3.y-y]}}
 // a double click, a double tap, or holding still on a piece picks it up from any view
-const liftable=e=>!editing&&!placing&&!VISIT&&!measuring&&pickItem(e);
+const liftable=e=>!roam&&!editing&&!placing&&!VISIT&&!measuring&&pickItem(e);
 function pickUp(e){const g=liftable(e);if(!g)return false;navigator.vibrate?.(15);player.target=null;marker.visible=false;setEdit(true);if(drag)grab(g,e);else select(g.userData.item.id);return true}
 let tapped=null;
 // the piece in hand trembles a little. Only the drawn frame moves, so sizes, shadows and the saved spot stay exact
@@ -72,11 +72,11 @@ function tremble(){const id=editing&&!still.matches?selected:null;if(id!==shakeI
 function endDrag(d){clearTimeout(hold);if(d?.item&&d.moved){if(CAT[d.item.t].bi)snapToWall(d.item);place(d.item);carryAlong(d.item,d.on);drawDims(d.item);pushUndo(d.before);refreshColliders();persist()}}
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'){document.body.classList.add('touch');fingers.set(e.pointerId,{x:px(e),y:e.clientY});if(fingers.size===2){endDrag(drag);drag=null;two=pinch();return}if(fingers.size>2)return}canvas.focus();canvas.setPointerCapture(e.pointerId);
  clearTimeout(hold);if(!e.button&&!editing&&!placing){const at={clientX:e.clientX,clientY:e.clientY};hold=setTimeout(()=>{if(drag&&!drag.moved)pickUp(at)},450)}
- drag={x:px(e),y:e.clientY,sx:px(e),sy:e.clientY,btn:e.button,moved:false,item:null,mouse:e.pointerType==='mouse'};if(view==='top'&&drag.mouse)pivotAt(e);
+ drag={x:px(e),y:e.clientY,sx:px(e),sy:e.clientY,btn:e.button,moved:false,item:null,mouse:e.pointerType==='mouse'};if(roam)grabFree(e);else if(view==='top'&&drag.mouse)pivotAt(e);
  if(placing){return}
  if(editing&&e.button===0){const g=pickItem(e);if(g)grab(g,e)}});
 canvas.addEventListener('pointermove',e=>{if(fingers.has(e.pointerId))fingers.set(e.pointerId,{x:px(e),y:e.clientY});
- if(two&&fingers.size===2){const n=pinch(),dx=n.x-two.x,dy=n.y-two.y;if(view==='first'){player.face-=dx*.005}else{zoomBy(two.d/n.d);if(view==='top'){pan(dx,dy);let t=n.a-two.a;t=Math.atan2(Math.sin(t),Math.cos(t));topCam.yaw+=t}else{player.yaw-=dx*.006;player.pitch=Math.max(.12,Math.min(1.5,player.pitch+dy*.005))}}two=n;return}
+ if(two&&fingers.size===2){const n=pinch(),dx=n.x-two.x,dy=n.y-two.y;if(view==='first'){player.face-=dx*.005}else{if(roam)zoomFree(two.d/n.d);else zoomBy(two.d/n.d);if(view==='top'){if(roam){turnFree(0,dy*.005);pan(dx,0)}else pan(dx,dy);let t=n.a-two.a;t=Math.atan2(Math.sin(t),Math.cos(t));topCam.yaw+=t}else{player.yaw-=dx*.006;player.pitch=Math.max(.12,Math.min(1.5,player.pitch+dy*.005))}}two=n;return}
  if(!drag)return;const dx=px(e)-drag.x,dy=e.clientY-drag.y;drag.x=px(e);drag.y=e.clientY;if(Math.hypot(px(e)-drag.sx,e.clientY-drag.sy)>(drag.mouse?5:8))drag.moved=true;
  if(drag.item){if(!drag.moved)return;const o=drag.item,g=objById.get(o.id);if(CAT[o.t].wall){const h=pickWall(e);if(h){const n=h.face.normal.clone();{const y=o.y;placeWall(o,h.point,n,!e.shiftKey);if(CAT[o.t].y0){o.y=y}}}}else landing(o,e,drag.off);place(o);carryAlong(o,drag.on);return}
  const panning=drag.mouse?drag.btn!==2&&!e.shiftKey:view==='top';
@@ -88,13 +88,13 @@ canvas.addEventListener('pointercancel',e=>{fingers.delete(e.pointerId);two=null
 canvas.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);clearTimeout(hold);if(two){if(!fingers.size)two=null;return}const d=drag;drag=null;if(!d)return;
  if(placing){if(!d.moved)finishPlace(e);return}
  if(d.item){endDrag(d);return}
- if(d.moved)return;
+ if(d.moved){if(roam&&d.btn!==2)throwFree();return}if(roam)return;
  const now=e.timeStamp,twice=tapped&&now-tapped.t<500&&Math.hypot(e.clientX-tapped.x,e.clientY-tapped.y)<(d.mouse?8:24);tapped=d.btn||twice?null:{t:now,x:e.clientX,y:e.clientY};if(twice&&pickUp(e))return;
  if(measuring&&!editing){held=lookAt(e);looked=view==='first'?performance.now()+4000:0;return}
  if(editing){select(null);return}
  setRay(e);if(!editing&&strokePet(ray.ray))return;
  if(view!=='first'){const p=new THREE.Vector3();const fh=ray.intersectObjects(floorMeshes,false)[0];if(fh||ray.ray.intersectPlane(floorPlane,p)&&onFloor(p.x,p.z)){if(fh)p.copy(fh.point);if(!press.walked&&onFloor(p.x,p.z)){player.target={x:p.x,z:p.z};marker.position.set(p.x,.02,p.z);marker.visible=true}}}});
-canvas.addEventListener('wheel',e=>{e.preventDefault();const c=view==='top'?topCam:player;if(view==='first')return;const k=1+Math.sign(e.deltaY)*.1;if(view==='top')return zoomTop(k);backTo();c.dist=Math.max(1.6,Math.min(maxDist(),c.dist*k))},{passive:false});
+canvas.addEventListener('wheel',e=>{e.preventDefault();const c=view==='top'?topCam:player;if(view==='first')return;const k=1+Math.sign(e.deltaY)*.1;if(roam){if(e.timeStamp-free.rolled>300)grabFree(e);free.rolled=e.timeStamp}if(view==='top')return zoomTop(k);backTo();c.dist=Math.max(1.6,Math.min(maxDist(),c.dist*k))},{passive:false});
 // joystick
 {const j=$('joy'),k=j.querySelector('b');let id=null;const mv=e=>{const r=j.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;k.style.transform=`translate(${x*35}px,${y*35}px)`};
  j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);mv(e)});j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});

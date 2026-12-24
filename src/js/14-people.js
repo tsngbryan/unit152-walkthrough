@@ -100,5 +100,5 @@ function room(){let ok=true;for(let i=0;i<24&&ok;i++){const a=i*Math.PI/12,d=i%2
 scene.add(avatar);
 const marker=new THREE.Mesh(new THREE.RingGeometry(.12,.18,24),new THREE.MeshBasicMaterial({color:'#7fd36b'}));marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);
 const arm={yaw:.785,pitch:.9,dist:9},lean=[0,0],glide={x:0,z:0,t:0},player={x:X(START[0]),z:Z(START[1]),face:Math.PI*1.25,yaw:Math.PI*0.25,pitch:.62,dist:innerWidth<innerHeight?8.5:6.5,fpPitch:-.16,walkT:0,target:null};
-let topCam={x:CEN.x,z:CEN.z,yaw:0,pitch:1.05,dist:15};
+let topCam={x:CEN.x,y:0,z:CEN.z,yaw:0,pitch:1.05,dist:15};
 

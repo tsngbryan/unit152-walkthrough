@@ -145,7 +145,7 @@ function outside125(){const core=extM('w'),wall=M('#ecebe7',{roughness:.9});
  segWall(ctx,...REFUSE[0],H,.2,wall);chute(45.16,-.1,-Math.PI/2,'#c9ccce');chute(45.16,1.6,-Math.PI/2,'#4f86b8');stairDoor(6.41,-.77,Math.PI/2);stairDoor(42.15,-.46,Math.PI)}
 function buildStorey(){if(ctxBuilt)return;parts={};const tile=hallTile();
  // corridor floors
- areas().forEach((o,i)=>obbFloor(ctx,o,tile,-.024-i*.0015));drops().forEach(q=>parapet(ctx,...q));
+ areas().forEach((o,i)=>obbFloor(ctx,o===DIAG||o===LINK?{...o,hl:o.hl+.32}:o,tile,-.024-i*.0015));drops().forEach(q=>parapet(ctx,...q,roundEnds.get(q)));
  // neighbours at this storey
  {const out=newStack();for(const u in UNIT)home4(+u,out);hallStack(B5,2,storey-1,ctx);const o2=newStack(),b2=otherBase();for(const u in UNITS[+!B5])stack(o2,!B5,+u,2,40,b2);hallStack(!B5,2,40,ctx,b2);putStack(out,ctx);putStack(o2,ctx)}
  {const cm=new THREE.InstancedMesh(BOX,extM('w'),VCOL.length);const o=new THREE.Object3D();VCOL.forEach(([x,z],i)=>{o.position.set(x,GY+VD/2,z);o.scale.set(.7,VD,.7);o.updateMatrix();cm.setMatrixAt(i,o.matrix)});cm.castShadow=true;ctx.add(cm)}
@@ -178,7 +178,7 @@ stairDoor(21.95,-4.19,0);
 const SP=(px,py)=>{const dx=(px-SITE[0])*.25,dy=(py-SITE[1])*.25,c=Math.cos(TILT*D2R),s=Math.sin(TILT*D2R);return[6.24*FIT+dx*c+dy*s,4.6*FIT-dx*s+dy*c]},SPF=(px,py)=>SP(px,py).map(v=>v/FIT);
 // the real neighbourhood from surroundings.json (map data (c) OpenStreetMap contributors, Overture Maps Foundation; see tools/build-surroundings.py). Built once in metres east and north of home 152; town carries it to wherever the chosen home sits
 const pick=(r,a)=>a[r()*a.length|0];
-const TOWN={m:[],t:[],p:null,far:null},townLight=()=>TOWN.m.forEach(m=>{m.emissive?.set(night&&m.emissiveMap?'#ffffff':'#000000');m.color.set(night?'#a9b6e0':'#e6eefc').multiplyScalar(night?2.6:1.06)});
+const TOWN={f:[],m:[],t:[],p:null,far:null},townLight=()=>TOWN.m.forEach(m=>{m.emissive?.set(night&&m.emissiveMap?'#ffffff':'#000000');m.color.set(night?'#a9b6e0':'#e6eefc').multiplyScalar(night?2.6:1.06)});
 const FACADES=[(x,w,h,r,n)=>{const c=w/8,f=h/8;x.fillStyle=n?'#000':'#fff';x.fillRect(0,0,w,h);for(let j=0;j<8;j++)for(let i=0;i<8;i++){const X=i*c,Y=j*f,slim=i%4===3,a=X+c*(slim?.3:.12),b=c*(slim?.4:.76),t=Y+f*(slim?.3:.24),e=f*(slim?.4:.52);
   if(n){if(r()>.62){x.fillStyle=pick(r,['#ffcf8f','#ffe2b8','#fff1d6','#dfe8ff']);x.globalAlpha=.55+r()*.45;x.fillRect(a+3,t+3,b-6,e-6);x.globalAlpha=1}continue}
   x.fillStyle='rgba(60,66,78,.16)';x.fillRect(X,Y+f-3,c,3);x.fillStyle='rgba(60,66,78,.07)';if(slim)x.fillRect(X+c*.12,Y,c*.76,f);
@@ -244,9 +244,9 @@ async function buildTown(far=false){const P=far?'far':'p';if(TOWN[P])return TOWN
  for(const[a,b,cards,card]of[[0,D.n,coarse?44:64,coarse?.34:.3],[D.n,n,coarse?12:18,coarse?.62:.52]]){if(b<=a)continue;const cr=new THREE.InstancedMesh(crownGeo(cards,card),leaf,b-a),tr=new THREE.InstancedMesh(stem,bark,b-a);for(let i=a;i<b;i++){const x=D.t[i*3]/10,z=-D.t[i*3+1]/10,s=D.t[i*3+2]/10,h=s*(.42+r()*.16);o.rotation.set(0,r()*6.3,0);o.position.set(x,0,z);o.scale.set(s*.028,h+s*.16,s*.028);o.updateMatrix();tr.setMatrixAt(i-a,o.matrix);tr.setColorAt(i-a,col.set('#75614f').multiplyScalar(.8+r()*.4));o.position.y=h+s*.24;o.scale.set(s*1.15,s*(.85+r()*.3),s*1.15);o.updateMatrix();cr.setMatrixAt(i-a,o.matrix);cr.setColorAt(i-a,col.setHSL(.22+r()*.07,.3+r()*.2,.42+r()*.16))}g.add(tr,cr)}
  if(bits.length){const m=new THREE.InstancedMesh(BOX,L({color:'#fff'}),bits.length);bits.forEach(([x,y,z,w,h,d,c,a],i)=>{o.rotation.set(0,a,0);o.position.set(x,y,z);o.scale.set(w,h,d);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.set(c))});g.add(m)}
  if(roofs.length){const m=new THREE.InstancedMesh(crownGeo(24,.44),leaf,roofs.length);roofs.forEach(([x,z,h,s],i)=>{o.rotation.set(0,r()*6.3,0);o.position.set(x,h+s*.3+(s>3?.7:0),z);o.scale.set(s*1.2,s,s*1.2);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,col.setHSL(.2+r()*.1,.35+r()*.2,.42+r()*.18))});g.add(m)}
- g.traverse(m=>{m.castShadow=m.receiveShadow=false;m.matrixAutoUpdate=false;m.updateMatrix()});if(far){TOWN.g=g;g.visible=roam}town.add(g);town.updateMatrixWorld(true);townLight()})().catch(()=>{TOWN[P]=null})}
+ g.traverse(m=>{m.castShadow=m.receiveShadow=false;m.matrixAutoUpdate=false;m.updateMatrix()});if(far){TOWN.g=g;g.visible=roam}town.add(g);town.updateMatrixWorld(true);TOWN.f.push([g,D.b]);townLight()})().catch(()=>{TOWN[P]=null})}
 // outside the free view a haze closes in behind the nearest blocks
-function reach(){if(TOWN.g)TOWN.g.visible=roam;if(scene.fog){scene.fog.near=roam?90:70;scene.fog.far=roam?1250:430}if(roam&&showCtx)buildTown(true)}
+function reach(){if(TOWN.g)TOWN.g.visible=roam;if(scene.fog){scene.fog.near=roam?90:55;scene.fog.far=roam?1250:300}if(roam&&showCtx)buildTown(true)}
 // the estate's own grounds, traced from the brochure's site plan (points in its picture): brown-roofed pavilion, drop-off porch, covered walkways, shelters and play areas
 const PLAY={p:[[349,452,21,16,.2],[402,470,27,20,.15],[311,425,13,19,.35],[372,352,13,15,-.5],[684,229,29,11,.1]]};
 function grounds(){const g=new THREE.Group();site.add(g);const K=1.0667,at=(a,b)=>SP(a*K,b*K),brown=M('#7b6255',{roughness:.85}),edge=M('#5f4a40',{roughness:.85}),post=M('#eceeef',{roughness:.7}),timber=M('#8d6547',{roughness:.7}),dark=M('#3b4046',{roughness:.4}),glass=M('#5d7480',{roughness:.2,envMapIntensity:.8}),

@@ -21,14 +21,15 @@ function update(dt){if(making)return pose(dt);keyWatch(dt);
  avatar.visible=view!=='first';if(turn.visible)room();const eye=eyeY();
  // camera
  keepNear();if(view==='first'){camera.fov=camera.aspect<1?Math.min(100,wideFov+14):wideFov;camera.position.set(player.x,eye,player.z);const p=player.fpPitch;camera.lookAt(player.x-Math.sin(player.face)*Math.cos(p),eye+Math.sin(p),player.z-Math.cos(player.face)*Math.cos(p))}
+ else if(roam)freeCam(dt);
  else{const c=view==='top'?topCam:player;if(look3&&(view!=='third'||!editing&&!look3.free||Math.hypot(player.x-look3.px,player.z-look3.pz)>.05))look3=null;const F=view==='top'?topCam:look3||player,tx=glide.x+=(F.x-glide.x)*(look3||glide.t>0?Math.min(1,dt*7):1),tz=glide.z+=(F.z-glide.z)*(look3||glide.t>0?Math.min(1,dt*7):1),ty=view==='top'?0:eye*.62;glide.t=look3?.6:Math.max(0,glide.t-dt);camera.fov=50;outside=view==='third'&&(!look3||look3.free)&&showCtx&&!indoors(player.x,player.z);climb+=(climbFor(c,player.x,player.z)-climb)*Math.min(1,dt*6);const pitch=c.pitch+(view==='third'?climb:0);
   // the camera hangs on an arm from what it looks at: turning and zooming ease the arm, so its length only changes when zooming
   const u=view==='top'?1:Math.min(1,dt*12),turned=c.yaw-arm.yaw;arm.yaw+=Math.atan2(Math.sin(turned),Math.cos(turned))*u;arm.pitch+=(pitch-arm.pitch)*u;arm.dist+=(c.dist-arm.dist)*u;
   camera.position.set(tx+Math.sin(arm.yaw)*Math.cos(arm.pitch)*arm.dist,ty+Math.sin(arm.pitch)*arm.dist,tz+Math.cos(arm.yaw)*Math.cos(arm.pitch)*arm.dist);camera.lookAt(tx,ty,tz)}
- camera.near=view==='first'?.1:view==='top'?Math.max(.5,topCam.dist*.04):.25;camera.far=view==='top'?Math.max(1500,topCam.dist*12):1500;
+ camera.near=view==='first'?.1:roam?Math.max(.5,Math.min(1.5,arm.dist*.04)):view==='top'?Math.max(.5,topCam.dist*.04):.25;camera.far=view==='top'?Math.max(1500,topCam.dist*12):1500;
  camera.updateProjectionMatrix();
  // walls cutaway
- const fp=view==='first';const mode=fp?'up':wallMode;const at3=view==='top'?topCam:look3||player,focus=new THREE.Vector3(at3.x,0,at3.z);
+ const fp=view==='first';const whole=roam&&free.whole>.02,mode=fp||whole?'up':wallMode;const at3=view==='top'?topCam:look3||player,focus=new THREE.Vector3(at3.x,0,at3.z);
  // panning just past the edge of the home must not raise the walls in front of it
  if(view==='top'||look3?.free){const W=WALK.slice(0,-1),in1=(v,i,j)=>Math.max(Math.min(...W.map(q=>q[i]))+.6,Math.min(Math.max(...W.map(q=>q[j]))-.6,v)),x=in1(at3.x,0,2),z=in1(at3.z,1,3);if(Math.hypot(x-at3.x,z-at3.z)<10)focus.set(x,0,z)}
  const cdx=camera.position.x-focus.x,cdz=camera.position.z-focus.z,cl=Math.hypot(cdx,cdz)||1;
@@ -41,9 +42,9 @@ function update(dt){if(making)return pose(dt);keyWatch(dt);
  doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
  const wire=showWire||editing&&curCat==='Wiring';
  furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil)g.visible=fp||mode==='up'||d.e&&wire;if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
- ceiling.visible=over.visible=lits.visible=fp;for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
+ ceiling.visible=lits.visible=fp;over.visible=fp||whole;if(!roam)over.scale.y=1;for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
  if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
- drawLabels();drawMini();drawMeasure();
+ camera.updateMatrixWorld();drawLabels();drawMini();drawMeasure();
 }
 let running=true;
 /* mirrors: the nearest one in view shows the room for real, drawn into a small picture just before the main frame */

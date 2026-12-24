@@ -69,4 +69,6 @@ const PRESETS=[
  {name:'Coastal light',pal:'coastal',lay:'wfh'},
  {name:'Bare shell',pal:'scandi',lay:'empty'},
 ];
+// the order they are shown in. Saved work names a theme by its place in PRESETS, so that order never changes
+const THEMES=[6,0,1,2,3,4,5];
 

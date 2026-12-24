@@ -35,7 +35,7 @@ function bake(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.
 const unbake=g=>{for(const m of g?.userData.baked||[])m.geometry.dispose()};
 // takes a piece off the scene, in one place so that nothing it held is left behind
 const unbuild=id=>{const g=objById.get(id);if(g){unbake(g);furn.remove(g);objById.delete(id)}};
-function rebuildAll(){furn.children.forEach(unbake);furn.clear();objById.clear();state.items.forEach(o=>{if(!o.id)o.id=uid();buildItem(o);const g=objById.get(o.id);if(g)g.userData.off=unhung(o)});wallsSnapPending();refreshColliders();refreshLights();if(selected&&!objById.has(selected))select(null)}
+function rebuildAll(){furn.children.forEach(unbake);furn.clear();objById.clear();state.items.forEach(o=>{if(!o.id)o.id=uid();buildItem(o);const g=objById.get(o.id);if(g)g.userData.off=unhung(o)});wallsSnapPending();layFloors();refreshColliders();refreshLights();if(selected&&!objById.has(selected))select(null)}
 function rebuildOne(o){unbuild(o.id);buildItem(o);refreshColliders();refreshLights();if(selected===o.id)select(o.id)}
 const ray=new THREE.Raycaster();
 function wallsSnapPending(){scene.updateMatrixWorld(true);state.items.forEach(o=>{if(!o.snap)return;delete o.snap;const n=new THREE.Vector3(Math.sin(o.r*D2R),0,Math.cos(o.r*D2R));const org=new THREE.Vector3(o.x,o.y||1.5,o.z).addScaledVector(n,.6);ray.set(org,n.clone().negate());ray.far=2;const hit=ray.intersectObjects(wallMeshes,false)[0];if(hit){o.x=+(hit.point.x+n.x*.005).toFixed(3);o.z=+(hit.point.z+n.z*.005).toFixed(3);const g=objById.get(o.id);g&&g.position.set(o.x,o.y||1.5,o.z)}})}

@@ -55,31 +55,41 @@
   </div>
   <section data-pane="hood" id="hood"></section>
   <section data-pane="designs">
-    <button class="fold" data-f="plans" aria-controls="dlist"><b>Design</b><span id="curname"></span></button>
+    <button class="fold" data-f="plans" aria-controls="dlist"><b>Home Themes</b><span id="curname"></span></button>
     <div id="dlist"></div>
+    <button class="fold" data-f="floors"><b>Flooring</b><span id="curfloor"></span></button>
+    <div>
+      <div class="grp" id="floorkind"></div>
+      <div class="roompick"><div id="floorplan"></div><b id="floorname"></b></div>
+      <div id="floormore">
+        <div class="grp pics" id="floorst"></div>
+        <div class="fit" id="floorsz"><b id="floorun"></b><input type="range" id="flooru" step="1" aria-label="Size of one unit"><i><input type="number" id="floorcm" inputmode="numeric" aria-label="Size in cm"> cm</i></div>
+        <div class="dye" id="floorc"></div>
+      </div>
+    </div>
     <button class="fold" data-f="colours" aria-controls="pals"><b>Colours</b><span id="curpal"></span></button>
     <div id="pals"></div>
+    <button class="fold" data-f="lights"><b>Lighting</b><span></span></button>
+    <div><div id="litbox"><div id="litplan"></div><div><b id="litname"></b><div class="grp" id="litc"></div></div></div>
+    <div class="grp" id="litkind"></div></div>
     <button class="fold" data-f="keep" aria-controls="keep"><b>Save my version</b><span></span></button>
     <div id="keep">
-      <p class="note">Kept under “Mine” in the designs, so you can try other looks and come back.</p>
+      <p class="note">After you’ve customised your own design, name it, and it will be saved as a new look under “Home Themes”</p>
       <div class="row"><input type="text" id="dname" aria-label="Name for your version" maxlength="60" placeholder="e.g. Cosy living room"><button id="save">Save</button></div>
     </div>
   </section>
   <section data-pane="custom">
-    <h2>Furniture layout</h2>
-    <div class="grp" id="layouts"></div>
-    <h2>Bedrooms</h2>
-    <div id="setplan"></div>
-    <div class="grp" id="sets"></div>
-    <h2>Kitchen</h2>
-    <div class="grp" id="kitchen"><button data-k="slide">Closed, sliding door</button><button data-k="solid">Closed, solid door</button><button data-k="open">Open</button></div>
-    <h2>Ceiling lights</h2>
-    <div id="litbox"><div id="litplan"></div><div><b id="litname"></b><div class="grp" id="litc"></div></div></div>
-    <div class="grp" id="litkind"></div>
-    <h2>Altar</h2>
-    <div class="grp" id="altar"></div>
-    <h2>Start over</h2>
-    <div class="grp"><button id="reset">Reset to original</button></div>
+    <button class="fold" data-f="layoutf"><b>Furniture layout</b><span id="curlay"></span></button>
+    <div><div class="grp" id="layouts"></div></div>
+    <button class="fold" data-f="sets"><b>Bedroom Presets</b><span></span></button>
+    <div><div id="setplan"></div>
+    <div class="grp" id="sets"></div></div>
+    <button class="fold" data-f="kitchenf"><b>Kitchen Styles</b><span id="curkit"></span></button>
+    <div><div class="grp" id="kitchen"><button data-k="slide">Closed, sliding door</button><button data-k="solid">Closed, solid door</button><button data-k="open">Open</button></div></div>
+    <button class="fold" data-f="altarf"><b>Altar</b><span></span></button>
+    <div><div class="grp" id="altar"></div></div>
+    <button class="fold" data-f="resetf"><b>Start over</b><span></span></button>
+    <div><div class="grp"><button id="reset">Reset to original</button></div></div>
   </section>
   <section data-pane="people" style="padding-top:12px">
     <div id="youg" class="faces"></div><div id="whog" class="faces"></div><div id="breeds" class="faces" hidden></div><b id="breedn" hidden></b>

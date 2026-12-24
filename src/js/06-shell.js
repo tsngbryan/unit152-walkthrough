@@ -1,7 +1,7 @@
 /* ---------- shell: floors, walls, fixtures ---------- */
 const shell=new THREE.Group(),furn=new THREE.Group(),fixtures=new THREE.Group();scene.add(shell,furn,fixtures);
 let doorFrames=[],wallMeshes=[],glassMeshes=[],ceiling,colliders=[],floorMeshes=[],shellTex=[],trim=null;
-function floorRect([a,b,c,d],mat,y=0,uvs=1.2){const w=(c-a)*S,dd=(d-b)*S;const g=new THREE.PlaneGeometry(w,dd);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/uvs+X(a)/uvs,uv.getY(i)*dd/uvs+Z(b)/uvs);const m=new THREE.Mesh(g,mat);m.rotation.x=-Math.PI/2;m.position.set(X(a)+w/2,y,Z(b)+dd/2);m.receiveShadow=true;return m}
+function floorRect([a,b,c,d],mat,y=0,uvs=1.2){const w=(c-a)*S,dd=(d-b)*S;const g=new THREE.PlaneGeometry(w,dd);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/uvs+X(a)/uvs,(uv.getY(i)-1)*dd/uvs-Z(b)/uvs);const m=new THREE.Mesh(g,mat);m.rotation.x=-Math.PI/2;m.position.set(X(a)+w/2,y,Z(b)+dd/2);m.receiveShadow=true;return m}
 function buildShell(){
  // give back what the last build put on the graphics chip
  for(const m of[...floorMeshes,...ceiling?ceiling.children:[]])m.geometry.dispose();for(const t of shellTex)t.dispose();[trim,...doorFrames,...glassMeshes].forEach(unbake);
@@ -13,8 +13,8 @@ function buildShell(){
  const tile2=new THREE.MeshStandardMaterial({map:shellTex[2],roughness:.28,envMapIntensity:.8});
  const conc=M('#b9b4ad',{roughness:.95});
  const fm={wood,tile,tile2,conc};
- ROOMS.forEach(r=>r.r.forEach(q=>{const m=floorRect(q,fm[r.f],0,r.f==='wood'?1.6:1.2);m.userData.floor=1;shell.add(m);floorMeshes.push(m)}));
- THRESH.forEach(q=>{if(q.nofloor)return;const m=q.open&&'ij'.includes(q.open)?floorRect(q,q.open==='i'?tile2:tile,.002):floorRect(q,wood,.004,1.6);shell.add(m);floorMeshes.push(m)});
+ ROOMS.forEach((r,i)=>r.r.forEach(q=>{const m=floorRect(q,fm[r.f],0,r.f==='wood'?1.6:1.2);m.userData.floor=1;m.userData.room=i;m.userData.uv=r.f==='wood'?1.6:1.2;shell.add(m);floorMeshes.push(m)}));
+ THRESH.forEach(q=>{if(q.nofloor)return;const m=q.open&&'ij'.includes(q.open)?floorRect(q,q.open==='i'?tile2:tile,.002):floorRect(q,wood,.004,1.6);if(m.material===wood)Object.assign(m.userData,{room:0,uv:1.6});shell.add(m);floorMeshes.push(m)});layFloors();
  // the aircon ledge is an open slab with black rails on its three outer sides, as on every storey
  LEDGE.forEach(q=>{shell.add(floorRect(q,conc,-.15));const[a,b,c,d]=q,k=M(PAINT.k,{roughness:.6}),t=3*S,w=(c-a)*S,l=(d-b)*S;box(trim,w,.14,l,extM('w'),X((a+c)/2),-.23,Z((b+d)/2),false);for(const y of[.25,.55,.85]){box(trim,w,.035,.035,k,X((a+c)/2),y+.018,Z(b)+t/2);for(const x of[X(a)+t/2,X(c)-t/2])box(trim,.035,.035,l,k,x,y+.018,Z((b+d)/2))}
   const post=(x,z)=>box(trim,t,1.06,t,k,x,.37,z);for(let i=0;i<5;i++)post(X(a)+t/2+(w-t)*i/4,Z(b)+t/2);for(const x of[X(a)+t/2,X(c)-t/2])post(x,Z(d)-t)});
@@ -141,6 +141,6 @@ function buildFixtures(){
  mat(332,398,90);mat(486,352,90);at(shelves(),1043,232,0);at(fan(),260,268,0);at(fan(),340,268,0)
  }
  paintClads();
- scene.fog=new THREE.Fog(dark()?'#141a2a':'#dfe7ec',roam?90:70,roam?1250:430);
+ scene.fog=new THREE.Fog(dark()?'#141a2a':'#dfe7ec',roam?90:55,roam?1250:300);
 }
 

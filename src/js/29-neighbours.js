@@ -14,7 +14,7 @@ const homeDoc=()=>{const{lay,...d}=curDesign();return{...d,...(R3?{h:3}:{})}};
 function keepHome(){clearTimeout(homeSoon);if(my&&!VISIT)homeSoon=setTimeout(pushHome,1500)}
 async function pushHome(){if(homeBusy||!my||state.src!=='home')return;homeBusy=true;const sent=JSON.stringify(homeDoc());
  try{const r=await home('design',{rev:homeRev(),design:JSON.parse(sent)});my.rev=r.rev;homeRev(r.rev)}
- catch(e){if(e.code===409){keepCopy(curDesign());toast('Changed on another phone. Your copy is under Mine.');homeBusy=false;await openHome();return}else if(e.code===401)my=null;else toast(e.message)}finally{homeBusy=false}
+ catch(e){if(e.code===409){keepCopy(curDesign());toast('Changed on another phone. Your copy is under Home Themes.');homeBusy=false;await openHome();return}else if(e.code===401)my=null;else toast(e.message)}finally{homeBusy=false}
  if(state.src==='home'&&JSON.stringify(homeDoc())!==sent)keepHome()}
 async function openHome(){const r=await home('design');if(!r.design)return;if((r.design.h===3)!==R3){sessionStorage.setItem('openhome','1');setUnit(my.address&&three(my.address.unit)===(r.design.h===3)?my.address.unit:r.design.h===3?(B5?136:150):(B5?138:152));return}homeRev(r.rev);my.rev=r.rev;loadDesign(cleanDesign(r.design),'home')}
 /* visiting */

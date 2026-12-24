@@ -16,8 +16,8 @@
 | 07, 08 | corridor, both blocks, the estate and the district |
 | 09 to 13 | the furniture catalogue `CAT`, scans, `bake`, soft light |
 | 14 to 18 | people, walking, cameras, the frame loop, labels, minimap |
-| 19 to 23 | pointer, measuring, placing, selecting, undo, keys |
-| 24 to 26 | menus, seeds, designing with a partner |
+| 19 to 23 | pointer, measuring, placing, selecting, undo, keys; 19a is the free camera |
+| 24 to 26 | menus, seeds, designing with a partner; 24a is flooring |
 | 27 to 30 | pets, avatars, neighbours, plan sheets |
 
 ## Easy to break

@@ -13,7 +13,7 @@ async function call(path,body,key,method='POST'){const r=await fetch('./api/'+pa
 const changes=()=>{const set={},del=[];for(const k in live.cur)if(live.cur[k]!==live.base[k])set[k]=live.cur[k];for(const k in live.base)if(!(k in live.cur))del.push(k);return{set,del,any:del.length||Object.keys(set).length}};
 async function pushLive(){if(!live||sending)return;const l=live,c=changes();if(!c.any)return;sending=true;
  try{const r=await call('edit',{set:Object.fromEntries(Object.entries(c.set).map(([k,v])=>[k,JSON.parse(v)])),del:c.del},l.key);Object.assign(l.base,c.set);c.del.forEach(k=>delete l.base[k]);if(r.rev===l.rev+1)l.rev=r.rev;if(live===l)saveLive()}
- catch(e){if(e.code===404&&live===l)closeLive('The shared design was ended. Your copy is under Mine.')}finally{sending=false}}
+ catch(e){if(e.code===404&&live===l)closeLive('The shared design was ended. Your copy is under Home Themes.')}finally{sending=false}}
 // a partner's change replaces only the pieces this phone has not touched since
 function takeIn(docs){const got=fromServer(docs),undoFix=[];let main=false,items=false;
  for(const k of new Set([...Object.keys(live.base),...Object.keys(got)])){const was=live.base[k],now=got[k];if(was===now)continue;const mine=live.cur[k]===was;if(now===undefined)delete live.base[k];else live.base[k]=now;
@@ -27,7 +27,7 @@ let syncing=false;
 async function syncLive(){if(!live||syncing||sending||pressing||document.hidden||state.src!=='live')return;if(changes().any){pushLive();return}
  syncing=true;const l=live;try{const r=await call('sync',{rev:l.rev,me:{s:me,x:+player.x.toFixed(2),z:+player.z.toFixed(2),f:+player.face.toFixed(2),w:who,l:lookOf(who)}},l.key);
   if(live===l&&!sending&&!pressing){if(r.docs){takeIn(r.docs);l.rev=r.rev;saveLive()}showMate(r.others?.[0])}}
- catch(e){if(e.code===404&&live===l)closeLive('The shared design was ended. Your copy is under Mine.');else showMate(null)}finally{syncing=false}}
+ catch(e){if(e.code===404&&live===l)closeLive('The shared design was ended. Your copy is under Home Themes.');else showMate(null)}finally{syncing=false}}
 setInterval(syncLive,1000);
 addEventListener('pointerdown',()=>pressing=true,true);for(const n of['pointerup','pointercancel'])addEventListener(n,()=>setTimeout(()=>pressing=false,60),true);
 // the partner's figure walks to wherever they are in the flat

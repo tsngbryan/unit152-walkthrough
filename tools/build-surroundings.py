@@ -144,9 +144,9 @@ scatter(own_zone.buffer(45), 130, 4, 6.5)
 for p in wet:
     if p.area > 3000: scatter(p.buffer(9).difference(p.buffer(3)), 60, 6, 9)
 trees.sort()
-data = {'o': [flat(p.simplify(.4).exterior.coords[:-1]) for p in own], 'b': B, 'r': roads, 'l': land, 'w': water, 't': [v for d, x, y, s in trees for v in (round(x * 10), round(y * 10), round(s * 10))], 'n': sum(d < 150 for d, *_ in trees)}
+MID, NEAR = (5, -15), 130
+data = {'o': [flat(p.simplify(.4).exterior.coords[:-1]) for p in own], 'b': B, 'r': roads, 'l': land, 'w': water, 't': [v for d, x, y, s in trees for v in (round(x * 10), round(y * 10), round(s * 10))], 'n': sum(d < NEAR for d, *_ in trees)}
 # two files: the nearest blocks, which every visit loads, and the rest of the district, which only the free view loads
-MID, NEAR = (5, -15), 210
 def far_from(a, i=2): return min(math.hypot(a[k] / 10 - MID[0], a[k + 1] / 10 - MID[1]) for k in range(i, len(a) - 1, 2))
 def beside(a):
     X, Y = a[1::2], a[2::2]

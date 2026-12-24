@@ -19,14 +19,15 @@ async function start(data){
  $('lbl').classList.toggle('on',showLabels);$('ctxb').classList.toggle('on',showCtx);$('minib').classList.toggle('on',!document.body.classList.contains('nomini'));
  for(const k in WHO)if(isLook(ui?.looks?.[k],k)&&ui.looks[k][0]>=(WHO[k].lo||80))looks[k]=ui.looks[k];
  if(Object.hasOwn(WHO,ui?.who||'')&&(!WHO[ui.who].you||looks.me))who=ui.who;if(Object.hasOwn(WHO,ui?.self||'')&&!WHO[ui.self].p)lastSelf=ui.self;
+ if(!WHO[who].you)firstKit={name:who,p:kitOf(who)};
  applyPalette();drawSide();setDrawer(false);setView(ui?.view||'third');if(data?.editing)setEdit(true);
- resize();update(.016);renderer.compile(scene,camera);await new Promise(f=>whenBuilt(f));draw();drawn=true;shaderSets.add(lightKey(lit3));
- $('load').remove();requestAnimationFrame(t=>{last=t;loop(t)});
- standClear();
+ resize();update(.016);buildShaders();await new Promise(f=>whenBuilt(f));draw();drawn=true;shaderSets.add(lightKey(lit3));
+ $('load').remove();
  if(state.src==='live'){if(live){state.src='';openDesign('live')}else state.src=''}
  {const u=ui?.unit||UI0?.unit,n=ui?.storey||UI0?.storey;if(u)setUnit(u);if(n)setStorey(n);if(welcoming)welcome();persistUI()}drawStorey();findDuo();if(!VISIT){joinLive();openDuel()}
- loadPerson(who);
- setTimeout(buildSurroundings,350);
+ // the flat goes on the screen before anything else is made. A tab in the background draws nothing, so it doesn't wait for long
+ await new Promise(f=>{setTimeout(f,400);requestAnimationFrame(()=>setTimeout(f))});
+ requestAnimationFrame(t=>{last=t;loop(t);loadPerson(who);setTimeout(buildSurroundings,350)});
 }
 // the corridor, lifts and neighbours come in after the flat shows, then the estate
 function buildSurroundings(){if(!showCtx)return;if(!ctxBuilt){buildStorey();bringIn(ctx,()=>showCtx)}if(!siteBuilt)setTimeout(()=>{if(showCtx){buildSite();bringIn(site,()=>showCtx)}},400)}

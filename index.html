@@ -779,7 +779,7 @@ function buildShell(){
    lg.children.forEach(m=>m.position.x+=.03);
    const hx=horiz?(lf.h?c:a):(a+c)/2,hz=horiz?(b+d)/2:(lf.h?d:b);lg.position.set(X(hx),0,Z(hz));lg.rotation.y=Math.atan2(-lf.d[1],lf.d[0])}
   lg.userData.box=g.userData.box;lg.userData.pass=lf.m==='steel';lg.traverse(m=>{if(m.isMesh){m.castShadow=true}});bake(lg);shell.add(lg);doorFrames.push(lg);doorLeaves.push(lg)});
- 
+ gather(shell); 
 }
 let doorLeaves=[];
 // tiles on the walls of the kitchen, yard and bathrooms: the wall material works out from its own position which room each face looks into
@@ -798,7 +798,7 @@ function joinRooms(){const up=ROOMS.map((r,i)=>i),top=i=>up[i]===i?i:top(up[i]);
 const unhung=o=>CAT[o.t].wall&&state.out.length&&BASE.w.some(w=>w.a<1&&state.out.includes(w.g)&&o.x>X(w.r[0])-.12&&o.x<X(w.r[2])+.12&&o.z>Z(w.r[1])-.12&&o.z<Z(w.r[3])+.12);
 function buildFixtures(){
  fixtures.children.forEach(unbake);fixtures.clear();const p=PAL();const steel=M('#c9ccce',{roughness:.3,metalness:.7}),chrome=M('#dfe2e4',{roughness:.12,metalness:.95,envMapIntensity:1.1}),white=M('#f7f7f5',{roughness:.22,envMapIntensity:.6}),blk=M('#202020',{roughness:.4}),glass=M('#101113',{roughness:.08,envMapIntensity:1.1}),topM=M(p.top,{roughness:.28,envMapIntensity:.6}),handle=['japandi','scandi','coastal'].includes(palKey(p))?'#8b8d8f':p.metal,ink=M('#3a3d40',{roughness:.5});
- const at=(g,x,y,r=0)=>{g.position.set(X(x),0,Z(y));g.rotation.y=r*D2R;fixtures.add(g);bake(g);return g},ring=(g,r,t,m,x,y,z,flat=true)=>{const q=new THREE.Mesh(cg('ring'+r+'_'+t,()=>new THREE.TorusGeometry(r,t,8,32)),m);q.position.set(x,y,z);if(flat)q.rotation.x=Math.PI/2;q.castShadow=true;g.add(q);return q},lathe=(k,pts)=>cg('la'+k,()=>new THREE.LatheGeometry(pts.map(q=>new THREE.Vector2(...q)),36));
+ const at=(g,x,y,r=0)=>{g.position.set(X(x),0,Z(y));g.rotation.y=r*D2R;fixtures.add(g);noteParts(g);return g},ring=(g,r,t,m,x,y,z,flat=true)=>{const q=new THREE.Mesh(cg('ring'+r+'_'+t,()=>new THREE.TorusGeometry(r,t,8,32)),m);q.position.set(x,y,z);if(flat)q.rotation.x=Math.PI/2;q.castShadow=true;g.add(q);return q},lathe=(k,pts)=>cg('la'+k,()=>new THREE.LatheGeometry(pts.map(q=>new THREE.Vector2(...q)),36));
  const tap=(g,x,y,z,h=.24,m=chrome)=>{cyl(g,.022,.024,.02,m,x,y+.01,z);cyl(g,.011,.011,h,m,x,y+h/2,z,12);const a=new THREE.Mesh(cg('spout',()=>new THREE.TorusGeometry(.07,.0105,10,20,Math.PI)),m);a.position.set(x,y+h,z+.07);a.rotation.y=-Math.PI/2;a.castShadow=true;g.add(a);cyl(g,.0105,.0105,.05,m,x,y+h-.025,z+.14,12);const l=cyl(g,.006,.006,.07,m,x+.04,y+.05,z,10);l.rotation.z=-1.1};
  // a run of base cabinets w wide: a worktop with a real sink cut into it, an oven under the hob
  const run=(w,d,{sink=null,hob=null}={})=>{const g=new THREE.Group(),f=d/2,c=M(p.cab,{roughness:.5});box(g,w-.02,.09,d-.1,M(shade(p.cab,.4)),0,.045,-.04);box(g,w,.56,d-.03,c,0,.37,-.015);for(const q of[-1,1])box(g,.018,.77,d-.03,c,q*(w/2-.009),.475,-.015);box(g,w,.77,.012,c,0,.475,-f+.006);
@@ -850,7 +850,7 @@ function buildFixtures(){
  at(tl(),419,418,90);at(bs(),523,350,-90);at(shw(),447,349,0);
  mat(332,398,90);mat(486,352,90);at(shelves(),1043,232,0);at(fan(),260,268,0);at(fan(),340,268,0)
  }
- paintClads();
+ joinWares(fixtures);paintClads();
  scene.fog=new THREE.Fog('#dfe7ec',roam?90:55,roam?1250:300);
 }
 
@@ -902,7 +902,7 @@ const CORES=B5?[[.9,-2.5,6.4,-.05],[40.95,-.45,43.35,5.8]]:[[20.8,-10.4,23.1,-4.
 function solids(){const o=CORES.map(q=>rectO(...q));for(const u of READY){if(storey>topOf(u))continue;for(const[a,b,c,d]of[...footprint(three(u)),...three(u)?[]:[[815,262,860,300]]]){const hl=(c-a)*S/FIT/2,hw=(d-b)*S/FIT/2,[x,z]=onStorey(u,(X(a)+X(c))/2/FIT,(Z(b)+Z(d))/2/FIT);o.push({x,z,a:UNIT[u][2]*D2R,hl,hw,of:u})}}
  const c=Math.cos(LOB.a),n=Math.sin(LOB.a);for(const[t,v,w]of[[2.75,-2.9,2.76],[0,-2.9,2.76],[-2.75,-2.9,2.76],[-.4,2.9,2.52],[-2.9,2.9,2.52],[2.48,2.9,3.26]])o.push({x:LOB.x+c*t-n*v,z:LOB.z+n*t+c*v,a:LOB.a,hl:w/2,hw:1.15});
  for(const[a,b,x,z]of REFUSE)o.push(obb(a,b,x,z,.2));return o}
-const inObb=(o,x,z,g=0)=>{const c=Math.cos(o.a),n=Math.sin(o.a),dx=x-o.x,dz=z-o.z;return Math.abs(dx*c+dz*n)<=o.hl+g&&Math.abs(dz*c-dx*n)<=o.hw+g};
+const inObb=(o,x,z,g=0)=>{const c=o.co??=Math.cos(o.a),n=o.si??=Math.sin(o.a),dx=x-o.x,dz=z-o.z;return Math.abs(dx*c+dz*n)<=o.hl+g&&Math.abs(dz*c-dx*n)<=o.hw+g};
 // every side of the floor with no more floor and no wall beyond it is an open drop: these get a parapet, whatever the home and storey
 function drops(){const A=areas(),W=solids(),out=[],st=.05;for(const o of A){const c=Math.cos(o.a),n=Math.sin(o.a),at=(u,v)=>[o.x+c*u-n*v,o.z+n*u+c*v];
  for(const[l,h,side,cross]of[[o.hl,o.hw,1,0],[o.hl,o.hw,-1,0],[o.hw,o.hl,1,1],[o.hw,o.hl,-1,1]]){const P=(t,e)=>cross?at(side*(h+e),t):at(t,side*(h+e)),N=Math.round(l*2/st);let run=null;const end=()=>{if(run!==null&&last-run>.12){const a=P(Math.max(-l,run)-.06,.07),b=P(Math.min(l,last)+.06,.07);out.push([...a,...b])}run=null};let last=0;
@@ -1101,7 +1101,7 @@ stairDoor(21.95,-4.19,0);
    B(ink,.06,.36,3,-3.85,H-.3,0);const span=a=>a.length>2?Math.min(...a)+'–'+Math.max(...a):a.join('  ');const S=(a,z,left)=>{if(!a.length)return;putSign(lg,sign(left?'← '+span(a):span(a)+' →',1.4,.28,{bg:'#23282c',fg:'#fff',size:.6,glow:.25}),-3.815,H-.3,z,Math.PI/2)};S(side[0],.72,true);S(side[1],-.72,false)}}
  flushParts(ctx);lightHall();
  // the roof slabs at the second storey seen far below
- ctx.traverse(m=>{if(m.isMesh)m.matrixAutoUpdate=true});ctxBuilt=true;dressPorches();deckG=null;dressBlock();applyLighting()}
+ ctx.traverse(m=>{if(m.isMesh)m.matrixAutoUpdate=true});ctxBuilt=true;dressPorches();gather(ctx);deckG=null;dressBlock();applyLighting()}
 // site plan picture coordinates (1600 px wide) to metres in the unit's frame: each block is turned by TILT against the picture's axes
 const SP=(px,py)=>{const dx=(px-SITE[0])*.25,dy=(py-SITE[1])*.25,c=Math.cos(TILT*D2R),s=Math.sin(TILT*D2R);return[6.24*FIT+dx*c+dy*s,4.6*FIT-dx*s+dy*c]},SPF=(px,py)=>SP(px,py).map(v=>v/FIT);
 // the real neighbourhood from surroundings.json (map data (c) OpenStreetMap contributors, Overture Maps Foundation; see tools/build-surroundings.py). Built once in metres east and north of home 152; town carries it to wherever the chosen home sits
@@ -2497,12 +2497,24 @@ function buildItem(o){const d=CAT[o.t];if(!d)return null;const g=new THREE.Group
  stretch(g,o);clearFor(g,o);bake(g);g.userData.item=o;g.position.set(o.x,baseY(o),o.z);g.rotation.y=(o.r||0)*D2R;g.traverse(m=>{if(m.isMesh){m.userData.root=g;if(d.flat)m.castShadow=false}});
  furn.add(g);objById.set(o.id,g);return g}
 // joins the parts of a piece that share a material, so each piece costs the phone a few draws instead of dozens. The outline of each part is kept for the soft shadows
-function bake(g){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),by=new Map(),out=[],B=new THREE.Box3(),mt=new THREE.Matrix4();g.traverse(m=>{if(!m.isMesh)return;B.setFromObject(m);out.push([...B.min.toArray(),...B.max.toArray()]);if(m.userData.mirror||m.userData.own||m.isInstancedMesh||m.isSkinnedMesh||Array.isArray(m.material)||m.material.transparent)return;const k=m.material.uuid+m.castShadow;(by.get(k)||by.set(k,[]).get(k)).push(m)});
- g.userData.parts=out;g.userData.partsAt=g.matrixWorld.clone();const made=[];for(const l of by.values()){if(l.length<2)continue;let nv=0,ni=0;for(const m of l){const a=m.geometry;nv+=a.attributes.position.count;ni+=a.index?a.index.count:a.attributes.position.count}
-  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni),v=new THREE.Vector3(),nm=new THREE.Matrix3();let o=0,q=0;for(const m of l){const a=m.geometry,p=a.attributes.position,n=a.attributes.normal,u=a.attributes.uv;mt.multiplyMatrices(inv,m.matrixWorld);nm.getNormalMatrix(mt);const flip=mt.determinant()<0;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(mt).toArray(P,(o+i)*3);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize().toArray(N,(o+i)*3);if(u){U[(o+i)*2]=u.getX(i);U[(o+i)*2+1]=u.getY(i)}}
-   const c=a.index?a.index.count:p.count,gx=i=>o+(a.index?a.index.getX(i):i);for(let i=0;i<c;i+=3){I[q++]=gx(i);I[q++]=gx(flip?i+2:i+1);I[q++]=gx(flip?i+1:i+2)}o+=p.count}
-  const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.BufferAttribute(P,3));ge.setAttribute('normal',new THREE.BufferAttribute(N,3));ge.setAttribute('uv',new THREE.BufferAttribute(U,2));ge.setIndex(new THREE.BufferAttribute(I,1));const m=new THREE.Mesh(ge,l[0].material);m.castShadow=l[0].castShadow;m.receiveShadow=true;made.push(m);for(const x of l)x.removeFromParent()}
- g.userData.baked=made;if(made.length)g.add(...made)}
+// the room a part takes up, for the soft shadows
+function noteParts(g){g.updateMatrixWorld(true);const B=new THREE.Box3(),out=[];g.traverse(m=>{if(m.isMesh){B.setFromObject(m);out.push([...B.min.toArray(),...B.max.toArray()])}});g.userData.parts=out;g.userData.partsAt=g.matrixWorld.clone()}
+const fuses=m=>m.isMesh&&!(m.userData.mirror||m.userData.own||m.isInstancedMesh||m.isSkinnedMesh||Array.isArray(m.material)||m.material.transparent);
+function bake(g){noteParts(g);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),by=new Map(),mt=new THREE.Matrix4();g.traverse(m=>{if(!fuses(m))return;const k=m.material.uuid+m.castShadow;(by.get(k)||by.set(k,[]).get(k)).push(m)});
+ const made=[],list=[...by.values()].filter(l=>l.length>1||l[0].geometry.attributes.position.count<600).sort((a,b)=>b[0].castShadow-a[0].castShadow);if(!list.length){g.userData.baked=made;return}
+ // everything goes into one set of numbers and each material draws its own stretch of it. What throws a shadow comes first, so that the whole piece throws it in a single draw
+ let nv=0,ni=0;for(const l of list)for(const m of l){const a=m.geometry;nv+=a.attributes.position.count;ni+=a.index?a.index.count:a.attributes.position.count}
+ const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni),nm=new THREE.Matrix3(),plain=a=>a&&!a.isInterleavedBufferAttribute&&!a.normalized?a.array:null;let o=0,q=0;
+ const at={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,3),uv:new THREE.BufferAttribute(U,2)},ix=new THREE.BufferAttribute(I,1),all=new THREE.Box3();let casts=0,caster=null;
+ for(const l of list){const o0=o,q0=q;for(const m of l){const a=m.geometry,p=a.attributes.position,n=a.attributes.normal,u=a.attributes.uv,pa=plain(p),na=plain(n),ua=plain(u),c=p.count;mt.multiplyMatrices(inv,m.matrixWorld);nm.getNormalMatrix(mt);const flip=mt.determinant()<0,e=mt.elements,f=nm.elements;
+   for(let i=0,j=o*3;i<c;i++,j+=3){const x=pa?pa[i*3]:p.getX(i),y=pa?pa[i*3+1]:p.getY(i),z=pa?pa[i*3+2]:p.getZ(i);P[j]=e[0]*x+e[4]*y+e[8]*z+e[12];P[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];P[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
+    const r=na?na[i*3]:n.getX(i),s=na?na[i*3+1]:n.getY(i),t=na?na[i*3+2]:n.getZ(i),X=f[0]*r+f[3]*s+f[6]*t,Y=f[1]*r+f[4]*s+f[7]*t,Z=f[2]*r+f[5]*s+f[8]*t,L=1/(Math.sqrt(X*X+Y*Y+Z*Z)||1);N[j]=X*L;N[j+1]=Y*L;N[j+2]=Z*L}
+   if(u)for(let i=0,j=o*2;i<c;i++,j+=2){U[j]=ua?ua[i*2]:u.getX(i);U[j+1]=ua?ua[i*2+1]:u.getY(i)}
+   const x=a.index&&a.index.array,k=x?a.index.count:c,b1=flip?2:1,b2=flip?1:2;for(let i=0;i<k;i+=3){I[q++]=o+(x?x[i]:i);I[q++]=o+(x?x[i+b1]:i+b1);I[q++]=o+(x?x[i+b2]:i+b2)}o+=c}
+  const ge=new THREE.BufferGeometry();for(const k in at)ge.setAttribute(k,at[k]);ge.setIndex(ix);ge.setDrawRange(q0,q-q0);const bx=ge.boundingBox=new THREE.Box3(),v=new THREE.Vector3();for(let i=o0*3;i<o*3;i+=3)bx.expandByPoint(v.set(P[i],P[i+1],P[i+2]));ge.boundingSphere=bx.getBoundingSphere(new THREE.Sphere());
+  const m=new THREE.Mesh(ge,l[0].material);m.receiveShadow=true;m.castShadow=false;if(l[0].castShadow){casts=q;all.union(bx);caster||=m}made.push(m);for(const x of l)x.removeFromParent()}
+ if(caster){const ge=caster.geometry,own=ge.drawRange.count;caster.castShadow=true;all.getBoundingSphere(ge.boundingSphere);caster.onBeforeShadow=()=>ge.setDrawRange(0,casts);caster.onAfterShadow=()=>ge.setDrawRange(0,own)}
+ g.userData.baked=made;g.add(...made)}
 const unbake=g=>{for(const m of g?.userData.baked||[])m.geometry.dispose()};
 // takes a piece off the scene, in one place so that nothing it held is left behind
 const unbuild=id=>{const g=objById.get(id);if(g){unbake(g);furn.remove(g);objById.delete(id)}};
@@ -2510,7 +2522,7 @@ const unbuild=id=>{const g=objById.get(id);if(g){unbake(g);furn.remove(g);objByI
    Measured at phone size: a mixed home reaches the end at about 200 pieces, ten copies of a chair cost far less than ten different sofas. The same for every device, because homes are shared */
 const FULL={n:300,parts:1000,tris:1.3e6,mb:300},countable=o=>o.t!=='lit'&&o.t!=='floor';
 function homeLoad(){let parts=0,tris=0,mb=0;const seen=new Set(),half=coarse?1:4,add=(t,k)=>{if(t?.image&&!seen.has(t)){seen.add(t);mb+=t.image.width*t.image.height*4*1.33/1e6/k}};
- for(const g of furn.children){if(!state.items.includes(g.userData.item))continue;g.traverse(m=>{if(!m.isMesh||m.material===gripM)return;parts++;tris+=(m.geometry.index?.count||0)/3;for(const q of[m.material].flat()){add(q.map,1);add(q.normalMap,half);add(q.roughnessMap,half)}})}
+ for(const g of furn.children){if(!state.items.includes(g.userData.item))continue;g.traverse(m=>{if(!m.isMesh||m.material===gripM)return;parts++;tris+=Math.min(m.geometry.drawRange.count,m.geometry.index?.count||0)/3;for(const q of[m.material].flat()){add(q.map,1);add(q.normalMap,half);add(q.roughnessMap,half)}})}
  return Math.max(state.items.filter(countable).length/FULL.n,parts/FULL.parts,tris/FULL.tris,mb/FULL.mb)}
 let homeFull=0;function drawMeter(){homeFull=homeLoad();const v=Math.min(1,homeFull);document.querySelectorAll('.meter').forEach(m=>{m.dataset.at=v<.7?'ok':v<1?'near':'full';m.querySelector('i').style.width=Math.max(3,v*100)+'%';m.setAttribute('aria-valuenow',Math.round(v*100));m.title='Home '+Math.round(v*100)+'% full';m.onclick=()=>toast(m.title)})}
 // every way of adding a piece asks here first. What is already in a home always stays
@@ -2540,8 +2552,10 @@ function roomLight(){const s=RL.s,W=Math.round(RL.w/s),D=Math.round(RL.d/s),pain
   const c=2,w2=W/c|0,d2=D/c|0,S2=s*c,blk=new Uint8Array(w2*d2),src=new Float32Array(w2*d2);for(let j=0;j<d2;j++)for(let i=0;i<w2;i++)blk[j*w2+i]=inn[j*c*W+i*c]?0:1;
   const P=[];GLASS.forEach(g=>{const[a,b,e,f]=[X(g.r[0]),Z(g.r[1]),X(g.r[2]),Z(g.r[3])],hz=e-a>f-b,L=hz?e-a:f-b,n=Math.max(1,Math.round(L/.45));for(const side of[-1,1]){const px=hz?(a+e)/2:side<0?a-.12:e+.12,pz=hz?(side<0?b-.12:f+.12):(b+f)/2,I=Math.round((px-RL.x)/s),J=Math.round((pz-RL.z)/s);if(!inn[J*W+I])continue;for(let k=0;k<n;k++){const t=(k+.5)/n;P.push([hz?a+L*t:px,hz?pz:b+L*t,hz?0:side,hz?side:0,L/n*(g.b-g.a)])}}});
   {const d=THRESH.find(t=>t.m==='main');if(d)P.push([X((d[0]+d[2])/2),Z(d[3])+.1,0,1,.9])}
-  for(let j=0;j<d2;j++)for(let i=0;i<w2;i++){if(blk[j*w2+i])continue;const x=RL.x+(i+.5)*S2,z=RL.z+(j+.5)*S2;let v=0;for(const[a,b,nx,nz,A]of P){const dx=x-a,dz=z-b,L=Math.hypot(dx,dz)||.01,cs=(dx*nx+dz*nz)/L;if(cs<=0)continue;let ok=1;for(let t=S2;t<L-S2;t+=S2){if(blk[((b+dz*t/L-RL.z)/S2|0)*w2+((a+dx*t/L-RL.x)/S2|0)]){ok=0;break}}if(ok)v+=A*(.35+.65*cs)/(L*L+.9)}src[j*w2+i]=v}
-  let a=Float32Array.from(src),b=new Float32Array(a.length);for(let n=0;n<90;n++){for(let j=1;j<d2-1;j++)for(let i=1;i<w2-1;i++){const o=j*w2+i;if(blk[o]){b[o]=0;continue}let t=0,m=0;for(const q of[o-1,o+1,o-w2,o+w2])if(!blk[q]){t+=a[q];m++}b[o]=src[o]*.12+(m?t/m:0)*.985}[a,b]=[b,a]}
+  for(let j=0;j<d2;j++)for(let i=0;i<w2;i++){if(blk[j*w2+i])continue;const x=RL.x+(i+.5)*S2,z=RL.z+(j+.5)*S2;let v=0;for(const[a,b,nx,nz,A]of P){const dx=x-a,dz=z-b,out=dx*nx+dz*nz;if(out<=0)continue;const L=Math.sqrt(dx*dx+dz*dz)||.01,cs=out/L;let ok=1;const sx=dx/L,sz=dz/L;let u=(a-RL.x)/S2,w=(b-RL.z)/S2;for(let n=Math.ceil((L-S2)/S2)-1;n>0;n--){u+=sx;w+=sz;if(blk[(w|0)*w2+(u|0)]){ok=0;break}}if(ok)v+=A*(.35+.65*cs)/(L*L+.9)}src[j*w2+i]=v}
+  let a=Float32Array.from(src),b=new Float32Array(a.length);const near=new Float32Array(a.length);for(let j=1;j<d2-1;j++)for(let i=1;i<w2-1;i++){const o=j*w2+i,m=4-!!blk[o-1]-!!blk[o+1]-!!blk[o-w2]-!!blk[o+w2];near[o]=blk[o]||!m?0:.985/m}
+  // blocked cells hold no light, so all four neighbours can simply be added up
+  for(let n=0;n<90;n++){for(let j=1;j<d2-1;j++)for(let o=j*w2+1,e=o+w2-2;o<e;o++)b[o]=blk[o]?0:src[o]*.12+(a[o-1]+a[o+1]+a[o-w2]+a[o+w2])*near[o];const t=a;a=b;b=t}
   // spread a little into the walls so that their faces read the light in front of them
   for(let n=0;n<3;n++){b.set(a);for(let j=1;j<d2-1;j++)for(let i=1;i<w2-1;i++){const o=j*w2+i;if(a[o])continue;let t=0,m=0;for(const q of[o-1,o+1,o-w2,o+w2])if(a[q]){t+=a[q];m++}if(m)b[o]=t/m}a.set(b)}
   roomSky=new Float32Array(W*D);for(let j=0;j<D;j++)for(let i=0;i<W;i++){const u=Math.max(0,Math.min(w2-1.001,(i+.5)/c-.5)),v=Math.max(0,Math.min(d2-1.001,(j+.5)/c-.5)),I=u|0,J=v|0,p=u-I,q=v-J,o=J*w2+I;roomSky[j*W+i]=1-Math.exp(-(a[o]*(1-p)*(1-q)+a[o+1]*p*(1-q)+a[o+w2]*(1-p)*q+a[o+w2+1]*p*q)*1.5)}
@@ -2600,7 +2614,9 @@ function dressYou(p,l){const old=ageOf(p.name,l),sh=JSON.stringify([l[1],old,l.s
 function glasses(style,eyes,head){const g=new THREE.Group(),q=eyes.p,L=[0,0,0,0],R=[0,0,0,0];let front=-9;for(let i=0;i<q.length;i+=3){const s=q[i]>0?L:R;for(let j=0;j<3;j++)s[j]+=q[i+j];s[3]++;front=Math.max(front,q[i+2])}const m=stuff(style===2?'#5a4632':'#1c1b1d',.35,.2),lens=style===3?new THREE.MeshStandardMaterial({color:'#1a1c22',roughness:.08,envMapIntensity:1.2}):null,at=[];
  for(const s of[L,R]){const x=s[0]/s[3]-head[0],y=s[1]/s[3]-head[1]-.002,z=front-head[2]+.014,rx=style===1?.021:.025,ry=style===1?.021:.018,f=new THREE.Shape(),pts=[];for(let i=0;i<40;i++){const a=i/40*Math.PI*2,c=Math.cos(a),d=Math.sin(a),e=style===1?1:.45;pts.push(new THREE.Vector3(Math.sign(c)*Math.abs(c)**e*rx,Math.sign(d)*Math.abs(d)**e*ry,0))}
   const o=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),48,.0014+(style>1?.0006:0),6,true),m);o.position.set(x,y,z);g.add(o);if(lens){f.setFromPoints(pts.map(v=>new THREE.Vector2(v.x,v.y)));const n=new THREE.Mesh(new THREE.ShapeGeometry(f),lens);n.position.set(x,y,z);g.add(n)}const sd=Math.sign(x);g.add(tube([x+sd*rx,y+.006,z],[sd*.073,y+.003,z-.1],.0014,m));at.push([x-sd*rx,y+.004,z])}g.add(tube(at[0],at[1],.0014,m));g.traverse(o=>o.castShadow=false);return g}
-async function makePerson(name,look){const you=WHO[name].you,l=look,bd=you&&(l[5]?'you-m':'you-f'),kits=await Promise.all(you?[bd,...l[7]?[bd+'-'+YOU.hair[l[7]]]:[],bd+'-'+YOU[l[5]?'m':'f'][l[8]]].map(youKit):[kitOf(name)]),h=kits[0].h,cover=you&&kits.at(-1),tone=you&&(ageOf(name,l)>=60?'-old':l[6]>3?'-dark':''),alt=tone&&await keep(bd+tone,async()=>(await fetch(asset('people/'+bd+tone+'.webp'))).blob());
+// the figure's file is asked for while the flat is still being built, so that it is there soon after
+let firstKit=null;const kitFor=name=>{const f=firstKit;if(f?.name!==name)return kitOf(name);firstKit=null;return f.p.catch(()=>kitOf(name))};
+async function makePerson(name,look){const you=WHO[name].you,l=look,bd=you&&(l[5]?'you-m':'you-f'),kits=await Promise.all(you?[bd,...l[7]?[bd+'-'+YOU.hair[l[7]]]:[],bd+'-'+YOU[l[5]?'m':'f'][l[8]]].map(youKit):[kitFor(name)]),h=kits[0].h,cover=you&&kits.at(-1),tone=you&&(ageOf(name,l)>=60?'-old':l[6]>3?'-dark':''),alt=tone&&await keep(bd+tone,async()=>(await fetch(asset('people/'+bd+tone+'.webp'))).blob());
   const bones=h.bones.map((k,i)=>{const o=new THREE.Bone(),q=h.parent[i],a=h.at[i],c=q<0?[0,0,0]:h.at[q];o.name=k;o.position.set(a[0]-c[0],a[1]-c[1],a[2]-c[2]);return o});h.parent.forEach((q,i)=>q>=0&&bones[q].add(bones[i]));
   const soft=[],body=new THREE.Group(),g=body;let tall=0;g.add(bones[0]);g.updateMatrixWorld(true);const sk=new THREE.Skeleton(bones);
   let sight=null;for(const{h:kh,get}of kits)for(const q of kh.parts){const geo=new THREE.BufferGeometry(),A=(k,T,s,nm)=>geo.setAttribute(k,new THREE.BufferAttribute(T,s,nm));
@@ -2789,6 +2805,33 @@ function loop(t){if(running)requestAnimationFrame(loop);const ms=t-last;if(coars
 let lastSize='';
 function resize(){const w=innerWidth,h=innerHeight,k=w+'x'+h;if(k!==lastSize){lastSize=k;renderer.setSize(w,h,false);camera.aspect=duelAspect(w,h)||w/h;document.body.classList.toggle('narrow',w<760||h<500)}}
 
+/* ---------- drawing many small parts in one go ----------
+   A wall, its painted face and a corridor parapet are all the same cube or sheet at another size. Each stays a mesh of its own, so that it can sink, change colour and be tapped, but it sits on a layer that no camera sees.
+   Just before a picture is made, all that are visible and share a shape and a material go into one instanced mesh, which costs the phone one draw instead of dozens */
+const APART=30,flocks=new Map(),flockG=new THREE.Group(),flockM=new THREE.Matrix4();let flockOf=new Set();scene.add(flockG);
+for(const r of[ray,dropRay,eyeRay])r.layers.enable(APART);
+function gather(g){const S=[BOX,PL()];g.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh&&S.includes(m.geometry)&&!Array.isArray(m.material)&&!m.material.transparent&&!m.userData.mirror){m.layers.set(APART);flockOf.add(m)}});scene.updateMatrixWorld();flock()}
+// the kitchen and bathrooms stand still, so everything in a room is joined for drawing. The parts themselves stay where they are, for tapping, measuring and putting things on
+const wares=new Map();
+function dropWares(f){for(const w of wares.get(f)||[]){unbake(w);w.removeFromParent()}wares.delete(f)}
+function joinWares(f){dropWares(f);const by=new Map();f.updateMatrixWorld(true);for(const g of f.children){const k=roomOf(g.position.x,g.position.z);let w=by.get(k);if(!w){w=new THREE.Group();by.set(k,w)}
+  g.traverse(m=>{if(!fuses(m))return;const c=new THREE.Mesh(m.geometry,m.material);c.castShadow=m.castShadow;c.receiveShadow=m.receiveShadow;c.matrixAutoUpdate=false;c.matrix.copy(m.matrixWorld);w.add(c);m.layers.set(APART)});
+  // what is never drawn is folded away, so that no picture has to walk through it
+  const shy=new THREE.Group();shy.visible=false;shy.userData.apart=1;for(const c of[...g.children]){let all=true;c.traverse(m=>{if(m.isMesh&&!fuses(m))all=false});if(all)shy.add(c)}shy.matrixWorldAutoUpdate=false;g.add(shy)}
+ for(const w of by.values()){bake(w);scene.add(w)}wares.set(f,[...by.values()])}
+function flock(){for(const f of flocks.values())f.n=0;for(const[f,l]of wares)if(f.parent)for(const w of l)w.visible=f.visible;else dropWares(f);
+ for(const m of flockOf){let on=m.visible,p=m.parent;while(p&&p!==scene){on&&=p.visible;p=p.parent}if(!p){flockOf.delete(m);continue}if(!on)continue;
+  const flip=m.matrixWorld.determinant()<0,k=m.geometry.id+'/'+m.material.id+'/'+m.castShadow+m.receiveShadow+flip;let f=flocks.get(k);
+  if(!f||f.n===f.max){const max=f?f.max*2:16,q=new THREE.InstancedMesh(m.geometry,m.material,max);q.frustumCulled=false;q.castShadow=m.castShadow;q.receiveShadow=m.receiveShadow;
+   // a mirrored home turns its faces inside out, which only a mesh as a whole can say
+   if(flip){q.scale.x=-1;q.updateMatrixWorld()}
+   if(f){q.instanceMatrix.array.set(f.q.instanceMatrix.array);flockG.remove(f.q);f.q.dispose()}flockG.add(q);f={q,max,n:f?f.n:0,flip,idle:0};flocks.set(k,f)}
+  const a=f.q.instanceMatrix.array,e=m.matrixWorld.elements,o=f.n++*16;for(let i=0;i<16;i++){const v=flip&&i%4===0?-e[i]:e[i];if(Math.abs(a[o+i]-v)>1e-7){a[o+i]=v;f.q.instanceMatrix.needsUpdate=true}}}
+ // a material that nothing has used for a while gives its place back
+ for(const[k,f]of flocks){f.q.count=f.n;f.q.visible=f.n>0;f.idle=f.n?0:f.idle+1;if(f.idle>900){flockG.remove(f.q);f.q.dispose();flocks.delete(k)}}}
+scene.onBeforeRender=flock;
+// builds the shaders of everything in the scene. The single parts are never drawn, so theirs are left out
+function buildShaders(){flock();const l=[...flockOf],was=l.map(m=>m.material);for(const m of l)m.material=null;try{renderer.compile(scene,camera)}finally{l.forEach((m,i)=>m.material=was[i])}}
 /* ---------- labels and minimap ---------- */
 const labEls=ROOMS.map(r=>{const d=document.createElement('div');d.textContent=r.n;if(r.sz){const s=document.createElement('small');s.textContent=r.sz;d.append(s)}$('labels').append(d);return d});
 const v3=new THREE.Vector3();
@@ -2830,7 +2873,7 @@ function boxOf(g,o,only){const q=g.rotation.y,b=new THREE.Box3();g.rotation.y=0;
 g.rotation.y=q;g.updateMatrixWorld(true);if(b.isEmpty())return null;
  const c=g.position,t={x:c.x,z:c.z,q,a:[b.min.x-c.x,b.min.y,b.min.z-c.z],b:[b.max.x-c.x,b.max.y,b.max.z-c.z]};if(o&&CAT[o.t].bi){const z=size(o);t.real=[z.w,z.h,z.d]}return t}
 const flatBox=([x1,z1,x2,z2],y1,y2,skip)=>({x:0,z:0,q:0,a:[x1,y1,z1],b:[x2,y2,z2],about:1,skip});
-function lookAt(e){setRay(e);const seen=o=>{for(;o&&o!==scene;o=o.parent)if(!o.visible)return false;return true},all=ray.intersectObjects([furn,fixtures,...doorFrames,...glassMeshes,...wallMeshes,...floorMeshes],true).filter(h=>seen(h.object)),of=h=>{let o=h.object;while(o&&!o.userData.item&&!o.userData.glass)o=o.parent;return o?.userData},
+function lookAt(e){setRay(e);const seen=o=>{for(;o&&o!==scene;o=o.parent)if(!o.visible&&!o.userData.apart)return false;return true},all=ray.intersectObjects([furn,fixtures,...doorFrames,...glassMeshes,...wallMeshes,...floorMeshes],true).filter(h=>seen(h.object)),of=h=>{let o=h.object;while(o&&!o.userData.item&&!o.userData.glass)o=o.parent;return o?.userData},
   // a window behind its curtain is what people mean
   hit=of(all[0]||{})?.item?.t==='curtain'&&all.find(h=>of(h)?.glass&&h.distance<all[0].distance+1)||all[0];if(!hit)return null;
  for(let o=hit.object;o;o=o.parent){const u=o.userData;if(u.item)return()=>objById.has(u.item.id)&&boxOf(objById.get(u.item.id),u.item);if(o.parent===fixtures)return()=>o.parent===fixtures&&Object.assign(boxOf(o,null,hit.object)||{},{about:1});
@@ -3323,12 +3366,12 @@ function tickLight(dt){const G=[nightGoal(),lampGoal(),hallGoal()],N=[nightK,lam
 let lit3={sun:true,lamps:[]},shadersFor='';const shaderSets=new Set(),built=()=>renderer.info.programs.every(p=>p.isReady()),lightKey=q=>q.sun+'/'+q.lamps.length;
 function putLights(q){for(const l of lit3.lamps)if(!q.lamps.includes(l))scene.remove(l);for(const l of q.lamps)if(l.parent!==scene)scene.add(l);sun.visible=q.sun;scene.environment=q.sun?envTex:null;lit3=q}
 const whenBuilt=(f,t0=performance.now())=>built()||performance.now()-t0>8000?f():setTimeout(whenBuilt,30,f,t0);
-function shadersReady(key,on,off){if(!drawn||shaderSets.has(key))return true;if(shadersFor)return false;shadersFor=key;on();renderer.compile(scene,camera);off();setTimeout(whenBuilt,30,()=>{shadersFor='';shaderSets.add(key);setLights()});return false}
+function shadersReady(key,on,off){if(!drawn||shaderSets.has(key))return true;if(shadersFor)return false;shadersFor=key;on();buildShaders();off();setTimeout(whenBuilt,30,()=>{shadersFor='';shaderSets.add(key);setLights()});return false}
 function setLights(){const q={sun:nightK<=.99,lamps:lampLights},was=lit3;if(q.sun===was.sun&&q.lamps===was.lamps)return;const k=lightKey(q);if(k===lightKey(was)||shadersReady(k,()=>putLights(q),()=>putLights(was)))putLights(q)}
 // lamps that take the place of others at once: only the first ones after dark wait for their shaders
 function hangLamps(old){if(old.length&&lampLights.length&&lit3.lamps===old){putLights({...lit3,lamps:lampLights});if(drawn)shaderSets.add(lightKey(lit3))}else setLights()}
 // shows a group once its shaders are ready
-function bringIn(g,show=()=>true){g.visible=false;renderer.compile(scene,camera);whenBuilt(()=>{g.visible=show()})}
+function bringIn(g,show=()=>true){g.visible=false;buildShaders();whenBuilt(()=>{g.visible=show()})}
 /* ---------- ceiling lights: each light is a piece like the furniture, picked, moved, copied and removed the same way. The room's own item ('lit') carries the kind and warmth of the whole room.
    Until somebody touches a room's lights they are spread evenly and are not part of the design; the first touch makes them items (s:1 on the room's item), so seeds, sharing and undo carry them ---------- */
 const LITS={single:'Ceiling light',fan:'Fan light',down:'Downlights',cove:'False ceiling'},TEMPS=['#ffcf9a','#ffe9cf','#e6efff'],LIT_ROOMS=ROOMS.map((r,i)=>i).filter(i=>ROOMS[i].f!=='conc');
@@ -3627,7 +3670,7 @@ function duelNames(){for(const i of[0,1]){const s=$('duel').children[i],q=duel.p
 function duelSet(i,q){duel.pick[i]=q;duel.wait[i]=true;duelNames();const D=duel,s=$('duel').children[i],n=D.turn[i]=(D.turn[i]||0)+1;s.classList.add('wait');
  return new Promise(done=>setTimeout(()=>{if(duel!==D||D.turn[i]!==n)return done();
   if(!D.homes){D.at=0;D.homes=[null,emptyHome()];for(const g of['shell','furn','fixtures'])D.homes[1][g].visible=false}
-  moveTo(i);if(!(i===0&&q.d===D.was&&state===D.mine)){if(state===D.mine)state={...state};buildHere(q.d,q.src)}for(const m of mirList)m.material.uniforms.on.value=0;renderer.compile(scene,camera);moveTo(0);refreshColliders();joinWalls();
+  moveTo(i);if(!(i===0&&q.d===D.was&&state===D.mine)){if(state===D.mine)state={...state};buildHere(q.d,q.src)}for(const m of mirList)m.material.uniforms.on.value=0;buildShaders();moveTo(0);refreshColliders();joinWalls();
   whenBuilt(()=>{if(duel===D&&D.turn[i]===n){D.wait[i]=false;s.classList.remove('wait')}done()})},40))}
 async function startDuel(sent){if(duel||VISIT||making||unboxing)return;beHuman();if(editing)setEdit(false);if(measuring)setMeasure(false);if(roam)setView('third');setDrawer(false);select(null);placing=null;letGo();
  const lamps=lampLayer;lampLayer=false;const was={...curDesign(),src:state.src};
@@ -4574,14 +4617,15 @@ async function start(data){
  $('lbl').classList.toggle('on',showLabels);$('ctxb').classList.toggle('on',showCtx);$('minib').classList.toggle('on',!document.body.classList.contains('nomini'));
  for(const k in WHO)if(isLook(ui?.looks?.[k],k)&&ui.looks[k][0]>=(WHO[k].lo||80))looks[k]=ui.looks[k];
  if(Object.hasOwn(WHO,ui?.who||'')&&(!WHO[ui.who].you||looks.me))who=ui.who;if(Object.hasOwn(WHO,ui?.self||'')&&!WHO[ui.self].p)lastSelf=ui.self;
+ if(!WHO[who].you)firstKit={name:who,p:kitOf(who)};
  applyPalette();drawSide();setDrawer(false);setView(ui?.view||'third');if(data?.editing)setEdit(true);
- resize();update(.016);renderer.compile(scene,camera);await new Promise(f=>whenBuilt(f));draw();drawn=true;shaderSets.add(lightKey(lit3));
- $('load').remove();requestAnimationFrame(t=>{last=t;loop(t)});
- standClear();
+ resize();update(.016);buildShaders();await new Promise(f=>whenBuilt(f));draw();drawn=true;shaderSets.add(lightKey(lit3));
+ $('load').remove();
  if(state.src==='live'){if(live){state.src='';openDesign('live')}else state.src=''}
  {const u=ui?.unit||UI0?.unit,n=ui?.storey||UI0?.storey;if(u)setUnit(u);if(n)setStorey(n);if(welcoming)welcome();persistUI()}drawStorey();findDuo();if(!VISIT){joinLive();openDuel()}
- loadPerson(who);
- setTimeout(buildSurroundings,350);
+ // the flat goes on the screen before anything else is made. A tab in the background draws nothing, so it doesn't wait for long
+ await new Promise(f=>{setTimeout(f,400);requestAnimationFrame(()=>setTimeout(f))});
+ requestAnimationFrame(t=>{last=t;loop(t);loadPerson(who);setTimeout(buildSurroundings,350)});
 }
 // the corridor, lifts and neighbours come in after the flat shows, then the estate
 function buildSurroundings(){if(!showCtx)return;if(!ctxBuilt){buildStorey();bringIn(ctx,()=>showCtx)}if(!siteBuilt)setTimeout(()=>{if(showCtx){buildSite();bringIn(site,()=>showCtx)}},400)}

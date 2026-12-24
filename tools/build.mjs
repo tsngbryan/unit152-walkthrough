@@ -6,6 +6,8 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import { spawnSync } from 'node:child_process';
 import { brotli, tight } from '../app/tight.js';
 
 const root = path.join(import.meta.dirname, '..'), read = f => fs.readFileSync(path.join(root, f));
@@ -31,4 +33,11 @@ const html = read('src/page.html').toString()
 const out = path.join(root, 'index.html');
 if (process.argv.includes('--check')) {
   if (fs.readFileSync(out, 'utf8') !== html) { console.error('index.html is out of date. Run: npm run build'); process.exit(1); }
-} else fs.writeFileSync(out, html);
+} else {
+  // two files that use the same name would leave visitors with a page that never opens
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'build-')), 'page.mjs');
+  fs.writeFileSync(tmp, html.match(/<script type="module">([\s\S]*?)<\/script>/)[1]);
+  const { status, stderr } = spawnSync(process.execPath, ['--check', tmp]); fs.rmSync(path.dirname(tmp), { recursive: true });
+  if (status) { console.error(String(stderr).split('\n').slice(0, 5).map(l => l.slice(0, 300)).join('\n')); process.exit(1); }
+  fs.writeFileSync(out, html);
+}

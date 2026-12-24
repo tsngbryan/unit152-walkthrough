@@ -49,7 +49,7 @@ function duelNames(){for(const i of[0,1]){const s=$('duel').children[i],q=duel.p
 function duelSet(i,q){duel.pick[i]=q;duel.wait[i]=true;duelNames();const D=duel,s=$('duel').children[i],n=D.turn[i]=(D.turn[i]||0)+1;s.classList.add('wait');
  return new Promise(done=>setTimeout(()=>{if(duel!==D||D.turn[i]!==n)return done();
   if(!D.homes){D.at=0;D.homes=[null,emptyHome()];for(const g of['shell','furn','fixtures'])D.homes[1][g].visible=false}
-  moveTo(i);if(!(i===0&&q.d===D.was&&state===D.mine)){if(state===D.mine)state={...state};buildHere(q.d,q.src)}for(const m of mirList)m.material.uniforms.on.value=0;renderer.compile(scene,camera);moveTo(0);refreshColliders();joinWalls();
+  moveTo(i);if(!(i===0&&q.d===D.was&&state===D.mine)){if(state===D.mine)state={...state};buildHere(q.d,q.src)}for(const m of mirList)m.material.uniforms.on.value=0;buildShaders();moveTo(0);refreshColliders();joinWalls();
   whenBuilt(()=>{if(duel===D&&D.turn[i]===n){D.wait[i]=false;s.classList.remove('wait')}done()})},40))}
 async function startDuel(sent){if(duel||VISIT||making||unboxing)return;beHuman();if(editing)setEdit(false);if(measuring)setMeasure(false);if(roam)setView('third');setDrawer(false);select(null);placing=null;letGo();
  const lamps=lampLayer;lampLayer=false;const was={...curDesign(),src:state.src};

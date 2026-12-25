@@ -175,6 +175,7 @@ const api = {
 
 const SCANS = fs.readdirSync(path.join(root, 'furniture')).filter(f => /^[a-zA-Z0-9]+\.(bin|webp)$/.test(f));
 const SHOP = fs.readdirSync(path.join(root, 'shop')).filter(f => /^[a-zA-Z0-9.]+\.webp$/.test(f));
+const THEMES = fs.readdirSync(path.join(root, 'themes')).filter(f => /^[34]-\d+\.webp$/.test(f));
 const PEOPLE = ['man', 'woman', 'tall', 'elder', 'chair', 'child', 'cook', 'baby', 'cat', 'british', 'siamese', 'ragdoll', 'singapura', 'calico', 'poodle', 'shihtzu', 'pug', 'chihuahua', 'jack', 'pom', 'schnauzer', 'special', 'me', 'meold', 'mechair'], AVATAR = fs.readdirSync(new URL('../people/', import.meta.url)).filter(f => /^you-[a-z0-9-]+\.(bin|webp)$/.test(f));
 const homes = residents({ db, tx, limit, count, siteLimit, json, room, Refuse, hash, newId, origin: 'https://' + (SITE || OLD), env: process.env });
 if (homes) Object.assign(api, homes.api);
@@ -201,7 +202,7 @@ for (const f of fs.readdirSync(path.join(root, 'welcome/img'), { recursive: true
 // a mark of all its films and pictures, written into the page: the mark changes when any of them does, so phones and the CDN can keep them for good
 const FILMS = crypto.createHash('sha256').update([...files].filter(([u]) => u.startsWith('/welcome/img/')).map(([u, f]) => u + f.tag).sort().join()).digest('hex').slice(0, 12);
 add('/welcome/', 'welcome/index.html', Buffer.from(fs.readFileSync(path.join(root, 'welcome/index.html'), 'utf8').replace('?v=FILMS', '?v=' + FILMS)));
-for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'surroundings.json', 'surroundings-far.json', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', ...SCANS.map(f => 'furniture/' + f), ...SHOP.map(f => 'shop/' + f), ...PEOPLE.filter(p => !p.startsWith('me')).flatMap(p => [`people/${p}.bin`, `people/${p}.webp`]), ...AVATAR.map(f => 'people/' + f)]) add('/' + f, f);
+for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'surroundings.json', 'surroundings-far.json', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', ...SCANS.map(f => 'furniture/' + f), ...SHOP.map(f => 'shop/' + f), ...THEMES.map(f => 'themes/' + f), ...PEOPLE.filter(p => !p.startsWith('me')).flatMap(p => [`people/${p}.bin`, `people/${p}.webp`]), ...AVATAR.map(f => 'people/' + f)]) add('/' + f, f);
 add('/', 'index.html');
 // the page asks for models with a mark of their contents (tools/build.mjs), so a match can be kept for good
 const MARK = files.get('/').b.toString().match(/\?v=([0-9a-f]{12})/)?.[1];

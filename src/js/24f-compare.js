@@ -44,7 +44,7 @@ function duelKey(e){const k=e.code;if(k==='Escape')$('dpick').hidden?endDuel():$
 const duelOf=src=>src==='live'?designOf(live.cur):src[0]==='p'?presetDesign(+src.slice(1)):JSON.parse(JSON.stringify(saved[+src.slice(1)]));
 const duelCards=()=>{const l=[];if(!order().includes(duel.was.src))l.push({src:duel.was.src,d:duel.was});for(const q of duel.sent||[])if(!q.src)l.push(q);return[...l,...order().map(src=>({src,d:src===duel.was.src?duel.was:duelOf(src)}))]};
 const sameChoice=(p,q)=>p&&q&&(p.src?p.src===q.src:p.d===q.d);
-function duelNames(){for(const i of[0,1]){const s=$('duel').children[i],q=duel.pick[i];s.querySelector('.who').textContent=q?.d.name||'';s.querySelector('img').src=q?planPic(q.d.pal,q.d.items,q.d.out||[]):''}}
+function duelNames(){for(const i of[0,1]){const s=$('duel').children[i],q=duel.pick[i];s.querySelector('.who').textContent=q?.d.name||'';s.querySelector('img').src=q?cardOf(q.src,q.d.pal,q.d.items,q.d.out):''}}
 // puts a design into one of the halves. Its plan stands in until the home is built and its shaders are ready
 function duelSet(i,q){duel.pick[i]=q;duel.wait[i]=true;duelNames();const D=duel,s=$('duel').children[i],n=D.turn[i]=(D.turn[i]||0)+1;s.classList.add('wait');
  return new Promise(done=>setTimeout(()=>{if(duel!==D||D.turn[i]!==n)return done();
@@ -68,7 +68,7 @@ function endDuel(keep){if(!duel)return;const D=duel,q=keep===undefined?null:D.pi
 
 /* choosing: a strip of plans */
 let pickHalf=0;
-function openPicks(i){pickHalf=i;const p=$('dpick'),now=duel.pick[i],other=duel.pick[1-i];p.dataset.i=i;duel.cards=duelCards().filter(q=>!sameChoice(q,other));p.innerHTML=duel.cards.map((q,n)=>`<button data-n="${n}" class="${sameChoice(q,now)?'on':''}"><img src="${planPic(q.d.pal,q.d.items,q.d.out||[])}" alt=""><b>${esc(q.d.name)}</b>${weight(needs(q.d.pal,q.d.items))}</button>`).join('');p.hidden=false;p.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'})}
+function openPicks(i){pickHalf=i;const p=$('dpick'),now=duel.pick[i],other=duel.pick[1-i];p.dataset.i=i;duel.cards=duelCards().filter(q=>!sameChoice(q,other));p.innerHTML=duel.cards.map((q,n)=>`<button data-n="${n}" class="${sameChoice(q,now)?'on':''}"><img src="${cardOf(q.src,q.d.pal,q.d.items,q.d.out)}" alt=""><b>${esc(q.d.name)}</b>${weight(needs(q.d.pal,q.d.items))}</button>`).join('');p.hidden=false;p.querySelector('.on')?.scrollIntoView({block:'nearest',inline:'center'})}
 $('dpick').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('dpick').hidden=true;const q=duel.cards[b.dataset.n];if(!sameChoice(q,duel.pick[pickHalf]))duelSet(pickHalf,q)};
 $('duel').onclick=e=>{const b=e.target.closest('button'),i=+b?.closest('section')?.dataset.i;if(!b)return;if(b.className==='who'){if(!$('dpick').hidden&&pickHalf===i)$('dpick').hidden=true;else openPicks(i)}if(b.className==='keep'&&!duel.wait[i])endDuel(i)};
 $('dlx').onclick=()=>endDuel();$('dlprev').onclick=()=>duelStep(-1);$('dlnext').onclick=()=>duelStep(1);$('dleye').onclick=()=>{if(duel.stop<0)return;duel.eye=!duel.eye;duelLook()};

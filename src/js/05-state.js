@@ -1,5 +1,5 @@
 /* ---------- state ---------- */
-let state={name:'Japandi calm',pal:'japandi',lay:'minimal',kitchen:R3?'open':'slide',out:[],items:[],src:''};
+let state={name:'Japandi calm',pal:'japandi',lay:'tearoom',kitchen:R3?'open':'slide',out:[],items:[],src:''};
 // designs saved before the scale was corrected move with the walls, once (m:2 marks a corrected one)
 const fitItem=o=>({...o,x:+(o.x*FIT).toFixed(3),z:+(o.z*FIT).toFixed(3)}),
 // designs from before m:3 had the kitchen and bathrooms built into the flat, so they get those pieces once

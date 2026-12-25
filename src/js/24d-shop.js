@@ -1,29 +1,29 @@
 /* ---------- the shop: every piece on shelves by kind, with a picture made beforehand (shop/*.webp, tools/shop-pictures.mjs), so that opening it draws nothing. A tap shows a piece large with its styles and colours; dragging takes it straight into the home ---------- */
 const AISLES=[['Sofas','sofa arm lounge bean pouf bench bench2'],['Tables','coffee coffeeR side dining dtable wdesk'],['Dining','dining dtable seat stool bench'],['Kitchen','kbase kwall fridge cooker counter ktop washer laundry srack condenser'],['Bathroom','toilet basin bmirror shower screen bmat bath'],['Bedroom','bed night dresser wardrobe'],['Plants','green sprout hangp wallp plant tall'],['Lighting','lamp tlight pendant sconce lsingle lfan ldown'],['Appliances','fridge washer cooker counter air coolheat'],['TV and sound','tv tvw tvcab audio floorsp'],['Rugs','rug rugR'],['Curtains','curtain'],['Feature walls','fwall slats paint'],['Decor','vases clockw mirror baskets altar'],['Art','artL artS artSq artW slats paint'],['Work','desk wdesk gdesk chair gchair computer rack'],['Storage','shelf sideboard tvcab dresser cabinet baskets utility bike'],['Built-in','tallcab basecab upcab openshelf wshelf bidesk platform bench2 wardrobe'],['Kids','cot chg toys teddyb'],['Pets','petcat petdog pettree petbed pettoy petbowl'],['Gym','prack gbench dumb kettle tread spin gmat ymat gmirror'],['Music','piano drums guitar guitarw amp foam'],['Power','sock1 sock2 sockc sw1 sw3 swh lan tvp dbox ac clight fan wifi']].map(([n,l])=>[n,l.split(' ')]);
 // what each style is called, in the order of KINDS; these are also the words the search looks through
-const CALLED=Object.fromEntries(`sofa|Cream sofa,Bench sofa,Tan leather sofa,Chesterfield,Deep leather sofa,Rounded white sofa,Corner sofa,Green velvet sofa,Navy tufted sofa,Mustard loveseat,Daybed,Navy velvet Chesterfield,Yellow two-seater,Rust velvet two-seater,Low leather sofa,Curved leather sofa,Classic brown leather,Light grey sofa,Grey corner sofa,Wide grey sofa,High-back loveseat,Wood-frame grey sofa,Emerald velvet sofa,Single sofa module
+const CALLED=Object.fromEntries(`sofa|Cream sofa,Bench sofa,Tan leather sofa,Chesterfield,Deep leather sofa,Rounded white sofa,Corner sofa,Green velvet sofa,Navy tufted sofa,Mustard loveseat,Daybed,Navy velvet Chesterfield,Yellow two-seater,Rust velvet two-seater,Low leather sofa,Curved leather sofa,Classic brown leather,Light grey sofa,Grey corner sofa,Wide grey sofa,High-back loveseat,Wood-frame grey sofa,Emerald velvet sofa,Single sofa module,Boucle sofa
 arm|Swivel tub chair,Leather frame chair,Mustard armchair,White frame chair,Tufted cream chair,Blue wing chair,Rust patterned chair,Egg chair and footstool,Navy and brass chair,Leather wing chair,Rocking chair,Teal mid-century chair,Low swivel chair,Emerald club chair,Grey sling chair,Yellow swivel chair
-seat|Wooden dining chair,Navy velvet chair,Wishbone chair,Yellow bucket chair,Green metal-frame chair,Cream dining chair,Grey dining armchair,Leather swivel chair,Grey shell chair,Blue spindle chair
+seat|Wooden dining chair,Navy velvet chair,Wishbone chair,Yellow bucket chair,Green metal-frame chair,Cream dining chair,Grey dining armchair,Leather swivel chair,Grey shell chair,Blue spindle chair,White shell chair,Cane chair
 stool|Velvet bar stool,Wooden seat stool,Walnut bar stool,Saddle stool,Ladder-back stool
 pouf|Tufted footstool,Blue drum pouf,Yellow lattice pouf,Round leather ottoman,Large round ottoman
-bench|Wooden bench,Green storage bench,Yellow bench seat,Grey padded bench,Leather bench with rack
-coffee|Hairpin coffee table,Oak drawer coffee table,Leaf coffee table,Octagon coffee table,Gold nesting tables,Metal frame coffee table,Loop-leg coffee table
+bench|Wooden bench,Green storage bench,Yellow bench seat,Grey padded bench,Leather bench with rack,Live-edge bench
+coffee|Hairpin coffee table,Oak drawer coffee table,Leaf coffee table,Octagon coffee table,Gold nesting tables,Metal frame coffee table,Loop-leg coffee table,Block coffee table,Stone coffee table
 coffeeR|Round coffee table,Carved round table,Drum coffee table
 side|Marble side table,Black tripod table,C-shaped side table,Tiered marble table,Cage side table,White ceramic stool,Black ceramic stool
 night|Oak bedside table,Herringbone bedside,White and oak bedside,Slatted bedside,Red bedside table
 dresser|Oak dresser,Pine dresser,Patchwork dresser,White textured dresser,Tall chest of drawers,Metal frame dresser
 sideboard|Walnut sideboard,Reeded cabinet,Grey oak sideboard
 tv|TV on dark console,TV on pine console,TV on slatted console,TV on white console,TV on oak console,TV on white retro console
-tvcab|Dark TV console,Pine TV console,Slatted TV console,White and oak console,Oak and metal console,White retro console
+tvcab|Dark TV console,Pine TV console,Slatted TV console,White and oak console,Oak and metal console,White retro console,Floating console,Stone ledge
 desk|Oak desk with screen,Industrial desk with screen,A-frame desk with screen,Rustic desk with screen,Navy desk with screen
 wdesk|Oak writing desk,Industrial writing desk,A-frame desk,Rustic drawer desk,Navy writing desk
 bed|Upholstered oak bed,Green channel bed,Curved oak bed,Teal scalloped bed,Black tufted bed,Black iron bed,Wingback bed,Oak platform bed,Reclaimed wood bed
 shelf|Oak bookcase,Pale ladder bookcase,Dark wood bookcase,Brass frame bookcase,White bookcase,Black bookcase,Low open shelf,Stepped shelf,Farmhouse shelf
-dtable|Oak dining table,Walnut dining table,Farmhouse dining table,Square dining table,Pedestal dining table
+dtable|Oak dining table,Walnut dining table,Farmhouse dining table,Square dining table,Pedestal dining table,Live-edge table,Fluted oval table,Marble oval table,Round pedestal table
 lamp|Globe floor lamp,Tripod floor lamp,Brass dome lamp,Twin globe lamp,Grey tripod lamp,Reading floor lamp,Shelf floor lamp,Three-head brass lamp,Twisted floor lamp
 tlight|Stone table lamp,Marble globe lamp,Orange ceramic lamp,Navy ceramic lamp,Mushroom table lamp,Brass desk lamp,Tripod table lamp,Wooden block lamp,Blue patterned lamp,Black globe lamp
-pendant|Woven brass pendant,Cone pendant,Copper pendant,Orb chandelier,Bulb cluster,Globe cluster,Rattan pendant,Black dome pendant,Brass bell pendant
-sconce|Black cone wall light,Swing-arm wall light,Tube wall light,Shaded wall light
+pendant|Woven brass pendant,Cone pendant,Copper pendant,Orb chandelier,Bulb cluster,Globe cluster,Rattan pendant,Black dome pendant,Brass bell pendant,Wooden bar light,Brass globe bar,Wicker cone pendant,Layered pendant,Three-globe pendant
+sconce|Black cone wall light,Swing-arm wall light,Tube wall light,Shaded wall light,Twin tube wall light
 vases|White vase,Facet vase,Turquoise drip vase,Blue glazed vase,Bronze facet vase,Pink bottle vase,Black totem vases,Rustic jug,Origami vase,Spotted vase,Shibori vase,Candle holder
 clockw|Copper clock,Roman numeral clock,Black and gold clock,Walnut clock
 baskets|Woven basket set,Striped jute baskets,Lantern pair
@@ -35,7 +35,7 @@ mirror|Full-length mirror,Round mirror,Arched mirror,Pill mirror,Sunburst mirror
 curtain|Curtains with sheer,Sheer curtains,Blackout curtains,Roman blind,Wooden blind,Roller blind,Shutters
 altar|Traditional altar,Rosewood altar,Arched altar,Plain altar
 bike|City bicycle,Road bicycle,Mountain bicycle
-green|Monstera,Bird of paradise,Fiddle-leaf fig,Rubber plant,Snake plant,Areca palm,ZZ plant,Dracaena,Calathea,Olive tree,Money tree,Yucca,Bamboo,Cactus,Boston fern
+green|Monstera,Bird of paradise,Fiddle-leaf fig,Rubber plant,Snake plant,Areca palm,ZZ plant,Dracaena,Calathea,Olive tree,Money tree,Yucca,Bamboo,Cactus,Boston fern,Indoor tree,Tree planter
 sprout|Money plant,Aloe,Peace lily,Orchid,Bonsai,Pilea,Basil,Small fern,Tulips,Dried grass,Succulents,Barrel cactus,Potted aloe
 hangp|Trailing pothos,String of pearls,Hanging fern,Spider plant
 wallp|Green wall,Moss frame,Wall pockets
@@ -71,6 +71,7 @@ kbase|Counter with sink and hob,Counter with sink,Counter with hob and oven,Plai
 kwall|Wall cabinet with hood,Wall cabinet,Open wall shelf
 ktop|Utensil jar,Chopping boards,Fruit bowl,Dish rack,Kitchen roll,Spice rack
 laundry|Two-pole laundry rack,Four-pole laundry rack,Rack with washing
+platform|Storage platform,Reading platform,Tatami platform
 srack|Store rack with boxes,Store rack
 condenser|Aircon condenser,Double aircon condenser
 toilet|Toilet,Wall-hung toilet,Smart toilet

@@ -51,6 +51,7 @@ function buildShell(){
   for(const{p}of clads)p.userData.own=1;bake(g)});
  // ceiling with downlights (seen in first person)
  ceiling=new THREE.Group();const cm=M('#f4f2ee',{roughness:1,side:THREE.DoubleSide,emissive:'#efe9df',emissiveIntensity:.32});
+ for(const w of BASE.w)if(state.out.includes(w.g)){const m=floorRect(w.r,cm,H);m.rotation.x=Math.PI/2;ceiling.add(m)}
  ROOMS.forEach(r=>r.r.forEach(q=>{const m=floorRect(q,cm,H);m.rotation.x=Math.PI/2;ceiling.add(m);
 }));
  ceiling.visible=view==='first';shell.add(ceiling);bake(blinds);shell.add(blinds);trim.userData.baked.push(...blinds.userData.baked);

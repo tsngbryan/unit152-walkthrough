@@ -18,8 +18,8 @@ async function askCode(more,p){const mail=$('mailin')?$('mailin').value.trim():m
 async function giveCode(){const code=$('six').value.replace(/\D/g,'');if(code.length!==6)throw Error('The code has 6 digits.');
  try{const{ticket,p}=mailAsk,r=await home('code',{ticket,code,...p});await cameIn(r)}catch(e){if($('six')){$('six').value='';$('six').focus()}throw e}}
 // the way in is the same for a new home, a new phone and an account that got its address
-async function cameIn(r){const first=!my;document.activeElement?.blur();my=r;mailAsk=null;joinCode=joinMail='';signing=moving=false;keepAsk();typed.alias=typed.mail='';wear(my);if(!first)return toast('You now sign in with '+my.mail);
- await met();if(!my.rev)homeRev(0);else if(state.src==='home'?my.rev>homeRev():state.src?.[0]==='p')await openHome()}
+async function cameIn(r){const first=!my,fresh=!r.rev;document.activeElement?.blur();my=r;mailAsk=null;joinCode=joinMail='';signing=moving=false;keepAsk();typed.alias=typed.mail='';wear(my);if(!first)return toast('You now sign in with '+my.mail);
+ await met();if(!my.rev)homeRev(0);else if(state.src==='home'?my.rev>homeRev():state.src?.[0]==='p')await openHome();if(first&&fresh)setDrawer(false);if(first)offerPlay()}
 // other files that wait for somebody to be signed in: the parcel at a visitor's door
 const met=async()=>{syncSaves();if(my&&!VISIT&&typeof signedIn==='function')try{await signedIn()}catch(e){toast(e.message)}};
 // an invitation that does more than let somebody join
@@ -47,7 +47,9 @@ async function seeHome(){try{const v=await home('visit',{id:VISIT.id});return cl
 if(VISIT){document.body.classList.toggle('unknown',!VISIT.known);$('guestbar').hidden=false;$('guestbar').querySelector('b').textContent=VISIT.name+'’s home';$('gohome').onclick=()=>goHome();$('gohall').hidden=!sessionStorage.getItem('hall');$('gohall').onclick=()=>goHome(true);$('guestbar').querySelector('[data-say]').setAttribute('aria-label','Say “Love this!”');$('guestbar').querySelector('[data-say]').onclick=async()=>{try{if(my?.play&&!(await home('heart',{id:VISIT.id})).given)return toast('You gave '+VISIT.name+' a heart this week');await home('say',{id:VISIT.id,say:2});toast('“Love this!” sent to '+VISIT.name)}catch(e){toast(e.message)}}}
 // an avatar made on another phone comes along with the account
 function wear(m){if(looks.me||VISIT||!m?.look||KINFOLK[m.look.w]!=='me')return;const a=youFrom(m.look);if(isYou(a)){looks.me=a;loadPerson('me');persistUI()}}
-/* the tab */
+/* the Friends part of the Share tab */
+// the account's own buttons are folded away; a redraw leaves them as they were
+let acct=false,asked=false;$('hood').addEventListener('toggle',e=>{acct=e.target.open},true);
 // an activation code for one person, from an email. Signed in already: it opens Experience for this account
 const BETA=/^[A-Z0-9]{4}(-[A-Z0-9]{4}){2}$/,tidyCode=c=>(c.toUpperCase().replace(/[^A-Z0-9]/g,'').match(/.{1,4}/g)||[]).join('-');
 async function useCode(c){c=tidyCode(c);if(!BETA.test(c))throw Error('A code has 12 letters and numbers.');
@@ -56,9 +58,9 @@ async function useCode(c){c=tidyCode(c);if(!BETA.test(c))throw Error('A code has
 const codeBox=()=>`<input type="text" id="betacode" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Activation code" aria-label="Activation code"><div class="grp">${btn('code','Use my code')}</div>`;
 async function openHood(){$('hoodt').hidden=false;const j=location.hash==='#join'?['','open']:location.hash.match(/^#j=([\w-]{32})$/),bc=VISIT?null:location.hash.match(/^#b=([\w-]{12,20})$/);if(bc)history.replaceState(null,'',location.pathname);const mid=!VISIT&&!j&&!bc&&backToAsk();if(j){joinCode=j[1];history.replaceState(null,'',location.pathname)}
  let was;try{was=localStorage.getItem('unit152.in')}catch(e){}if(was)try{my=await home('me')}catch(e){my=null}
- wear(my)
+ asked=true;wear(my);drawMode()
  if(my&&!VISIT){if(sessionStorage.getItem('openhome')){sessionStorage.removeItem('openhome');openHome().catch(e=>toast(e.message))}else if(state.src==='home'){if(my.rev>homeRev())openHome().catch(()=>{});else keepHome()}}
- if(bc)try{await useCode(bc[1])}catch(e){toast(e.message)}
+ if(bc)try{await useCode(bc[1])}catch(e){signing=!my;toast(e.message)}
  // the founder's link opened by somebody who lives here already. An old group link does nothing
  if(my&&!VISIT&&j&&j[1]!=='open'&&!my.founder)try{my=await home('redeem',{code:j[1]});if(my.founder)toast('You run the place now')}catch(e){}
  if(my){if(mailAsk&&!mailAsk.more.add)mailAsk=null;joinCode='';keepAsk()}await met();
@@ -69,19 +71,20 @@ async function freshen(first){if(my?.state==='in')try{{const h=await home('neigh
  if(my?.state!=='in')fetchPost();
  meetFolk();
  if(!$('hood').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')drawHoodTab()}
-let hoodTick=0;setInterval(()=>{if(!my||document.hidden)return;const open=document.body.classList.contains('drawer')&&tab==='hood';if(++hoodTick%(open?1:4)===0)freshen()},15000);
+let hoodTick=0;setInterval(()=>{if(!my||document.hidden)return;const open=hoodOpen();if(++hoodTick%(open?1:4)===0)freshen()},15000);
 const btn=(a,t,x='')=>`<button data-a="${a}"${x}>${t}</button>`,ago=t=>{const m=(Date.now()-t)/6e4;return m<1?'now':m<60?Math.round(m)+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
 const fillFaces=h=>{for(const i of h.querySelectorAll('img[data-you]'))portrait('me',i.dataset.you.split(',').map(Number)).then(u=>{i.src=u}).catch(()=>{})};
-function drawHoodTab(){const h=$('hood');try{if(my)localStorage.setItem('unit152.in','1');else localStorage.removeItem('unit152.in')}catch(e){}
+function drawHoodTab(){const h=$('hood');$('hoodn').textContent=hood.some(n=>n.waiting)?'Somebody knocked':'Visit each other';drawGift();try{if(my)localStorage.setItem('unit152.in','1');else localStorage.removeItem('unit152.in')}catch(e){}
  // redrawing keeps what was typed
  for(const[k,i]of[['alias','alias'],['mail','mailin']])if($(i))typed[k]=$(i).value;if($('agree'))typed.agree=$('agree').checked;
  if(mailAsk){const add=mailAsk.more.add,wait=Math.ceil((mailAsk.at+3e4-Date.now())/1000);h.innerHTML=`<h2>Type your code</h2><p class="note">${add||mailAsk.more.invite?'Sent to':'If somebody lives here with this address, a code is on its way to'} <b class="mail">${esc(mailAsk.mail)}</b></p>
   <input type="text" id="six" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="••••••" aria-label="The 6 digits from the email">${btn('usecode',add?'Save my email':mailAsk.more.invite?'Join':'Open my home',' class="go"')}<div class="grp">${btn('resend',wait>0?'Send again in '+wait+' s':'Send again',wait>0?' disabled':'')}${btn('other','Other address')}</div><p class="note">No email? Look in spam.</p>${mailAsk.old?`<h2>Joined with a passkey?</h2><div class="grp">${btn('enter','Use my passkey')}${btn('lost','Recovery code')}</div><div id="lostbox" hidden><input type="text" id="lostcode" autocomplete="off" placeholder="Recovery code" aria-label="Recovery code"><div class="grp">${btn('recover','Open my home')}</div></div>`:''}`;
   clearTimeout(drawHoodTab.t);const tick=()=>{const b=h.querySelector('[data-a=resend]');if(!b||!mailAsk)return;const w=Math.ceil((mailAsk.at+3e4-Date.now())/1000);b.disabled=w>0;b.textContent=w>0?'Send again in '+w+' s':'Send again';if(w>0)drawHoodTab.t=setTimeout(tick,1000)};tick();return}
  const mailBox=`<input type="text" id="mailin" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="Your email" aria-label="Your email" value="${esc(typed.mail)}">`;
- if(!my){h.innerHTML=loanRow()+(joinCode&&!signing?`<h2>Join the neighbourhood</h2><div class="who">${faceOf(myLook())}<div><b>${$('mine').textContent}</b><small>Only friends you choose see this</small></div></div><div class="grp"><button data-a="avatar">${looks.me?'Change my look':'Make your avatar'}</button>${btn('move','Change home')}</div>
+ if(!my){h.innerHTML=(joinCode&&!signing?`<h2>Join the neighbourhood</h2><div class="who">${faceOf(myLook())}<div><b>${$('mine').textContent}</b><small>Only friends you choose see this</small></div></div><div class="grp"><button data-a="avatar">${looks.me?'Change my look':'Make your avatar'}</button>${btn('move','Change home')}</div>
   <input type="text" id="alias" maxlength="20" autocomplete="off" placeholder="Your alias" aria-label="Your alias" value="${esc(typed.alias)}">${joinMail?`<div class="who"><div><b class="mail">${esc(joinMail)}</b><small>You sign in with this email</small></div>${btn('ownmail','Change')}</div>`:mailBox+'<p class="note">For signing in. Neighbours never see it.</p>'}<label><input type="checkbox" id="agree"${typed.agree?' checked':''}><span>I am 18 or older and I accept the <a href="/terms" target="_blank" rel="noopener" style="color:inherit">terms of use</a></span></label>${btn('join',joinMail?'Join':'Email me a code',' class="go"')}<div class="grp">${btn('signin','I have a home here')}</div>`
-  :`<h2>Sign in</h2>${mailBox}${btn('mailcode','Email me a code',' class="go"')}${joinCode?`<div class="grp">${btn('signup','I am new here')}</div>`:'<h2>New here?</h2><div class="grp">'+btn('newhome','✨ Join',' class="on"')+'</div>'+(guestHere()&&!homeRev()&&!onLoan()?btn('look1','🎈 Look around first'):'')+`<h2>Have a code?</h2>${codeBox()}`}`);return}
+  :!signing&&!homeRev()?`<p class="note">See each other’s homes, knock on doors and get parcels.</p>${btn('newhome','Join',' class="go"')}<div class="grp">${btn('signin','I have a home here')}</div>`
+  :`<h2>Sign in</h2>${mailBox}${btn('mailcode','Email me a code',' class="go"')}${joinCode?`<div class="grp">${btn('signup','I am new here')}</div>`:'<h2>New here?</h2><div class="grp">'+btn('newhome','✨ Join',' class="on"')+'</div>'+`<h2>Have a code?</h2>${codeBox()}`}`);return}
  const D=[['closed','🔒 Only me'],['some','🤝 Friends'],['all','🏘️ Everyone']],row=(n,b)=>`<div class="who">${faceOf(n.look)}<div><b>${esc(n.name)}</b>${n.title>=0?`<i class="ttl">${TITLES1[n.title]}</i>`:''}<small>${n.waiting?'Knocked on your door':awake.includes(n.id)?'🟢 At home now':n.friend?'Your friend':''}</small></div>${b}</div>`;
  h.innerHTML=`<div class="who">${faceOf(my.look)}<div><b>${esc(my.name)}</b><small>${my.address?'#'+String(my.address.storey).padStart(2,'0')+'-'+my.address.unit:''}</small></div>${btn('leave','Sign out')}</div>`
  +(my.mail||VISIT?'':`<h2>Add your email</h2><p class="note">You need it to sign in again. Neighbours never see it.</p>${mailBox}${btn('newmail','Email me a code',' class="go"')}`)
@@ -91,9 +94,9 @@ function drawHoodTab(){const h=$('hood');try{if(my)localStorage.setItem('unit152
  +(my.state!=='in'?'':`<h2>Neighbours</h2>${[...hood].sort((a,b)=>b.waiting-a.waiting||awake.includes(b.id)-awake.includes(a.id)||b.open-a.open).map(n=>row(n,(n.waiting?btn('yes','Let in',` data-id="${n.id}"`):n.open?btn('visit','Visit',` data-id="${n.id}" class="on"`):`<button data-a="knock" data-id="${n.id}" ${n.knocked?'disabled':''}>${n.knocked?'Knocked':'Knock'}</button>`)+btn('more','⋯',` data-id="${n.id}" aria-label="More for ${esc(n.name)}"`))+(more===n.id?`<div class="more">${callRow(n.id)}${giftRow(n.id)}<div class="grp">${PHRASES.map((t,i)=>`<button data-a="say" data-id="${n.id}" data-n="${i}">${t}</button>`).join('')}</div><div class="grp">${n.friend?btn('no','Remove friend',` data-id="${n.id}"`):btn('yes','Make friend',` data-id="${n.id}"`)}${btn('block','Block',` data-id="${n.id}"`)}</div>${desk&&!desk.open?`<div class="grp">${btn('tester',desk.testers.includes(n.id)?'🎈 Is trying Experience with you':'🎈 Let them try Experience',` data-id="${n.id}"${desk.testers.includes(n.id)?' class="on"':''}`)}</div>`:''}<h2>Report</h2><div class="grp">${REASONS.map((t,i)=>`<button data-a="report" data-id="${n.id}" data-n="${i}">${t}</button>`).join('')}</div></div>`:'')).join('')||'<p class="none">Nobody else has moved in yet</p>'}`
  +(notes.length?`<h2>Messages</h2>${notes.slice(0,12).map(n=>`<div class="who"><div><b>${esc(n.name)}</b><small>${PHRASES[n.say]} · ${ago(n.at)}</small></div></div>`).join('')}`:''))
  +(desk?`<h2>Founder’s desk</h2><div class="grp">${btn('link','🔗 Copy the way in')}${btn('inbox','📥 Inbox'+(desk.news?' ('+desk.news+')':''))}</div><div class="grp">${btn('open2',desk.open?'🎈 Experience is open to everyone':'🎈 Experience: only you',desk.open?' class="on"':'')}</div>${betaDesk()}${desk.reports.map(q=>`<div class="who"><div><b>${esc(q.name)}</b><small>${REASONS[q.why]} · ${ago(q.at)}</small></div></div><div class="grp">${q.design?btn('look','See the home',` data-n="${q.n}"`):''}${btn('ban','Ban',` data-id="${q.id}"`)}${btn('drop','Dismiss',` data-n="${q.n}"`)}</div>`).join('')}${desk.banned.map(n=>`<div class="who"><div><b>${esc(n.name)}</b><small>Banned</small></div>${btn('in','Undo',` data-id="${n.id}"`)}</div>`).join('')}`:'')
- +`<h2>Account</h2><div class="grp">${btn('avatar','Change my look')}${my.mail?btn('moving','✉️ '+esc(my.mail),moving?' class="on"':''):''}${btn('others','Sign out other phones')}${my.play?btn('feedback','💬 Feedback')+btn('agents',agentsOk?'🚪 Agents may knock':'🚫 No agents, please',agentsOk?'':' class="on"'):''}${btn('erase','Delete account')}</div>${moving&&my.mail?mailBox+btn('newmail','Email a code to the new address',' class="go"'):''}<p class="note"><a href="/terms" target="_blank" rel="noopener" style="color:inherit">Terms of use</a></p>`;
+ +`<details${acct?' open':''}><summary>Account</summary><div class="grp">${btn('avatar','Change my look')}${my.mail?btn('moving','✉️ '+esc(my.mail),moving?' class="on"':''):''}${btn('others','Sign out other phones')}${my.play?btn('feedback','💬 Feedback')+btn('agents',agentsOk?'🚪 Agents may knock':'🚫 No agents, please',agentsOk?'':' class="on"'):''}${btn('erase','Delete account')}</div>${moving&&my.mail?mailBox+btn('newmail','Email a code to the new address',' class="go"'):''}<p class="note"><a href="/terms" target="_blank" rel="noopener" style="color:inherit">Terms of use</a></p></details>`;
  fillFaces(h);
- if(document.body.classList.contains('drawer')&&tab==='hood'&&notes[0])seen(notes[0].at)}
+ if(hoodOpen()&&notes[0])seen(notes[0].at)}
 // invitations for one person each: by email once the server has a mail key, or as a link to send yourself
 const betaDesk=()=>{const q=desk.beta;return`<h2>Beta invitations</h2>${q.mail?`<input type="text" inputmode="email" id="mailto" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="name@example.com" aria-label="Email addresses" value="${esc(mailTo)}">`:''}<div class="grp">${q.mail?btn('mail','✉️ Send',' class="on"'):''}${btn('onelink','🔗 Copy a one-person link')}</div>${q.open.map(n=>`<div class="who"><div><b class="mail">${n.to?esc(n.to):'One-person link'}</b><small>${n.to&&!n.sent?'May not have arrived · ':''}until ${new Date(n.until).toLocaleDateString('en-SG',{day:'numeric',month:'short'})}</small></div>${n.to&&q.mail?btn('mailagain','Send again',` data-id="${n.id}"`):''}${btn('mailoff','✕',` data-id="${n.id}" aria-label="Take back"`)}</div>`).join('')}${q.joined?`<p class="note">🎈 ${q.joined} joined with a code</p>`:''}`};
 $('hood').addEventListener('input',e=>{if(e.target.id==='mailto')mailTo=e.target.value;
@@ -102,7 +105,7 @@ $('hood').addEventListener('input',e=>{if(e.target.id==='mailto')mailTo=e.target
 $('hood').addEventListener('keydown',e=>{if(e.key==='Enter'&&['six','mailin','alias'].includes(e.target.id))$('hood').querySelector('.go').click()});
 const twice=(b,t)=>{if(b.dataset.sure)return true;const was=b.innerHTML;b.dataset.sure=1;b.textContent=t;setTimeout(()=>{delete b.dataset.sure;b.innerHTML=was},3000);return false};
 const DOES={
- keepit(){openJoin('open');return 1},newhome(){openJoin('open');return 1},look1(){setMode(true);if(!door.t&&!stepWait().length)bringParcel();return 1},
+ keepit(){openJoin('open');return 1},newhome(){openJoin('open');return 1},
  code:()=>useCode($('betacode').value),
  // several addresses may be pasted at once; the ones that fail stay in the box
  async mail(){const all=[...new Set(mailTo.split(/[\s,;]+/).filter(Boolean))];if(!all.length)throw Error('Type an email address first.');let n=0,unsure=0,why='';const left=[];
@@ -123,7 +126,7 @@ const DOES={
  avatar(){openMaker();return 1},
  async enter(){await cameIn(await useKey())},lost(){$('lostbox').hidden=false;$('lostcode').focus();return 1},async recover(){await cameIn(await home('recover',{code:$('lostcode').value.trim()}))},
  move(){setDrawer(false);welcome(true)},
- async leave(){await home('leave',{});my=desk=null;hood=[];notes=[]},
+ async leave(){await home('leave',{});my=desk=null;hood=[];notes=[];drawMode()},
  async keep(b){if(my.rev&&!twice(b,'Tap again to replace'))return 1;
   // the home that makes way becomes an automatic save
   if(my.rev){const r=await home('design');if(r.design&&(r.design.h===3)===R3)addRoll(cleanDesign(r.design),'home');my.rev=r.rev}homeRev(my.rev);state.src='home';saveCurrent();drawSide();await pushHome()},open:()=>openHome(),
@@ -135,5 +138,5 @@ const DOES={
  async in(b){await home('desk',{id:b.dataset.id,to:'in'})},async ban(b){if(!twice(b,'Tap again to ban'))return 1;await home('desk',{id:b.dataset.id,to:'banned'})},async drop(b){await home('desk',{report:+b.dataset.n})},
  look(b){const q=desk.reports.find(q=>q.n===+b.dataset.n),i=new Image(),d=cleanDesign(q.design);i.src=planPic(d.pal,d.items,d.out||[]);i.alt='Reported home from above';i.style.width='100%';b.replaceWith(i);return 1},
  async look2(){my=await home('me',{look:myLook()});toast('Neighbours now see this look')},
- async erase(b){if(!twice(b,'Tap again to delete'))return 1;await home('me',null,'DELETE');my=desk=null;hood=[];notes=[];toast('Account deleted. This phone keeps its own designs.')}};
+ async erase(b){if(!twice(b,'Tap again to delete'))return 1;await home('me',null,'DELETE');my=desk=null;hood=[];notes=[];drawMode();toast('Account deleted. This phone keeps its own designs.')}};
 $('hood').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t2){setDrawer(true,b.dataset.t2);return}const f=DOES[b.dataset.a];if(!f||b.disabled)return;b.disabled=true;try{if(await f(b)!==1){if(['yes','no','knock','block','report','in','ban','drop','enter','door','recover','join','usecode'].includes(b.dataset.a))await freshen(true);else drawHoodTab()}}catch(x){toast(x.message)}finally{b.disabled=false}};

@@ -32,17 +32,21 @@ function setEdit(on){if(on&&VISIT)return;if(on&&playing)setMode(false);if(on&&ro
 // the menu: one panel with tabs. Furniture is the editing mode: its tab only shows the row of tabs, the pieces lie along the bottom
 let tab='designs',tabWas='designs';
 // the Designs and Rooms tabs fold: one part of each is open at a time
-const folds={designs:'plans',custom:'layoutf'};
+const folds={designs:'plans',custom:'layoutf',share:''};
 function openFold(f,t=f?document.querySelector(`.fold[data-f=${f}]`).closest('section').dataset.pane:tab){folds[t]=f;document.querySelectorAll(`[data-pane=${t}] .fold`).forEach(b=>{const on=b.dataset.f===f;b.classList.toggle('open',on);b.setAttribute('aria-expanded',on)});showColours();if(f==='floors')drawFloors()}
 // parts where the home should stay in view while choosing
 const showColours=()=>document.body.classList.toggle('colours',document.body.classList.contains('drawer')&&['colours','floors','lights','kitchenf','altarf'].includes(folds[tab]));
 document.querySelectorAll('.fold').forEach(b=>b.onclick=()=>{openFold(folds[tab]===b.dataset.f?'':b.dataset.f,tab);drawPics();b.scrollIntoView({block:'nearest'})});
 // a name that says what it is, for when none is typed
 function copyName(){const l=saved.map(d=>d.name),b=(state.name.replace(/ in [^,]+$| \d+$/,'')+' in '+PAL().n).slice(0,54);let n=b,i=2;while(l.includes(n))n=b+' '+i++;return n}
-function setDrawer(on,t){if(t)tab=t;document.body.classList.toggle('drawer',on);$('tbtn').setAttribute('aria-expanded',String(on));$('tbtn').textContent=on?'✕':'☰';if(!on)openVers('');
+// friends are a part of the Share tab: 'hood' opens it there
+const hoodOpen=()=>document.body.classList.contains('drawer')&&tab==='share'&&folds.share==='hood';
+function setDrawer(on,t){if(t==='hood'){t='share';openFold('hood')}if(t)tab=t;document.body.classList.toggle('drawer',on);$('tbtn').setAttribute('aria-expanded',String(on));$('tbtn').textContent=on?'✕':'☰';if(!on)openVers('');
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('#side section').forEach(s=>s.classList.toggle('on',s.dataset.pane===tab));showColours();if(on){drawDesignTabs();drawPics()}if(on&&tab==='people')drawYou()}
 $('tbtn').onclick=()=>setDrawer(!document.body.classList.contains('drawer'));
-document.querySelector('.tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(!t)return;if(t==='furniture')return setEdit(true);if(editing){fromPlay=false;setEdit(false)}setDrawer(true,t)};
+document.querySelector('.tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(!t)return;if(t==='furniture')return setEdit(true);if(editing){fromPlay=false;setEdit(false)}
+ // Experience starts with the tap; the two tabs that change the home lead back to Design
+ if(t==='play'&&!playing)return setMode(true);if(playing&&(t==='designs'||t==='custom'))setMode(false);setDrawer(true,t)};
 $('ctr').onclick=recenter;$('fov').oninput=e=>{wideFov=+e.target.value;if(view!=='first')setView('first')};$('fov').onchange=()=>persistUI();$('v-third').onclick=()=>setView('third');$('v-first').onclick=()=>setView('first');$('v-top').onclick=()=>setView('top');$('v-free').onclick=()=>setView('free');
 $('wallsg').onclick=e=>{const w=e.target.closest('button')?.dataset.w;if(w)setWalls(w)};
 $('todg').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t==='real')setReal(true);else if(t){real=false;setEvening(t==='eve')}};
@@ -179,11 +183,11 @@ function drawSide(){const strip=p=>`<i>${(p.set||[p.wall,p.floor,p.fab1,p.fab2,p
  drawReset();drawDesignTabs()}
 function drawDesignTabs(){const card=(src,name,pal,items,ed,out,pic)=>`<button class="plan ${state.src===src?'on':''}" data-src="${src}"><img src="${pic||cardOf(src,pal,items,out)}" alt=""><strong>${esc(name)}</strong>${weight(needs(pal,items))}${ed?'<em title="Edited"></em>':''}</button>`,cur=src=>state.src===src?state:null;
  $('curname').textContent=state.name;if(!document.body.classList.contains('drawer')||tab!=='designs')return;
- let h=VISIT?'':'<button id="duelgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h7v14h-7zM13.5 5h7v14h-7z"/></svg>Compare two</button>';h+=live?`<h2>Together</h2><div class="plans">${(d=>card('live',d.name,d.pal,d.items,0))(cur('live')||designOf(live.cur))}</div>`:'';h+=saved.length?`<h2>My looks</h2><div class="plans">${saved.map((d,i)=>{return`<div style="position:relative">${card('s'+i,d.name,d.pal,d.items,!!cur('s'+i)&&isEdited(),d.out,d.pic).replace('class="plan','style="width:100%" class="plan')}<button class="x" data-delete="${i}" aria-label="Delete ${esc(d.name)}">✕</button></div>`}).join('')}</div><h2>Ready-made</h2>`:'<div style="height:10px"></div>';
+ let h=live?`<h2>Together</h2><div class="plans">${(d=>card('live',d.name,d.pal,d.items,0))(cur('live')||designOf(live.cur))}</div>`:'';h+=saved.length?`<h2>My looks</h2><div class="plans">${saved.map((d,i)=>{return`<div style="position:relative">${card('s'+i,d.name,d.pal,d.items,!!cur('s'+i)&&isEdited(),d.out,d.pic).replace('class="plan','style="width:100%" class="plan')}<button class="x" data-delete="${i}" aria-label="Delete ${esc(d.name)}">✕</button></div>`}).join('')}</div><h2>Ready-made</h2>`:'<div style="height:10px"></div>';
  h+=`<div class="plans">${THEMES.map(i=>{const d=PRESETS[i],w=work['p'+i],q=cur('p'+i)||w||{pal:d.pal,items:[...STANDARD(R3),...LAYOUTS[d.lay].items]};return card('p'+i,d.name,q.pal,q.items,!!w)}).join('')}</div>`;
  $('dlist').innerHTML=h}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-$('dlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='duelgo')return startDuel();if(b.dataset.src){autoSave();openDesign(b.dataset.src);openFold('floors');$('side').querySelector('section.on').scrollTop=0;return}
+$('dlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.src){autoSave();openDesign(b.dataset.src);openFold('floors');$('side').querySelector('section.on').scrollTop=0;return}
  if(b.dataset.delete){const i=+b.dataset.delete;if(b.dataset.sure){dropSaved(i);syncSaves();drawSide()}else{b.dataset.sure=1;b.textContent='Delete?'}}};
 $('pals').onclick=e=>{const k=e.target.closest('button')?.dataset.p;if(!k||k===state.pal)return;autoSave();state.pal=k;applyPalette();drawSide();persist();setCalm()};
 $('layouts').onclick=e=>{const k=e.target.closest('button')?.dataset.l;if(!k)return;autoSave();pushUndo(snapshot());{const out=PRESETS.find(d=>d.lay===k)?.out||[],moved=out.join()!==state.out.join();state.items=[...fresh(LAYOUTS[k].items.filter(o=>o.t!=='floor')),...state.items.filter(o=>o.t==='floor'||isFixed(o))];state.lay=k;state.out=[...out];moved?rewall():rebuildAll()}persist();setCalm();drawSide();toast(LAYOUTS[k].n+' layout')};

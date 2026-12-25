@@ -13,7 +13,7 @@ async function start(data){
  setKitchen(state.kitchen);
  let ui=data;if(!ui?.view)try{ui=JSON.parse(localStorage.getItem('unit152.ui')||'null')}catch(e){}
  if(VISIT){ui={...ui,unit:VISIT.unit,storey:VISIT.storey};showCtx=VISIT.known}
- guest=!ui;try{localStorage.setItem('unit152.t','1');localStorage.removeItem('unit152.t');welcoming=!ui&&!cur&&!/^#(c|d|sun)[-=]/.test(location.hash)}catch(e){}
+ guest=!ui;try{localStorage.setItem('unit152.t','1');localStorage.removeItem('unit152.t');welcoming=!ui&&!cur&&!/^#(c|d|s|sun)[-=]/.test(location.hash)}catch(e){}
  if(ui?.fov>=60&&ui.fov<=100)wideFov=+ui.fov;$('fov').value=wideFov;if(ui){if(ui.lamps)setTimeout(()=>setLamps(true));evening=!!ui.evening;real=!!ui.real&&!evening;if(ui.rsMin)rsMin=ui.rsMin;if(ui.rsd){const[y,m,d]=ui.rsd.split('-').map(Number);rsDate=new Date(y,m-1,d)}if(ui.nomini)document.body.classList.add('nomini');if(ui.mini?.length===2&&ui.mini.every(n=>n>=0&&n<=1)){miniAt=ui.mini;placeMini()}}
  {const h=location.hash.match(/^#sun-(\d{4})-(\d\d)-(\d\d)-(\d{3,4})$/);if(h){rsDate=new Date(+h[1],h[2]-1,+h[3]);rsMin=Math.min(1430,+h[4]);real=true;evening=false}}
  if(coarse&&!ui)document.body.classList.add('nomini');
@@ -26,7 +26,7 @@ async function start(data){
  resize();update(.016);buildShaders();await new Promise(f=>whenBuilt(f));draw();drawn=true;shaderSets.add(lightKey(lit3));
  $('load').remove();
  if(state.src==='live'){if(live){state.src='';openDesign('live')}else state.src=''}
- {const u=ui?.unit||UI0?.unit,n=ui?.storey||UI0?.storey;if(u)setUnit(u);if(n)setStorey(n);const pick=homeLink();if(welcoming&&!pick)welcome();else if(pick&&!welcoming){if(pick[0]!==unit||pick[1]!==storey)welcome(true,pick)}else if(pick){welcoming=false;firstTime.on=true;setUnit(...pick);if(!leaving)setStorey(pick[1])}if(!leaving)persistUI()}drawStorey();findDuo();if(!VISIT){joinLive();openDuel()}
+ {const u=ui?.unit||UI0?.unit,n=ui?.storey||UI0?.storey;if(u)setUnit(u);if(n)setStorey(n);const pick=homeLink();if(welcoming&&!pick)welcome();else if(pick&&!welcoming){if(pick[0]!==unit||pick[1]!==storey)welcome(true,pick)}else if(pick){welcoming=false;firstTime.on=true;setUnit(...pick);if(!leaving)setStorey(pick[1])}if(!leaving)persistUI()}drawStorey();findDuo();if(!VISIT){joinLive();openDuel();openSent()}
  // the flat goes on the screen before anything else is made. A tab in the background draws nothing, so it doesn't wait for long
  const painted=()=>new Promise(f=>{setTimeout(f,400);requestAnimationFrame(()=>setTimeout(f))});await painted();
  requestAnimationFrame(t=>{last=t;loop(t)});loadPerson(who);await painted();setTimeout(buildSurroundings,250);if(firstTime.on&&!welcoming&&!leaving&&!VISIT)openScene();

@@ -29,7 +29,8 @@ People online (`app/online.js`, `POST /api/here`): every open page sends a rando
 ## Easy to break
 
 - Saved designs, seeds, invite links and accounts must keep working. `PHRASES`, the keys of `WHO`, item types and avatar numbers are stored by position or name: add at the end, never reorder or rename.
-- Design and Experience (`#mode`, `playing`) are there for everybody. People and pets act by themselves only while `alive()`; in Design they stay put, so a check that wants them to move sets `playing=true`. The neighbourhood part shows only when the server says `play` (`canPlay()`, `app/experience.js`): every resident, unless the founder's desk closes it. Server lists such as `FINDS`, `FBK` and `FBR` are stored by position.
+- Everybody starts in Design. Experience (`playing`) is a tab after View (`#m-play`) that shows only while `canPlay()`: a newcomer designs for two minutes (`countUp()`, 29m), finds a parcel at the door, and gets the tab by joining. `setMode(true)` does nothing without an account. People and pets act by themselves only while `alive()`; in Design they stay put, so a check that wants them to move sets `playing=true`. The neighbourhood part shows only when the server says `play` (`canPlay()`, `app/experience.js`): every resident, unless the founder's desk closes it. Server lists such as `FINDS`, `FBK` and `FBR` are stored by position.
+- The Share tab holds Send my design, Design together, Friends (`#hood`, opened with `setDrawer(true,'hood')`; `hoodOpen()` says whether it is on the screen) and the plan sheets. `#s=` links carry a design in the part of the address that never reaches the server (`openSent()`, 25); a ready-made one travels as `p` and its number, so the places in `PRESETS` must not change. Compare two is in the View tab.
 - A door in the corridor gives nothing away: only friends with an open door are marked, any other door gets "Nobody answers" without asking the server, and guests at home are not told where on the corridor the owner walks (`tellWhere()`). `liftHome` (07) is set while you are on another storey: your flat is then hidden and closed like a neighbour's, and `storey` is not your own.
 - While visiting (`VISIT`) nothing may be written to the browser.
 - Merge conflicts: `python3 tools/merge-words.py <files>` merges word by word, since lines here are long; take either `index.html` and build again.
@@ -84,7 +85,7 @@ People online (`app/online.js`, `POST /api/here`): every open page sends a rando
 - `node tools/check/parcels.mjs . 4300`: the first parcel, points and feedback on a phone screen.
 - `node tools/check/events.mjs 152 man 0 <folder> [smoke|skip]`: the rain and the smoke hunt, played through (`smoke` leaves out the rain, `skip` also the scene at the door).
 - `node tools/check/rarity.mjs . 4300 [folder]`: tiers from the database to the home, forged ones, a rare hat, the founder's trial, on a phone screen (about a minute).
-- `node tools/check/week.mjs . 4300 <folder>`: corners for the weekly theme, a vote and the board.
+- `node tools/check/week.mjs . 4300 <folder> [gift]`: corners for the weekly theme, a vote, the board and a spare for a neighbour (about 6 minutes without a graphics card; `gift` runs the last part alone).
 - `node tools/check/live.mjs . 4300`: three phones in one home over https: moving, talking, a closed door.
 - `node tools/check/callers.mjs . 4300`: a lion, a dragon and agents at the door on a phone screen (about 6 minutes).
 - `node tools/check/corridor.mjs . 4300 <folder>`: out of the door, knocking, the lift, a visit and back, on a phone screen (about 90 seconds).
@@ -97,6 +98,6 @@ People online (`app/online.js`, `POST /api/here`): every open page sends a rando
 - `node tools/check/beta.mjs . 4300 [folder]`: invitation emails (to a stand-in), the link, a typed code, a used one, on phone screens.
 - `node tools/check/signin.mjs . 4300 [folder]`: every way in on phone screens: founder link, wrong code, reload, another phone, new address, an account from before email codes (about a minute). Browser checks join through `tools/check/mailbox.mjs`, a stand-in for Resend.
 - `node tools/check/opening.mjs 152 ph [folder]`: a newcomer's first minute: picking a home, the scene without jumps, a theme, Done, coming back (under a minute for each home; try 150 and 136 too).
-- `node tools/check/doorstep.mjs . 4300 <folder> ph|pc`: a visitor's parcel: the note, opening, the piece at home, joining and keeping it, a week later (about a minute).
+- `node tools/check/doorstep.mjs . 4300 <folder> ph|pc`: a newcomer's parcel: when it comes, the note, opening, the piece at home, joining, the Experience tab, a week later (about a minute; `look` or `join` as a last word runs one half).
 - `node tools/check/saves.mjs . 4300 [folder]`: saves on two phones with one account: made before joining, fetched, gone back to, deleted (about a minute).
 - `node tools/check/people.mjs . 4300`: joining, visiting, the avatar maker and partner editing in a browser.

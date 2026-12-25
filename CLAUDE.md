@@ -25,7 +25,7 @@
 ## Easy to break
 
 - Saved designs, seeds, invite links and accounts must keep working. `PHRASES`, the keys of `WHO`, item types and avatar numbers are stored by position or name: add at the end, never reorder or rename.
-- Experience (the game) shows only when the server says `play` (`app/experience.js`): the founder, or everyone once the founder's desk opens it. Server lists such as `FINDS`, `FBK` and `FBR` are stored by position.
+- Design and Experience (`#mode`, `playing`) are there for everybody. People and pets act by themselves only while `alive()`; in Design they stay put, so a check that wants them to move sets `playing=true`. The neighbourhood part shows only when the server says `play` (`canPlay()`, `app/experience.js`): every approved resident, unless the founder's desk closes it. Server lists such as `FINDS`, `FBK` and `FBR` are stored by position.
 - A door in the corridor gives nothing away: only friends with an open door are marked, any other door gets "Nobody answers" without asking the server, and guests at home are not told where on the corridor the owner walks (`tellWhere()`). `liftHome` (07) is set while you are on another storey: your flat is then hidden and closed like a neighbour's, and `storey` is not your own.
 - While visiting (`VISIT`) nothing may be written to the browser.
 - Merge conflicts: `python3 tools/merge-words.py <files>` merges word by word, since lines here are long; take either `index.html` and build again.

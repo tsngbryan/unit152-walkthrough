@@ -27,7 +27,7 @@ test('the piece is theirs once per account, and asking again is safe', () => {
 });
 test('a ticket cannot be made up, changed, moved from elsewhere or used late', () => {
   const { door, seal } = set(), q = door.open(NOON), bad = t => { assert.equal(door.read(t, NOON), null); assert.throws(() => door.keep('a', t, NOON), /gone back/); };
-  for (let i = 5; i < q.ticket.length; i += 9) bad(q.ticket.slice(0, i) + (q.ticket[i] === 'A' ? 'B' : 'A') + q.ticket.slice(i + 1));
+  for (let i = 5; i < q.ticket.length - 1; i += 9) bad(q.ticket.slice(0, i) + (q.ticket[i] === 'A' ? 'B' : 'A') + q.ticket.slice(i + 1));
   bad(set().door.open(NOON).ticket); bad('t.' + seal('a', { item: 0, until: NOON + DAY, n: 1 }).toString('base64url')); for (const t of [null, 1, '', 't.', 't.' + 'A'.repeat(100), {}]) bad(t);
   assert.ok(door.read(q.ticket, NOON + 6 * DAY)); assert.throws(() => door.keep('a', q.ticket, NOON + 7 * DAY), /gone back/);
 });

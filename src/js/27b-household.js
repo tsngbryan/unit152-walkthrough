@@ -26,9 +26,9 @@ function liveCast(dt){if(VISIT)return;castLook-=dt;if(castLook<=0){castLook=.5;
    else if(ahead&&f.shy<=0){if((f.wait+=dt)>1.2){f.wait=0;f.shy=2.5;f.way=wayTo(f,roomy(f,anywhere))}}
    else{f.wait=0;const want=Math.atan2(dx,dz),off=Math.abs(Math.atan2(Math.sin(want-f.face),Math.cos(want-f.face)));turnTo(f,want,dt*7);sp=.85*(WHO[f.k].v||1)*(off>.9?.1:1);const st=Math.min(d,sp*dt);f.x+=ux*st;f.z+=uz*st}}
   else{if(me<2&&f.near)turnTo(f,Math.atan2(player.x-f.x,player.z-f.z),dt*4);
-   // you walk up close: they make room. While you furnish, everybody stays put
+   // you walk up close: they make room. In Design everybody stays put
    if(me<.42&&f.shy<=0){f.shy=3;f.way=wayTo(f,roomy(f,nearest(f.x,f.z)))}
-   else if(!editing&&(f.left-=dt)<=0){if(Math.random()<.8&&canUse(f)&&choose(f)){flow(f.b,f.g,dt);continue}f.near=Math.random()<.3&&indoors(player.x,player.z);const a=Math.random()*6.3;f.way=wayTo(f,roomy(f,f.near?nearest(player.x+Math.sin(a)*1.1,player.z+Math.cos(a)*1.1):anywhere));f.left=4}}
+   else if(alive()&&!editing&&(f.left-=dt)<=0){if(Math.random()<.8&&canUse(f)&&choose(f)){flow(f.b,f.g,dt);continue}f.near=Math.random()<.3&&indoors(player.x,player.z);const a=Math.random()*6.3;f.way=wayTo(f,roomy(f,f.near?nearest(player.x+Math.sin(a)*1.1,player.z+Math.cos(a)*1.1):anywhere));f.left=4}}
   sightB.center.set(f.x,.9,f.z);f.g.visible=!hide&&sightF.intersectsSphere(sightB);f.t+=dt*sp*3.6;if(f.g.visible){stride(dt,Math.abs(sp),f.b,f.t);if(f.stage)figure(f,dt)}f.g.position.set(f.gx??f.x,0,f.gz??f.z);f.g.rotation.y=f.yaw??f.face;if(f.dr&&f.g.visible)doorHand(f,f.g,dt);flow(f.b,f.g,dt)}}
 // the People tab follows pets that come and go elsewhere: the shop, undo, another design
 function drawHouse(){const k=state.items.filter(o=>CAT[o.t]?.pet).map(breed).join()+'|'+cast;if(k===houseKey)return;houseKey=k;if(chosen&&!livesHere(chosen))chosen='';drawWho()}

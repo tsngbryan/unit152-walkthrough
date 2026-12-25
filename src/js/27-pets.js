@@ -103,7 +103,7 @@ function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.item
   for(const[id,p]of pals4)if(!ids.has(id)||p.k!==breed(p.item=own.find(o=>o.id===id))){if(p.me)beHuman();scene.remove(p.g);if(p.b)scrap(p.b.g);p.tag.remove();p.gone=true;pals4.delete(id)}
   for(const o of own)if(!pals4.has(o.id)){const k=breed(o),p={k,item:o,g:new THREE.Group(),x:o.x,z:o.z,y:0,face:Math.random()*6,t:0,do:'nap',act:'',at:0,ae:0,left:3+Math.random()*6,lie:1,sit:0,glad:0,sayT:0,pad:.035,pady:.035,curl:1,curled:1,spin:0,tag:document.createElement('div')};p.tag.className='petsay';p.tag.style.display='none';$('labels').append(p.tag);pals4.set(o.id,p);
    makePerson(k).then(b=>{if(!b)return;if(p.gone){scrap(b.g);return}dress(b,VISIT?[WHO[k].h,0,-1,-1,-1,-1]:lookOf(k));p.b=b;p.g.add(b.g);scene.add(p.g);if(newPet===o.id){newPet='';p.do='sit';p.lie=0;p.left=1;greet(p)}drawForm()}).catch(()=>{})}
-  const now=indoors(player.x,player.z);if(now&&!wasIn)for(const p of pals4.values())if(!p.me&&(p.b?.dog||Math.random()<.3))greet(p);wasIn=now;drawForm();drawHouse()}
+  const now=indoors(player.x,player.z);if(now&&!wasIn&&alive())for(const p of pals4.values())if(!p.me&&(p.b?.dog||Math.random()<.3))greet(p);wasIn=now;drawForm();drawHouse()}
  for(const p of pals4.values()){if(!p.b)continue;if(p.me){p.tag.style.display='none';continue}p.glad=Math.max(0,p.glad-dt);p.at+=dt;let sp=0;
   if(p.item.id===selected||carry?.o===p.item)Object.assign(p,{x:p.item.x,z:p.item.z,y:0,way:null,hops:null,jump:null,aim:null,do:'nap',act:'',left:4,spin:0,pad:.035});
   if(p.do==='play'&&!p.jump)playOn(p,dt);if(p.do==='bring'&&!p.jump)bringOn(p,dt);
@@ -124,7 +124,7 @@ function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.item
    if(p.do==='near'){turnTo(p,Math.atan2(player.x-p.x,player.z-p.z),dt*4)}
    if(p.do==='chase'&&p.ae>.5){const w=1.5/.17,s=-p.side;sp=1.35;p.face-=w*.62*dt*s;const c=Math.cos(p.face),n=Math.sin(p.face);p.x=p.hub[0]-c*.16*p.side;p.z=p.hub[1]+n*.16*p.side}
    p.left-=dt;if(p.do==='nap'&&p.lie>.95&&(p.z4=(p.z4||4)-dt)<0){p.z4=7+Math.random()*5;petSay(p,p.love?.do==='nap'?'💕':'💤');p.love=null}
-   if(p.left<=0&&!(p.y>.01)&&!p.act)plan(p);else if(p.left<=0&&p.act&&p.ae<.06){p.act='';p.do='sit';p.left=.4+Math.random();p.aim=null}}
+   if(p.left<=0&&!(p.y>.01)&&!p.act){if(alive())plan(p);else{if(p.do!=='nap')p.do='sit';p.aim=null;p.left=5}}else if(p.left<=0&&p.act&&p.ae<.06){p.act='';p.do='sit';p.left=.4+Math.random();p.aim=null}}
   const on=dwell&&p.left>0,ease=(v,to,k)=>v+(to-v)*Math.min(1,dt*k);
   p.lie=ease(p.lie,on&&p.do==='nap'?1:0,p.do==='nap'?2:5);p.sit=ease(p.sit,on&&(['sit','near','scratch','groom','perch'].includes(p.do)||p.do==='play'&&p.b.dog)?1:0,5);p.ae=ease(p.ae,on&&p.act&&p.act===p.do?1:0,p.act==='chase'?4:6);p.curled=ease(p.curled||0,p.curl||0,3);p.pady=ease(p.pady,p.do==='nap'&&!p.way?.length&&p.y<.01?p.pad:0,5);if(!on){if(p.lie<.12)p.lie=0;if(p.sit<.12)p.sit=0}
   p.t+=dt*sp*3.6;p.g.position.set(p.x,p.y+p.pady,p.z);p.g.rotation.y=p.face;limber(p.b);prowl(p.b,dt,sp,p.t);rest(p);antics(p);blink(p.b,p.do==='nap'&&p.lie>.7?1:p.ae>.5&&(p.act==='scratch'||p.act==='groom')?.45:0,dt);

@@ -51,6 +51,7 @@
 - Doors: each leaf in `doorLeaves` (06) carries `userData.dr`: `k` is how far it is open, `rest` how it stays (the shelter shut, all others open until tapped), `setLeaf()` poses it. Only a leaf that rests open is in `colliders`; the way through a shut one is always there, since `doorStep()` (27d) opens it by hand and pets, babies, the wheelchair and guests find it opening by itself.
 - Fridges, wardrobes and tall cupboards are solid. While `AJAR` is set (10) their builders make a hollow copy with fronts on hinges (`leafOf`, `hollow`), and `showAjar()` puts it in the block's place. A new fridge style needs an opening in `coldBox()` and a `leafOf()` round its door. `leafOf` must stay a plain call when `AJAR` is null.
 - Loose cushions (`cushion()` sets `userData.pad`) are kept in `g.userData.pads` by `bake()` and move aside for people through `livePads()`; `padAim()` says where to.
+- Cat towers: `PERCH` (12f) holds the route up each tower: where the cat lands, which way it looks, how the jump swings out. The numbers were searched so that the biggest cat clears every post and deck; a new tower needs its own route and a line in `FROM`. `climbUp()` (27) walks it, for naps and for taps (`treeTap`).
 - A toy that was thrown is only moved on screen (`toys` in 27); `keepToy()` writes its new place when it is picked up in Decorate.
 - Every way of adding a piece asks `roomFor()` first (13). It reads the home meter: `homeLoad()` weighs pieces, parts, triangles and picture memory against `FULL`, measured at phone size. Homes that are already over it always open.
 - Nothing optional downloads by itself. A card shows its size and the tap is the permission: `needs()` lists a design's files, `toFetch()` gives the size still to come, `gotIt()` notes what has arrived. Sizes come from `src/sizes.json`, which the build makes; commit it.
@@ -75,4 +76,5 @@
 - `node tools/check/fixtures.mjs . 4300 <folder>`: kitchen and bathroom pieces in older designs and seeds, double tap and Replace, on a phone screen.
 - `node tools/check/activities.mjs [picture folder]`: taps on the sofa, TV, art and bed, then four people living at home for eight minutes in fast time (about 40 seconds).
 - `node tools/check/doors.mjs [picture folder]`: shut doors, taps on doors, the stick, a fridge used and interrupted, every fridge and wardrobe in five homes, four people behind shut doors (about 30 seconds).
+- `node tools/check/cats.mjs [picture folder]`: taps on cat towers with one, two and no cats, and the post for claws (about 20 seconds).
 - `node tools/check/people.mjs . 4300`: joining, approving, visiting, the avatar maker and partner editing in a browser.

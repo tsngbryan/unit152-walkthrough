@@ -2179,8 +2179,8 @@ const plush=c=>cg('plush'+c,()=>{const m=new THREE.MeshPhysicalMaterial({color:c
  sisal=()=>cg('sisal',()=>{const t=texCanvas(64,256,(x,w,h)=>{const r=rng(5);x.fillStyle='#c9ab7a';x.fillRect(0,0,w,h);for(let y=0;y<h;y+=8){const q=x.createLinearGradient(0,y,0,y+8);q.addColorStop(0,'#8f7048');q.addColorStop(.45,'#dcc294');q.addColorStop(1,'#a28355');x.fillStyle=q;x.fillRect(0,y,w,8);x.strokeStyle='rgba(100,72,38,.4)';for(let i=0;i<9;i++){const a=r()*w;x.beginPath();x.moveTo(a,y+1);x.lineTo(a+5,y+7);x.stroke()}}});t.repeat.set(2,2);return new THREE.MeshStandardMaterial({map:t,roughness:1,envMapIntensity:.2})});
 // a ring of stuffing round a pad: R across the outside, r how thick
 const nest=(g,R,r,c,y=0,k=.8,n=0)=>{const o=put(g,cg('nest'+[R,r,n],()=>{const q=new THREE.TorusGeometry(R-r,r,16,56),p=q.attributes.position;if(n)for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getY(i),a=Math.atan2(z,x),L=Math.hypot(x,z)||1,f=1+.05*Math.abs(Math.sin(a*n/2))-.035;p.setXYZ(i,x*f,z*f,p.getZ(i)*(1+.12*Math.abs(Math.sin(a*n/2))-.06))}q.rotateX(Math.PI/2);q.computeVertexNormals();return q}),plush(c),0,y+r*k,0);o.scale.y=k;lat(g,'pad'+[R,r],[[0,.0],[R-r*.9,0],[R-r*.9,.03],[R-r*1.3,.05],[0,.055]],plush(shade(c,1.14)),0,y,0,40);return o};
-// where a cat may sit on each tower, lowest first, so that it climbs in steps: [x, height, z]
-const PERCH={oak:[[-.16,.5,.06],[.17,.93,.0],[-.12,1.42,0]],plushy:[[.16,.47,.1],[-.15,.86,.0],[.14,1.27,0]],low:[[-.1,.36,.05],[.08,.72,0]],post:[]};
+/* where a cat may sit on each tower, lowest first, so that it climbs in steps: [x, height, z, the way it looks when it lands, how far the jump swings out (x, z), how high it arcs]. FROM is where it takes off. The numbers keep the whole body clear of posts and decks for the biggest cat */
+const PERCH={oak:[[-.14,.5,.07,-.57,0,0,.12],[.19,.93,.05,-.57,-.11,.1,.11],[-.12,1.42,0,-.57,.05,0,.12]],plushy:[[.14,.47,.15,2.55,0,0,.1],[-.19,.86,.06,2.83,-.08,.3,.06],[.14,1.27,0,2.83,0,0,.11]],low:[[-.15,.36,.065,3.35,0,0,.06],[.08,.72,0,3.35,-.03,0,.12]],post:[]},FROM={oak:[.32,.6],plushy:[0,.61],low:[-.19,.75]};
 drawnType('pettree','Cat tower','Pets','fab2',[
  ['oak',.66,.5,1.52,(g,c,p)=>{const w=wood('#c9a071'),k=c||'#efe7da';rbox(g,.66,.03,.5,w,0,.015,0,.012);for(const[x,z,h,s]of[[-.2,-.12,1.4,1],[.2,-.12,.9,1]]){cyl(g,.04,.04,h,s?sisal():w,x,.03+h/2,z,20)}cyl(g,.04,.04,.46,w,-.22,.25,.14,20);
   // a round hollow to hide in, under the first deck
@@ -3333,7 +3333,7 @@ canvas.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);clearTimeout
  if(editing){if(measuring){select(null);held=lookAt(e);return}setRay(e);if(!selected&&playTap(ray.ray))return;select(null);return}
  // the first of two taps on a ceiling light: stay put, so the second one lands on it too
  if(lampLayer&&view!=='first'){const g=pickItem(e);if(g&&CAT[g.userData.item.t].lk)return}
- setRay(e);if(!editing&&(playTap(ray.ray)||useTap(e)))return;
+ setRay(e);if(!editing&&(playTap(ray.ray)||treeTap(e)||useTap(e)))return;
  if(view!=='first'){const p=new THREE.Vector3();const fh=ray.intersectObjects(floorMeshes,false)[0];if(fh||ray.ray.intersectPlane(floorPlane,p)&&onFloor(p.x,p.z)){if(fh)p.copy(fh.point);if(!press.walked&&onFloor(p.x,p.z)){stroll=[];player.target={x:p.x,z:p.z};marker.position.set(p.x,.02,p.z);marker.visible=true}}}});
 canvas.addEventListener('wheel',e=>{e.preventDefault();const c=view==='top'?topCam:player;if(view==='first')return;const k=1+Math.sign(e.deltaY)*.1;if(roam){if(e.timeStamp-free.rolled>300)grabFree(e);free.rolled=e.timeStamp}if(view==='top')return zoomTop(k);backTo();c.dist=Math.max(1.6,Math.min(maxDist(),c.dist*k))},{passive:false});
 // joystick
@@ -4504,6 +4504,9 @@ const bodyOf=p=>p.b.eye*.42,sleeping=q=>q.b&&!q.me&&q.do==='nap'&&q.lie>.6&&q.y<
 const turnTo=(p,a,k)=>{p.face+=Math.atan2(Math.sin(a-p.face),Math.cos(a-p.face))*Math.min(1,k)};
 // a point of a piece, given from its middle, after it was turned and resized
 const onPiece=(o,[x,y,z])=>{const n=size({t:o.t,st:o.st}),q=size(o),c=Math.cos((o.r||0)*D2R),s=Math.sin((o.r||0)*D2R),u=x*q.w/n.w,v=z*q.d/n.d;return[o.x+u*c+v*s,y*(o.h?o.h/(sizeOf(o)?.h||o.h):1),o.z-u*s+v*c]};
+// the first n steps up a tower: the way to where it takes off, and the jumps, turned with the piece
+function climbUp(p,o,n){const st=styOf(o),a=(o.r||0)*D2R,c=Math.cos(a),s=Math.sin(a),[fx,,fz]=onPiece(o,[FROM[st][0],0,FROM[st][1]]),w=wayTo(p,nearest(fx,fz)),t=w?.at(-1),m=floorMap(p.fat);if(!t||Math.hypot(t[0]-fx,t[1]-fz)>.9)return false;if(m.ok[cellOf(m,fx,fz)])w.push([fx,fz]);p.way=w;p.tree=o.id;p.foot=w.at(-1);
+ p.hops=PERCH[st].slice(0,n).map(q=>Object.assign(onPiece(o,q),{face:q[3]+a,out:[q[4]*c+q[5]*s,q[5]*c-q[4]*s],arc:q[6]}));return true}
 const styOf=o=>KINDS[o.t].includes(o.st)?o.st:BASEMIX[o.t];
 function plan(p){const N=NATURE[p.k],dog=p.b.dog,was=p.do;p.perch=p.hops=p.aim=p.toy=null;p.runs=0;p.curl=0;p.at=0;p.act='';
  // waking up starts with a stretch
@@ -4514,17 +4517,17 @@ function plan(p){const N=NATURE[p.k],dog=p.b.dog,was=p.do;p.perch=p.hops=p.aim=p
 // where to sleep: against a friend, up on a tower or the sofa, in a free pet bed, or in its own
 function bedDown(p){const dog=p.b.dog,m=floorMap(),pals=[...pals4.values()].filter(q=>q!==p&&q.b),free=o=>!pals.some(q=>q.do==='nap'&&Math.hypot(q.x-o.x,q.z-o.z)<.35);p.spin=Math.PI*2*(dog?1.4:.8);p.curl=Math.random()<.75?Math.random()<.5?1:-1:0;p.pad=0;
  const f=pals.filter(sleeping);if(f.length&&Math.random()<.6){const q=oneOf(f),d=bodyOf(p)+bodyOf(q);for(const s of Math.random()<.5?[1,-1]:[-1,1]){const x=q.x+Math.cos(q.face)*d*s,z=q.z-Math.sin(q.face)*d*s;if(!m.ok[cellOf(m,x,z)]||pals.some(o=>o!==q&&Math.hypot(o.x-x,o.z-z)<d*.8))continue;p.way=wayTo(p,nearest(x,z));if(!p.way)continue;p.way.push([x,z]);p.aim=q.face;p.curl=0;p.pad=q.pad?q.pad+.05:0;p.love=q;return}}
- if(!dog){const t=petThings('pettree').filter(o=>PERCH[styOf(o)].length&&free(o));if(t.length&&Math.random()<.6){const o=oneOf(t),l=PERCH[styOf(o)],n=1+Math.random()*l.length|0,h=l.slice(0,n).map(q=>onPiece(o,q));p.way=wayTo(p,nearest(h[0][0]+Math.sin((o.r||0)*D2R)*.4,h[0][2]+Math.cos((o.r||0)*D2R)*.4));if(p.way){p.hops=h;return}}
+ if(!dog){const t=petThings('pettree').filter(o=>PERCH[styOf(o)].length&&free(o));if(t.length&&Math.random()<.6){const o=oneOf(t),n=1+Math.random()*PERCH[styOf(o)].length|0;if(climbUp(p,o,n)){if(n<PERCH[styOf(o)].length)p.aim=p.hops.at(-1).face;return}}
   const s=state.items.filter(q=>['sofa','arm','lounge','bed','bean','pouf'].includes(q.t)&&objById.has(q.id));if(s.length&&Math.random()<.4){const q=oneOf(s),x=q.x+(Math.random()-.5)*.3,z=q.z+(Math.random()-.5)*.3;ray.set(v0.set(x,2,z),DOWN);ray.far=2;const h=ray.intersectObject(objById.get(q.id),true)[0];if(h&&h.point.y>.2&&h.point.y<.8){p.way=wayTo(p,nearest(x,z));p.hops=[[x,h.point.y,z]];return}}}
  const beds=petThings('petbed').filter(free),o=beds.length&&Math.random()<.7?oneOf(beds):p.item,st=o!==p.item&&styOf(o);if(st==='sofa'){p.way=wayTo(p,nearest(...onPiece(o,[0,0,.5]).filter((_,i)=>i!==1)));p.hops=[onPiece(o,[0,BEDPAD.sofa,.03])];return}
  p.pad=st?BEDPAD[st]:.035;p.way=wayTo(p,nearest(o.x,o.z));if(p.way)p.way.push([o.x,o.z]);if(st==='cave'||st==='basket')p.aim=(o.r||0)*D2R}
-function doAct(p,k){p.do=p.act=k;p.at=0;p.left=ACTS[k][2]*(.8+Math.random()*.5);p.way=null;p.side=Math.random()<.5?1:-1;
+function doAct(p,k,which){p.do=p.act=k;p.at=0;p.left=ACTS[k][2]*(.8+Math.random()*.5);p.way=null;p.side=Math.random()<.5?1:-1;
  if(k==='chase'){const m=floorMap();p.hub=[p.x+Math.cos(p.face)*.16*p.side,p.z-Math.sin(p.face)*.16*p.side];for(let i=0;i<8;i++)if(!m.ok[cellOf(m,p.hub[0]+Math.cos(i*.785)*.26,p.hub[1]+Math.sin(i*.785)*.26)])return doAct(p,p.b.dog?'scratch':'groom')}
- else if(k==='claw'||k==='eat'){const o=oneOf(petThings(k==='claw'?'pettree':'petbowl').filter(o=>styOf(o)!=='litter'));if(!o){p.act='';p.do='sit';return}const post=k==='claw'?{oak:[-.2,0,-.12],plushy:[-.18,0,0],low:[.09,0,-.04],post:[0,0,0]}[styOf(o)]:[styOf(o)==='pair'?.1*p.side:0,0,0],[x,,z]=onPiece(o,post),d=p.b.eye*(k==='claw'?1.0:1.45),a=(o.r||0)*D2R,s=k==='claw'?[-1,1].map(q=>[x+Math.cos(a)*(size(o).w/2+.02)*q,z-Math.sin(a)*(size(o).w/2+.02)*q]):[[x+Math.sin(a)*(d+.02),z+Math.cos(a)*(d+.02)]],to=s.sort((u,v)=>Math.hypot(u[0]-x,u[1]-z)-Math.hypot(v[0]-x,v[1]-z))[0];
+ else if(k==='claw'||k==='eat'){const o=which||oneOf(petThings(k==='claw'?'pettree':'petbowl').filter(o=>styOf(o)!=='litter'));if(!o){p.act='';p.do='sit';return}const post=k==='claw'?{oak:[-.2,0,-.12],plushy:[-.18,0,0],low:[.09,0,-.04],post:[0,0,0]}[styOf(o)]:[styOf(o)==='pair'?.1*p.side:0,0,0],[x,,z]=onPiece(o,post),d=p.b.eye*(k==='claw'?1.0:1.45),a=(o.r||0)*D2R,s=k==='claw'?[-1,1].map(q=>[x+Math.cos(a)*(size(o).w/2+.02)*q,z-Math.sin(a)*(size(o).w/2+.02)*q]):[[x+Math.sin(a)*(d+.02),z+Math.cos(a)*(d+.02)]],to=s.sort((u,v)=>Math.hypot(u[0]-x,u[1]-z)-Math.hypot(v[0]-x,v[1]-z))[0];
   p.way=wayTo(p,nearest(...to));const e=p.way?.at(-1);if(!e||Math.hypot(e[0]-x,e[1]-z)>.75){p.act='';p.do='sit';p.way=null;return}if(k==='eat')p.way.push(to);p.aim=()=>Math.atan2(x-p.x,z-p.z)}
  else if(k==='play'){const l=petThings('pettoy').filter(o=>!toys.get(o.id)?.by),o=oneOf(l);if(o)goFor(p,toyOf(o));else{p.act='';p.do='sit'}}}
 function greet(p){p.do='near';p.act='';p.left=5;p.glad=6;p.hops=null;p.aim=null;p.way=wayTo(p,nearest(player.x,player.z));petSay(p,p.b?.dog?'❗':'💛')}
-function strokePet(r){for(const p of pals4.values()){if(!p.b||p.me)continue;v0.copy(p.g.position);v0.y+=p.b.eye*.6;if(r.distanceSqToPoint(v0)<.2**2&&r.origin.distanceTo(v0)<9){p.do='sit';p.act='';p.aim=null;p.way=p.hops=null;p.left=5;p.glad=5;p.face=Math.atan2(player.x-p.x,player.z-p.z);petSay(p,'❤️');return true}}return false}
+function strokePet(r){for(const p of pals4.values()){if(!p.b||p.me)continue;v0.copy(p.g.position);v0.y+=p.b.eye*.6;if(r.distanceSqToPoint(v0)<.2**2&&r.origin.distanceTo(v0)<9){petSay(p,'❤️');p.glad=5;if(p.jump||p.hops?.length&&p.y>.01)return true;/* up on something it stays there */const high=p.y>.01;p.do=high?'perch':'sit';p.nod=high;p.act='';p.aim=null;p.way=p.hops=null;p.left=5;p.face=Math.atan2(player.x-p.x,player.z-p.z);return true}}return false}
 /* toys: they are thrown, roll and bounce where they lie. The dog brings them back, a cat bats them about. A toy that has moved is only saved when somebody picks it up in Decorate */
 const toys=new Map(),spinQ=new THREE.Quaternion(),spinA=new THREE.Vector3();
 const toyOf=o=>{let t=toys.get(o.id);if(!t||t.ox!==o.x||t.oz!==o.z)toys.set(o.id,t={id:o.id,ox:o.x,oz:o.z,x:o.x,y:o.y||0,z:o.z,v:[0,0,0],r:TOYR[styOf(o)],round:!!ROLLS[styOf(o)],q:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),(o.r||0)*D2R),by:null,go:false});return t};
@@ -4557,9 +4560,23 @@ function playOn(p,dt){const t=p.toy;p.left-=dt;if(!t||!toys.has(t.id)||t.by&&t.b
  else if(p.stage==='crouch'){turnTo(p,Math.atan2(t.x-p.x,t.z-p.z),dt*8);if((p.wait-=dt)<0){const m=floorMap(),k=Math.max(0,d-.07)/(d||1),x=p.x+(t.x-p.x)*k,z=p.z+(t.z-p.z)*k;if(m.ok[cellOf(m,x,z)])leap(p,[x,0,z],.32,.14);p.stage='bat'}}
  else if(!p.jump){if(--p.bats<0){p.toy=null;p.do='sit';p.left=3;petSay(p,'💛');return}shove(t,p.face+(Math.random()-.5)*1.8,t.round?1.5:1.1,.5);p.stage='go';p.ask=0}}
 // one jump, from here to there
-function leap(p,to,time=.45,high=.16){p.jump={a:[p.x,p.y,p.z],b:to,t:0,T:time,h:high}}
+function leap(p,to,time=.45,high=.16){p.jump={a:[p.x,p.y,p.z],b:to,t:0,T:time,h:to.arc??high,f0:p.face}}
 // tap a toy to throw it
 function playTap(r){if(tapFind(r))return true;for(const o of petThings('pettoy')){const t=toys.get(o.id);if(t?.by)continue;v0.set(t?t.x:o.x,(t?t.y:0)+.04,t?t.z:o.z);if(r.distanceSqToPoint(v0)<.13**2&&r.origin.distanceTo(v0)<12){toss(toyOf(o));return true}}return strokePet(r)}
+/* tap a cat tower and the nearest cat climbs it, sits at the top and curls up there after a while. Tap again and the next cat goes up, or the last one comes down to you. The plain post is for claws */
+// a tower is mostly air, so a finger that lands between its posts counts too, unless something stands in front
+const treeBox=new THREE.Box3(),treePt=new THREE.Vector3();
+function treeAt(e){const l=petThings('pettree');if(!l.length)return null;setRay(e);const seen=h=>h.object.visible&&h.object.parent.visible,h=ray.intersectObjects(furn.children,true).find(seen),w=view==='first'&&ray.intersectObjects(wallMeshes.filter(m=>m.visible),false)[0];let best=null,bd=Math.min(h?h.distance+.02:1e9,w?w.distance:1e9);
+ for(const o of l){treeBox.setFromObject(objById.get(o.id));treeBox.min.x+=.06;treeBox.min.z+=.06;treeBox.max.x-=.06;treeBox.max.z-=.06;const p=ray.ray.intersectBox(treeBox,treePt),d=p&&p.distanceTo(ray.ray.origin);if(p&&d<bd){bd=d;best=o}}return best||l.find(o=>{let g=h?.object;while(g&&!g.userData.item)g=g.parent;return g?.userData.item===o&&(!w||w.distance>h.distance)})||null}
+function treeTap(e){if(editing||eventOn||calling||duel)return false;const o=treeAt(e);if(!o)return false;const cats=petsHere().filter(p=>!p.b.dog&&p.do!=='bring'),[X,,Z]=onPiece(o,[0,0,0]),far=p=>Math.hypot(p.x-X,p.z-Z);if(!cats.length){if(!VISIT)toast('Cats climb this. Add one with the 🐾 button');return!VISIT}
+ const L=PERCH[styOf(o)].map(q=>onPiece(o,q)),on=cats.filter(p=>p.tree===o.id&&(p.do==='perch'||p.do==='nap')&&(p.y>.01||p.hops?.length)),p=cats.filter(p=>!on.includes(p)).sort((a,b)=>far(a)-far(b))[0];
+ if(!L.length){if(p&&p.act!=='claw'){drop1(p);doAct(p,'claw',o);if(p.act)petSay(p,'❗')}return true}
+ // the highest place nobody has
+ const n=L.findLastIndex(q=>!on.some(c=>{const t=c.hops?.at(-1)||[c.x,c.y,c.z];return Math.hypot(q[0]-t[0],q[1]-t[1],q[2]-t[2])<.3}));
+ if(p&&n>=0&&(!on.length||n<L.length-1||!on.some(c=>c.hops?.length))){drop1(p);if(climbUp(p,o,n+1)){const top=n===L.length-1,l=p.hops.at(-1).face;Object.assign(p,{do:'perch',act:'',left:9+Math.random()*4,nod:1,glad:4,curl:0,spin:0,aim:top?()=>Math.atan2(player.x-p.x,player.z-p.z):l});petSay(p,'❗');return true}}
+ const d=on.filter(c=>!c.jump&&!c.hops?.length).sort((a,b)=>b.y-a.y)[0];if(d)greet(d);return true}
+// whatever it was busy with is put down
+const drop1=p=>{if(p.toy?.by===p){p.toy.by=null;p.toy.go=true}p.toy=p.love=null;p.runs=0};
 const breed=styOf;
 function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.items.filter(o=>CAT[o.t]?.pet).slice(0,6),ids=new Set(own.map(o=>o.id));
   for(const[id,p]of pals4)if(!ids.has(id)||p.k!==breed(p.item=own.find(o=>o.id===id))){if(p.me)beHuman();scene.remove(p.g);if(p.b)scrap(p.b.g);p.tag.remove();p.gone=true;pals4.delete(id)}
@@ -4569,10 +4586,12 @@ function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.item
  for(const p of pals4.values()){if(!p.b)continue;if(p.me){p.tag.style.display='none';continue}p.glad=Math.max(0,p.glad-dt);p.at+=dt;let sp=0;
   if(p.item.id===selected||carry?.o===p.item)Object.assign(p,{x:p.item.x,z:p.item.z,y:0,way:null,hops:null,jump:null,aim:null,do:'nap',act:'',left:4,spin:0,pad:.035});
   if(p.do==='play'&&!p.jump)playOn(p,dt);if(p.do==='bring'&&!p.jump)bringOn(p,dt);
+  // it has looked about enough from up there, and curls up
+  if(p.do==='perch'&&p.left<=0&&p.y>.01&&!p.jump&&p.nod){p.nod=0;p.do='nap';p.left=14+Math.random()*14;p.curl=Math.random()<.5?1:-1}
   const at=p.way?.[0],up=p.lie+p.sit,j=p.jump;let dwell=false;
-  if(j){j.t+=dt/j.T;const u=Math.min(1,j.t),e=u*u*(3-2*u),[ax,ay,az]=j.a,[bx,by,bz]=j.b;p.x=ax+(bx-ax)*e;p.z=az+(bz-az)*e;p.y=ay+(by-ay)*(by>ay?1-(1-u)**2:u*u)+Math.sin(u*Math.PI)*j.h;if(Math.hypot(bx-ax,bz-az)>.05)turnTo(p,Math.atan2(bx-ax,bz-az),dt*12);if(u>=1){p.y=by;p.jump=null;p.pause=.22}}
+  if(j){j.t+=dt/j.T;const u=Math.min(1,j.t),e=u*u*(3-2*u),[ax,ay,az]=j.a,[bx,by,bz]=j.b;p.x=ax+(bx-ax)*e;p.z=az+(bz-az)*e;if(j.b.out){const k=Math.sin(u*Math.PI);p.x+=j.b.out[0]*k;p.z+=j.b.out[1]*k}p.y=ay+(by-ay)*(by>ay?1-(1-u)**2:u*u)+Math.sin(u*Math.PI)*j.h;if(j.b.face!=null)p.face=j.f0+Math.atan2(Math.sin(j.b.face-j.f0),Math.cos(j.b.face-j.f0))*e;else if(Math.hypot(bx-ax,bz-az)>.05)turnTo(p,Math.atan2(bx-ax,bz-az),dt*12);if(u>=1){p.y=by;p.jump=null;p.pause=.22}}
   // down from wherever it lay before going anywhere
-  else if(p.y>.01&&!p.hops?.length&&(at||p.do!=='nap'||p.left<=0)){const w=wayTo(p,(m,q)=>q[0])?.at(-1)||[p.x,p.z];p.hops=null;leap(p,[w[0],0,w[1]],.3+p.y*.14,.05)}
+  else if(p.y>.01&&(at||!p.hops?.length&&(p.do!=='nap'&&p.do!=='perch'||p.left<=0))){const m=floorMap(),w=p.foot&&Math.hypot(p.foot[0]-p.x,p.foot[1]-p.z)<1.2&&m.ok[cellOf(m,...p.foot)]?p.foot:wayTo(p,(m,q)=>q[0])?.at(-1)||[p.x,p.z];p.foot=null;if(!at)p.hops=null;leap(p,[w[0],0,w[1]],.3+p.y*.14,.05)}
   else if(at){const dx=at[0]-p.x,dz=at[1]-p.z,d=Math.hypot(dx,dz);if(d<.05)p.way.shift();else{const want=Math.atan2(dx,dz),off=Math.abs(Math.atan2(Math.sin(want-p.face),Math.cos(want-p.face)));sp=NATURE[p.k][5]*(p.do==='run'||p.do==='play'&&p.stage==='go'?2.4:p.glad?1.7:1)*(off>.9?.15:1)*(1-Math.min(1,up+p.ae));const st=Math.min(d,sp*dt);p.x+=dx/d*st;p.z+=dz/d*st;turnTo(p,want,dt*8)}if(p.do==='near'&&p.way?.length<2&&Math.hypot(player.x-p.x,player.z-p.z)<.55)p.way=null}
   else if(p.hops?.length){if((p.pause=(p.pause||0)-dt)<0){const h=p.hops.shift();leap(p,h,.34+(h[1]-p.y)*.22,.1)}}
   else if(p.do==='run'&&p.runs-->0)p.way=wayTo(p,anywhere);
@@ -4586,7 +4605,7 @@ function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.item
    p.left-=dt;if(p.do==='nap'&&p.lie>.95&&(p.z4=(p.z4||4)-dt)<0){p.z4=7+Math.random()*5;petSay(p,p.love?.do==='nap'?'💕':'💤');p.love=null}
    if(p.left<=0&&!(p.y>.01)&&!p.act)plan(p);else if(p.left<=0&&p.act&&p.ae<.06){p.act='';p.do='sit';p.left=.4+Math.random();p.aim=null}}
   const on=dwell&&p.left>0,ease=(v,to,k)=>v+(to-v)*Math.min(1,dt*k);
-  p.lie=ease(p.lie,on&&p.do==='nap'?1:0,p.do==='nap'?2:5);p.sit=ease(p.sit,on&&(['sit','near','scratch','groom'].includes(p.do)||p.do==='play'&&p.b.dog)?1:0,5);p.ae=ease(p.ae,on&&p.act&&p.act===p.do?1:0,p.act==='chase'?4:6);p.curled=ease(p.curled||0,p.curl||0,3);p.pady=ease(p.pady,p.do==='nap'&&!p.way?.length&&p.y<.01?p.pad:0,5);if(!on){if(p.lie<.12)p.lie=0;if(p.sit<.12)p.sit=0}
+  p.lie=ease(p.lie,on&&p.do==='nap'?1:0,p.do==='nap'?2:5);p.sit=ease(p.sit,on&&(['sit','near','scratch','groom','perch'].includes(p.do)||p.do==='play'&&p.b.dog)?1:0,5);p.ae=ease(p.ae,on&&p.act&&p.act===p.do?1:0,p.act==='chase'?4:6);p.curled=ease(p.curled||0,p.curl||0,3);p.pady=ease(p.pady,p.do==='nap'&&!p.way?.length&&p.y<.01?p.pad:0,5);if(!on){if(p.lie<.12)p.lie=0;if(p.sit<.12)p.sit=0}
   p.t+=dt*sp*3.6;p.g.position.set(p.x,p.y+p.pady,p.z);p.g.rotation.y=p.face;limber(p.b);prowl(p.b,dt,sp,p.t);rest(p);antics(p);blink(p.b,p.do==='nap'&&p.lie>.7?1:p.ae>.5&&(p.act==='scratch'||p.act==='groom')?.45:0,dt);
   p.sayT-=dt;const show=p.sayT>0&&p.g.visible;if(show){v0.set(p.x,p.y+p.b.eye*1.5+.12+(1.8-p.sayT)*.06,p.z).project(camera);p.tag.style.left=((v0.x*mir+1)/2*innerWidth)+'px';p.tag.style.top=((1-v0.y)/2*innerHeight)+'px'}p.tag.style.display=show&&v0.z<1?'block':'none'}
  if(stand){stand.p.idle=(stand.p.idle||0);stride(dt,0,stand.p,0)}if(person?.cat)blink(person,0,dt);liveToys(dt);liveFind(dt)}

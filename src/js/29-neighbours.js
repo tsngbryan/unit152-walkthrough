@@ -21,7 +21,7 @@ async function giveCode(){const code=$('six').value.replace(/\D/g,'');if(code.le
 async function cameIn(r){const first=!my;document.activeElement?.blur();my=r;mailAsk=null;joinCode=joinMail='';signing=moving=false;keepAsk();typed.alias=typed.mail='';wear(my);if(!first)return toast('You now sign in with '+my.mail);
  await met();if(!my.rev)homeRev(0);else if(state.src==='home'?my.rev>homeRev():state.src?.[0]==='p')await openHome()}
 // other files that wait for somebody to be signed in: the parcel at a visitor's door
-const met=async()=>{if(my&&!VISIT&&typeof signedIn==='function')try{await signedIn()}catch(e){toast(e.message)}};
+const met=async()=>{syncSaves();if(my&&!VISIT&&typeof signedIn==='function')try{await signedIn()}catch(e){toast(e.message)}};
 // an invitation that does more than let somebody join
 const byInvite=()=>!!joinCode&&joinCode!=='open';
 // the sign-up screen: 'open' for anyone, or the founder's link or a beta code. Without any of them, the sign-in screen
@@ -37,7 +37,7 @@ async function pushHome(){if(homeBusy||!my||state.src!=='home')return;homeBusy=t
  catch(e){if(e.code===409){keepCopy(curDesign());toast('Changed on another phone. Your copy is under Home Themes.');homeBusy=false;await openHome();return}else if(e.code===401)my=null;else{toast(e.message);if(!e.code||e.code>=500||e.code===429)late=true}}finally{homeBusy=false}
  // a save that could not get through is tried again
  if(late){clearTimeout(homeSoon);homeSoon=setTimeout(pushHome,15000)}else if(state.src==='home'&&JSON.stringify(homeDoc())!==sent)keepHome()}
-async function openHome(){const r=await home('design');if(!r.design)return;if((r.design.h===3)!==R3){sessionStorage.setItem('openhome','1');setUnit(my.address&&three(my.address.unit)===(r.design.h===3)?my.address.unit:r.design.h===3?(B5?136:150):(B5?138:152));return}homeRev(r.rev);my.rev=r.rev;loadDesign(cleanDesign(r.design),'home')}
+async function openHome(){const r=await home('design');if(!r.design)return;if((r.design.h===3)!==R3){sessionStorage.setItem('openhome','1');setUnit(my.address&&three(my.address.unit)===(r.design.h===3)?my.address.unit:r.design.h===3?(B5?136:150):(B5?138:152));return}homeRev(r.rev);my.rev=r.rev;if(state.src!=='home')autoSave(true);loadDesign(cleanDesign(r.design),'home')}
 /* visiting */
 const visit=async id=>goIn(id,await home('visit',{id}));
 // back: the door to come out at afterwards (29l)
@@ -124,7 +124,9 @@ const DOES={
  async enter(){await cameIn(await useKey())},lost(){$('lostbox').hidden=false;$('lostcode').focus();return 1},async recover(){await cameIn(await home('recover',{code:$('lostcode').value.trim()}))},
  move(){setDrawer(false);welcome(true)},
  async leave(){await home('leave',{});my=desk=null;hood=[];notes=[]},
- async keep(b){if(my.rev&&!twice(b,'Tap again to replace'))return 1;homeRev(my.rev);state.src='home';saveCurrent();drawSide();await pushHome()},open:()=>openHome(),
+ async keep(b){if(my.rev&&!twice(b,'Tap again to replace'))return 1;
+  // the home that makes way becomes an automatic save
+  if(my.rev){const r=await home('design');if(r.design&&(r.design.h===3)===R3)addRoll(cleanDesign(r.design),'home');my.rev=r.rev}homeRev(my.rev);state.src='home';saveCurrent();drawSide();await pushHome()},open:()=>openHome(),
  async door(b){my=await home('me',{door:b.dataset.id})},visit:b=>visit(b.dataset.id),async knock(b){await home('knock',{id:b.dataset.id})},more(b){more=more===b.dataset.id?'':b.dataset.id},
  async yes(b){await home('friend',{id:b.dataset.id,yes:true});if(my.door==='closed')toast('Friend added. Your door is still closed.')},async no(b){await home('friend',{id:b.dataset.id,yes:false})},
  async say(b){await home('say',{id:b.dataset.id,say:+b.dataset.n});toast('Sent: '+PHRASES[b.dataset.n]);more=''},async block(b){if(!twice(b,'Tap again to block'))return 1;await home('block',{id:b.dataset.id});more=''},

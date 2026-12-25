@@ -19,7 +19,7 @@ const api=(p,m,q,j)=>p.evaluate(async([m,q,j])=>{const r=await fetch('/api/home/
 const tag=(p,n)=>until(p,n=>[...document.querySelectorAll('.tag b')].some(b=>b.textContent===n),n),where=(p,n)=>p.evaluate(n=>{const t=[...document.querySelectorAll('.tag')].find(t=>t.textContent.includes(n));return t?.style.transform||''},n);
 try{
 const A=await phone('Mei',152,H+'#j='+F);await A.click('[data-a=keep]',{force:true}).catch(()=>{});await A.waitForTimeout(2500);await api(A,'POST','desk',{open:true});await api(A,'POST','me',{door:'all'});
-const P=[];for(const[n,u]of[['Raj',146],['Siti',150]]){const p=await phone(n,u,H+'#join');P.push(p)}const[B,C]=P;
+const[B,C]=await Promise.all([['Raj',146],['Siti',150]].map(([n,u])=>phone(n,u,H+'#join')));
 await A.reload();await A.waitForTimeout(6000);say('the switch is there',await until(A,()=>!document.getElementById('mode').hidden));
 const idA=(await api(A,'GET','me')).id;await B.reload();await until(B,()=>document.querySelector('[data-a=visit]'));say('the list says Mei is at home',await B.evaluate(()=>document.getElementById('hood').textContent.includes('At home now')));
 await B.evaluate(()=>document.querySelector('[data-a=visit]').click());say('Raj sees Mei',await tag(B,'Mei'));say('Mei sees Raj',await tag(A,'Raj'));await B.waitForTimeout(6000);

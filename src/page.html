@@ -40,8 +40,9 @@
     <button id="keepb" aria-label="Save my version" aria-expanded="false" aria-controls="keep" title="Save my version"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h11a1 1 0 0 1 1 1v16L12 15.800l-6.500 4.700v-16a1 1 0 0 1 1-1z"/></svg><span>Save my version</span></button>
     <button id="overb" aria-label="Start over" aria-expanded="false" aria-controls="over" title="Start over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 4.500v5h5M4.900 9.500a8 8 0 1 1-.7 4.500"/></svg><span>Start over</span></button>
     <div id="keep" hidden>
-      <p class="note">After you’ve customised your own design, name it, and it will be saved as a new look under “Home Themes”</p>
       <div class="row"><input type="text" id="dname" aria-label="Name for your version" maxlength="60" placeholder="e.g. Cosy living room"><button id="save">Save</button></div>
+      <p class="note" id="keepn">Keep a picture of your home as it is now. Tap it later to come back.</p>
+      <div id="saves"></div>
     </div>
     <div id="over" hidden>
       <p class="note" id="overn"></p>

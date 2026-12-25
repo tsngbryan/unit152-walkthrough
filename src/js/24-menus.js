@@ -140,7 +140,7 @@ const askedOf=new Map();function needs(pal,items){const p=PALS[pal]||PALS.japand
 // under a card: how much a tap downloads, or a tick when it is all here
 const weight=l=>{const t=toFetch(l);return`<small class="mb${t?'':' here'}">${t||'✓ Ready'}</small>`};
 const order=()=>[...(live?['live']:[]),...THEMES.map(i=>'p'+i),...saved.map((d,i)=>'s'+i)];
-function stepDesign(dir){const o=order(),i=o.indexOf(state.src),n=o[(i+dir+o.length)%o.length]||'p0';openDesign(n)}
+function stepDesign(dir){const o=order(),i=o.indexOf(state.src),n=o[(i+dir+o.length)%o.length]||'p0';autoSave();openDesign(n)}
 function openDesign(src){if(src==='live'){if(live)loadDesign(designOf(live.cur),'live')}else if(src[0]==='p')loadDesign(presetDesign(+src.slice(1)),src);else{const d=saved[+src.slice(1)];if(d)loadDesign(JSON.parse(JSON.stringify(d)),src)}}
 // the first stretch of living-room wall that is long enough, has no window or door, and leaves room to stand in front
 function altarSpot(w,d,fr=.65,any=false){const L=any?ROOMS.filter(r=>r.f==='wood').flatMap(r=>r.r):ROOMS[0].r,room=(x,z)=>L.some(q=>x>X(q[0])&&x<X(q[2])&&z>Z(q[1])&&z<Z(q[3])),bad=(a,b,c,e)=>colliders.some(q=>q[0]<c-.02&&q[2]>a+.02&&q[1]<e-.02&&q[3]>b+.02),door=THRESH.map(t=>[X(t[0]),Z(t[1]),X(t[2]),Z(t[3])]),T=[];
@@ -158,8 +158,8 @@ const SETS={gym:{n:'Exercise',f:(W,D,I,O)=>[I('gmat',.95,D-1,90,{w:2.1,d:1.75}),
 let setRoom=0;const setItems=(k,b)=>{const m=b.m,at=(u,v)=>[X(b.u)+m*u,Z(b.v)+v],mk=wall=>(t,u,v,a,o={})=>{const[x,z]=at(u,v);return{t,x:+x.toFixed(3),z:+z.toFixed(3),r:a===180||!a?a:a*m,...(wall?{wall:1,snap:1,y:CAT[t].y0||1.55}:{}),...o}};return SETS[k].f((b.e-b.u)*S*m,(b.f-b.v)*S,mk(0),mk(1))};
 // the design keeps its curtains, lights and wiring; everything else in that room makes way
 function setTo(k){const b=BEDS[setRoom%BEDS.length],inR=o=>{const a=o.r*D2R,q=CAT[o.t]?.wall?.2:0;return roomIn1(o.x+Math.sin(a)*q,o.z+Math.cos(a)*q)===b.i};
- pushUndo(snapshot());let altar=null;state.items=state.items.filter(o=>{const d=CAT[o.t];if(!d||d.e||d.lk||o.t==='lit'||o.t==='floor'||o.t==='curtain'||o.t==='paint'||!inR(o))return true;if(o.t==='altar')altar=o.st||'classic';return false}).concat(fresh(setItems(k,b)));
- select(null);const[x,z]=mid1(b.i);player.x=x;player.z=z;player.target=null;rebuildAll();if(altar){setAltar(altar);undoS.pop()}standClear();persist();drawSets()}
+ autoSave();pushUndo(snapshot());let altar=null;state.items=state.items.filter(o=>{const d=CAT[o.t];if(!d||d.e||d.lk||o.t==='lit'||o.t==='floor'||o.t==='curtain'||o.t==='paint'||!inR(o))return true;if(o.t==='altar')altar=o.st||'classic';return false}).concat(fresh(setItems(k,b)));
+ select(null);const[x,z]=mid1(b.i);player.x=x;player.z=z;player.target=null;rebuildAll();if(altar){setAltar(altar);undoS.pop()}standClear();persist();setCalm();drawSets()}
 function setOf(b){return Object.keys(SETS).find(k=>setItems(k,b).every(q=>CAT[q.t].wall||state.items.some(o=>o.t===q.t&&Math.abs(o.x-q.x)<.02&&Math.abs(o.z-q.z)<.02)))}
 function drawSets(){const b=BEDS[setRoom%BEDS.length],on=setOf(b);
  $('setplan').hidden=BEDS.length<2;$('setplan').innerHTML=`<svg viewBox="${planBox()}">`+ROOMS.map((r,i)=>{const n=BEDS.findIndex(q=>q.i===i);return`<g ${n<0?'class="off"':`data-n="${n}" class="${BEDS[n]===b?'on':''}" role="button" tabindex="0" aria-label="${r.n}"`}>${roomRects(r)}</g>`}).join('')+'</svg>';
@@ -181,27 +181,26 @@ function drawSide(){const strip=p=>`<i>${(p.set||[p.wall,p.floor,p.fab1,p.fab2,p
  drawPics();$('wallsg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===wallMode));
  drawTod();
  drawReset();drawDesignTabs()}
-function drawDesignTabs(){const card=(src,name,pal,items,ed,out)=>`<button class="plan ${state.src===src?'on':''}" data-src="${src}"><img src="${planPic(pal,items,out||[])}" alt=""><strong>${esc(name)}</strong>${weight(needs(pal,items))}${ed?'<em title="Edited"></em>':''}</button>`,cur=src=>state.src===src?state:null;
+function drawDesignTabs(){const card=(src,name,pal,items,ed,out,pic)=>`<button class="plan ${state.src===src?'on':''}" data-src="${src}"><img src="${pic||planPic(pal,items,out||[])}" alt=""><strong>${esc(name)}</strong>${weight(needs(pal,items))}${ed?'<em title="Edited"></em>':''}</button>`,cur=src=>state.src===src?state:null;
  $('curname').textContent=state.name;if(!document.body.classList.contains('drawer')||tab!=='designs')return;
- let h=VISIT?'':'<button id="duelgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h7v14h-7zM13.5 5h7v14h-7z"/></svg>Compare two</button>';h+=live?`<h2>Together</h2><div class="plans">${(d=>card('live',d.name,d.pal,d.items,0))(cur('live')||designOf(live.cur))}</div>`:'';h+=saved.length?`<h2>My looks</h2><div class="plans">${saved.map((d,i)=>{const q=cur('s'+i)||d;return`<div style="position:relative">${card('s'+i,d.name,q.pal,q.items,0).replace('class="plan','style="width:100%" class="plan')}<button class="x" data-delete="${i}" aria-label="Delete ${esc(d.name)}">✕</button></div>`}).join('')}</div><h2>Ready-made</h2>`:'<div style="height:10px"></div>';
+ let h=VISIT?'':'<button id="duelgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h7v14h-7zM13.5 5h7v14h-7z"/></svg>Compare two</button>';h+=live?`<h2>Together</h2><div class="plans">${(d=>card('live',d.name,d.pal,d.items,0))(cur('live')||designOf(live.cur))}</div>`:'';h+=saved.length?`<h2>My looks</h2><div class="plans">${saved.map((d,i)=>{return`<div style="position:relative">${card('s'+i,d.name,d.pal,d.items,!!cur('s'+i)&&isEdited(),d.out,d.pic).replace('class="plan','style="width:100%" class="plan')}<button class="x" data-delete="${i}" aria-label="Delete ${esc(d.name)}">✕</button></div>`}).join('')}</div><h2>Ready-made</h2>`:'<div style="height:10px"></div>';
  h+=`<div class="plans">${THEMES.map(i=>{const d=PRESETS[i],w=work['p'+i],q=cur('p'+i)||w||{pal:d.pal,items:[...STANDARD(R3),...LAYOUTS[d.lay].items]};return card('p'+i,d.name,q.pal,q.items,!!w)}).join('')}</div>`;
  $('dlist').innerHTML=h}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-$('dlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='duelgo')return startDuel();if(b.dataset.src){openDesign(b.dataset.src);openFold('floors');$('side').querySelector('section.on').scrollTop=0;return}
- if(b.dataset.delete){const i=+b.dataset.delete;if(b.dataset.sure){saved.splice(i,1);saveStore();if(state.src==='s'+i)state.src='';else if(state.src?.[0]==='s'&&+state.src.slice(1)>i)state.src='s'+(+state.src.slice(1)-1);saveCurrent();drawSide()}else{b.dataset.sure=1;b.textContent='Delete?'}}};
-$('pals').onclick=e=>{const k=e.target.closest('button')?.dataset.p;if(!k)return;state.pal=k;applyPalette();drawSide();persist()};
-$('layouts').onclick=e=>{const k=e.target.closest('button')?.dataset.l;if(!k)return;pushUndo(snapshot());state.items=[...fresh(LAYOUTS[k].items),...state.items.filter(o=>o.t==='floor'||isFixed(o))];state.lay=k;rebuildAll();persist();drawSide();toast(LAYOUTS[k].n+' layout')};
+$('dlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='duelgo')return startDuel();if(b.dataset.src){autoSave();openDesign(b.dataset.src);openFold('floors');$('side').querySelector('section.on').scrollTop=0;return}
+ if(b.dataset.delete){const i=+b.dataset.delete;if(b.dataset.sure){dropSaved(i);syncSaves();drawSide()}else{b.dataset.sure=1;b.textContent='Delete?'}}};
+$('pals').onclick=e=>{const k=e.target.closest('button')?.dataset.p;if(!k||k===state.pal)return;autoSave();state.pal=k;applyPalette();drawSide();persist();setCalm()};
+$('layouts').onclick=e=>{const k=e.target.closest('button')?.dataset.l;if(!k)return;autoSave();pushUndo(snapshot());state.items=[...fresh(LAYOUTS[k].items),...state.items.filter(o=>o.t==='floor'||isFixed(o))];state.lay=k;rebuildAll();persist();setCalm();drawSide();toast(LAYOUTS[k].n+' layout')};
 const presetDesign=(i,orig)=>{const w=work['p'+i];const d=PRESETS[i];if(w&&!orig)return{lay:d.lay,...JSON.parse(JSON.stringify(w))};return{name:d.name,pal:d.pal,lay:d.lay,kitchen:d.kitchen||(R3?'open':'slide'),items:[...STANDARD(R3),...fresh(LAYOUTS[d.lay].items)]}};
-$('save').onclick=()=>{const name=$('dname').value.trim()||copyName();saved.push({m:3,name,pal:state.pal,kitchen:state.kitchen,out:[...state.out],items:JSON.parse(JSON.stringify(state.items))});saveStore();state.name=name;state.src='s'+(saved.length-1);saveCurrent();$('dname').value='';openVers('');folds.designs='plans';drawSide();toast('Saved. “'+name+'” is under Home Themes')};
 $('dname').onkeydown=e=>{if(e.key==='Enter')$('save').click();if(e.key==='Escape')openVers('')};
 // Save my version and Start over sit beside the views; each opens a small card, so one stray tap changes nothing
 function openVers(k){for(const[b,c]of[['keepb','keep'],['overb','over']]){const on=c===k;$(c).hidden=!on;$(b).classList.toggle('on',on);$(b).setAttribute('aria-expanded',String(on))}document.body.classList.toggle('versing',!!k);
- if(k==='keep'){$('dname').placeholder='e.g. '+copyName();if(!matchMedia('(pointer:coarse)').matches)$('dname').focus()}
- if(k==='over')$('overn').textContent='Put “'+state.name+'” back to how it first came? Your changes to it will be gone.'}
-function drawReset(){const off=!(state.src?.[0]==='p'&&work[state.src]);$('reset').disabled=off;$('overb').classList.toggle('off',off);if(off&&!$('over').hidden)openVers('')}
+ if(k==='keep'){drawSaves();$('keep').scrollTop=0;if(my&&Date.now()-synced>3e4)syncSaves();$('dname').placeholder='e.g. '+copyName();if(!matchMedia('(pointer:coarse)').matches)$('dname').focus()}
+ if(k==='over'){$('overn').textContent='Put “'+state.name+'” back to how '+(lookSaved()?'you saved it':'it first came')+'? Your changes stay in your saves.';$('reset').textContent=lookSaved()?'Back to my save':'Reset to original'}}
+function drawReset(){const off=!isEdited();$('reset').disabled=off;$('overb').classList.toggle('off',off);if(off&&!$('over').hidden)openVers('')}
 $('keepb').onclick=()=>openVers($('keep').hidden?'keep':'');
-$('overb').onclick=()=>{if(!$('reset').disabled)return openVers($('over').hidden?'over':'');openVers('');toast(state.src?.[0]==='p'?'Nothing to undo yet, this is the original':'Only ready-made themes have an original to go back to')};
+$('overb').onclick=()=>{if(!$('reset').disabled)return openVers($('over').hidden?'over':'');openVers('');state.src?.[0]==='p'||lookSaved()?toast('Nothing to undo yet, this is '+(lookSaved()?'your save':'the original')):openVers('keep')};
 $('stay').onclick=()=>openVers('');
 addEventListener('pointerdown',e=>{if(document.body.classList.contains('versing')&&!e.target.closest?.('#vers'))openVers('')},true);
-$('reset').onclick=()=>{if(!state.src?.startsWith('p'))return;const i=+state.src.slice(1);openVers('');delete work['p'+i];saveWork();loadDesign(presetDesign(i,true),'p'+i);toast('Back to the original '+PRESETS[i].name)};
+$('reset').onclick=()=>{const q=lookSaved();if(!q&&!state.src?.startsWith('p'))return;const i=+state.src.slice(1);openVers('');autoSave(true);if(q){openDesign(state.src);toast('Back to “'+q.name+'”');return}delete work['p'+i];saveWork();loadDesign(presetDesign(i,true),'p'+i);toast('Back to the original '+PRESETS[i].name)};
 $('kitchen').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;state.kitchen=k;setKitchen(k);buildShell();refreshColliders();applyLighting();miniBase=null;drawSide();persist()};

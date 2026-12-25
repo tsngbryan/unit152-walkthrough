@@ -117,18 +117,19 @@ dialog b{font-size:20px}dialog p{font-size:15px;margin-top:10px}dialog button{ma
 <script>{
 const $=q=>document.querySelector(q),SITE='https://smarthomepicker.com/',calm=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px),(max-aspect-ratio:1)'),light=navigator.connection?.saveData;
 /* ---- films. A film is a small video file that is decoded picture by picture, so that a scroll, a slider or a clock can stand on any of them. KEY: every so many pictures stand on their own ---- */
-const KEY=16,CODECS=window.VideoDecoder?[['v','vp09.00.40.08'],['h','avc1.640028']]:[];let codec;
+// the server puts a mark of the films' contents here, so that a film can be kept for good and a new one gets a new address
+const FILMS='?v=FILMS',KEY=16,CODECS=window.VideoDecoder?[['v','vp09.00.40.08'],['h','avc1.640028']]:[];let codec;
 const pickCodec=()=>codec??=(async()=>{for(const[k,c]of CODECS)try{if((await VideoDecoder.isConfigSupported({codec:c,codedWidth:1280,codedHeight:800})).supported)return[k,c]}catch{}return null})();
 class Film{
  constructor(cv,name,n){Object.assign(this,{cv,pen:cv.getContext('2d'),name,n,data:[],have:new Map(),spare:[],fed:-1,target:0,way:1,shown:-1,on:false,loop:false})}
  // the first picture at once, then the film itself
- async open(){if(this.opened)return;this.opened=true;const im=new Image();im.onload=()=>{if(this.shown<0&&!this.gone){this.size(im.width,im.height);this.pen.drawImage(im,0,0)}};im.src=`img/f/${this.name}.webp`;
+ async open(){if(this.opened)return;this.opened=true;const im=new Image();im.onload=()=>{if(this.shown<0&&!this.gone){this.size(im.width,im.height);this.pen.drawImage(im,0,0)}};im.src=`img/f/${this.name}.webp${FILMS}`;
   const c=await pickCodec();if(this.gone)return;if(!c)return this.stills();this.codec=c;
-  try{const r=await fetch(`img/f/${this.name}.${c[0]}.ivf`);if(!r.ok)throw 0;const rd=r.body.getReader();let b=new Uint8Array(0),head=true;for(;;){const{done,value}=await rd.read();if(done||this.gone)break;const m=new Uint8Array(b.length+value.length);m.set(b);m.set(value,b.length);b=m;let at=0;if(head){if(b.length<32)continue;at=32;head=false}
+  try{const r=await fetch(`img/f/${this.name}.${c[0]}.ivf${FILMS}`);if(!r.ok)throw 0;const rd=r.body.getReader();let b=new Uint8Array(0),head=true;for(;;){const{done,value}=await rd.read();if(done||this.gone)break;const m=new Uint8Array(b.length+value.length);m.set(b);m.set(value,b.length);b=m;let at=0;if(head){if(b.length<32)continue;at=32;head=false}
     while(at+12<=b.length){const l=b[at]|b[at+1]<<8|b[at+2]<<16|b[at+3]<<24;if(at+12+l>b.length)break;this.data.push(b.slice(at+12,at+12+l));at+=12+l}b=b.slice(at);this.pump()}}
   catch{if(!this.data.length)this.stills()}}
  // a browser without a decoder gets the coarse set of pictures
- stills(){if(this.name.startsWith('fly')){this.pics=[];const s=this.name.slice(4);for(let i=0;i<this.n;i+=16){const im=new Image();im.onload=()=>{this.pics[i/16]=im;this.show()};im.src=`img/f/s/${s}${String(i/16).padStart(2,'0')}.webp`}}}
+ stills(){if(this.name.startsWith('fly')){this.pics=[];const s=this.name.slice(4);for(let i=0;i<this.n;i+=16){const im=new Image();im.onload=()=>{this.pics[i/16]=im;this.show()};im.src=`img/f/s/${s}${String(i/16).padStart(2,'0')}.webp${FILMS}`}}}
  size(w,h){if(this.cv.width!==w||this.cv.height!==h){this.cv.width=w;this.cv.height=h}}
  start(){const d=this.dec=new VideoDecoder({output:f=>{if(d!==this.dec)return f.close();const i=f.timestamp,w=f.displayWidth,h=f.displayHeight;this.size(w,h);let c=this.spare.pop();if(!c){c=document.createElement('canvas');c.width=w;c.height=h;c.pen=c.getContext('2d',{alpha:false})}c.pen.drawImage(f,0,0);f.close();const old=this.have.get(i);if(old)this.spare.push(old);this.have.set(i,c);this.tidy();this.show();this.pump()},error:()=>{if(d===this.dec){this.dec=null;this.fed=-1}}});
   d.configure({codec:this.codec[1],optimizeForLatency:true});this.fed=-1}

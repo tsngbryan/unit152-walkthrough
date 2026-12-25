@@ -172,8 +172,8 @@ body.unboxing>.ui:not(#toast),body.unboxing #joy,body.unboxing #labels,body.unbo
 #unbox{position:fixed;inset:0;pointer-events:none;z-index:6}#unbox[hidden]{display:none}#unbox>*{position:absolute;pointer-events:auto}#ubx{right:12px;top:12px;width:44px;height:44px}#ubhint{left:50%;bottom:calc(9% + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 18px;font-weight:700;pointer-events:none;white-space:nowrap}#ubhint[hidden],#ubfound[hidden],#ubnext[hidden]{display:none}
 #ubfound{left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(360px,calc(100% - 24px));padding:14px;text-align:center}#ubfound h3{margin:0 0 10px;font-size:19px}#ubfound .row{display:flex;gap:8px;margin:0}#ubfound button{flex:1;min-height:46px;font-weight:700}#ubuse{background:var(--acc);color:#fff}#ubnext{width:100%;margin-top:8px}@media(max-height:500px){#ubfound{left:auto;right:12px;transform:none;width:260px}}
 /* the two modes, the game buttons, feedback and the founder's inbox */
-#mode{right:12px;top:12px;z-index:3;padding:4px}#mode[hidden],#games[hidden]{display:none}#m-play{position:relative}#m-play.news::after{content:'';position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:#f2b53c;box-shadow:0 0 0 2px var(--panel)}
-body.edit #mode,body.drawer.narrow #mode,body.visiting #mode,body.writing #mode,body.making #mode{display:none}
+#mode{left:50%;transform:translateX(-50%);top:12px;z-index:3;padding:4px;white-space:nowrap}#mode[hidden],#games[hidden]{display:none}#m-play{position:relative}#m-play.news::after{content:'';position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:#f2b53c;box-shadow:0 0 0 2px var(--panel)}
+body.edit.narrow #mode,body.drawer.narrow #mode,body.measuring.narrow #mode,body.visiting #mode,body.writing #mode,body.making #mode{display:none}
 body.playing #editbtn,body.playing #rule,body.playing #sun,body.playing #sunbar,body.playing #lamp,body.playing #ctr,body.playing #hint,body.playing #v-free{display:none}body.playing #labels>:not(.petsay){display:none!important}
 #games{position:fixed;z-index:3;left:12px;top:72px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}#games .ui{position:static;min-height:44px}body.drawer #games{left:354px}body.drawer.narrow #games,body.unboxing #games,body.unboxing #mode,body.making #games,body.writing #games{display:none}
 #stars{display:flex;align-items:center;gap:6px;padding:9px 14px 9px 11px;border-radius:999px}.bar{display:block;height:8px;border-radius:5px;background:var(--chip);overflow:hidden}.bar u{display:block;height:100%;border-radius:5px;background:#e8a91c;transition:width .5s}#stars .bar{width:44px}#fbb{width:44px;padding:0;font-size:20px;border-radius:50%}
@@ -181,7 +181,7 @@ body.playing #editbtn,body.playing #rule,body.playing #sun,body.playing #sunbar,
 #fbshot{position:relative;display:flex;justify-content:center;margin-top:8px}#fbcv{display:block;max-width:100%;max-height:44vh;border-radius:14px;touch-action:none;cursor:crosshair}#fbshot button{position:absolute;top:8px;width:40px;height:40px;padding:0;background:var(--panel)}#fbno{right:8px}#fbback{left:8px}
 #fbtext{display:block;width:100%;margin:10px 0;padding:12px;font:inherit;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit;resize:vertical}#fbgo{width:100%;min-height:50px;font-weight:700;background:#2f5d49;color:#fff}#fbkinds .on,#intabs .on{background:var(--ink);color:var(--bg)}
 #inlist article{margin:12px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}#inlist img{display:block;width:100%;max-height:60vh;object-fit:contain;background:#0002}#inlist .pic{width:100%;border-radius:0;min-height:52px}#inlist .say{padding:12px 14px}#inlist small{display:block;color:var(--soft)}#inlist p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}#inlist .grp{margin-top:8px}
-@media(max-width:760px){#mode{right:6px;top:64px}#mode button{padding:6px 9px}}
+@media(max-width:760px){#mode{top:60px}#mode button{padding:6px 11px}}
 #today{z-index:4;left:12px;top:72px;width:min(320px,calc(100% - 24px));padding:12px}#today[hidden],#lvup[hidden]{display:none}#today h3{margin:0;flex:1;font-size:18px}#today .row{display:flex;align-items:center}#today .lv{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;margin:8px 0 10px}#today .lv .bar{height:12px;border-radius:7px}.opens{display:flex;align-items:center;gap:6px;margin-bottom:10px;color:var(--soft)}.fp{width:52px;height:40px;object-fit:contain;font-style:normal;font-size:26px;display:inline-grid;place-items:center}
 .job{display:grid;grid-template-columns:34px 1fr auto;align-items:center;width:100%;min-height:50px;margin-top:6px;text-align:left}.job span{font-size:22px}.job em{font-style:normal;font-weight:700;color:light-dark(#8a5c00,#f2c14f)}.job.did{opacity:.65}.job.did em{color:light-dark(#2f5d49,#8fc7a6)}.job:disabled{cursor:default}#today .try{margin-top:8px}
 #lvup{z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,calc(100% - 40px));padding:20px;text-align:center;animation:pop .35s cubic-bezier(.3,1.6,.6,1)}#lvup>span{font-size:52px}#lvup h2{margin:2px 0;font-size:24px;text-transform:none;letter-spacing:0;color:var(--ink)}#lvup small{display:block;margin-top:12px;color:var(--soft)}#lvok{width:100%;min-height:46px;margin-top:14px;font-weight:700;background:#2f5d49;color:#fff}@keyframes pop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
@@ -233,16 +233,18 @@ body.thanks #talk{padding:10px 12px}body.thanks #talk b,body.thanks #talk p{disp
 body.edit #hallbar,body.drawer.narrow #hallbar,body.drawer.narrow #liftp,body.writing #hallbar,body.unboxing #hallbar,body.unboxing #liftp{display:none}
 /* Save my version and Start over: symbols only where the bar has little room, with the menu on phones */
 @media(max-width:860px){#vers>button span{display:none}#keep,#over{left:auto;right:0}}
-@media(min-width:761px) and (max-width:1100px) and (min-height:501px){#mode{top:72px}}
+@media(min-width:761px) and (max-width:1279px){#mode{top:72px}}@media(min-width:1280px){#vers{left:auto;right:calc(100% + 24px - 100vw)}#keep,#over{left:auto;right:0}}
 @media(max-width:760px),(max-height:500px){body:not(.drawer) #vers{display:none}#vers>button span{display:inline}}
 @media(max-width:760px) and (orientation:portrait){#vers{left:-1px;width:calc(100vw - 12px);top:calc(100% + 7px);bottom:auto}#vers>button{flex:1}#keep,#over{width:auto;left:0}#keep{max-height:calc(100dvh - 146px)}body.drawer:not(.visiting,.playing) #side{top:120px;max-height:calc(100% - 126px)}}
 [data-ra="1"]{--ra:light-dark(#2c8a45,#7fdc92)}[data-ra="2"]{--ra:light-dark(#1f6fd0,#7cbcff)}[data-ra="3"]{--ra:light-dark(#7a35cc,#c79bff)}[data-ra="4"]{--ra:light-dark(#d0277f,#ff9bd0)}[data-ra="5"]{--ra:light-dark(#a86a00,#ffd257)}
 .tier{display:inline-block;vertical-align:middle;margin:0 0 0 7px;padding:2px 9px;border-radius:99px;font:700 12px/1.5 Manrope,system-ui,sans-serif;color:var(--ra,var(--soft));border:1.5px solid currentColor}.tier[data-ra="3"],.tier[data-ra="4"],.tier[data-ra="5"]{color:#fff;border-color:transparent;background:linear-gradient(100deg,#6a2bc4,#9a4cf0)}.tier[data-ra="4"]{background:linear-gradient(100deg,#d0277f,#f268b0)}.tier[data-ra="5"]{color:#2b1500;background:linear-gradient(100deg,#ffd257,#ff9fe0)}
 #ubname .tier{display:table;margin:0 auto 6px;font-size:14px;padding:3px 13px}#goods button[data-ra],#booklist button[data-ra],#mpane button[data-ra],.try button[data-ra]{box-shadow:inset 0 0 0 2px var(--ra)}
 /* the visitor's parcel */
-#doorn{position:fixed;z-index:4;left:50%;top:72px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:16px}#doorn[hidden]{display:none}#doorn>span{font-size:26px;line-height:1}#doorn img{width:56px;height:42px;object-fit:contain;margin-left:-6px}#doorn div{min-width:0;margin-right:4px}#doorn b,#doorn small{display:block}#doorn small{color:var(--soft)}#doorn button{flex:none;min-width:44px;min-height:44px}#doorn .go{background:var(--acc);color:#fff;font-weight:700;padding:0 16px}.loan img{width:56px;height:42px;object-fit:contain}
+#doorn{position:fixed;z-index:4;left:50%;top:126px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:16px}#doorn[hidden]{display:none}#doorn>span{font-size:26px;line-height:1}#doorn img{width:56px;height:42px;object-fit:contain;margin-left:-6px}#doorn div{min-width:0;margin-right:4px}#doorn b,#doorn small{display:block}#doorn small{color:var(--soft)}#doorn button{flex:none;min-width:44px;min-height:44px}#doorn .go{background:var(--acc);color:#fff;font-weight:700;padding:0 16px}.loan img{width:56px;height:42px;object-fit:contain}
 body.edit #doorn,body.drawer.narrow #doorn,body.unboxing #doorn,body.making #doorn,body.writing #doorn,body.duel #doorn,body.calling #doorn,body.deck #doorn,body.talking #doorn{display:none}
-@media(max-width:760px),(max-height:500px){#doorn{left:auto;right:6px;transform:none;top:64px;max-width:calc(100% - 68px);gap:8px;padding:6px 6px 6px 10px}#doorn img{width:44px;height:33px}#doorn .go{padding:0 12px}}
+@media(max-width:760px),(max-height:500px){#doorn{left:auto;right:6px;transform:none;top:112px;max-width:calc(100% - 68px);gap:8px;padding:6px 6px 6px 10px}#doorn img{width:44px;height:33px}#doorn .go{padding:0 12px}}
+#meet{font-weight:700;padding:9px 14px;border-radius:999px}#meet[hidden],#stars[hidden],#fbb[hidden]{display:none}
+body.noted #meet{display:none}@media(max-width:760px){#games{top:112px}body.playing #form,body.playing.first #form{top:324px}}@media(max-height:500px){#mode{top:8px}#doorn{top:64px}}
 </style>
 <link rel="modulepreload" href="./vendor/three/three.module.min.js">
 </head>
@@ -395,8 +397,8 @@ body.edit #doorn,body.drawer.narrow #doorn,body.unboxing #doorn,body.making #doo
 <div id="mini" class="ui" title="Click to jump there, drag to move the map"><canvas id="mc" width="400" height="314"></canvas></div>
 <div id="joy"><b></b></div>
 <div id="maker" class="ui" hidden><div class="mtabs" role="tablist"><button data-m="body">Body</button><button data-m="face">Face</button><button data-m="hair">Hair</button><button data-m="fit">Clothes</button><button data-m="dice" aria-label="Surprise me">🎲</button><button data-m="done" class="go">Done</button></div><div id="mpane"></div></div>
-<div id="mode" class="ui seg" role="group" aria-label="Mode" hidden><button id="m-design">🛋️ Design</button><button id="m-play">🎈 Experience</button></div>
-<div id="games" hidden><button id="stars" class="ui" aria-label="Homemaker points"><span>⭐</span><b></b></button><button id="parcelb" class="ui" aria-label="Open the parcel at your door" title="A parcel is at your door" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 7.500 12 3l8.500 4.500v9L12 21l-8.500-4.500zM3.500 7.500 12 12l8.500-4.500M12 12v9M7.700 5.200l8.600 4.600"/></svg><b></b></button><button id="callb" class="ui" hidden><span></span><small></small></button><button id="fbb" class="ui" aria-label="Tell us what you think" title="Tell us what you think">💬</button></div>
+<div id="mode" class="ui seg" role="group" aria-label="Mode"><button id="m-design" class="on">🛋️ Design</button><button id="m-play">🎈 Experience</button></div>
+<div id="games" hidden><button id="stars" class="ui" aria-label="Homemaker points"><span>⭐</span><b></b></button><button id="parcelb" class="ui" aria-label="Open the parcel at your door" title="A parcel is at your door" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 7.500 12 3l8.500 4.500v9L12 21l-8.500-4.500zM3.500 7.500 12 12l8.500-4.500M12 12v9M7.700 5.200l8.600 4.600"/></svg><b></b></button><button id="meet" class="ui" hidden>🏘️ Meet the neighbours</button><button id="callb" class="ui" hidden><span></span><small></small></button><button id="fbb" class="ui" aria-label="Tell us what you think" title="Tell us what you think">💬</button></div>
 <div id="fade" hidden></div><div id="task" class="ui" hidden><b></b><button id="taskx" aria-label="Stop">✕</button></div><button id="skip" class="ui" hidden>Skip ⏭</button><button id="gatebar" class="ui" aria-label="Knock on the gate" hidden><span>👊</span><i class="bar"><u></u></i><b>0%</b></button><div id="talk" class="ui" role="dialog" aria-label="Talk" hidden><b></b><p></p><div id="talkc"></div></div><div id="today" class="ui" hidden></div><div id="hallbar" class="ui" hidden></div><div id="liftp" class="ui" role="dialog" aria-label="Lift" hidden></div><div id="deckbar" class="ui" hidden></div><div id="pins"></div><div id="folk"></div><button id="chatb" class="ui" aria-label="Say something" hidden><span>👋</span><b></b></button><div id="chat" class="ui" hidden><div id="emotes"></div><div id="lines"></div></div>
 <div id="lvup" class="ui" role="dialog" aria-label="New level" hidden><span>⭐</span><h2 id="lvn"></h2><b id="lvt"></b><small>Now in your parcels</small><div id="lvo"></div><button id="lvok">Lovely</button></div>
 <div id="fb" class="page" role="dialog" aria-label="Feedback" hidden><div class="in"><div class="bar"><h2>Tell us what you think</h2><button id="fbx" aria-label="Close">✕</button></div>
@@ -3552,7 +3554,7 @@ function drawTod(){$('todg').querySelectorAll('button').forEach(b=>b.classList.t
 function setReal(on){litWas=null;real=on;if(evening)setEvening(false);else{drawTod();applyLighting();persistUI()}}
 function setEvening(on){litWas=null;evening=on;if(on)real=false;drawTod();applyLighting();persistUI()}
 function toggleEvening(){setEvening(!evening)}
-function setEdit(on){if(on&&VISIT)return;if(on&&roam)setView('top');editing=on;document.body.classList.toggle('edit',on);if(on&&tab!=='furniture'){tabWas=tab;tab='furniture'}else if(!on&&tab==='furniture')tab=tabWas;if(on){curCat='';if(inRoom<0)inRoom=roomHere();drawCats();drawUndo()}if(!on){setShop(false);closeWheel();inRoom=-1;select(null);placing=null;standClear();if(fromPlay)setMode(true)}if(on&&document.body.classList.contains('narrow'))setDrawer(false);else setDrawer(document.body.classList.contains('drawer'));hint()}
+function setEdit(on){if(on&&VISIT)return;if(on&&playing)setMode(false);if(on&&roam)setView('top');editing=on;document.body.classList.toggle('edit',on);if(on&&tab!=='furniture'){tabWas=tab;tab='furniture'}else if(!on&&tab==='furniture')tab=tabWas;if(on){curCat='';if(inRoom<0)inRoom=roomHere();drawCats();drawUndo()}if(!on){setShop(false);closeWheel();inRoom=-1;select(null);placing=null;standClear();if(fromPlay)setMode(true)}if(on&&document.body.classList.contains('narrow'))setDrawer(false);else setDrawer(document.body.classList.contains('drawer'));hint()}
 // the menu: one panel with tabs. Furniture is the editing mode: its tab only shows the row of tabs, the pieces lie along the bottom
 let tab='designs',tabWas='designs';
 // the Designs and Rooms tabs fold: one part of each is open at a time
@@ -4486,7 +4488,7 @@ $('save').onclick=()=>{if(saved.length>=MOSTSAVES)return toast('Your '+MOSTSAVES
 // back to a save. What was there goes into an automatic one first, so going back can be undone the same way
 function goBack(q,roll){autoSave(true);const at=saved.indexOf(q),src=state.src==='home'||state.src==='live'&&live?state.src:!roll?'s'+at:q.src?.[0]==='p'||q.src==='home'&&my?q.src:'';
  loadDesign(JSON.parse(JSON.stringify(q)),src);if(!inSaves(src))persist();setCalm();drawSide();openVers('');if(document.body.classList.contains('narrow'))setDrawer(false);toast('Back to “'+q.name+'”')}
-function drawSaves(){const n=sigNow(state),card=(q,i,k)=>`<div class="sv"><button class="plan${sigOf(q)===n?' on':''}" data-${k}="${i}"><img src="${picOf(q)}" alt=""><strong>${esc(q.name)}</strong><small>${q.at?ago(q.at).replace(/^now$/,'Just now').replace(/(\d)( \w+)$/,'$1$2 ago'):''}</small></button><button class="x" data-no${k}="${i}" aria-label="Delete ${esc(q.name)}">✕</button></div>`;
+function drawSaves(){const n=sigNow(state),here=!isEdited()&&lookSaved()||[...saved].reverse().concat(rolls).find(q=>sigOf(q)===n),card=(q,i,k)=>`<div class="sv"><button class="plan${q===here?' on':''}" data-${k}="${i}"><img src="${picOf(q)}" alt=""><strong>${esc(q.name)}</strong><small>${q.at?ago(q.at).replace(/^now$/,'Just now').replace(/(\d)( \w+)$/,'$1$2 ago'):''}</small></button><button class="x" data-no${k}="${i}" aria-label="Delete ${esc(q.name)}">✕</button></div>`;
  $('keepn').hidden=!!(saved.length+rolls.length);$('saves').innerHTML=(saved.length?`<div class="plans">${saved.map((q,i)=>[q.at||0,i,card(q,i,'save')]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]).map(q=>q[2]).join('')}</div>`:'')+(rolls.length?`<h2>Automatic</h2><div class="plans">${rolls.map((q,i)=>card(q,i,'roll')).join('')}</div>`:'')}
 $('saves').onclick=e=>{const b=e.target.closest('button'),d=b?.dataset;if(!b)return;if(d.save)return goBack(saved[d.save]);if(d.roll)return goBack(rolls[d.roll],true);
  if(!twice(b,'Delete?'))return;if(d.nosave){dropSaved(+d.nosave);syncSaves();drawSide()}else{rolls.splice(+d.noroll,1);saveRolls()}drawSaves()};
@@ -4675,7 +4677,7 @@ function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.item
   for(const[id,p]of pals4)if(!ids.has(id)||p.k!==breed(p.item=own.find(o=>o.id===id))){if(p.me)beHuman();scene.remove(p.g);if(p.b)scrap(p.b.g);p.tag.remove();p.gone=true;pals4.delete(id)}
   for(const o of own)if(!pals4.has(o.id)){const k=breed(o),p={k,item:o,g:new THREE.Group(),x:o.x,z:o.z,y:0,face:Math.random()*6,t:0,do:'nap',act:'',at:0,ae:0,left:3+Math.random()*6,lie:1,sit:0,glad:0,sayT:0,pad:.035,pady:.035,curl:1,curled:1,spin:0,tag:document.createElement('div')};p.tag.className='petsay';p.tag.style.display='none';$('labels').append(p.tag);pals4.set(o.id,p);
    makePerson(k).then(b=>{if(!b)return;if(p.gone){scrap(b.g);return}dress(b,VISIT?[WHO[k].h,0,-1,-1,-1,-1]:lookOf(k));p.b=b;p.g.add(b.g);scene.add(p.g);if(newPet===o.id){newPet='';p.do='sit';p.lie=0;p.left=1;greet(p)}drawForm()}).catch(()=>{})}
-  const now=indoors(player.x,player.z);if(now&&!wasIn)for(const p of pals4.values())if(!p.me&&(p.b?.dog||Math.random()<.3))greet(p);wasIn=now;drawForm();drawHouse()}
+  const now=indoors(player.x,player.z);if(now&&!wasIn&&alive())for(const p of pals4.values())if(!p.me&&(p.b?.dog||Math.random()<.3))greet(p);wasIn=now;drawForm();drawHouse()}
  for(const p of pals4.values()){if(!p.b)continue;if(p.me){p.tag.style.display='none';continue}p.glad=Math.max(0,p.glad-dt);p.at+=dt;let sp=0;
   if(p.item.id===selected||carry?.o===p.item)Object.assign(p,{x:p.item.x,z:p.item.z,y:0,way:null,hops:null,jump:null,aim:null,do:'nap',act:'',left:4,spin:0,pad:.035});
   if(p.do==='play'&&!p.jump)playOn(p,dt);if(p.do==='bring'&&!p.jump)bringOn(p,dt);
@@ -4696,7 +4698,7 @@ function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.item
    if(p.do==='near'){turnTo(p,Math.atan2(player.x-p.x,player.z-p.z),dt*4)}
    if(p.do==='chase'&&p.ae>.5){const w=1.5/.17,s=-p.side;sp=1.35;p.face-=w*.62*dt*s;const c=Math.cos(p.face),n=Math.sin(p.face);p.x=p.hub[0]-c*.16*p.side;p.z=p.hub[1]+n*.16*p.side}
    p.left-=dt;if(p.do==='nap'&&p.lie>.95&&(p.z4=(p.z4||4)-dt)<0){p.z4=7+Math.random()*5;petSay(p,p.love?.do==='nap'?'💕':'💤');p.love=null}
-   if(p.left<=0&&!(p.y>.01)&&!p.act)plan(p);else if(p.left<=0&&p.act&&p.ae<.06){p.act='';p.do='sit';p.left=.4+Math.random();p.aim=null}}
+   if(p.left<=0&&!(p.y>.01)&&!p.act){if(alive())plan(p);else{if(p.do!=='nap')p.do='sit';p.aim=null;p.left=5}}else if(p.left<=0&&p.act&&p.ae<.06){p.act='';p.do='sit';p.left=.4+Math.random();p.aim=null}}
   const on=dwell&&p.left>0,ease=(v,to,k)=>v+(to-v)*Math.min(1,dt*k);
   p.lie=ease(p.lie,on&&p.do==='nap'?1:0,p.do==='nap'?2:5);p.sit=ease(p.sit,on&&(['sit','near','scratch','groom','perch'].includes(p.do)||p.do==='play'&&p.b.dog)?1:0,5);p.ae=ease(p.ae,on&&p.act&&p.act===p.do?1:0,p.act==='chase'?4:6);p.curled=ease(p.curled||0,p.curl||0,3);p.pady=ease(p.pady,p.do==='nap'&&!p.way?.length&&p.y<.01?p.pad:0,5);if(!on){if(p.lie<.12)p.lie=0;if(p.sit<.12)p.sit=0}
   p.t+=dt*sp*3.6;p.g.position.set(p.x,p.y+p.pady,p.z);p.g.rotation.y=p.face;limber(p.b);prowl(p.b,dt,sp,p.t);rest(p);antics(p);blink(p.b,p.do==='nap'&&p.lie>.7?1:p.ae>.5&&(p.act==='scratch'||p.act==='groom')?.45:0,dt);
@@ -4817,9 +4819,9 @@ function liveCast(dt){if(VISIT)return;castLook-=dt;if(castLook<=0){castLook=.5;
    else if(ahead&&f.shy<=0){if((f.wait+=dt)>1.2){f.wait=0;f.shy=2.5;f.way=wayTo(f,roomy(f,anywhere))}}
    else{f.wait=0;const want=Math.atan2(dx,dz),off=Math.abs(Math.atan2(Math.sin(want-f.face),Math.cos(want-f.face)));turnTo(f,want,dt*7);sp=.85*(WHO[f.k].v||1)*(off>.9?.1:1);const st=Math.min(d,sp*dt);f.x+=ux*st;f.z+=uz*st}}
   else{if(me<2&&f.near)turnTo(f,Math.atan2(player.x-f.x,player.z-f.z),dt*4);
-   // you walk up close: they make room. While you furnish, everybody stays put
+   // you walk up close: they make room. In Design everybody stays put
    if(me<.42&&f.shy<=0){f.shy=3;f.way=wayTo(f,roomy(f,nearest(f.x,f.z)))}
-   else if(!editing&&(f.left-=dt)<=0){if(Math.random()<.8&&canUse(f)&&choose(f)){flow(f.b,f.g,dt);continue}f.near=Math.random()<.3&&indoors(player.x,player.z);const a=Math.random()*6.3;f.way=wayTo(f,roomy(f,f.near?nearest(player.x+Math.sin(a)*1.1,player.z+Math.cos(a)*1.1):anywhere));f.left=4}}
+   else if(alive()&&!editing&&(f.left-=dt)<=0){if(Math.random()<.8&&canUse(f)&&choose(f)){flow(f.b,f.g,dt);continue}f.near=Math.random()<.3&&indoors(player.x,player.z);const a=Math.random()*6.3;f.way=wayTo(f,roomy(f,f.near?nearest(player.x+Math.sin(a)*1.1,player.z+Math.cos(a)*1.1):anywhere));f.left=4}}
   sightB.center.set(f.x,.9,f.z);f.g.visible=!hide&&sightF.intersectsSphere(sightB);f.t+=dt*sp*3.6;if(f.g.visible){stride(dt,Math.abs(sp),f.b,f.t);if(f.stage)figure(f,dt)}f.g.position.set(f.gx??f.x,0,f.gz??f.z);f.g.rotation.y=f.yaw??f.face;if(f.dr&&f.g.visible)doorHand(f,f.g,dt);flow(f.b,f.g,dt)}}
 // the People tab follows pets that come and go elsewhere: the shop, undo, another design
 function drawHouse(){const k=state.items.filter(o=>CAT[o.t]?.pet).map(breed).join()+'|'+cast;if(k===houseKey)return;houseKey=k;if(chosen&&!livesHere(chosen))chosen='';drawWho()}
@@ -5538,7 +5540,7 @@ function drawHoodTab(){const h=$('hood');try{if(my)localStorage.setItem('unit152
  const mailBox=`<input type="text" id="mailin" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="Your email" aria-label="Your email" value="${esc(typed.mail)}">`;
  if(!my){h.innerHTML=loanRow()+(joinCode&&!signing?`<h2>Join your neighbours</h2><div class="who">${faceOf(myLook())}<div><b>${$('mine').textContent}</b><small>Only friends you choose see this</small></div></div><div class="grp"><button data-a="avatar">${looks.me?'Change my look':'Make your avatar'}</button>${btn('move','Change home')}</div>
   <input type="text" id="alias" maxlength="20" autocomplete="off" placeholder="Your alias" aria-label="Your alias" value="${esc(typed.alias)}">${joinMail?`<div class="who"><div><b class="mail">${esc(joinMail)}</b><small>You sign in with this email</small></div>${btn('ownmail','Change')}</div>`:mailBox+'<p class="note">For signing in. Neighbours never see it.</p>'}<label><input type="checkbox" id="agree"${typed.agree?' checked':''}><span>I am 18 or older, I own a home here, and I accept the <a href="/terms" target="_blank" rel="noopener" style="color:inherit">terms of use</a></span></label>${btn('join',joinMail?'Join':'Email me a code',' class="go"')}<div class="grp">${btn('signin','I have a home here')}</div>`
-  :`<h2>Sign in</h2>${mailBox}${btn('mailcode','Email me a code',' class="go"')}${joinCode?`<div class="grp">${btn('signup','I am new here')}</div>`:'<h2>New here?</h2><p class="none">Open the link from the group chat, or type the code from your invitation.</p>'+codeBox()}`);return}
+  :`<h2>Sign in</h2>${mailBox}${btn('mailcode','Email me a code',' class="go"')}${joinCode?`<div class="grp">${btn('signup','I am new here')}</div>`:'<h2>New here?</h2><p class="none">Open the link from the group chat, or type the code from your invitation.</p>'+codeBox()+(guestHere()&&!homeRev()&&!onLoan()?btn('look1','🎈 Look around first'):'')}`);return}
  const D=[['closed','🔒 Only me'],['some','🤝 Friends'],['all','🏘️ Everyone']],row=(n,b)=>`<div class="who">${faceOf(n.look)}<div><b>${esc(n.name)}</b>${n.title>=0?`<i class="ttl">${TITLES1[n.title]}</i>`:''}<small>${n.waiting?'Knocked on your door':awake.includes(n.id)?'🟢 At home now':n.friend?'Your friend':''}</small></div>${b}</div>`;
  h.innerHTML=`<div class="who">${faceOf(my.look)}<div><b>${esc(my.name)}</b><small>${my.address?'#'+String(my.address.storey).padStart(2,'0')+'-'+my.address.unit:''}</small></div>${btn('leave','Sign out')}</div>`
  +(my.mail||VISIT?'':`<h2>Add your email</h2><p class="note">You need it to sign in again. Neighbours never see it.</p>${mailBox}${btn('newmail','Email me a code',' class="go"')}`)
@@ -5560,7 +5562,7 @@ $('hood').addEventListener('input',e=>{if(e.target.id==='mailto')mailTo=e.target
 $('hood').addEventListener('keydown',e=>{if(e.key==='Enter'&&['six','mailin','alias'].includes(e.target.id))$('hood').querySelector('.go').click()});
 const twice=(b,t)=>{if(b.dataset.sure)return true;const was=b.innerHTML;b.dataset.sure=1;b.textContent=t;setTimeout(()=>{delete b.dataset.sure;b.innerHTML=was},3000);return false};
 const DOES={
- keepit(){openJoin(door.t);return 1},
+ keepit(){openJoin(door.t);return 1},look1(){setMode(true);if(!door.t&&!stepWait().length)bringParcel();return 1},
  code:()=>useCode($('betacode').value),
  // several addresses may be pasted at once; the ones that fail stay in the box
  async mail(){const all=[...new Set(mailTo.split(/[\s,;]+/).filter(Boolean))];if(!all.length)throw Error('Type an email address first.');let n=0,unsure=0,why='';const left=[];
@@ -5677,19 +5679,21 @@ function findShelf(){const on=post.finds.some(([i])=>FINDS[i][0]!=='wear'),b=$('
 const spares=()=>post.finds.filter(([i,n])=>n>1&&FINDS[i][0]!=='wear'&&!BOOK.some(s=>s.prize===i)),giftRow=id=>my?.play&&spares().length?`<h2>Give a spare</h2><div class="grp spares">${spares().slice(0,12).map(([i])=>`<button data-a="gift" data-id="${id}" data-n="${i}" aria-label="Give ${calledOf(...FINDS[i])}"><img src="${asset(`shop/${FINDS[i][0]}.${FINDS[i][1]}.webp`)}" alt="" width="64" height="48"></button>`).join('')}</div>`:'';
 // the server says first which copy is spare, so that a rare one is only given on purpose
 async function giveSpare(b){const g={id:b.dataset.id,item:+b.dataset.n};if(!b.dataset.sure){const{tier}=await home('gift',{...g,ask:true});b.dataset.ra=tier;twice(b,tier?`Give the ${TIER[tier]} one?`:'Give it?');return 1}const n=hood.find(q=>q.id===g.id);reward(await home('gift',{...g,tier:+b.dataset.ra}),'for giving');toast('On its way to '+n.name+'’s door')}
-/* ---------- two modes: Design, for decorating, and Experience, the game. A resident sees the switch once the server says so (my.play) ---------- */
+/* ---------- two modes: Design, for decorating, and Experience, where the people and pets of the home live by themselves. Everybody has both; the neighbourhood in it (parcels, visits, points) is for residents (my.play), and a visitor finds a parcel at the door first (29m) ---------- */
 let playing=false;try{playing=localStorage.getItem('unit152.mode')==='play'}catch(e){}
-const canPlay=()=>!!my?.play&&!VISIT;
+const canPlay=()=>!!my?.play&&!VISIT,hasHood=()=>!$('hoodt').hidden;
+// people and pets do things by themselves; in Design they stay where they are
+function alive(){return playing||!!VISIT}
 // something from the game is being put up in Design: Done brings the game back
 let fromPlay=false;function borrowDesign(){const was=playing;setMode(false);fromPlay=was;setEdit(true)}
 // the game is played in your own home. The first time, the design on screen becomes it
 function comeHome(){if(!canPlay()||state.src==='home'||state.src==='live')return;if(my.rev){
  // a design that is saved nowhere yet, such as a friend's seed, is kept first
  if(!state.src&&state.items.length){keepCopy(curDesign());toast('Your other design is under Home Themes')}openHome().catch(e=>toast(e.message))}else{homeRev(0);state.src='home';saveCurrent();drawSide();pushHome()}}
-function setMode(on){playing=!!on;fromPlay=false;if(on)comeHome();if(!VISIT)try{localStorage.setItem('unit152.mode',on?'play':'design')}catch(e){}if(on){if(editing)setEdit(false);if(measuring)setMeasure(false);setDrawer(false);if(roam)setView('third')}drawMode()}
-function drawMode(){const can=canPlay(),on=can&&playing;$('mode').hidden=!can;document.body.classList.toggle('playing',on);$('m-design').classList.toggle('on',!on);$('m-play').classList.toggle('on',on);$('games').hidden=!on;
- $('parcelb').hidden=!post.waiting.length;$('parcelb').lastElementChild.textContent=post.waiting.length;$('m-play').classList.toggle('news',!on&&!!post.waiting.length);drawStars();if(!on)openToday(false);lightUp()}
-$('m-design').onclick=()=>setMode(false);$('m-play').onclick=()=>setMode(true);
+function setMode(on){playing=!!on;fromPlay=false;if(on)comeHome();if(!VISIT)try{localStorage.setItem('unit152.mode',on?'play':'design')}catch(e){}if(on){if(editing)setEdit(false);if(measuring)setMeasure(false);setDrawer(false);if(roam)setView('third')}drawMode();layDoor();if(on)firstParcel();else showNote('')}
+function drawMode(){const can=canPlay(),on=playing&&!VISIT;$('mode').hidden=!!VISIT;document.body.classList.toggle('playing',on);$('m-design').classList.toggle('on',!on);$('m-play').classList.toggle('on',on);$('games').hidden=!on||!can&&!hasHood();$('stars').hidden=$('fbb').hidden=!can;$('meet').hidden=can||!!post.waiting.length;
+ $('parcelb').hidden=!post.waiting.length;$('parcelb').lastElementChild.textContent=post.waiting.length;$('m-play').classList.toggle('news',!on&&!!post.waiting.length);drawStars();if(!on||!can)openToday(false);lightUp()}
+$('m-design').onclick=()=>setMode(false);$('m-play').onclick=()=>setMode(true);$('meet').onclick=()=>meetHood();
 /* ---------- feedback: a picture of the view, a circle drawn on it, a few words; only the founder reads them ---------- */
 // the same lists, in the same order, as app/experience.js
 const FBK=['🐞 Something broke','💡 Idea','❤️ I like this'],FBR=['Thank you, we are looking into it','Fixed. Thank you!','Good idea, it is on the list','We could not repeat it. Can you send another picture?'],FBS=['New','Doing','Done'];
@@ -6304,39 +6308,46 @@ $('hallbar').onclick=$('liftp').onclick=hallTap;
 // back from a visit: out in front of the door that was knocked on
 if(!VISIT){let at=null;try{at=JSON.parse(sessionStorage.getItem('hall'));sessionStorage.removeItem('hall')}catch(e){}
  if(at){fadeTo('🚪');const t0=Date.now(),wait=setInterval(()=>{const late=Date.now()-t0>20000;if(!late&&!(drawn&&inPlay()&&ctxBuilt&&PORCH.length&&built()))return;clearInterval(wait);if(!late&&!eventOn)stepOut(at);fadeOff()},200)}}
-/* ---------- a parcel for somebody without an account (app/doorstep.js): it comes once, waits at the door, and its piece stays a week or, with an account, for good ---------- */
+/* ---------- a parcel for somebody without an account (app/doorstep.js): it comes with their first look at Experience, waits at the door, and its piece stays a week or, with an account, for good ---------- */
 // what this browser remembers: {w: wrapping} while it waits, {t: ticket, i: place in FINDS, u: until} once it is open, {done: 1} after that
 let door={};try{const d=JSON.parse(localStorage.getItem('unit152.door')||'{}');if(d&&typeof d==='object')door=d}catch(e){}
 const setDoor=d=>{door=d;if(!VISIT)try{localStorage.setItem('unit152.door',JSON.stringify(d))}catch(e){}},keepFinds=f=>{post.finds=f;if(!VISIT)try{localStorage.setItem('unit152.finds',JSON.stringify(f))}catch(e){}findShelf()};
 // n:0 is this parcel; the server's own start at 1
-const stepWait=()=>!my&&!VISIT&&state.src!=='live'&&Number.isInteger(door.w)?[{n:0,wrap:door.w}]:[],loanName=()=>calledOf(...FINDS[door.i]),onLoan=()=>!!door.t&&door.u>Date.now()&&!!FINDS[door.i];
+const stepWait=()=>playing&&!my&&!VISIT&&state.src!=='live'&&Number.isInteger(door.w)?[{n:0,wrap:door.w}]:[],loanName=()=>calledOf(...FINDS[door.i]),onLoan=()=>!!door.t&&door.u>Date.now()&&!!FINDS[door.i];
 function layDoor(){const w=stepWait();if(w.length||post.waiting.some(p=>p.n===0)){post.waiting=w;layStep()}}
 // the piece goes back after its week
 function loanOver(){setDoor({done:1});keepFinds([]);if(beyond(state.items).size)trimFinds('Your parcel piece has gone back');saveCurrent();drawNote()}
 if(door.t&&!onLoan()){setDoor({done:1});post.finds=[];try{localStorage.setItem('unit152.finds','[]')}catch(e){}}
-async function openDoor(){const r=await home('doorstep',{});setDoor({t:r.ticket,i:r.item,u:r.until});post.waiting=[];keepFinds([[r.item,1,[0,1,2,3,4].map(i=>+(i===r.tier-1))]]);layStep();return{...r,waiting:[],finds:post.finds}}
-// a small note under the bar: once when the parcel comes, once after it is open. It never comes back by itself
-let note='';const drawNote=()=>{const e=$('doorn');e.hidden=!note||!!my||(note==='loan'?!onLoan():!stepWait().length);if(!e.hidden)e.innerHTML=note==='loan'?`<img src="${asset(`shop/${FINDS[door.i].join('.')}.webp`)}" alt="" width="64" height="48"><div><b>${loanName()}</b><small>Yours for ${daysLeft()}</small></div><button data-a="keepit" class="go">Keep it</button><button data-a="x" aria-label="Not now">✕</button>`:'<span>📦</span><div><b>A parcel for you</b><small>At your front door</small></div><button data-a="open" class="go">Open</button><button data-a="x" aria-label="Not now">✕</button>'};
+async function openDoor(){const r=await home('doorstep',{});setDoor({t:r.ticket,i:r.item,u:r.until});post.waiting=[];drawMode();keepFinds([[r.item,1,[0,1,2,3,4].map(i=>+(i===r.tier-1))]]);layStep();return{...r,waiting:[],finds:post.finds}}
+// a small note under the bar: when the parcel comes, and after it is open. It never comes back by itself
+let note='';const drawNote=()=>{const e=$('doorn');e.hidden=!note||!!my||!playing||(note==='loan'?!onLoan():!stepWait().length);document.body.classList.toggle('noted',!e.hidden);if(!e.hidden)e.innerHTML=note==='loan'?`<img src="${asset(`shop/${FINDS[door.i].join('.')}.webp`)}" alt="" width="64" height="48"><div><b>${loanName()}</b><small>Yours for ${daysLeft()}</small></div><button data-a="keepit" class="go">Keep it</button><button data-a="x" aria-label="Not now">✕</button>`:'<span>📦</span><div><b>A parcel for you</b><small>At your front door</small></div><button data-a="open" class="go">Open</button><button data-a="x" aria-label="Not now">✕</button>'};
 const daysLeft=()=>{const n=Math.max(1,Math.round((door.u-Date.now())/864e5));return n+(n===1?' day':' days')};
-function showNote(k){note=k;clearTimeout(showNote.t);drawNote();if(k==='here')showNote.t=setTimeout(()=>{if(note==='here')showNote('')},20000)}
+function showNote(k){note=k;drawNote()}
 $('doorn').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;showNote('');if(a==='open')openParcel(0);else if(a==='keepit')openJoin(door.t)};
-// it comes after a while of looking around or decorating, and never in the middle of something
-let upFor=0,busyHands=()=>editing||placing||measuring||making||unboxing||duel||eventOn||roam||!$('hello').hidden||document.body.classList.contains('drawer');
-setInterval(()=>{if(document.hidden||VISIT||$('hoodt').hidden)return;if(my){if(!door.done&&!door.t)setDoor({done:1});return}if(door.t&&!onLoan())return loanOver();upFor+=5;
- if(door.done||door.t)return;if(Number.isInteger(door.w)){if(!post.waiting.length)layDoor();return}
- // somebody who had an account here, or holds an invitation, gets parcels of their own
- if(joinCode||homeRev()||post.finds.length||state.src==='live')return;if(upFor<(undoS.length>2?45:120)||busyHands())return;setDoor({w:Math.floor(Math.random()*WRAPPED.length)});layDoor();showNote('here')},5000);
+// it comes when somebody without an account turns Experience on, and is looked at
+const guestHere=()=>hasHood()&&!my&&!VISIT&&state.src!=='live';
+function bringParcel(){if(!Number.isInteger(door.w))setDoor({w:Math.floor(Math.random()*WRAPPED.length)});layDoor();drawMode();showNote('here');const q=step.children[0]?.position;if(!q)return;if(view!=='third')setView('third');look3={x:q.x,z:q.z,px:player.x,pz:player.z,free:true};player.yaw=.5;player.pitch=.8;player.dist=innerWidth<innerHeight?5:4}
+// only the first time; somebody who had an account here, or holds an invitation, is not a guest
+function firstParcel(){if(guestHere()&&!door.done&&!door.t&&!joinCode&&!homeRev())bringParcel()}
+// the button in Experience for whoever has no account yet, or waits to be let in
+function meetHood(){if(!guestHere()||joinCode||homeRev())my?setDrawer(true,'hood'):openJoin();else if(onLoan())openJoin(door.t);else bringParcel()}
+setInterval(()=>{if(document.hidden||VISIT||!hasHood())return;if(my){if(!door.done&&!door.t)setDoor({done:1});return}if(door.t&&!onLoan())return loanOver();if(stepWait().length&&!post.waiting.length){layDoor();drawMode()}},5000);
 // put up in the living room straight away and looked at, so that it is seen where it would live
 function placeLoan(f){const o={id:uid(),t:f[0],st:f[1],x:0,z:0,r:0},there=atHome(o.t,o.st)[0];if(!there&&!roomFor(o.t))return;if(editing)setEdit(false);setDrawer(false);
  if(!there){const l=ROOMS.findIndex(r=>r.n.startsWith('Living')),q=ROOMS[l].r[0],a=player.yaw+.5,near={x:player.x-Math.sin(a)*1.4,z:player.z-Math.cos(a)*1.4},mid={x:X((q[0]+q[2])/2),z:Z((q[1]+q[3])/2)},was=snapshot();let s=roomIn1(near.x,near.z)===l&&floorSpot(o,near.x,near.z);if(!s||roomIn1(s.x,s.z)!==l)s=floorSpot(o,mid.x,mid.z);o.x=+s.x.toFixed(2);o.z=+s.z.toFixed(2);if(s.r)o.r=s.r;putIn(o);pushUndo(was);saveChange();standClear()}
  find3d(there||o);select(null);if(look3)look3.free=true;showNote('loan')}
 const loanRow=()=>onLoan()?`<div class="who loan"><img src="${asset(`shop/${FINDS[door.i].join('.')}.webp`)}" alt=""><div><b>${loanName()}</b><small>Yours for ${daysLeft()}. Join to keep it.</small></div>${joinCode&&!signing?'':btn('keepit','Keep it',' class="on"')}</div>`:'';
 // somebody has just joined or signed in, and the design on the screen has not been saved to the account yet
-async function signedIn(){showNote('');if(post.waiting.some(p=>p.n===0)){post.waiting=[];layStep()}if(VISIT||!my)return;const t=door.t;if(!t){setDoor({done:1});return}
+async function signedIn(){showNote('');if(post.waiting.some(p=>p.n===0)){post.waiting=[];layStep()}if(VISIT||!my)return;const t=door.t;if(!t){setDoor({done:1});return drawMode()}
  let r;try{r=await home('keep',{ticket:t})}catch(e){if(e.code!==410)return;r={finds:my.finds||[]}}
  setDoor({done:1});my.finds=r.finds;keepFinds(r.finds);toast(r.kept?'🎁 Yours to keep':'You have kept a parcel piece before');trimFinds();
  // a new resident's home is the one on the screen, piece and all
  if(!my.rev&&state.src!=='live'&&state.src!=='home'){homeRev(0);state.src='home';saveCurrent();drawSide();keepHome()}}
+// tells the server that this page is on somebody's screen, for the number of people online on the introduction page (app/online.js). The mark is made up anew at each load and says nothing about who it is
+{const s=Array.from(crypto.getRandomValues(new Uint8Array(14)),b=>(b%36).toString(36)).join('');let timer=0;
+const beat=async()=>{clearTimeout(timer);if(document.hidden)return;timer=setTimeout(beat,3e4);try{const r=await fetch('/api/here',{method:'POST',body:JSON.stringify({s})});if(r.status===404)clearTimeout(timer)}catch{}};
+const away=()=>{clearTimeout(timer);navigator.sendBeacon('/api/here',JSON.stringify({s,bye:1}))};
+if(!window.claude&&!navigator.webdriver&&!/\.github\.io$/.test(location.hostname)){addEventListener('visibilitychange',()=>document.hidden?away():beat());addEventListener('pagehide',away);addEventListener('pageshow',e=>e.persisted&&beat());beat()}}
 /* ---------- plan sheets for a contractor: one for building work, one for power and lights, drawn to scale from the design ---------- */
 const SHW=1654,SHH=2339;
 // a wall-mounted point's distance to the nearest corner along its wall

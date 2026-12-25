@@ -1,5 +1,5 @@
 // Experience, the game side: who may see it, homemaker points, and feedback for the founder.
-// It opens for the founder first; the founder's desk opens it to every resident.
+// It is open to every resident; the founder's desk can close it again, and then the founder and the testers keep it.
 import { sgDay } from './parcels.js';
 import { blockgoal } from './blockgoal.js';
 
@@ -21,13 +21,13 @@ export function experience({ db, tx, Refuse, seal, unseal }) {
     CREATE TABLE IF NOT EXISTS testers(resident TEXT PRIMARY KEY REFERENCES residents(id) ON DELETE CASCADE);
     CREATE TABLE IF NOT EXISTS feedback(n INTEGER PRIMARY KEY, resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, kind INTEGER NOT NULL, data BLOB NOT NULL, shot BLOB, at INTEGER NOT NULL, state INTEGER NOT NULL DEFAULT 0, reply INTEGER, done INTEGER);`);
   const block = blockgoal({ db, unseal });
-  const open = () => db.prepare("SELECT v FROM settings WHERE k='experience'").get()?.v === 'all';
+  const open = () => db.prepare("SELECT v FROM settings WHERE k='play'").get()?.v !== 'founder';
   // people the founder let in early, to try it together
   const tries = id => !!db.prepare('SELECT 1 FROM testers WHERE resident=?').get(id), testers = () => db.prepare('SELECT resident FROM testers').all().map(q => q.resident);
   const letTry = (id, on) => db.prepare(on ? 'INSERT OR IGNORE INTO testers VALUES(?)' : 'DELETE FROM testers WHERE resident=?').run(id);
   const plays = r => !!r.founder || r.state === 'in' && (open() || tries(r.id || ''));
   const need = r => { if (!plays(r)) throw new Refuse(404, 'Not found.'); return r; };
-  const openTo = all => db.prepare("INSERT INTO settings VALUES('experience', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(all ? 'all' : 'founder');
+  const openTo = all => db.prepare("INSERT INTO settings VALUES('play', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(all ? 'all' : 'founder');
 
   // returns what was added: nothing the second time on the same day
   function earn(id, what, now = Date.now()) { return db.prepare('INSERT OR IGNORE INTO points VALUES(?,?,?,?)').run(id, sgDay(now), what, WORTH[what]).changes ? WORTH[what] : 0; }

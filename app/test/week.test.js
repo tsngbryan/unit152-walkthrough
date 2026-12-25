@@ -36,4 +36,4 @@ test('hearts need a visit; boards show the top and your own place', () => {
   for (const id of ids) g.earn(id, id < 'd' ? 'smoke' : 'water', T); assert.equal(w.view('e', T).week[2].top.length, 3); assert.deepEqual(w.view('e', T).week[2].me, { at: 5, n: 3 });
   db.prepare('INSERT INTO blocks VALUES(?,?)').run('a', 'e'); assert.ok(!JSON.stringify(w.view('e', T)).includes('"A"')); w.settle(T + 7 * DAY); assert.ok(w.held('a', T + 7 * DAY).includes(1)); assert.ok(w.held('b', T + 7 * DAY).includes(2));
 });
-test('the founder can let a few people in early', () => { const { g } = place(['a']); const r = { id: 'a', state: 'in', founder: 0 }; assert.equal(g.plays(r), false); g.letTry('a', true); assert.equal(g.plays(r), true); assert.deepEqual(g.testers(), ['a']); g.letTry('a', false); assert.equal(g.plays(r), false); });
+test('the founder can let a few people in early', () => { const { g } = place(['a']); const r = { id: 'a', state: 'in', founder: 0 }; g.openTo(false); assert.equal(g.plays(r), false); g.letTry('a', true); assert.equal(g.plays(r), true); assert.deepEqual(g.testers(), ['a']); g.letTry('a', false); assert.equal(g.plays(r), false); });

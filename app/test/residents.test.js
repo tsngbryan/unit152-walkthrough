@@ -143,7 +143,7 @@ test('homes stay private, messages come from the list, and abuse can be stopped'
   { const { v } = (await tan('GET', 'neighbours')).j; assert.deepEqual((await tan('GET', 'neighbours?v=' + v)).j, { v, same: true, awake: [] }); assert.ok((await mei('GET', 'neighbours?v=' + v)).j.neighbours); await tan('POST', 'me', { door: 'closed' }); assert.ok((await tan('GET', 'neighbours?v=' + v)).j.neighbours); }
   await arif('POST', 'me', { door: 'some' }); const v = (await visit(tan)).j; assert.deepEqual(v.design, { items: [{ t: 'bed' }] }); assert.deepEqual(v.address, { unit: 146, storey: 12 }); assert.equal((await visit(mei)).s, 404);
   // the corridor marks a door only for a friend, and only while it is open; asking needs the game
-  const doors = async c => (await c('GET', 'doors')); assert.equal((await doors(tan)).s, 404); await mei('POST', 'desk', { open: true });
+  const doors = async c => (await c('GET', 'doors')); await mei('POST', 'desk', { open: false }); assert.equal((await doors(tan)).s, 404); await mei('POST', 'desk', { open: true });
   assert.deepEqual((await doors(tan)).j, { doors: [{ id: A, name: 'Arif', unit: 146, storey: 12 }] }); assert.deepEqual((await doors(mei)).j, { doors: [] });
   await arif('POST', 'me', { door: 'all' }); assert.deepEqual((await doors(mei)).j, { doors: [] }); assert.equal((await doors(tan)).j.doors.length, 1);
   await arif('POST', 'me', { door: 'closed' }); assert.deepEqual((await doors(tan)).j, { doors: [] }); await arif('POST', 'me', { door: 'some' });

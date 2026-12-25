@@ -22,10 +22,12 @@
 
 `welcome/`: the introduction page (`/welcome/`): a flight from the estate into one home that is then furnished and moved into, five people's ways through the home, each filmed from beside them and through their eyes (`Film.mate` keeps the two on the same picture), a cat and what it sees, looks, evening, and claiming a unit. Words stand beside the pictures, never on them. The films are made from the real page by `tools/film/film.mjs` (see its first line), then `python3 tools/film/save.py <names>`, which also prints `VIEW` (camera and home corners) for the page. `class Film` in the page decodes them picture by picture (WebCodecs, VP9 or H.264), so a scroll or a slider can stop on any picture; browsers without it get stills. Its last button is a link such as `/#home-20-146`, read by `homeLink()` (31).
 
+People online (`app/online.js`, `POST /api/here`): every open page sends a random mark each half minute while it is on the screen (29n, and the same lines in `welcome/index.html`), and only the introduction page shows the number, in its top bar. Marks stay in memory, so a deploy starts from zero and fills again within half a minute. Automated browsers (`navigator.webdriver`) don't count.
+
 ## Easy to break
 
 - Saved designs, seeds, invite links and accounts must keep working. `PHRASES`, the keys of `WHO`, item types and avatar numbers are stored by position or name: add at the end, never reorder or rename.
-- Experience (the game) shows only when the server says `play` (`app/experience.js`): the founder, or everyone once the founder's desk opens it. Server lists such as `FINDS`, `FBK` and `FBR` are stored by position.
+- Design and Experience (`#mode`, `playing`) are there for everybody. People and pets act by themselves only while `alive()`; in Design they stay put, so a check that wants them to move sets `playing=true`. The neighbourhood part shows only when the server says `play` (`canPlay()`, `app/experience.js`): every approved resident, unless the founder's desk closes it. Server lists such as `FINDS`, `FBK` and `FBR` are stored by position.
 - A door in the corridor gives nothing away: only friends with an open door are marked, any other door gets "Nobody answers" without asking the server, and guests at home are not told where on the corridor the owner walks (`tellWhere()`). `liftHome` (07) is set while you are on another storey: your flat is then hidden and closed like a neighbour's, and `storey` is not your own.
 - While visiting (`VISIT`) nothing may be written to the browser.
 - Merge conflicts: `python3 tools/merge-words.py <files>` merges word by word, since lines here are long; take either `index.html` and build again.

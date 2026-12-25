@@ -14,7 +14,7 @@ function set() {
 }
 test('Experience is the founder\'s until it is opened, and never for somebody waiting', () => {
   const { g } = set(), f = { founder: 1, state: 'in' }, r = { founder: 0, state: 'in' }, w = { founder: 0, state: 'waiting' };
-  assert.deepEqual([f, r, w].map(g.plays), [true, false, false]); assert.throws(() => g.need(r), code(404));
+  assert.deepEqual([f, r, w].map(g.plays), [true, true, false]); g.openTo(false); assert.deepEqual([f, r, w].map(g.plays), [true, false, false]); assert.throws(() => g.need(r), code(404));
   g.openTo(true); assert.deepEqual([f, r, w].map(g.plays), [true, true, false]); g.openTo(false); assert.equal(g.plays(r), false);
 });
 test('points count once a day', () => {

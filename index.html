@@ -3424,7 +3424,7 @@ function freeCam(dt){mapSolids();free.fly=Math.max(0,free.fly-dt);
 // back: how overhead looked before it handed over, null when it did not. push: metres the camera was pushed past its edge. t: seconds left of the glide between the two. hold: the stick has to be let go first. home: the character was indoors while overhead was on
 const hand={back:null,push:0,shoved:false,t:0,hold:false,home:false};
 const GLIDE=1.1,easing=(dt,rate)=>hand.t>0?1-Math.exp(-dt*(2.5+45*(1-hand.t/GLIDE)**3)):rate;
-const mayHand=()=>showCtx&&ctxBuilt&&!editing&&!placing&&!measuring&&!duel&&!calling&&!making&&!unboxing&&(!eventOn||!!eventOn.hall&&!eventOn.busy);
+const mayHand=()=>showCtx&&ctxBuilt&&!placing&&!carry&&!drag?.item&&!measuring&&!duel&&!calling&&!making&&!unboxing&&(!eventOn||!!eventOn.hall&&!eventOn.busy);
 // the free spot of the corridor nearest to x, z
 function outBy(x,z){for(let r=0;r<3;r+=.2)for(let i=0,n=r?20:1;i<n;i++){const a=i/n*Math.PI*2,u=x+Math.sin(a)*r,v=z+Math.cos(a)*r;if(!indoors(u,v)&&!inHome(u,v)&&inWalk(u,v)&&!colliders.some(q=>inBox(u,v,q)))return[u,v]}return null}
 // changes the view and lets the camera glide there from where it is

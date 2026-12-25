@@ -22,6 +22,8 @@
 
 `welcome/`: the introduction page (`/welcome/`): a flight from the estate into one home that is then furnished and moved into, five people's ways through the home, each filmed from beside them and through their eyes (`Film.mate` keeps the two on the same picture), a cat and what it sees, looks, evening, and claiming a unit. Words stand beside the pictures, never on them. The films are made from the real page by `tools/film/film.mjs` (see its first line), then `python3 tools/film/save.py <names>`, which also prints `VIEW` (camera and home corners) for the page. `class Film` in the page decodes them picture by picture (WebCodecs, VP9 or H.264), so a scroll or a slider can stop on any picture; browsers without it get stills. Its last button is a link such as `/#home-20-146`, read by `homeLink()` (31).
 
+People online (`app/online.js`, `POST /api/here`): every open page sends a random mark each half minute while it is on the screen (29n, and the same lines in `welcome/index.html`), and only the introduction page shows the number, in its top bar. Marks stay in memory, so a deploy starts from zero and fills again within half a minute. Automated browsers (`navigator.webdriver`) don't count.
+
 ## Easy to break
 
 - Saved designs, seeds, invite links and accounts must keep working. `PHRASES`, the keys of `WHO`, item types and avatar numbers are stored by position or name: add at the end, never reorder or rename.

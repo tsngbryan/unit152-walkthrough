@@ -10,6 +10,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { residents } from './residents.js';
 import { daily, restore } from './backup.js';
 import { brotli } from './tight.js';
+import { online } from './online.js';
 
 const here = import.meta.dirname, root = path.join(here, '..');
 const onRailway = !!process.env.RAILWAY_ENVIRONMENT_ID || !!process.env.RAILWAY_ENVIRONMENT;
@@ -75,7 +76,7 @@ function tx(f) { db.exec('BEGIN IMMEDIATE'); try { const r = f(); db.exec('COMMI
 const put = (id, p, s) => db.prepare('INSERT INTO docs VALUES(?,?,?) ON CONFLICT(plan,path) DO UPDATE SET data=excluded.data').run(id, p, s);
 const photoFile = id => path.join(dir, 'photos', id + '.jpg');
 
-const near = new Map();
+const near = new Map(), crowd = online();
 setInterval(() => { const t = Date.now(); for (const [k, m] of near) if (![...m.values()].some(v => t - v.t < 8000)) near.delete(k); }, 60_000).unref();
 
 const api = {
@@ -144,6 +145,12 @@ const api = {
     if (rev === p.rev) return { rev, others };
     const docs = {}; for (const r of db.prepare('SELECT path, data FROM docs WHERE plan=?').all(p.id)) docs[r.path] = JSON.parse(r.data);
     return { rev: p.rev, docs, others };
+  },
+  // a page says that it is on somebody's screen, or that it was put away, and hears how many are
+  async 'POST /api/here'(req) {
+    limit(req, 'here', 240, 1);
+    const { s, bye } = await json(req, 200) || {}; if (typeof s !== 'string' || !/^[a-z0-9]{12,16}$/.test(s)) throw new Refuse(400, 'The request could not be read.');
+    return { n: bye ? crowd.left(s) : crowd.here(s) };
   },
   async 'POST /api/photo'(req) {
     limit(req, 'photo', 60, 10); siteLimit('photo', 600); room();

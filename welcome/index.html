@@ -22,6 +22,9 @@ a{color:inherit}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 header{position:sticky;z-index:5;top:0;height:var(--bar);display:flex;justify-content:space-between;align-items:center;padding:0 var(--side);background:var(--sky);transition:background .4s,color .4s}
 header b{font-weight:800;font-size:19px;letter-spacing:-.02em}
+/* its line is kept free from the start, so nothing moves when the number comes in */
+header div{display:flex;align-items:center;gap:6px 18px}#on{font-weight:700;font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums;visibility:hidden}#on.yes{visibility:visible}
+#on:before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#1f9d57;vertical-align:1px}.there #on:before{background:#5fdc93}
 header a{color:#fff;background:var(--blue);font-weight:800;font-size:15px;text-decoration:none;border-radius:10px;padding:0 18px;min-height:44px;display:flex;align-items:center;transition:opacity .25s,visibility .25s}
 .there header a{opacity:0;visibility:hidden}.there header{background:#17162a;color:#fff}.past header{background:#fff}.there.past header{background:#17162a}
 /* every part: words on the left, picture on the right */
@@ -73,7 +76,7 @@ dialog b{font-size:20px}dialog p{font-size:15px;margin-top:10px}dialog button{ma
 @media(max-height:700px) and (min-aspect-ratio:1){.list button{padding-block:3px}.list img{width:44px;height:44px}.list button{grid-template-columns:44px 1fr auto}.list,.looks,#tray{margin-top:14px}.lab{margin:9px 0 4px}.units button{min-height:42px}h1{font-size:clamp(30px,3.4vw,50px)}h2{font-size:clamp(28px,2.8vw,42px)}}
 @media(max-height:560px) and (min-aspect-ratio:1){:root{--bar:50px}header a{min-height:38px}.part{height:auto;min-height:var(--full);max-height:none;padding-block:12px;grid-template-columns:minmax(270px,42fr) 58fr}#stage{height:var(--full);padding-block:0}.part>.pic,.two{height:calc(var(--full) - 24px);position:sticky;top:calc(var(--bar) + 12px);align-self:start}#stage .pic{position:relative;top:0;height:100%}#claim .part{min-height:0}#tray{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#tray img{padding:3px;border-radius:9px}p{margin-top:8px;font-size:15px}.list i{font-size:13px}}
 /* upright screens: picture above, words below */
-@media(max-width:760px),(max-aspect-ratio:1){:root{--bar:58px;--side:20px}h1,h2{font-size:clamp(31px,8.6vw,52px)}
+@media(max-width:760px),(max-aspect-ratio:1){header div{display:grid;gap:0;line-height:1.25}#on{font-size:13px;min-height:17px}:root{--bar:58px;--side:20px}h1,h2{font-size:clamp(31px,8.6vw,52px)}
  .part{display:flex;flex-direction:column;align-items:stretch;gap:0;height:auto;min-height:0;max-height:none;padding:0 0 44px}
  .part>.pic{order:-1;width:100%;height:auto;aspect-ratio:1.12;border-radius:0;margin-bottom:20px}.part>.words{padding:0 var(--side)}
  #stage{height:var(--full);padding:0}#stage .pic{flex:1;aspect-ratio:auto;height:auto;margin:0;-webkit-mask:linear-gradient(0deg,#0000,#000 13%);mask:linear-gradient(0deg,#0000,#000 13%)}#stage .words{height:212px}.says>div{align-self:start}
@@ -81,9 +84,10 @@ dialog b{font-size:20px}dialog p{font-size:15px;margin-top:10px}dialog button{ma
  .two{order:-1;grid-template-columns:1fr;height:auto;gap:10px;margin-bottom:20px}.two .pic{flex:none;aspect-ratio:1.45;border-radius:0}#eyes .two{grid-template-columns:1fr 1fr;gap:4px}#eyes .pic{aspect-ratio:.6}#eyes figure+figure figcaption{padding-left:6px}
  #who{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr)}#who button{display:flex;flex-direction:column;gap:5px;padding:6px 2px 8px;text-align:center}#who b{font-size:12.5px;letter-spacing:-.02em}#who span,#who i{display:none}figcaption{padding:6px var(--side) 0}
  #claim .part{min-height:0;padding-bottom:8px}#claim .pic{aspect-ratio:.95}.list,.looks{margin-top:18px}p{margin-top:8px}}
+@media(max-width:350px){header b{font-size:16px}header a{padding:0 12px;font-size:14px;white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
-<header><b>smarthomepicker</b><a href="#claim">Claim your unit</a></header>
+<header><div><b>smarthomepicker</b><span id="on"></span></div><a href="#claim">Claim your unit</a></header>
 <main>
 <section id="fly" aria-label="From the whole estate into one home"><div id="stage" class="part">
  <div class="words says"><div class="on"><h1>All of Rajah Summit, in 3D</h1><p>Scroll to fly home.</p></div>
@@ -191,6 +195,11 @@ function lit(){const v=VIEW[phone.matches?'tall':'wide'],[iw,ih]=phone.matches?[
 $('#claim').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b){unit=+b.dataset.u;storey=Math.min(storey,top(unit));lit()}});range.oninput=()=>{storey=+range.value;lit()};
 let dusk=false;const night=()=>{if(dusk)$('#dusk').src=`img/claim${phone.matches?'-tall':''}.webp`};near($('#claim'),()=>{dusk=true;night()},null,'100%');
 $('#credits').onclick=()=>$('#credit').showModal();
+/* ---- how many people have the site open now, this reader included: the server's own count (app/online.js), shown as it is ---- */
+{const s=Array.from(crypto.getRandomValues(new Uint8Array(14)),b=>(b%36).toString(36)).join('');let timer=0;
+const beat=async()=>{clearTimeout(timer);if(document.hidden)return;timer=setTimeout(beat,3e4);try{const r=await fetch('/api/here',{method:'POST',body:JSON.stringify({s})});if(!r.ok)return;const{n}=await r.json();$('#on').textContent=n>1?n.toLocaleString('en')+' online now':'1 online, that’s you';$('#on').className='yes'}catch{}};
+const away=()=>{clearTimeout(timer);navigator.sendBeacon('/api/here',JSON.stringify({s,bye:1}))};
+if(!navigator.webdriver&&!/\.github\.io$/.test(location.hostname)){addEventListener('visibilitychange',()=>document.hidden?away():beat());addEventListener('pagehide',away);addEventListener('pageshow',e=>e.persisted&&beat());beat()}}
 scrolled();lit();addEventListener('scroll',scrolled,{passive:true});addEventListener('resize',()=>{scrolled();lit()});phone.addEventListener('change',()=>{flight();night();lit()});
 }</script>
 </body></html>

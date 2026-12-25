@@ -84,7 +84,7 @@ function sofaPlace(d,o,from){const l=seatsOf(o);if(!l.length||size(o).w<1.55||l.
 /* starting and stopping */
 function begin(d,act,s,o={}){if(!s)return false;quit(d,true);Object.assign(d,{act,spot:s,stage:'go',way:s.way.slice(),at:0,down:0,lay:0,thin:0,wait:0,side:Math.random()<.5?'l':'r',tv:null,zapAt:1.2,left:1e9,look:0,...o});if(d.ME){player.target=null;stroll=[];marker.visible=false}return true}
 // up again: slowly when they had enough, at once when you walk off
-function quit(d,now){if(!d.stage)return;d.tv=null;if(!now){if(d.stage==='go')quit(d,true);else d.stage='off';return}emptyHands(d);d.hush=0;if(d.b&&!d.b.cat&&!d.b.crawl)loosen(d.b);const q=d.spot;d.stage=d.act='';d.down=d.lay=0;d.spot=d.way=null;if(!d.ME&&q?.way)[d.x,d.z]=q.end||[d.x,d.z]}
+function quit(d,now){if(!d.stage)return;d.tv=null;if(!now){if(d.stage==='go')quit(d,true);else d.stage='off';return}emptyHands(d);d.hush=0;if(d.b&&!d.b.cat&&!d.b.crawl)loosen(d.b);const q=d.spot;if(d.ME)ring.visible=!d.b?.chair;d.stage=d.act='';d.down=d.lay=0;d.spot=d.way=null;if(!d.ME&&q?.way)[d.x,d.z]=q.end||[d.x,d.z]}
 function loosen(p){if(!p.used)return;p.used=0;unfidget(p);const B=p.B;if(!p.chair){B.pelvis.position.x=B.pelvis.position.z=0;B.pelvis.rotation.set(0,0,0)}for(const k of['spine_01','spine_02','spine_03','neck_01','head'])B[k].rotation.set(0,0,0);for(const s of['l','r'])B['hand_'+s].quaternion.identity();if(p.elder)p.elder.visible=true}
 const canUse=d=>d.b&&!d.b.cat&&!d.b.crawl;
 const viewAt=(d,s)=>s&&begin(d,'view',{...s,fixed:true});
@@ -182,8 +182,8 @@ function viewing(d,dt){if(d.at>.9&&!d.tv&&tvOn(d.set,d)){d.tv=d.set;TELE.get(d.t
  const v=TELE.get(d.tv);if(v&&(d.zap||d.at>d.zapAt)){zap(v);v.by.add(d);d.press=1;d.zapAt=d.zap?d.at+14:d.at+(--d.flips>0?1.6+Math.random()*1.4:14+Math.random()*16);if(d.flips<=0)d.flips=1+Math.random()*4|0;d.zap=0}d.press=Math.max(0,(d.press||0)-dt*1.3);return!!v}
 /* in the frame loop, after you have taken your step */
 let idleFor=0;
-function liveUse(dt,moving){self1.b=person;self1.fat=R;self1.g=avatar;const ok=canUse(self1)&&!stand&&!eventOn&&!calling&&!duel&&!liftHome&&!editing;
- if(self1.stage&&(!ok||moving||self1.of!==person))quit(self1,true);if(self1.stage&&self1.stage!=='go'&&player.target)quit(self1,true);self1.of=person;
+function liveUse(dt,moving){if(self1.of!==person)quit(self1,true);self1.b=person;self1.fat=R;self1.g=avatar;const ok=canUse(self1)&&!stand&&!eventOn&&!calling&&!duel&&!liftHome&&!editing;
+ if(self1.stage&&(!ok||moving))quit(self1,true);if(self1.stage&&self1.stage!=='go'&&player.target)quit(self1,true);self1.of=person;
  if(self1.stage){idleFor=0;const s=carryOn(self1,dt);if(self1.stage&&self1.stage!=='go'){if(s){player.walkT+=dt*s*3.6;stride(0,s)}figure(self1,dt);if(self1.stage){ring.visible=false;avatar.position.set(self1.gx??self1.x,0,self1.gz??self1.z);avatar.rotation.y=self1.yaw??self1.face;if(view!=='first'){player.face=avatar.rotation.y;self1.faced=''}
    // first person starts by looking where the figure looks, and is free to turn from there
    else if(self1.stage==='on'&&self1.faced!==self1.act+self1.spot.key){self1.faced=self1.act+self1.spot.key;const b=self1.act==='lie'&&self1.spot.bed;player.face=(b?b.a:self1.spot.a)+Math.PI;player.fpPitch=b?.12:self1.act==='art'?0:REST}}}if(!self1.stage){self1.gx=self1.gz=self1.yaw=undefined}}

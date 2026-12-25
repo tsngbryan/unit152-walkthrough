@@ -1,4 +1,6 @@
 /* ---------- start ---------- */
+// the introduction page ends in a link that names a home, such as #home-07-152. A first visit opens it; somebody who has a home already is asked
+function homeLink(){const h=location.hash.match(/^#home-(\d\d)-(\d{3})$/);if(!h||VISIT)return null;history.replaceState(null,'',location.pathname);const u=+h[2],n=+h[1];return Object.hasOwn({...UNITS[0],...UNITS[1]},u)&&n>=2&&n<=topOf(u)?[u,n]:null}
 async function start(data){
  if(data&&(!!data.r3!==R3||!!data.b5!==B5))data=null;
  const msg=t=>{const e=$('loadmsg');if(e)e.textContent=t};msg('Building the flat…');await new Promise(r=>setTimeout(r,30));
@@ -24,7 +26,7 @@ async function start(data){
  resize();update(.016);buildShaders();await new Promise(f=>whenBuilt(f));draw();drawn=true;shaderSets.add(lightKey(lit3));
  $('load').remove();
  if(state.src==='live'){if(live){state.src='';openDesign('live')}else state.src=''}
- {const u=ui?.unit||UI0?.unit,n=ui?.storey||UI0?.storey;if(u)setUnit(u);if(n)setStorey(n);if(welcoming)welcome();persistUI()}drawStorey();findDuo();if(!VISIT){joinLive();openDuel()}
+ {const u=ui?.unit||UI0?.unit,n=ui?.storey||UI0?.storey;if(u)setUnit(u);if(n)setStorey(n);const pick=homeLink();if(welcoming&&!pick)welcome();else if(pick&&!welcoming){if(pick[0]!==unit||pick[1]!==storey)welcome(true,pick)}else if(pick){welcoming=false;setUnit(...pick);if(!leaving)setStorey(pick[1])}if(!leaving)persistUI()}drawStorey();findDuo();if(!VISIT){joinLive();openDuel()}
  // the flat goes on the screen before anything else is made. A tab in the background draws nothing, so it doesn't wait for long
  const painted=()=>new Promise(f=>{setTimeout(f,400);requestAnimationFrame(()=>setTimeout(f))});await painted();
  requestAnimationFrame(t=>{last=t;loop(t)});loadPerson(who);await painted();setTimeout(buildSurroundings,250);

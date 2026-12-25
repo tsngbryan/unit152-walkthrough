@@ -7,12 +7,15 @@ function floorMap(g=.1){const had=petMaps.get(g);if(had?.of===colliders)return h
 const cellOf=(m,x,z)=>Math.max(0,Math.min(m.nz-1,z/CELL|0))*m.nx+Math.max(0,Math.min(m.nx-1,x/CELL|0)),spotOf=(m,i)=>[(i%m.nx+.5)*CELL,((i/m.nx|0)+.5)*CELL];
 const clearLine=(m,[a,b],[c,d])=>{const n=Math.ceil(Math.hypot(c-a,d-b)/.06);for(let i=0;i<=n;i++)if(!m.ok[cellOf(m,a+(c-a)*i/n,b+(d-b)*i/n)])return false;return true};
 // floods outward from the pet; `pick` chooses among everywhere it can reach
-function wayTo(p,pick){const m=floorMap(p.fat);let s=cellOf(m,p.x,p.z),from,q;
+function wayTo(p,pick){const m=floorMap(p.fat);let s=cellOf(m,p.x,p.z),from,q,lead=[];
  // boxed into a small gap between pieces: the way starts on the nearest floor that leads somewhere
- for(let n=0,no=null;n<4;n++){if(!m.ok[s]||no){let d=1e9,t=-1;for(let i=0;i<m.ok.length;i++)if(m.ok[i]&&!no?.has(i)){const[x,z]=spotOf(m,i),e=(x-p.x)**2+(z-p.z)**2;if(e<d){d=e;t=i}}if(t<0){if(!q)return null;break}s=t}
+ for(let n=0,no=null;n<4;n++){if(!m.ok[s]||no){let d=1e9,t=-1;
+   // squeezing out between two pieces, not through them
+   if(p.fat>.06){for(const thin of[.1,.05]){if(p.fat<=thin||t>=0)continue;let to;const l=wayTo({x:p.x,z:p.z,fat:thin},(o,q)=>to=q.find(i=>m.ok[i]&&!no?.has(i)));if(l&&to!==undefined){lead=l;t=to}}}
+   if(t<0)for(let i=0;i<m.ok.length;i++)if(m.ok[i]&&!no?.has(i)){const[x,z]=spotOf(m,i),e=(x-p.x)**2+(z-p.z)**2;if(e<d){d=e;t=i}}if(t<0){if(!q)return null;break}s=t}
   from=new Int32Array(m.ok.length).fill(-1);q=[s];from[s]=s;for(let h=0;h<q.length;h++){const i=q[h],x=i%m.nx,go=(j,ok)=>{if(ok&&from[j]<0&&m.ok[j]){from[j]=i;q.push(j)}};go(i-1,x>0);go(i+1,x<m.nx-1);go(i-m.nx,i>=m.nx);go(i+m.nx,i+m.nx<m.ok.length)}
   if(q.length>40)break;no||=new Set();for(const i of q)no.add(i)}
- let i=pick(m,q);if(i===undefined)return null;const w=[];while(i!==s){w.push(spotOf(m,i));i=from[i]}w.push(spotOf(m,s));w.reverse();const out=[];let a=[p.x,p.z],k=0;while(k<w.length){let j=k;while(j+1<w.length&&clearLine(m,a,w[j+1]))j++;a=w[j];out.push(a);k=j+1}return out}
+ let i=pick(m,q);if(i===undefined)return null;const w=[];while(i!==s){w.push(spotOf(m,i));i=from[i]}w.push(spotOf(m,s));w.reverse();const out=lead;let a=lead.at(-1)||[p.x,p.z],k=lead.length?1:0;while(k<w.length){let j=k;while(j+1<w.length&&clearLine(m,a,w[j+1]))j++;a=w[j];out.push(a);k=j+1}return out}
 const nearest=(x,z)=>(m,q)=>{let d=1e9,b;for(const i of q){const[a,c]=spotOf(m,i),e=(a-x)**2+(c-z)**2;if(e<d){d=e;b=i}}return b},anywhere=(m,q)=>q[Math.random()*q.length|0];
 const petSay=(p,t)=>{p.say=t;p.sayT=1.8;p.tag.textContent=t};
 /* what they get up to between walks. Each act fades in and out over the pose below it: how often a dog and a cat do it, and for how long */

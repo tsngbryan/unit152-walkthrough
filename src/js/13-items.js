@@ -31,7 +31,7 @@ function noteParts(g){g.updateMatrixWorld(true);const B=new THREE.Box3(),out=[];
 const fuses=m=>m.isMesh&&!(m.userData.mirror||m.userData.own||m.isInstancedMesh||m.isSkinnedMesh||Array.isArray(m.material)||m.material.transparent);
 // a small part with nothing special about it joins the rest even when its material is the only one of its kind
 const loose=m=>m.geometry.attributes.position.count<600&&m.receiveShadow&&Object.keys(m.userData).every(k=>k==='root');
-function bake(g){noteParts(g);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),by=new Map(),mt=new THREE.Matrix4();g.traverse(m=>{if(!fuses(m))return;const k=m.material.uuid+m.castShadow;(by.get(k)||by.set(k,[]).get(k)).push(m)});
+function bake(g){noteParts(g);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),by=new Map(),mt=new THREE.Matrix4(),pads=[];g.traverse(m=>{if(m.isMesh&&m.userData.pad)pads.push({m,at:new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld)});if(!fuses(m))return;const k=m.material.uuid+m.castShadow;(by.get(k)||by.set(k,[]).get(k)).push(m)});g.userData.pads=pads;// loose cushions: where each one is, so that they can be moved aside (27c)
  const made=[],list=[...by.values()].filter(l=>l.length>1||loose(l[0])).sort((a,b)=>b[0].castShadow-a[0].castShadow);if(!list.length){g.userData.baked=made;return}
  // everything goes into one set of numbers and each material draws its own stretch of it. What throws a shadow comes first, so that the whole piece throws it in a single draw
  let nv=0,ni=0;// a part that was joined before draws a stretch of a larger set: v is where its corners are, drawRange which triangles
@@ -39,7 +39,7 @@ function bake(g){noteParts(g);const inv=new THREE.Matrix4().copy(g.matrixWorld).
  for(const l of list)for(const m of l){const[,c,,k]=cut(m.geometry);nv+=c;ni+=k}
  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni),nm=new THREE.Matrix3(),plain=a=>a&&!a.isInterleavedBufferAttribute&&!a.normalized?a.array:null;let o=0,q=0;
  const at={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(N,3),uv:new THREE.BufferAttribute(U,2)},ix=new THREE.BufferAttribute(I,1),all=new THREE.Box3();let casts=0,caster=null;
- for(const l of list){const o0=o,q0=q;for(const m of l){const a=m.geometry,p=a.attributes.position,n=a.attributes.normal,u=a.attributes.uv,pa=plain(p),na=plain(n),ua=plain(u),[v0,c,i0,k]=cut(a);mt.multiplyMatrices(inv,m.matrixWorld);nm.getNormalMatrix(mt);const flip=mt.determinant()<0,e=mt.elements,f=nm.elements;
+ for(const l of list){const o0=o,q0=q;for(const m of l){const a=m.geometry,p=a.attributes.position,n=a.attributes.normal,u=a.attributes.uv,pa=plain(p),na=plain(n),ua=plain(u),[v0,c,i0,k]=cut(a),pad=m.userData.pad&&pads.find(q=>q.m===m);if(pad){pad.m=null;pad.v=[o,c];pad.set=at}mt.multiplyMatrices(inv,m.matrixWorld);nm.getNormalMatrix(mt);const flip=mt.determinant()<0,e=mt.elements,f=nm.elements;
    for(let i=v0,j=o*3;i<v0+c;i++,j+=3){const x=pa?pa[i*3]:p.getX(i),y=pa?pa[i*3+1]:p.getY(i),z=pa?pa[i*3+2]:p.getZ(i);P[j]=e[0]*x+e[4]*y+e[8]*z+e[12];P[j+1]=e[1]*x+e[5]*y+e[9]*z+e[13];P[j+2]=e[2]*x+e[6]*y+e[10]*z+e[14];
     const r=na?na[i*3]:n.getX(i),s=na?na[i*3+1]:n.getY(i),t=na?na[i*3+2]:n.getZ(i),X=f[0]*r+f[3]*s+f[6]*t,Y=f[1]*r+f[4]*s+f[7]*t,Z=f[2]*r+f[5]*s+f[8]*t,L=1/(Math.sqrt(X*X+Y*Y+Z*Z)||1);N[j]=X*L;N[j+1]=Y*L;N[j+2]=Z*L}
    if(u)for(let i=v0,j=o*2;i<v0+c;i++,j+=2){U[j]=ua?ua[i*2]:u.getX(i);U[j+1]=ua?ua[i*2+1]:u.getY(i)}

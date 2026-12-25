@@ -76,9 +76,6 @@
 - `node tools/check/fixtures.mjs . 4300 <folder>`: kitchen and bathroom pieces in older designs and seeds, double tap and Replace, on a phone screen.
 - `node tools/check/activities.mjs [picture folder]`: taps on the sofa, TV, art and bed, then four people living at home for eight minutes in fast time (about 40 seconds).
 - `node tools/check/doors.mjs [picture folder]`: shut doors, taps on doors, the stick, a fridge used and interrupted, every fridge and wardrobe in five homes, four people behind shut doors (about 30 seconds).
-<<<<<<< HEAD
 - `node tools/check/cats.mjs [picture folder]`: taps on cat towers with one, two and no cats, and the post for claws (about 20 seconds).
-=======
 - `node tools/check/beta.mjs . 4300 [folder]`: invitation emails (to a stand-in), the link, a typed code, a used one, on phone screens.
->>>>>>> origin/main
 - `node tools/check/people.mjs . 4300`: joining, approving, visiting, the avatar maker and partner editing in a browser.

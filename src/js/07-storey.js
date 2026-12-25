@@ -46,7 +46,7 @@ const signs=new Map();function sign(txt,w,h,{bg='#fff',fg='#222',size=.62,glow=0
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),signs.get(k));return m}
 const putSign=(g,m,x,y,z,ry=0)=>{m.position.set(x,y,z);m.rotation.y=ry;g.add(m);return m};
 // every floor people can walk on outside the homes, as turned boxes: corridors, lobby and the space before each front door
-function areas(){const o=HALL.filter((q,i)=>B5||(storey<29||i===2)).map(q=>rectO(...q));if(DIAG)o.push(DIAG);o.push({...LOB,hl:LOB.hl+.3,hw:LOB.hw+.05},LINK);for(const u of READY){if(storey>topOf(u))continue;const t=UNIT[u][2]*D2R,N=three(u)?[[6.57,.04,8.1,2.05],[8.1,.04,10,1.1]]:[[8.98,-.75,10.7,1.99],[10.7,-.75,12.7,1.15]];for(const[a,b,c,d]of N){const[x,z]=onStorey(u,(a+c)/2,(b+d)/2);o.push({x,z,a:t,hl:(c-a)/2,hw:(d-b)/2,home:u})}}return o}
+function areas(){const o=hallsAt(B5,storey).map(q=>rectO(...q));if(DIAG)o.push(DIAG);o.push({...LOB,hl:LOB.hl+.3,hw:LOB.hw+.05},LINK);for(const u of READY){if(storey>topOf(u))continue;const t=UNIT[u][2]*D2R,N=three(u)?[[6.57,.04,8.1,2.05],[8.1,.04,10,1.1]]:[[8.98,-.75,10.7,1.99],[10.7,-.75,12.7,1.15]];for(const[a,b,c,d]of N){const[x,z]=onStorey(u,(a+c)/2,(b+d)/2);o.push({x,z,a:t,hl:(c-a)/2,hw:(d-b)/2,home:u})}}return o}
 // everything standing on this storey that closes a side of the corridor: homes, stairs, refuse rooms and lifts
 const STAIRS=[[[20.8,-10.4,23.1,-4.2]],[[.9,-2.5,6.4,-.05],[40.95,-.45,43.35,5.8]]];
 const CORES=STAIRS[+B5];
@@ -67,7 +67,7 @@ function lightHall(){const A=areas(),L=[];for(const o of A){const lng=o.hl>=o.hw
  lightPic(hallMap,d,nx,nz);
  const cm=hallCeil(),lm=M('#fdfcf8',LAMP);
  parts={};A.forEach((o,i)=>part(cm,o.hl*2+.3,.2,o.hw*2+.3,o.x,H+.14,o.z,-o.a));L.forEach(([x,z,a])=>{part(M('#8d9398',{roughness:.5}),1.22,.035,.17,x,H+.022,z,-a);part(lm,1.16,.05,.12,x,H-.01,z,-a)});
- {const o=newStack(),b=new THREE.Matrix4().makeTranslation(0,.14,0);for(const u of READY)stack(o,B5,u,storey+1,40,b,false);putStack(o,over);hallStack(B5,storey+1,B5?40:28,over,null,.42)}
+ {const o=newStack(),b=new THREE.Matrix4().makeTranslation(0,.14,0);for(const u of READY)stack(o,B5,u,storey+1,40,b,false);putStack(o,over);hallStack(B5,storey+1,40,over,null,.42)}
  for(const u of READY)if(storey<=topOf(u))for(const[a,b,c,d]of footprint(three(u))){const[x,z]=onStorey(u,(X(a)+X(c))/2/FIT,(Z(b)+Z(d))/2/FIT);part(cm,(c-a)*S/FIT-.06,.2,(d-b)*S/FIT-.06,x,H+.26,z,-UNIT[u][2]*D2R)}
  flushParts(over);ctx.add(over);over.visible=view==='first'}
 // a neighbouring flat at this storey: a closed white box with its front door, plus the floors below it

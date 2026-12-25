@@ -11,7 +11,7 @@ function dropWares(f){for(const w of wares.get(f)?.values()||[]){standAgain(w);u
 const standAgain=w=>{for(const m of w.parts)m.layers.set(0)};
 function joinWares(f,now){let R=wares.get(f);if(!R)wares.set(f,R=new Map());const by=new Map();
  for(const g of f.children){const o=g.userData.item,d=o&&CAT[o.t];if(!d||!JOINT.has(o.t)||d.wall)continue;const u=g.userData;if(!u.jm||!u.jm.equals(g.matrixWorld)){const first=!u.jm;(u.jm||=new THREE.Matrix4()).copy(g.matrixWorld);u.still=first?now-500:now}
-  if(now-u.still<400||o.id===selected||u.off||!g.visible)continue;const k=roomOf(o.x,o.z);let l=by.get(k);if(!l)by.set(k,l=[]);l.push(g)}
+  if(now-u.still<400||o.id===selected||u.off||!g.visible||ajar?.has(o.id))continue;const k=roomOf(o.x,o.z);let l=by.get(k);if(!l)by.set(k,l=[]);l.push(g)}
  for(const k of new Set([...R.keys(),...by.keys()])){const l=by.get(k)||[],key=l.map(g=>g.id).join(),w=R.get(k);if(w?.key===key)continue;if(w){standAgain(w);unbake(w.g);w.g.removeFromParent();R.delete(k)}if(l.length<2)continue;
   const n={key,g:new THREE.Group(),parts:[]};for(const g of l)g.traverse(m=>{if(!fuses(m))return;const c=new THREE.Mesh(m.geometry,m.material);c.castShadow=m.userData.casts??m.castShadow;c.receiveShadow=m.receiveShadow;c.matrixAutoUpdate=false;c.matrix.copy(m.matrixWorld);n.g.add(c);m.layers.set(APART);n.parts.push(m)});
   bake(n.g);scene.add(n.g);R.set(k,n)}

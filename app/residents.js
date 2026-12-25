@@ -1,6 +1,6 @@
-// Accounts for the virtual neighbourhood: join from the group link, sign in with a passkey, keep one home, choose who may see it.
+// Accounts for the virtual neighbourhood: join from an invitation, sign in with a code sent by email, keep one home, choose who may see it.
 // Off unless NEIGHBOURS=on and ADDRESS_KEY (32 random bytes, base64) is set. FOUNDER_INVITE admits the first resident, who runs the place, then stops working.
-// No phone number or password is stored, and an email address only while a beta invitation is open (betas.js). Units and designs are encrypted. A home opens only to
+// No phone number or password is stored. Email addresses, units and designs are encrypted; an address is found again by a keyed hash (codes.js). A home opens only to
 // the people its owner chose, or to every resident if the owner said so; the unit shows only to chosen friends. Not even the founder can open a closed home here.
 // Residents never type to each other: messages are numbers in the list below.
 import crypto from 'node:crypto';
@@ -12,22 +12,25 @@ import { weekly } from './week.js';
 import { callers } from './callers.js';
 import { betas } from './betas.js';
 import { doorstep } from './doorstep.js';
+import { codes } from './codes.js';
+import { address as cleanMail, mailer, masked } from './mail.js';
 
 const DAY = 86_400_000, MAX_HOME = 300_000, COOKIE = '__Host-home';
 const TOKEN = /^[A-Za-z0-9_-]{32}$/, B64 = /^[A-Za-z0-9_-]{1,4000}$/;
 const TOP = { 150: 28, 152: 28, 154: 28 }, UNITS = [130, 132, 134, 136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156];
 // a message is a place in this list, so add new ones at the end. The page shows the same list
 export const PHRASES = ['Hello!', 'Want to come visit?', 'Love this!', 'Thank you!', "You're welcome", 'Come again soon', 'On my way!', 'Not now, maybe later', 'Great idea!', 'Good night!'];
-const WHY = 4, TERMS = 1;
+const WHY = 4, TERMS = 2, STAY = 365, QUEUE = 200;
 const sha = b => crypto.createHash('sha256').update(b).digest();
 const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(a, b);
 
-export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, newId, origin, env }) {
+export function residents({ db, tx, limit, count, siteLimit, json, room, Refuse, hash, newId, origin, env }) {
   const secret = Buffer.from(env.ADDRESS_KEY || '', 'base64');
   if (!db || env.NEIGHBOURS !== 'on' || secret.length !== 32) return null;
   const rpId = new URL(origin).hostname, rpHash = sha(rpId), founder = TOKEN.test(env.FOUNDER_INVITE || '') ? hash(env.FOUNDER_INVITE) : '';
   db.exec(`CREATE TABLE IF NOT EXISTS residents(id TEXT PRIMARY KEY, name TEXT NOT NULL, address BLOB, recovery TEXT NOT NULL, at INTEGER NOT NULL, state TEXT NOT NULL, founder INTEGER NOT NULL, door TEXT NOT NULL, look TEXT NOT NULL, terms INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS passkeys(id TEXT PRIMARY KEY, resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, spki BLOB NOT NULL, count INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS mails(resident TEXT PRIMARY KEY REFERENCES residents(id) ON DELETE CASCADE, mark TEXT NOT NULL UNIQUE, box BLOB NOT NULL);
     CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, until INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS invites(id TEXT PRIMARY KEY, until INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS friends(home TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, guest TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, ok INTEGER NOT NULL, PRIMARY KEY(home, guest));
@@ -40,10 +43,12 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
   const game = experience({ db, tx, Refuse, seal, unseal });
   const calls = callers({ db, tx, Refuse, earn: game.earn });
   const week = weekly({ db, tx, Refuse, seal, unseal, earn: game.earn, rand: n => crypto.randomInt(n) });
-  const beta = betas({ db, Refuse, seal, unseal, secret, newId, origin, env });
+  const mail = mailer({ db, origin, env, newId });
+  const beta = betas({ db, Refuse, seal, unseal, secret, newId, origin, post: mail });
+  const code = codes({ db, Refuse, secret, seal, unseal, hash, newId, post: mail });
   const step = doorstep({ db, tx, Refuse, rand: n => crypto.randomInt(n), seal, unseal });
   let changed = 0;
-  const sweep = () => { const t = Date.now(); game.sweep(t); week.sweep(t); if (week.settle(t)) changed++; calls.sweep(t); beta.sweep(t); db.prepare('DELETE FROM sessions WHERE until<?').run(t); db.prepare('DELETE FROM invites WHERE until<?').run(t); for (const [k, v] of asked) if (v.until < t) asked.delete(k); };
+  const sweep = () => { const t = Date.now(); game.sweep(t); week.sweep(t); if (week.settle(t)) changed++; calls.sweep(t); beta.sweep(t); code.sweep(t); db.prepare('DELETE FROM sessions WHERE until<?').run(t); db.prepare('DELETE FROM invites WHERE until<?').run(t); for (const [k, v] of asked) if (v.until < t) asked.delete(k); };
   const asked = new Map(); sweep(); setInterval(sweep, 60_000).unref();
 
   // the resident's id is bound in, so an address copied onto another row does not open
@@ -69,43 +74,33 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     return { unit: a.unit, storey: a.storey };
   }
 
-  function ask(kind, more = {}) {
+  // Passkeys were how people signed in before 25 December 2026. Nobody can make one any more; one made earlier opens the home until its owner has added an email address
+  function ask() {
     if (asked.size > 5000) throw new Refuse(429, 'The site is busy. Try again in a few minutes.');
-    const challenge = crypto.randomBytes(32).toString('base64url'); asked.set(challenge, { kind, until: Date.now() + 5 * 60_000, ...more }); return challenge;
+    const challenge = crypto.randomBytes(32).toString('base64url'); asked.set(challenge, { until: Date.now() + 5 * 60_000 }); return challenge;
   }
-  // each challenge works once, for the one thing it was given for
-  function answered(kind, clientData, authData) {
+  // each challenge works once
+  function answered(clientData, authData) {
     let c; try { c = JSON.parse(clientData); } catch { throw new Refuse(400, 'Sign-in did not work. Try again.'); }
     const q = asked.get(c?.challenge); asked.delete(c?.challenge);
-    if (!q || q.kind !== kind || q.until < Date.now()) throw new Refuse(400, 'That took too long. Try again.');
-    if (c.type !== (kind === 'enter' ? 'webauthn.get' : 'webauthn.create') || c.origin !== origin || c.crossOrigin === true || authData.length < 37 || !same(authData.subarray(0, 32), rpHash) || (authData[32] & 5) !== 5) throw new Refuse(400, 'Sign-in did not work. Try again.');
-    return q;
+    if (!q || q.until < Date.now()) throw new Refuse(400, 'That took too long. Try again.');
+    if (c.type !== 'webauthn.get' || c.origin !== origin || c.crossOrigin === true || authData.length < 37 || !same(authData.subarray(0, 32), rpHash) || (authData[32] & 5) !== 5) throw new Refuse(400, 'Sign-in did not work. Try again.');
   }
   const bin = v => { if (typeof v !== 'string' || !B64.test(v)) throw new Refuse(400, 'Sign-in did not work. Try again.'); return Buffer.from(v, 'base64url'); };
-  function newKey(kind, r = {}) {
-    const auth = bin(r?.auth), spki = bin(r?.key), q = answered(kind, bin(r?.client), auth), n = auth.length > 55 ? auth.readUInt16BE(53) : 0;
-    if (!(auth[32] & 64) || n < 16 || n > 1023 || auth.length < 55 + n) throw new Refuse(400, 'Sign-in did not work. Try again.');
-    let k; try { k = crypto.createPublicKey({ key: spki, format: 'der', type: 'spki' }); } catch { throw new Refuse(400, 'This phone\'s passkey is not supported.'); }
-    const d = k.asymmetricKeyDetails;
-    if (!(k.asymmetricKeyType === 'ec' && d.namedCurve === 'prime256v1') && !(k.asymmetricKeyType === 'rsa' && d.modulusLength >= 2048)) throw new Refuse(400, 'This phone\'s passkey is not supported.');
-    return { q, id: auth.subarray(55, 55 + n).toString('base64url'), spki, count: auth.readUInt32BE(33) };
-  }
-  const saveKey = (resident, k) => {
-    if (db.prepare('SELECT 1 FROM passkeys WHERE id=?').get(k.id)) throw new Refuse(409, 'This passkey is already in use.');
-    if (db.prepare('SELECT count(*) n FROM passkeys WHERE resident=?').get(resident).n >= 10) throw new Refuse(409, 'You have 10 passkeys already.');
-    db.prepare('INSERT INTO passkeys VALUES(?,?,?,?)').run(k.id, resident, k.spki, k.count);
-  };
-
   const cookie = (res, v, age) => res.setHeader('Set-Cookie', `${COOKIE}=${v}; Path=/; Max-Age=${age}; Secure; HttpOnly; SameSite=Strict`);
-  function enter(res, resident) { const s = newId(); db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(hash(s), resident, Date.now() + 90 * DAY); cookie(res, s, 90 * 86_400); }
+  function enter(res, resident) { const s = newId(); db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(hash(s), resident, Date.now() + STAY * DAY); cookie(res, s, STAY * 86_400); }
   const sessionOf = req => { const m = String(req.headers.cookie || '').match(/(?:^|;\s*)__Host-home=([A-Za-z0-9_-]{32})(?:;|$)/); return m ? hash(m[1]) : ''; };
+  // a phone in use stays signed in: once a month its year starts again
+  function stay(req, res) { const id = sessionOf(req), t = Date.now(); if (db.prepare('UPDATE sessions SET until=? WHERE id=? AND until>? AND until<?').run(t + STAY * DAY, id, t, t + (STAY - 30) * DAY).changes) cookie(res, req.headers.cookie.match(/__Host-home=([A-Za-z0-9_-]{32})/)[1], STAY * 86_400); }
   function who(req, inside = true) {
     const r = db.prepare('SELECT r.* FROM sessions s JOIN residents r ON r.id=s.resident WHERE s.id=? AND s.until>?').get(sessionOf(req), Date.now());
     if (!r) throw new Refuse(401, 'Sign in first.');
     // counted per resident: many phones share one address on a mobile network
     limit({ headers: { 'x-real-ip': r.id } }, 'resident', 600, 10); if (inside && r.state !== 'in') throw new Refuse(403, 'You can design your home now. Visiting opens once you are approved.'); return r;
   }
-  const show = r => ({ id: r.id, name: r.name, look: JSON.parse(r.look), door: r.door, state: r.state, founder: !!r.founder, ...(game.plays(r) ? { play: true } : post.kept(r.id)), address: unseal(r.id, r.address), rev: db.prepare('SELECT rev FROM homes WHERE resident=?').get(r.id)?.rev || 0 });
+  const mailOf = id => { const m = db.prepare('SELECT box FROM mails WHERE resident=?').get(id); return m ? unseal(id, m.box) : null; };
+  const livesAt = mark => db.prepare('SELECT r.* FROM mails m JOIN residents r ON r.id=m.resident WHERE m.mark=?').get(mark);
+  const show = r => ({ id: r.id, name: r.name, look: JSON.parse(r.look), door: r.door, state: r.state, founder: !!r.founder, ...(game.plays(r) ? { play: true } : post.kept(r.id)), address: unseal(r.id, r.address), mail: masked(mailOf(r.id)), rev: db.prepare('SELECT rev FROM homes WHERE resident=?').get(r.id)?.rev || 0 });
   // the founder's code works only while nobody lives here
   const invited = code => {
     if (typeof code !== 'string' || !TOKEN.test(code)) return null; const id = hash(code);
@@ -113,7 +108,36 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     return db.prepare('SELECT 1 FROM invites WHERE id=? AND until>?').get(id, Date.now()) ? id : null;
   };
   const NOT_INVITED = 'This invite has run out. Ask in the group chat for a new one.';
-  const recovery = () => newId();
+  // what an invitation is good for, or a reason why it does not work. A beta code that went out by email brings its address along
+  function admit(invite) {
+    const id = invited(invite); if (id) return { kind: 'group', id };
+    if (typeof invite !== 'string' || TOKEN.test(invite)) throw new Refuse(403, NOT_INVITED);
+    // a visitor who opened the parcel at the door may ask to join; the founder still decides (doorstep.js)
+    if (step.read(invite)) {
+      if (db.prepare("SELECT count(*) n FROM residents WHERE state='waiting'").get().n >= QUEUE) throw new Refuse(409, 'Many people are waiting to be let in. Try again in a few days.');
+      return { kind: 'step', id: invite };
+    }
+    const b = beta.find(invite); return { kind: 'beta', id: b.mark, to: b.to };
+  }
+  // the invitation is spent here and checked again, so two people cannot both become the founder or share one code. Call inside a transaction
+  function accept({ kind, id }) {
+    if (kind === 'beta') { beta.use(id); return { state: 'in', founder: 0 }; }
+    if (kind === 'step') { if (!step.read(id)) throw new Refuse(403, 'That parcel has gone back.'); return { state: 'waiting', founder: 0 }; }
+    if (id === founder && !db.prepare('SELECT 1 FROM residents').get()) return { state: 'in', founder: 1 };
+    if (!db.prepare('SELECT 1 FROM invites WHERE id=? AND until>?').get(id, Date.now())) throw new Refuse(403, NOT_INVITED); return { state: 'waiting', founder: 0 };
+  }
+  // what a newcomer fills in, checked
+  function newcomer(b) {
+    if (b.terms !== TERMS) throw new Refuse(403, 'Please accept the terms of use first.');
+    return { name: cleanName(b.name), address: cleanAddress(b.address), look: cleanLook(b.look?.a25 || b.look?.a26 ? { ...b.look, a25: 0, a26: 0 } : b.look) };
+  }
+  // inside a transaction. The recovery column is from before email codes; it gets a value nobody knows
+  function moveIn(res, inv, p, to) {
+    const { state, founder: first } = accept(inv), id = newId();
+    db.prepare('INSERT INTO residents VALUES(?,?,?,?,?,?,?,?,?,?)').run(id, p.name, seal(id, p.address), hash(newId()), Date.now(), state, first, 'closed', p.look, TERMS);
+    db.prepare('INSERT INTO mails VALUES(?,?,?)').run(id, code.markOf(to), seal(id, to)); if (inv.kind === 'beta') game.letTry(id, true); enter(res, id); return id;
+  }
+  const byId = id => db.prepare('SELECT * FROM residents WHERE id=?').get(id);
   const notBanned = r => { if (r.state === 'banned') throw new Refuse(403, 'This account has been closed for breaking the terms of use.'); };
   const founderOnly = req => { const r = who(req); if (!r.founder) throw new Refuse(404, 'Not found.'); return r; };
   const GONE = 'That home is not open to you.';
@@ -137,34 +161,53 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
   const homes = {
     async 'POST /api/home/ask'(req) {
       limit(req, 'ask', 600, 10); const { to, invite } = await json(req, 1000) || {};
-      if (to === 'enter') return { challenge: ask('enter'), rpId };
-      if (to === 'join') {
-        const id = invited(invite); let code = '';
-        if (!id) { if (typeof invite !== 'string' || TOKEN.test(invite)) throw new Refuse(403, NOT_INVITED); limit(req, 'code', 60, 10); code = beta.find(invite); }
-        const user = newId(); return { challenge: ask('join', { invite: id, beta: code, user }), rpId, user };
-      }
-      if (to === 'add') { const r = who(req, false); return { challenge: ask('add', { user: r.id }), rpId, user: r.id }; }
+      if (to === 'enter') return { challenge: ask(), rpId };
+      if (to === 'join') { limit(req, 'code', 60, 10); return { mail: masked(admit(invite).to) }; }
       throw new Refuse(400, 'The request could not be read.');
     },
+    // a code by email: to join with an invitation, to sign in, or (add) to change the address of the account that is signed in
+    async 'POST /api/home/mail'(req) {
+      limit(req, 'mail', 40, 10); siteLimit('mail', 3000); const { mail: m, invite, add } = await json(req, 1000) || {}, me = add === true ? who(req, false) : null, to = cleanMail(m);
+      if (!to) throw new Refuse(400, 'That email address does not look right.'); if (!mail.on) throw new Refuse(503, 'Email is not connected yet.'); room();
+      let inv = null; if (!me && invite !== undefined) { limit(req, 'code', 60, 10); inv = admit(invite); }
+      const mark = code.markOf(to); if (me) limit({ headers: { 'x-real-ip': me.id } }, 'newmail', 5, 1440); else count('mailto' + mark + (req.headers['x-real-ip'] || ''), 5, 60);
+      const ticket = code.ask({ to, kind: me ? 'add' : 'in', who: me?.id, invite: inv ? inv.kind + ':' + inv.id : '', real: !!me || !!inv || !!livesAt(mark) });
+      // old: somebody here still has a passkey, so the page offers that way in too
+      return { ticket, ...(!me && db.prepare('SELECT 1 FROM passkeys').get() && { old: true }) };
+    },
+    // the code from the email. Only now does anyone learn whether the address has an account
+    async 'POST /api/home/code'(req, url, res) {
+      limit(req, 'try', 100, 10); const b = await json(req, 20_000) || {}, q = code.check(b.ticket, b.code), owner = livesAt(q.mark), [, kind, id] = q.invite.match(/^([a-z]+):(.+)$/) || [];
+      if (q.kind === 'add') {
+        const me = who(req, false); if (me.id !== q.who) throw new Refuse(403, 'Sign in first.'); if (owner && owner.id !== me.id) throw new Refuse(409, 'That address already belongs to another home here.');
+        const was = mailOf(me.id);
+        tx(() => { code.done(q.id); db.prepare('INSERT INTO mails VALUES(?,?,?) ON CONFLICT(resident) DO UPDATE SET mark=excluded.mark, box=excluded.box').run(me.id, q.mark, seal(me.id, q.to)); db.prepare('DELETE FROM passkeys WHERE resident=?').run(me.id); db.prepare('UPDATE residents SET recovery=? WHERE id=?').run(hash(newId()), me.id); });
+        if (was && was.toLowerCase() !== q.to.toLowerCase()) mail.send({ to: was, from: 'code', subject: 'Your sign-in email was changed', text: 'Your home on Smart Home Picker now opens with another email address.\n\nWas this not you? Tell the person who runs the site, in the group chat.\n' }).catch(() => {});
+        return show(me);
+      }
+      if (owner) {
+        notBanned(owner);
+        tx(() => { code.done(q.id); if (kind === 'beta' && !game.plays(owner)) { beta.use(id); db.prepare("UPDATE residents SET state='in' WHERE id=?").run(owner.id); game.letTry(owner.id, true); } enter(res, owner.id); });
+        return show(byId(owner.id));
+      }
+      if (!kind) throw new Refuse(410, 'That code has run out. Ask for a new one.');
+      siteLimit('join', 600); const p = newcomer(b); return show(byId(tx(() => { code.done(q.id); return moveIn(res, { kind, id }, p, q.to); })));
+    },
+    // an emailed invitation was sent to one address only, so holding its code already proves that address
     async 'POST /api/home/join'(req, url, res) {
-      limit(req, 'join', 200, 60); siteLimit('join', 600); room();
-      const b = await json(req, 20_000) || {}; if (b.terms !== TERMS) throw new Refuse(403, 'Please accept the terms of use first.');
-      const name = cleanName(b.name), address = cleanAddress(b.address), look = cleanLook(b.look?.a25 || b.look?.a26 ? { ...b.look, a25: 0, a26: 0 } : b.look), k = newKey('join', b.passkey), id = k.q.user, code = recovery();
-      tx(() => {
-        // checked again here, so two people cannot both become the founder
-        const first = !k.q.beta && k.q.invite === founder && !db.prepare('SELECT 1 FROM residents').get();
-        if (k.q.beta) beta.use(k.q.beta); else if (!first && !db.prepare('SELECT 1 FROM invites WHERE id=? AND until>?').get(k.q.invite, Date.now())) throw new Refuse(403, NOT_INVITED);
-        db.prepare('INSERT INTO residents VALUES(?,?,?,?,?,?,?,?,?,?)').run(id, name, seal(id, address), hash(code), Date.now(), first || k.q.beta ? 'in' : 'waiting', first ? 1 : 0, 'closed', look, TERMS); if (k.q.beta) game.letTry(id, true); saveKey(id, k); enter(res, id);
-      });
-      return { ...show(db.prepare('SELECT * FROM residents WHERE id=?').get(id)), recovery: code };
+      limit(req, 'join', 200, 60); limit(req, 'code', 60, 10); siteLimit('join', 600); room();
+      const b = await json(req, 20_000) || {}, inv = admit(b.invite), p = newcomer(b); if (!inv.to) throw new Refuse(400, 'Type your email address first.');
+      // an invitation lasts two weeks, too long to open a home that exists
+      if (livesAt(code.markOf(inv.to))) throw new Refuse(409, 'You already have a home here. Sign in with your email.');
+      return show(byId(tx(() => moveIn(res, inv, p, inv.to))));
     },
     // someone who already lives here and gets a beta code: approved, with Experience. A code is not spent on a person who has both
     async 'POST /api/home/redeem'(req) {
       const r = who(req, false); limit({ headers: { 'x-real-ip': r.id } }, 'code', 20, 10); const { code } = await json(req, 1000) || {}; notBanned(r); if (game.plays(r)) return show(r);
-      const c = beta.find(code); tx(() => { beta.use(c); db.prepare("UPDATE residents SET state='in' WHERE id=?").run(r.id); game.letTry(r.id, true); }); return show({ ...r, state: 'in' });
+      const c = beta.find(code).mark; tx(() => { beta.use(c); db.prepare("UPDATE residents SET state='in' WHERE id=?").run(r.id); game.letTry(r.id, true); }); return show({ ...r, state: 'in' });
     },
     async 'POST /api/home/enter'(req, url, res) {
-      limit(req, 'enter', 600, 10); const b = await json(req, 20_000) || {}, client = bin(b.client), auth = bin(b.auth), sig = bin(b.sig); answered('enter', client, auth);
+      limit(req, 'enter', 600, 10); const b = await json(req, 20_000) || {}, client = bin(b.client), auth = bin(b.auth), sig = bin(b.sig); answered(client, auth);
       const k = typeof b.id === 'string' && db.prepare('SELECT * FROM passkeys WHERE id=?').get(b.id), n = auth.readUInt32BE(33);
       let ok = false; try { ok = !!k && crypto.verify('sha256', Buffer.concat([auth, sha(client)]), { key: Buffer.from(k.spki), format: 'der', type: 'spki' }, sig); } catch { /* a malformed signature */ }
       // a counter that goes backwards means the passkey was copied
@@ -173,16 +216,13 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
       tx(() => { db.prepare('UPDATE passkeys SET count=? WHERE id=?').run(n, k.id); enter(res, k.resident); });
       return show(r);
     },
-    // a lost phone: the recovery code signs in once, ends every other session and is replaced
+    // the recovery code from before email codes: for an account that has no address yet. It ends every other session
     async 'POST /api/home/recover'(req, url, res) {
       limit(req, 'recover', 10, 60); const { code } = await json(req, 1000) || {};
-      const r = typeof code === 'string' && TOKEN.test(code) && db.prepare('SELECT * FROM residents WHERE recovery=?').get(hash(code)); if (!r) throw new Refuse(401, 'That recovery code does not work.');
-      notBanned(r); const next = recovery();
-      tx(() => { db.prepare('UPDATE residents SET recovery=? WHERE id=?').run(hash(next), r.id); db.prepare('DELETE FROM sessions WHERE resident=?').run(r.id); db.prepare('DELETE FROM passkeys WHERE resident=?').run(r.id); enter(res, r.id); });
-      return { ...show(r), recovery: next };
+      const r = typeof code === 'string' && TOKEN.test(code) && db.prepare('SELECT * FROM residents WHERE recovery=? AND id NOT IN (SELECT resident FROM mails)').get(hash(code)); if (!r) throw new Refuse(401, 'That recovery code does not work.');
+      notBanned(r); tx(() => { db.prepare('DELETE FROM sessions WHERE resident=?').run(r.id); enter(res, r.id); }); return show(r);
     },
-    async 'POST /api/home/add'(req) { const r = who(req, false), k = newKey('add', (await json(req, 20_000))?.passkey); if (k.q.user !== r.id) throw new Refuse(400, 'Sign-in did not work. Try again.'); tx(() => saveKey(r.id, k)); return { ok: true }; },
-    async 'GET /api/home/me'(req) { return show(who(req, false)); },
+    async 'GET /api/home/me'(req, url, res) { const r = who(req, false); stay(req, res); return show(r); },
     async 'POST /api/home/me'(req) {
       const r = who(req, false), b = await json(req, 5000) || {}, name = b.name === undefined ? r.name : cleanName(b.name), address = b.address === undefined ? unseal(r.id, r.address) : cleanAddress(b.address), look = b.look === undefined ? r.look : cleanLook(b.look), door = b.door === undefined ? r.door : b.door;
       if (!['closed', 'some', 'all'].includes(door)) throw new Refuse(400, 'The request could not be read.');
@@ -297,10 +337,11 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
       const o = typeof id === 'string' && id !== me.id && db.prepare('SELECT id, state FROM residents WHERE id=?').get(id); if (!o || !['in', 'banned', 'no'].includes(to) || to === 'no' && o.state !== 'waiting') throw new Refuse(400, 'The request could not be read.');
       tx(() => { if (to === 'no') db.prepare('DELETE FROM residents WHERE id=?').run(o.id); else db.prepare('UPDATE residents SET state=? WHERE id=?').run(to, o.id); if (to === 'banned') db.prepare('DELETE FROM sessions WHERE resident=?').run(o.id); }); return { ok: true };
     },
-    async 'POST /api/home/leave'(req, url, res) { db.prepare('DELETE FROM sessions WHERE id=?').run(sessionOf(req)); cookie(res, '', 0); return { ok: true }; },
+    // others: a lost phone, so every other phone is signed out and this one stays
+    async 'POST /api/home/leave'(req, url, res) { if ((await json(req, 1000))?.others === true) { const r = who(req, false); return { ok: true, n: db.prepare('DELETE FROM sessions WHERE resident=? AND id<>?').run(r.id, sessionOf(req)).changes }; } db.prepare('DELETE FROM sessions WHERE id=?').run(sessionOf(req)); cookie(res, '', 0); return { ok: true }; },
     async 'DELETE /api/home/me'(req, url, res) { db.prepare('DELETE FROM residents WHERE id=?').run(who(req, false).id); cookie(res, '', 0); return { ok: true }; },
   };
-  const QUIET = ['doorstep', 'keep', 'ask', 'enter', 'recover', 'add', 'design', 'visit', 'say', 'report', 'invite', 'beta', 'leave', 'parcels', 'petfind', 'feedback', 'inbox', 'did', 'gift', 'week', 'heart', 'move', 'call', 'callers'].map(k => 'POST /api/home/' + k);
+  const QUIET = ['doorstep', 'keep', 'ask', 'mail', 'enter', 'recover', 'design', 'visit', 'say', 'report', 'invite', 'beta', 'leave', 'parcels', 'petfind', 'feedback', 'inbox', 'did', 'gift', 'week', 'heart', 'move', 'call', 'callers'].map(k => 'POST /api/home/' + k);
   for (const [k, f] of Object.entries(homes)) if (!k.startsWith('GET ') && !QUIET.includes(k)) homes[k] = async (...a) => { try { return await f(...a); } finally { changed++; live.check(); } };
-  return homes;
+  return { api: homes, mail: mail.health };
 }

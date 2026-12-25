@@ -1,17 +1,18 @@
 // a resident on a phone opens the first parcel with real taps, uses what was inside and cannot keep a piece that was never unwrapped.
 // node tools/check/parcels.mjs <repo folder> <free port> [folder for pictures]
+import {mailbox} from './mailbox.mjs';
 import {createRequire} from 'node:module';import {spawn,execSync} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import crypto from 'node:crypto';const {chromium}=createRequire(execSync('npm root -g').toString().trim()+'/')('playwright');
 const [,,root,port,out]=process.argv,U='http://127.0.0.1:'+port,F='f'.repeat(32),H='https://homes.test/',dir=fs.mkdtempSync(os.tmpdir()+'/post-');
-const srv=spawn('npx',['--yes','node@24',root+'/app/server.js'],{detached:true,stdio:'ignore',env:{...process.env,PORT:port,DATA_DIR:dir,SITE_HOST:'homes.test',NEIGHBOURS:'on',ADDRESS_KEY:crypto.randomBytes(32).toString('base64'),FOUNDER_INVITE:F}});
+const box=await mailbox();
+const srv=spawn('npx',['--yes','node@24',root+'/app/server.js'],{detached:true,stdio:'ignore',env:{...process.env,PORT:port,DATA_DIR:dir,SITE_HOST:'homes.test',NEIGHBOURS:'on',ADDRESS_KEY:crypto.randomBytes(32).toString('base64'),FOUNDER_INVITE:F,...box.env}});
 for(let i=0;i<80;i++){try{await fetch(U+'/health');break}catch{await new Promise(r=>setTimeout(r,150))}}
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),err=[];let ok=true,jar='';const say=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)ok=false};
 const c=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:out?2:1}),p=await c.newPage();p.on('pageerror',e=>err.push(String(e)));p.on('console',m=>m.type()==='error'&&!/ERR_FAILED|fonts/.test(m.text())&&err.push(m.text().slice(0,200)));
 await p.route('**/*',async r=>{const u=new URL(r.request().url());if(u.host!=='homes.test'||u.pathname.endsWith('/home/live'))return r.abort();const h={...r.request().headers(),host:'homes.test',cookie:jar};delete h['accept-encoding'];const q=await r.fetch({url:U+u.pathname+u.search,headers:h,maxRedirects:0}),o={...q.headers()},k=o['set-cookie'];if(k)jar=k.split(';')[0];for(const x of['set-cookie','content-encoding','content-length'])delete o[x];await r.fulfill({status:q.status(),headers:o,body:await q.body()})});
-const s=await c.newCDPSession(p);await s.send('WebAuthn.enable');await s.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}});
 await p.addInitScript(()=>{localStorage.getItem('unit152.ui')||localStorage.setItem('unit152.ui',JSON.stringify({unit:152,storey:7,view:'third',nomini:1}))});
 const shown=(q,t=25000)=>p.waitForFunction(q=>{const e=document.querySelector(q);return e&&!e.hidden&&e.getClientRects().length},q,{timeout:t}).then(()=>true,()=>false),click=q=>p.evaluate(q=>document.querySelector(q).click(),q),pic=n=>out&&p.screenshot({path:out+'/'+n+'.jpg',type:'jpeg',quality:88}),api=(m,q,j)=>fetch(U+'/api/home/'+q,{method:m,headers:{cookie:jar},body:j&&JSON.stringify(j)}).then(async r=>({s:r.status,j:await r.json()}));
 try{
-await p.goto(H+'#j='+F);say('join form',await shown('#alias',60000));await p.evaluate(()=>{document.getElementById('alias').value='Mei';document.getElementById('agree').checked=true});await click('[data-a=join]');await shown('[data-a=gotcode]');await click('[data-a=gotcode]');
+await p.goto(H+'#j='+F);say('join form',await shown('#alias',60000));await box.join(p,'Mei');
 say('a parcel is waiting',await shown('[data-a=unwrap]'));await click('[data-a=keep]');await click('#tbtn');say('the founder has two modes',await shown('#mode'));say('nothing of the game in Design',await p.evaluate(()=>document.getElementById('games').hidden));await pic('0-design');await p.tap('#m-play');say('button on the view',await shown('#parcelb'));await pic('1-door');
 await p.tap('#parcelb');say('stage opens',await shown('#ubhint'));await p.waitForTimeout(700);await pic('2-parcel');
 for(let i=0;i<3;i++){await p.touchscreen.tap(195,420);await p.waitForTimeout(500);if(i===1)await pic('3-cut')}say('something was inside',await shown('#ubfound'));await p.waitForTimeout(2500);await pic('4-found');

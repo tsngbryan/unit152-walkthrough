@@ -24,7 +24,7 @@ setInterval(()=>{if(document.hidden||VISIT||$('hoodt').hidden)return;if(my){if(!
 function placeLoan(f){const o={id:uid(),t:f[0],st:f[1],x:0,z:0,r:0},there=atHome(o.t,o.st)[0];if(!there&&!roomFor(o.t))return;if(editing)setEdit(false);setDrawer(false);
  if(!there){const l=ROOMS.findIndex(r=>r.n.startsWith('Living')),q=ROOMS[l].r[0],a=player.yaw+.5,near={x:player.x-Math.sin(a)*1.4,z:player.z-Math.cos(a)*1.4},mid={x:X((q[0]+q[2])/2),z:Z((q[1]+q[3])/2)},was=snapshot();let s=roomIn1(near.x,near.z)===l&&floorSpot(o,near.x,near.z);if(!s||roomIn1(s.x,s.z)!==l)s=floorSpot(o,mid.x,mid.z);o.x=+s.x.toFixed(2);o.z=+s.z.toFixed(2);if(s.r)o.r=s.r;putIn(o);pushUndo(was);saveChange();standClear()}
  find3d(there||o);select(null);if(look3)look3.free=true;showNote('loan')}
-const loanRow=()=>onLoan()?`<div class="who loan"><img src="${asset(`shop/${FINDS[door.i].join('.')}.webp`)}" alt=""><div><b>${loanName()}</b><small>Yours for ${daysLeft()}. Join to keep it.</small></div></div>`:'';
+const loanRow=()=>onLoan()?`<div class="who loan"><img src="${asset(`shop/${FINDS[door.i].join('.')}.webp`)}" alt=""><div><b>${loanName()}</b><small>Yours for ${daysLeft()}. Join to keep it.</small></div>${joinCode&&!signing?'':btn('keepit','Keep it',' class="on"')}</div>`:'';
 // somebody has just joined or signed in, and the design on the screen has not been saved to the account yet
 async function signedIn(){showNote('');if(post.waiting.some(p=>p.n===0)){post.waiting=[];layStep()}if(VISIT||!my)return;const t=door.t;if(!t){setDoor({done:1});return}
  let r;try{r=await home('keep',{ticket:t})}catch(e){if(e.code!==410)return;r={finds:my.finds||[]}}

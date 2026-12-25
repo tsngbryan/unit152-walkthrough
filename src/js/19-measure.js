@@ -52,12 +52,13 @@ canvas.addEventListener('contextmenu',e=>e.preventDefault());
 // two fingers zoom, turn and pan; holding a finger on furniture picks it up for editing
 const fingers=new Map();let two=null,hold=0;
 const pinch=()=>{const[a,b]=[...fingers.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2,a:Math.atan2(b.y-a.y,b.x-a.x)}};
-const pan=(dx,dy)=>{if(roam)return panFree(dx,dy);const s=topCam.dist*.0016;topCam.x-=(Math.cos(topCam.yaw)*dx+Math.sin(topCam.yaw)*dy)*s;topCam.z-=(-Math.sin(topCam.yaw)*dx+Math.cos(topCam.yaw)*dy)*s};
+const pan=(dx,dy)=>{if(roam)return panFree(dx,dy);hand.shoved=true;const s=topCam.dist*.0016;topCam.x-=(Math.cos(topCam.yaw)*dx+Math.sin(topCam.yaw)*dy)*s;topCam.z-=(-Math.sin(topCam.yaw)*dx+Math.cos(topCam.yaw)*dy)*s};
 // overhead: the right button turns the view, and the wheel zooms it, around the point that was last clicked, which stays put on screen
 // third person and overhead stay close to the home; only the free view may leave it for the estate
 let roam=false,homeBox=null;const maxDist=()=>roam?eventOn?.deck?18:270:view==='top'?Math.max(18,Math.min(40,8.5/(.466*camera.aspect))):innerWidth<innerHeight?12:9.5;
 function keepNear(){if(view==='first')return;const c=view==='top'?topCam:player;c.dist=Math.min(c.dist,maxDist());if(view!=='top')return;const lim=(v,a,b)=>Math.max(a,Math.min(b,v));if(roam&&eventOn?.deck){const[a,b]=eventOn.deck;topCam.x=lim(topCam.x,a-9,a+9);topCam.z=lim(topCam.z,b-9,b+9);topCam.y=lim(topCam.y,GY+.5,GY+7);return}if(roam){topCam.x=lim(topCam.x,-300,300);topCam.z=lim(topCam.z,-300,300);topCam.y=lim(topCam.y,GY,130);return}
- topCam.pitch=Math.max(.45,topCam.pitch);if(!homeBox){const W=WALK.slice(0,-1);homeBox=[0,1,2,3].map(i=>Math[i<2?'min':'max'](...W.map(q=>q[i])))}const[a,b,d,e]=homeBox;topCam.x=lim(topCam.x,Math.min(a-1.5,player.x),Math.max(d+1.5,player.x));topCam.z=lim(topCam.z,Math.min(b-1.5,player.z),Math.max(e+1.5,player.z))}
+ topCam.pitch=Math.max(.45,topCam.pitch);if(!homeBox){const W=WALK.slice(0,-1);homeBox=[0,1,2,3].map(i=>Math[i<2?'min':'max'](...W.map(q=>q[i])))}const[a,b,d,e]=homeBox,{x,z}=topCam,g=indoors(player.x,player.z)?0:3;topCam.x=lim(x,Math.min(a-1.5,player.x-g),Math.max(d+1.5,player.x+g));topCam.z=lim(z,Math.min(b-1.5,player.z-g),Math.max(e+1.5,player.z+g));handOver(Math.hypot(x-topCam.x,z-topCam.z))}
+const pastHome=p=>homeBox?Math.hypot(Math.max(homeBox[0]-p.x,0,p.x-homeBox[2]),Math.max(homeBox[1]-p.z,0,p.z-homeBox[3])):0;
 let pivot=null;const PV=new THREE.Vector3(),atOf=c=>new THREE.Vector3(c.x+Math.sin(c.yaw)*Math.cos(c.pitch)*c.dist,Math.sin(c.pitch)*c.dist,c.z+Math.cos(c.yaw)*Math.cos(c.pitch)*c.dist);
 function pivotAt(e){setRay(e);const h=ray.intersectObjects([...floorMeshes,...wallMeshes.filter(m=>m.visible),...furn.children.filter(g=>g.visible)],true)[0];if(h)return pivot=h.point.clone();const p=new THREE.Vector3();if(!ray.ray.intersectPlane(floorPlane,p))return pivot=null;
  if(showCtx&&!onFloor(p.x,p.z)&&!STAND.some(o=>inObb(o,p.x,p.z)))ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-GY),p);pivot=p}

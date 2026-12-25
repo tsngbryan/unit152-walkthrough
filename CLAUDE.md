@@ -35,6 +35,8 @@ People online (`app/online.js`, `POST /api/here`): every open page sends a rando
 - Anything built again and again must give its shapes and pictures back: `unbake(group)` before removing a group that went through `bake`, `dispose()` for textures. A scene that comes and goes (lion, rain) ends with `freeOwn(group)` (04), which leaves shapes kept by `cg()` alone. A mesh whose colour or visibility changes by itself gets `userData.own=1` so that `bake` leaves it alone.
 - Adding or removing a piece: `putIn(o)`, `takeOut(o)`, then `saveChange()` (13). Little plans of the home come from `roomPlan()` or `planBox()` (24a), menu pictures from `cornerPic()` (24).
 - Phones: the loop runs at 30 pictures a second while nothing moves and shadows are redrawn only when `shadowMark()` changes (16). A new number of lights means new shaders for every material, so lights go on and off through `setLights()` and `hangLamps()` (24b), and a big new group comes in through `bringIn()`.
+- `scene.onBeforeRender` (16a) gives every picture its own `renderer.info.render.frame`. Without it, figures lag behind in each picture that follows a redraw of the shadows, which on phones is every third one.
+- After dark the sun is not among the lights. By day it joins when its shaders are built; until then `skyFill()` (24b) lets the sky make up for it, so don't set `hemi.intensity` anywhere else. Dark paint and panes outside get a little sky through the second number of `airy()` (08).
 - Walls, their painted faces and the corridor's cubes (`gather()`) are drawn by a stand-in (16a). The meshes themselves sit on layer `APART`: they can move, hide, change material and be hit by `ray`, `dropRay` and `eyeRay`; a new raycaster needs `layers.enable(APART)`. Build shaders with `buildShaders()`. Kitchen and bathroom pieces (`JOINT`) are joined room by room in `joinWares()` while they stand still.
 - `bake()` gives a piece one set of numbers that its materials share: count triangles with `drawRange`, not with the index.
 - Comparing two designs keeps a second home in the scene. Anything new at the top level that belongs to one home (a group, a list, a cache of its pieces) goes into `homeNow()`, `beHome()` and `emptyHome()` in 24f, and work every home needs goes through `eachHome()`.
@@ -73,6 +75,7 @@ People online (`app/online.js`, `POST /api/here`): every open page sends a rando
 
 - `npm test`: the server, accounts, backups, the small form of models (`app/tight.js`) and the build (Node 24). `BACKUPS.md` says how to restore.
 - `bash tools/check/all.sh <older copy>`: about 100 pictures and saved states of five homes, compared with an older copy.
+- `node tools/check/steady.mjs`: a walk on a phone screen, where the figure must be drawn where it stands in every picture (about 20 seconds).
 - `node tools/check/parcels.mjs . 4300`: the first parcel, points and feedback on a phone screen.
 - `node tools/check/events.mjs 152 man 0 <folder> [smoke|skip]`: the rain and the smoke hunt, played through (`smoke` leaves out the rain, `skip` also the scene at the door).
 - `node tools/check/rarity.mjs . 4300 [folder]`: tiers from the database to the home, forged ones, a rare hat, the founder's trial, on a phone screen (about a minute).

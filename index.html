@@ -1007,10 +1007,10 @@ function storeyGeo(k,mz,A,top,kind){return cg('sg'+[k,mz,A,top,kind],()=>{const 
  {const[x1,z1,x2,z2]=F.ledge;B(x1,z1,x2,z2,-.3,-.16,w,w,w,w,w,shade(w,.8));for(const y of[.25,.55,.85]){B(x1,z1,x2,z1+3,y,y+.035,null,null,null,kk);B(x1,z1,x1+3,z2,y,y+.035,null,kk,null,null);B(x2-3,z1,x2,z2,y,y+.035,null,kk,kk,null)}for(let i=0;i<=4;i++){const x=x1+(x2-x1-3)*i/4;B(x,z1,x+3,z1+3,-.16,.9,kk,kk,kk,kk)}}
  {const[x,z1,z2]=F.yard,a=X(x),o=X(x-44),f=Z(z1+4),h=Z(z2-4);Q([o,-.12,f],[o,-.12,h],[a,-.12,h],[a,-.12,f],[0,1,0],w);Q([o,-.2,f],[o,-.2,h],[o,-.12,h],[o,-.12,f],[-1,0,0],w);Q([a,-.62,f],[a,-.62,h],[o,-.2,h],[o,-.2,f],[-.7,-.7,0],shade(w,.86));for(const[zz,q]of[[f,-1],[h,1]])Q([a,-.62,zz],[o,-.2,zz],[o,-.12,zz],[a,-.12,zz],[0,0,q],w);for(let i=0;i<6;i++){const t=i/5,x0=a-.06-t*.44,y=1.02-t*.34;Q([x0-.03,y,f],[x0-.03,y,h],[x0,y+.05,h],[x0,y+.05,f],[-.7,.7,0],'#b9c0c6')}}}}
  return geoOf(v,n,null,cl,ix)})}
-// outside walls stay bright in the shade, as white paint does under an open sky
-const airK={value:.26},airy=m=>{const base=m.onBeforeCompile;m.onBeforeCompile=function(o,r){base.call(this,o,r);o.uniforms.airK=airK;o.fragmentShader='uniform float airK;\n'+o.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=diffuseColor.rgb*vec3(.9,.97,1.08)*airK;\n#include <opaque_fragment>')};m.customProgramCacheKey=()=>'airy';return m};
-const wallPaint=airy(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88,envMapIntensity:.35})),paneTex=lit=>texCanvasRaw(128,96,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);if(lit){g.addColorStop(0,'#ffe2b0');g.addColorStop(1,'#e8b878')}else{g.addColorStop(0,'#68748b');g.addColorStop(.4,'#363f55');g.addColorStop(1,'#20263a')}x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle=lit?'#120e0a':'#23262c';for(let i=0;i<=4;i++)x.fillRect(Math.min(w-4,Math.max(0,i*w/4-2)),0,4,h);x.fillRect(0,0,w,4);x.fillRect(0,h-4,w,4);x.fillRect(0,h*.34,w,4)}),
- paneM=[0,1].map(()=>new THREE.MeshStandardMaterial({roughness:.22,envMapIntensity:.7}));{const t=paneTex(false);paneM[0].map=paneM[1].map=t;paneM[1].emissiveMap=paneTex(true);paneM[1].emissive.set('#000')}
+// outside walls stay bright in the shade, as white paint does under an open sky. Dark paint and window panes reflect some of that sky too (sheen), or they would come out black
+const SHEEN=[.12,.3],airK={value:.26},airy=(m,sheen=0)=>{const base=m.onBeforeCompile;m.onBeforeCompile=function(o,r){base.call(this,o,r);o.uniforms.airK=airK;o.fragmentShader='uniform float airK;\n'+o.fragmentShader.replace('#include <opaque_fragment>',`outgoingLight+=(diffuseColor.rgb+${sheen.toFixed(3)}*(1.-diffuseColor.rgb))*vec3(.9,.97,1.08)*airK;\n#include <opaque_fragment>`)};m.customProgramCacheKey=()=>'airy'+sheen;return m};
+const wallPaint=airy(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88,envMapIntensity:.35}),SHEEN[0]),paneTex=lit=>texCanvasRaw(128,96,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);if(lit){g.addColorStop(0,'#ffe2b0');g.addColorStop(1,'#e8b878')}else{g.addColorStop(0,'#68748b');g.addColorStop(.4,'#363f55');g.addColorStop(1,'#20263a')}x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle=lit?'#120e0a':'#23262c';for(let i=0;i<=4;i++)x.fillRect(Math.min(w-4,Math.max(0,i*w/4-2)),0,4,h);x.fillRect(0,0,w,4);x.fillRect(0,h-4,w,4);x.fillRect(0,h*.34,w,4)}),
+ paneM=[0,1].map(()=>airy(new THREE.MeshStandardMaterial({roughness:.22,envMapIntensity:.7}),SHEEN[1]));{const t=paneTex(false);paneM[0].map=paneM[1].map=t;paneM[1].emissiveMap=paneTex(true);paneM[1].emissive.set('#000')}
 // stacks storeys a to b of one home of block k5; base places the block in the group they go to
 function stack(out,k5,u,a,b,base,far=base){b=Math.min(b,topOf(u));if(b<a-1)return;const[ox,oz,t,m]=UNITS[+k5][u],k=+three(u),q=new THREE.Matrix4().compose(new THREE.Vector3(ox,0,oz),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,-t*D2R,0)),new THREE.Vector3(1/FIT,1,1/FIT));if(base)q.premultiply(base);const T4=new THREE.Matrix4(),pq=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,m>0?0:Math.PI,0));
  const extra=(kind,n)=>{const e=[k,m,false,false,kind].join('|');(out.g[e]||(out.g[e]=[])).push(q.clone().premultiply(new THREE.Matrix4().makeTranslation(0,(n-storey)*2.8,0)))};if(b===topOf(u))extra(b<40||+u===134?'crownlow':'crown',b);if(a<=2)extra('base',2);if(b<a)return;
@@ -1034,7 +1034,7 @@ function hallStack(k5,a,b,to,base,up=0){const w=WAYS[+k5],C=[...STAIRS[+k5].map(
 function otherBase(){const[ax,ay]=B5?[416,424]:[285,569],t2=(B5?5:26)*D2R,t1=TILT*D2R,c0=[6.24,4.6],a=t2-t1,dx=(ax-SITE[0])*.25,dy=(ay-SITE[1])*.25,x=c0[0]+(dx*Math.cos(t1)+dy*Math.sin(t1))/FIT,z=c0[1]+(-dx*Math.sin(t1)+dy*Math.cos(t1))/FIT;
  return new THREE.Matrix4().makeTranslation(x,0,z).multiply(new THREE.Matrix4().makeRotationY(-a)).multiply(new THREE.Matrix4().makeTranslation(-c0[0],0,-c0[1]))}
 // the outside faces of the chosen home get the block's paint; it changes with the storey
-let clads=[];const PL=()=>cg('sheet',()=>new THREE.PlaneGeometry(1,1)),extM=c=>cg('ext'+c,()=>airy(new THREE.MeshStandardMaterial({color:PAINT[c],roughness:.88,envMapIntensity:.35})));
+let clads=[];const PL=()=>cg('sheet',()=>new THREE.PlaneGeometry(1,1)),extM=c=>cg('ext'+c,()=>airy(new THREE.MeshStandardMaterial({color:PAINT[c],roughness:.88,envMapIntensity:.35}),SHEEN[0]));
 function cladWall(m,w){const[x1,z1,x2,z2]=[X(w.r[0]),Z(w.r[1]),X(w.r[2]),Z(w.r[3])],sx=x2-x1,sz=z2-z1,F=FACE[+R3],off=.05;
  const out=(x,z)=>!inHome(x,z),add=(n,a,b,rule)=>{const p=new THREE.Mesh(PL(),extM('w'));p.scale.set(b-a,1,1);const mid=(a+b)/2-.5;p.position.set(n[0]?n[0]*(.5+.004/sx):mid,0,n[1]?n[1]*(.5+.004/sz):mid);if(n[0])p.position.z=mid;else p.position.x=mid;p.rotation.y=n[0]?n[0]*Math.PI/2:n[1]>0?0:Math.PI;if(rule.over){p.position.x+=n[0]*.004/sx;p.position.z+=n[1]*.004/sz}p.receiveShadow=true;m.add(p);clads.push({p,rule})};
  for(const n of[[1,0],[-1,0],[0,1],[0,-1]]){const pts=[.12,.5,.88].map(t=>n[0]?[n[0]>0?x2+off:x1-off,z1+sz*t]:[x1+sx*t,n[1]>0?z2+off:z1-off]);if(!pts.every(p=>out(...p)))continue;
@@ -1269,7 +1269,7 @@ function grounds(){const g=new THREE.Group(),L0=deckLamps();site.add(g);const K=
 function buildSite(){if(siteBuilt)return;buildTown();reach();
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),M('#a3aa92',{roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.set(CEN.x,GY-1.2,CEN.z);site.add(ground);
 grounds();
- siteBuilt=true;applyLighting()}
+ siteBuilt=true;applyLighting();setTimeout(dayAhead,4000)}
 
 /* ---------- lights outside after dark: void deck, covered walkways, footpaths and streets. Lamps are [x, ground, z, radius of the pool, height of the lamp under a roof, or 0 for a lamp post] ---------- */
 const poolM=new THREE.MeshBasicMaterial({map:texCanvasRaw(128,128,(x,w)=>{const g=x.createRadialGradient(64,64,0,64,64,64);[[0,1],[.25,.62],[.55,.22],[.8,.05],[1,0]].forEach(([p,a])=>g.addColorStop(p,`rgba(255,255,255,${a})`));x.fillStyle=g;x.fillRect(0,0,w,w)}),color:'#ffb873',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),
@@ -3204,7 +3204,9 @@ function flock(){for(const f of flocks.values())f.n=0;for(const f of[...wares.ke
   const a=f.q.instanceMatrix.array,e=m.matrixWorld.elements,o=f.n++*16;for(let i=0;i<16;i++){const v=flip&&i%4===0?-e[i]:e[i];if(Math.abs(a[o+i]-v)>1e-7){a[o+i]=v;f.q.instanceMatrix.needsUpdate=true}}}
  // a material that nothing has used for a while gives its place back
  for(const[k,f]of flocks){f.q.count=f.n;f.q.visible=f.n>0;f.idle=f.n?0:f.idle+1;if(f.idle>900){flockG.remove(f.q);f.q.dispose();flocks.delete(k)}}}
-scene.onBeforeRender=flock;
+// three.js brings a figure's bones and an instanced mesh up to date once per number in render.frame, and drawing the shadows uses up the number of the next picture.
+// Phones draw them every third time, so every third picture showed people where they had been one picture earlier. A number of its own for each picture prevents that
+scene.onBeforeRender=()=>{renderer.info.render.frame++;flock()};
 // builds the shaders of everything in the scene. The single parts are never drawn, so theirs are left out
 function buildShaders(){flock();const l=[...flockOf],was=l.map(m=>m.material);for(const m of l)m.material=null;try{renderer.compile(scene,camera)}finally{l.forEach((m,i)=>m.material=was[i])}}
 /* ---------- labels and minimap ---------- */
@@ -3799,19 +3801,23 @@ function placeSun(){sunTo=1;
  const wins=up&&dz>.02&&open>0,into=sunIndoors(rsDate,rsMin)>0;$('rsn').textContent=clock(rsMin);$('rst').setAttribute('aria-valuetext',clock(rsMin)+'. '+(!up?'The sun is down.':wins&&!into?'The sun is too high or too far to the side, so the hoods and walls shade the '+facing()+' windows.':wins?(open<1?'Sun reaches some of the '+facing()+' windows, and other blocks hide it from the rest.':'Sun reaches the '+facing()+' windows.'):dz>.02?'Other blocks hide the sun from the '+facing()+' windows.':'The sun is on the corridor side, so only sky light comes in.'))}
 function applyLighting(){placeSun();drawSunPath();if(nightK<0){nightK=nightGoal();lampK=lampGoal();hallK=hallGoal();wasDark=dark()}paintLight()}
 function paintLight(){const n=nightK,l=lampK,h=hallK;hallOn.value=h;litOn.value=lampOn.value=l;fill.value=mix(FILL,1,n);skyK.value=envK.value=1-n;
- sun.intensity=sunDay*(1-n);setLights();hemi.intensity=mix(hemiDay,.2,n);blend(hemi.color,hemiC,'#6878a0',n);blend(hemi.groundColor,'#efe6da','#a08c74',n);
+ sun.intensity=sunDay*(1-n);setLights();skyFill();blend(hemi.color,hemiC,'#6878a0',n);blend(hemi.groundColor,'#efe6da','#a08c74',n);
  skyMix.uN.value=n;renderer.toneMappingExposure=mix(.85,1.15,n);const u=skyMix.uD.value;if(scene.background?.isColor)blend(scene.background,'#cfdde6','#0f1424',n);if(scene.fog)blend(scene.fog.color,'#dfe7ec','#141a2a',n).lerp(LB.set('#d9a58a'),u*.55*(1-n*.75));
  PLAMP.emissiveIntensity=mix(.2,2.4,h);M('#fdfcf8',LAMP).emissiveIntensity=mix(.8,2.2,h);hallCeil().emissiveIntensity=mix(.5,.06,n);blend(wallPaint.color,'#ffffff','#7d8494',n);airK.value=mix(.26,.02,n);
  paneM[1].emissive.set('#ffffff');paneM[1].emissiveIntensity=1.25*h;glowHere();for(const m of litOnM)m.emissiveIntensity=2.6*l;for(const m of glowMs.values())m.opacity=.75*l;haloM.opacity=l;townLight();streetLight(h)}
+// after dark the sun is not among the lights. When day comes back it joins once its shaders are built, and until then the sky gives its share, so that nothing outside turns black
+const skyFill=()=>{const n=Math.max(0,nightK);hemi.intensity=mix(hemiDay,.2,n)+(lit3.sun?0:sunDay*(1-n)*.3)};
 const glowHere=()=>{for(const m of shadeMs)m.emissiveIntensity=.9*lampK;for(const q of lampLights)q.intensity=q.userData.full*lampK};
 // eases towards the time that was picked, so that a tap on Evening fades too
 function tickLight(dt){const G=[nightGoal(),lampGoal(),hallGoal()],N=[nightK,lampK,hallK];if(dark()!==wasDark){wasDark=dark();eachHome(refreshLights)}if(G.every((g,i)=>g===N[i]))return;const k=Math.min(1,dt*4.5);[nightK,lampK,hallK]=N.map((v,i)=>Math.abs(G[i]-v)<.004?G[i]:v+(G[i]-v)*k);paintLight()}
 // Every material's shader depends on how many lights there are, so a change of lights means new shaders. They are built in the background, and the lights change once they are ready, so nothing stops meanwhile
 let lit3={sun:true,lamps:[]},shadersFor='';const shaderSets=new Set(),built=()=>renderer.info.programs.every(p=>p.isReady()),lightKey=q=>q.sun+'/'+q.lamps.length;
-function putLights(q){for(const l of lit3.lamps)if(!q.lamps.includes(l))scene.remove(l);for(const l of q.lamps)if(l.parent!==scene)scene.add(l);sun.visible=q.sun;scene.environment=q.sun?envTex:null;lit3=q}
+function putLights(q){for(const l of lit3.lamps)if(!q.lamps.includes(l))scene.remove(l);for(const l of q.lamps)if(l.parent!==scene)scene.add(l);sun.visible=q.sun;scene.environment=q.sun?envTex:null;lit3=q;skyFill()}
 const whenBuilt=(f,t0=performance.now())=>built()||performance.now()-t0>8000?f():setTimeout(whenBuilt,30,f,t0);
 function shadersReady(key,on,off){if(!drawn||shaderSets.has(key))return true;if(shadersFor)return false;shadersFor=key;on();buildShaders();off();setTimeout(whenBuilt,30,()=>{shadersFor='';shaderSets.add(key);setLights()});return false}
 function setLights(){const q={sun:nightK<=.99,lamps:lampLights},was=lit3;if(q.sun===was.sun&&q.lamps===was.lamps)return;const k=lightKey(q);if(k===lightKey(was)||shadersReady(k,()=>putLights(q),()=>putLights(was)))putLights(q)}
+// a home opened in the evening gets its daylight ready beforehand
+function dayAhead(){if(!lit3.sun&&drawn){const was=lit3,q={sun:true,lamps:was.lamps};shadersReady(lightKey(q),()=>putLights(q),()=>putLights(was))}}
 // lamps that take the place of others at once: only the first ones after dark wait for their shaders
 function hangLamps(old){if(old.length&&lampLights.length&&lit3.lamps===old){putLights({...lit3,lamps:lampLights});if(drawn)shaderSets.add(lightKey(lit3))}else setLights()}
 // shows a group once its shaders are ready

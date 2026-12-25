@@ -26,6 +26,8 @@ function flock(){for(const f of flocks.values())f.n=0;for(const f of[...wares.ke
   const a=f.q.instanceMatrix.array,e=m.matrixWorld.elements,o=f.n++*16;for(let i=0;i<16;i++){const v=flip&&i%4===0?-e[i]:e[i];if(Math.abs(a[o+i]-v)>1e-7){a[o+i]=v;f.q.instanceMatrix.needsUpdate=true}}}
  // a material that nothing has used for a while gives its place back
  for(const[k,f]of flocks){f.q.count=f.n;f.q.visible=f.n>0;f.idle=f.n?0:f.idle+1;if(f.idle>900){flockG.remove(f.q);f.q.dispose();flocks.delete(k)}}}
-scene.onBeforeRender=flock;
+// three.js brings a figure's bones and an instanced mesh up to date once per number in render.frame, and drawing the shadows uses up the number of the next picture.
+// Phones draw them every third time, so every third picture showed people where they had been one picture earlier. A number of its own for each picture prevents that
+scene.onBeforeRender=()=>{renderer.info.render.frame++;flock()};
 // builds the shaders of everything in the scene. The single parts are never drawn, so theirs are left out
 function buildShaders(){flock();const l=[...flockOf],was=l.map(m=>m.material);for(const m of l)m.material=null;try{renderer.compile(scene,camera)}finally{l.forEach((m,i)=>m.material=was[i])}}

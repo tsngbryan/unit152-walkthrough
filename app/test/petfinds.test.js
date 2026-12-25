@@ -10,7 +10,7 @@ const DAY = 86_400_000, NOON = Date.UTC(2026, 11, 24, 4);
 function set(rand) {
   const db = new DatabaseSync(':memory:'); db.exec("PRAGMA foreign_keys=ON; CREATE TABLE residents(id TEXT PRIMARY KEY, name TEXT); INSERT INTO residents(id) VALUES('a'),('b')");
   const tx = f => { db.exec('BEGIN'); try { const r = f(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } };
-  let k = 0; rand ||= n => k++ % n; return { db, home: parcels({ db, tx, Refuse, rand }), p: petfinds({ db, tx, Refuse, rand }) };
+  let k = 0; rand ||= n => k++ % n; return { db, home: parcels({ db, tx, Refuse, rand, roll: () => 0 }), p: petfinds({ db, tx, Refuse, rand }) };
 }
 const isPet = i => FINDS[i][0] === 'petfind';
 

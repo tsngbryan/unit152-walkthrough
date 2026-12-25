@@ -23,7 +23,7 @@ const STANDARD=three=>{const o=three?[120,113]:[0,0],n=[],F=(t,st,x,y,r=0,q={})=
   for(const[b,m,t,s,w,x]of[[[368,400],385,[361,342,-90],[278,348],[239.5,312],[332,398]],[[523,350],540,[419,418,90],[447,348],[421,312],[486,352]]]){at=n.length;F('basin','round',...b,-90);T('sprout','herb',-.2,-.07,{y:.78});W('bmirror','lit',m,b[1],-90,1.5);F('toilet','classic',...t);F('screen','towels',...s);W('shower','rain',...w,0,1.5);F('bmat','plain',...x,90)}
   F('srack','boxes',1043,233.6);F('condenser','fan1',260,268,0,{y:-.15});F('condenser','fan1',340,268,0,{y:-.15})}
  return n};
-// a layout without a name isn't offered in the menu: wfh only furnishes two ready-made designs, and saved work and links still point to it
+// a layout without a name isn't offered in the menu: no ready-made design uses wfh any more, but saved work and links still point to it
 const LAYOUTS=R3?{
  empty:{n:'Bare shell',items:[]},
 minimal:{n:'Minimal',items:[
@@ -83,10 +83,10 @@ minimal:{n:'Minimal',items:[
 const PRESETS=[
  {name:'Japandi calm',pal:'japandi',lay:'minimal'},
  {name:'Maximalist jewel',pal:'jewel',lay:'maximal'},
- {name:'Scandi studio',pal:'scandi',lay:'wfh'},
+ {name:'Scandi studio',pal:'scandi',lay:'minimal'},
  {name:'Midnight lounge',pal:'midnight',lay:'maximal'},
  {name:'Terracotta warm',pal:'terracotta',lay:'minimal'},
- {name:'Coastal light',pal:'coastal',lay:'wfh'},
+ {name:'Coastal light',pal:'coastal',lay:'minimal'},
  {name:'Bare shell',pal:'scandi',lay:'empty'},
 ];
 // the order they are shown in. Saved work names a theme by its place in PRESETS, so that order never changes

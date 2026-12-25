@@ -60,7 +60,7 @@ async function openHood(){$('hoodt').hidden=false;const j=location.hash==='#join
  let was;try{was=localStorage.getItem('unit152.in')}catch(e){}if(was)try{my=await home('me')}catch(e){my=null}
  asked=true;wear(my);drawMode()
  if(my&&!VISIT){if(sessionStorage.getItem('openhome')){sessionStorage.removeItem('openhome');openHome().catch(e=>toast(e.message))}else if(state.src==='home'){if(my.rev>homeRev())openHome().catch(()=>{});else keepHome()}}
- if(bc)try{await useCode(bc[1])}catch(e){toast(e.message)}
+ if(bc)try{await useCode(bc[1])}catch(e){signing=!my;toast(e.message)}
  // the founder's link opened by somebody who lives here already. An old group link does nothing
  if(my&&!VISIT&&j&&j[1]!=='open'&&!my.founder)try{my=await home('redeem',{code:j[1]});if(my.founder)toast('You run the place now')}catch(e){}
  if(my){if(mailAsk&&!mailAsk.more.add)mailAsk=null;joinCode='';keepAsk()}await met();

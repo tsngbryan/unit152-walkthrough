@@ -18,7 +18,7 @@ function mapSolids(){const key=[unit,storey,TOWN.f.length,ctxBuilt,showCtx].join
  // the other block goes as a whole. In this home's own block only the home or corridor that the camera is in goes, up to this storey: the storeys above fold away by themselves
  for(const k5 of[B5,!B5]){const own=k5===B5,base=own?null:otherBase(),P=[],T=new THREE.Matrix4(),S1=new THREE.Vector3(1,1,1),turn=a=>new THREE.Quaternion().setFromEuler(new THREE.Euler(0,-a,0));
   for(const u in UNITS[+k5]){const[ox,oz,t,m]=UNITS[+k5][u];T.compose(new THREE.Vector3(ox,0,oz),turn(t*D2R),new THREE.Vector3(1/FIT,1,m/FIT));const x0=X(118),x1=X(1120),z0=Z(100),z1=Z(832);P.push([of([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],T,base),up(topOf(u))+3,+u===unit])}
-  const w=WAYS[+k5];for(const o of[...w.HALL.map(q=>rectO(...q)),...w.DIAG?[w.DIAG]:[],w.LINK,{...w.LOB,hw:w.LOB.hw+2.3}]){T.compose(new THREE.Vector3(o.x,0,o.z),turn(o.a),S1);P.push([of([[-o.hl,-o.hw],[o.hl,-o.hw],[o.hl,o.hw],[-o.hl,o.hw]],T,base),up(own&&!B5?28:40)])}
+  const w=WAYS[+k5];for(const o of[...w.HALL.map(q=>({...rectO(...q),end:!k5&&!HIGH.includes(q)})),...k5?[]:[rectO(...HIGH[0])],...w.DIAG?[w.DIAG]:[],w.LINK,{...w.LOB,hw:w.LOB.hw+2.3}]){T.compose(new THREE.Vector3(o.x,0,o.z),turn(o.a),S1);P.push([of([[-o.hl,-o.hw],[o.hl,-o.hw],[o.hl,o.hw],[-o.hl,o.hw]],T,base),up(o.end?28:40)])}
   if(!own)add(P.map(q=>q[0]),GY-9,Math.max(...P.map(q=>q[1])),B=>within3(ctx,B,skip,1e4));
   else for(const[p,h,mine]of P){mineF.push({P:boxed([p]),top:h});add([p],GY-9,mine?-.6:2.4,B=>within3(ctx,B,skip,mine?-.4:3.4))}}}
 // takes away what the camera is in, a little before it gets there so that nothing is ever seen from inside, and puts it back once it is well clear

@@ -102,6 +102,8 @@ const feet=(g,w,d,h,m,inset=.1,lean=.12)=>{for(const x of[-1,1])for(const z of[-
 let AJAR=null;
 // a front that can swing: hx is its hinge, s the side its handle is on (1 right), w its width. grip: where the hand goes, y from low to high
 const leafOf=(g,hx,z,s,w,grip,fn)=>{if(!AJAR)return fn(g);const q=new THREE.Group(),i=new THREE.Group();q.position.set(hx,0,z);i.position.set(-hx,0,-z);q.add(i);g.add(q);AJAR.leaves.push({g:q,s,w,grip});fn(i)};
+// a front that falls open: its lower edge at (x, y, z) is the hinge, len how tall it is
+const dropOf=(g,x,y,z,len,grip,fn)=>{if(!AJAR?.oven)return fn(g);const q=new THREE.Group(),i=new THREE.Group();q.position.set(x,y,z);i.position.set(-x,-y,-z);q.add(i);g.add(q);AJAR.leaves.push({g:q,s:1,w:len,kind:'drop',grip});fn(i)};
 // the block round an opening, and its lining. zb and zf are its back and its front
 function hollow(g,w,y0,h,zb,zf,m,[a,b,c,e],lin,t=.03){const put=(x0,x1,p,q,z0,z1,k)=>x1-x0>.002&&q-p>.002&&box(g,x1-x0,q-p,z1-z0,k,(x0+x1)/2,(p+q)/2,(z0+z1)/2),W=w/2;put(-W,W,y0,c,zb,zf,m);put(-W,W,e,h,zb,zf,m);put(-W,a+t,c,e,zb,zf,m);put(b-t,W,c,e,zb,zf,m);put(a+t,b-t,c,e,zb,zb+t,m);
  const T=.004,l=(x0,x1,p,q,z0,z1)=>box(g,x1-x0,q-p,z1-z0,lin,(x0+x1)/2,(p+q)/2,(z0+z1)/2,false);l(a+t,b-t,c,e,zb+t,zb+t+T);for(const x of[a+t,b-t-T])l(x,x+T,c,e,zb+t,zf-.003);for(const y of[c,e-T])l(a+t,b-t,y,y+T,zb+t,zf-.003);return[a+t+T,b-t-T,c+T,e-T,zb+t+T,zf-.01]}

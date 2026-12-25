@@ -76,7 +76,7 @@ function openAct(d,o,nth=0){const A=ajarFor(d,o,nth);if(!A)return o.t==='fridge'
 const E2=(t,a,b)=>smooth(clamp1((t-a)/(b-a)));
 const BROWSE=3.2;
 function roundAt(t,stay){const c=2.75+stay;return{w:E2(t,0,.45)*(1-E2(t,1.0,1.4))+E2(t,c-.15,c+.25)*(1-E2(t,c+1.5,c+1.8)),k:E2(t,.45,1.6)*(1-E2(t,c+.3,c+1.5)),in:t>1.15&&t<c+.2,back:t>.4&&t<c+1.4,hand:E2(t,1.65,2.2)*(1-E2(t,2.35+stay,2.85+stay)),end:c+1.8,mid:2.28}}
-const SIPS=[1.3,3.4,5.2];
+const SIPS=[1.1,2.8,4.45];
 function openStep(d,dt){const s=d.spot,A=s.A,t=d.at;if(!A||A.dead){d.done=1;return 0}const r1=roundAt(t,d.robe?BROWSE:0);let r=r1,turn=0,sip=0,has=0;
  if(d.robe){if(t>r1.end+.2)d.done=1}
  else{const T=t-r1.end+.35,B=r1.end+6.6;has=t>r1.mid;turn=E2(T,0,1)*(1-E2(T,6,6.9));sip=SIPS.reduce((a,q)=>Math.max(a,E2(T,q,q+.65)*(1-E2(T,q+1.15,q+1.75))),0);if(t>B){r=roundAt(t-B,0);has=t-B<r.mid;if(t-B>r.end+.1)d.done=1}}

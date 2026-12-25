@@ -32,13 +32,16 @@ button.on{background:var(--ink);color:var(--bg)}
 .ui{position:fixed;z-index:2;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
 #top{top:12px;left:12px;display:flex;gap:6px;align-items:center;padding:6px;max-width:calc(100% - 24px)}
 #tbtn{font-size:18px;padding:6px 12px}
+#vers{position:absolute;left:calc(100% + 9px);top:-1px;bottom:-1px;display:flex;gap:4px;align-items:center;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.12)}#vers>button{display:flex;align-items:center;justify-content:center;gap:7px;background:transparent}#vers>button:hover{background:var(--chip)}#vers>button.on{background:var(--ink)}#vers svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#vers>.off{opacity:.45}
+#keep,#over{position:absolute;left:0;top:calc(100% + 8px);width:320px;padding:12px 14px 14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.2)}#keep[hidden],#over[hidden]{display:none}#keep .note,#over .note{margin:0 0 10px;white-space:normal}#over .row button{flex:1}#reset{background:#a63a2a;color:#fff}body.versing #top{z-index:5}
+body.visiting #vers,body.playing #vers,body.making #vers{display:none}
 .seg{display:flex;background:var(--chip);border-radius:11px;padding:2px;gap:2px}
 .seg button{background:transparent;min-height:36px;padding:6px 10px}
 .seg button.on{background:var(--ink);color:var(--bg)}
 .sm{display:none}
 #side{top:68px;left:12px;width:330px;max-height:calc(100% - 80px);display:none;flex-direction:column;overflow:hidden}
 body.drawer #side{display:flex}
-.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:6px 6px 0;border-bottom:1px solid var(--line);flex:none}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:2px;padding:6px 6px 0;border-bottom:1px solid var(--line);flex:none}
 .tabs button{background:transparent;border-radius:10px 10px 0 0;min-height:50px;padding:6px 0 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--soft)}
 .tabs svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tabs button.on{background:var(--chip);color:var(--ink);font-weight:700}
@@ -142,7 +145,7 @@ body.visiting #editbtn,body.visiting .mine,body.visiting #hint,body.visiting .ta
 #sheet{position:fixed;inset:0;z-index:60;background:#d9d4ca;display:flex;flex-direction:column}#sheet[hidden]{display:none}#sheet .bar{height:auto;overflow:visible;border-radius:0;flex:none;display:flex;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:var(--bg)}#sheet .bar span{flex:1}#sheet .bar button{min-height:44px;padding:8px 16px}#shpics{flex:1;overflow:auto;padding:12px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start}#shpics img{width:min(100%,760px);background:#fff;border-radius:6px;box-shadow:0 2px 12px #0002}
 @media(max-height:500px) and (min-width:600px){.plans{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* the shop and the colour wheel */
-#buildx{flex:none;width:40px;min-height:38px;padding:0;font-size:16px;font-weight:700}#editbtn[hidden]{display:none}
+#buildx{flex:none;width:40px;min-height:38px;padding:0;font-size:16px;font-weight:700}
 .shelfbar{display:flex;gap:8px;min-width:0}.shelfbar #cats{flex:1;min-width:0}#shopb{flex:none;display:flex;gap:7px;align-items:center;min-height:38px;padding:4px 16px 4px 12px;background:var(--ink);color:var(--bg);font-weight:700}#shopb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 #shop{left:12px;top:68px;bottom:12px;width:396px;z-index:5;display:flex;flex-direction:column;gap:8px;padding:10px;user-select:none;-webkit-user-select:none}#shop[hidden]{display:none}#shop>.row{flex:none;display:flex;gap:8px}#shopx{flex:none;width:42px;padding:0}
 #aisles{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}#aisles button{flex:none;width:74px;padding:4px 2px 5px;background:none;font-size:11.5px;display:grid;justify-items:center;gap:1px;white-space:normal;line-height:1.15}#aisles img{width:58px;height:43px;object-fit:contain}#aisles .on{background:var(--chip);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 2px var(--ink)}
@@ -226,6 +229,11 @@ body.thanks #talk{padding:10px 12px}body.thanks #talk b,body.thanks #talk p{disp
 #hallbar{z-index:3;right:12px;top:72px;display:flex;gap:4px;padding:4px}#hallbar button{min-height:44px;min-width:48px;font-weight:700;font-size:16px}#liftp{z-index:5;right:12px;top:132px;width:min(320px,calc(100% - 24px));max-height:calc(100% - 150px);overflow:auto;padding:12px}#liftp .row{display:flex;align-items:center}#liftp h3{margin:0;flex:1;font-size:18px}#liftp .who button{min-height:44px;white-space:nowrap}#liftp .grp{margin-top:10px}#hallbar[hidden],#liftp[hidden],#gohall[hidden]{display:none}
 @media(max-width:760px){#hallbar{right:6px;top:116px}#liftp{right:6px;top:174px;max-height:calc(100% - 190px)}}@media(max-height:500px){#liftp{top:62px;max-height:calc(100% - 70px)}}
 body.edit #hallbar,body.drawer.narrow #hallbar,body.drawer.narrow #liftp,body.writing #hallbar,body.unboxing #hallbar,body.unboxing #liftp{display:none}
+/* Save my version and Start over: symbols only where the bar has little room, with the menu on phones */
+@media(max-width:860px){#vers>button span{display:none}#keep,#over{left:auto;right:0}}
+@media(min-width:761px) and (max-width:1100px) and (min-height:501px){#mode{top:72px}}
+@media(max-width:760px),(max-height:500px){body:not(.drawer) #vers{display:none}#vers>button span{display:inline}}
+@media(max-width:760px) and (orientation:portrait){#vers{left:-1px;width:calc(100vw - 12px);top:calc(100% + 7px);bottom:auto}#vers>button{flex:1}#keep,#over{width:auto;left:0}body.drawer:not(.visiting,.playing) #side{top:120px;max-height:calc(100% - 126px)}}
 </style>
 <link rel="modulepreload" href="./vendor/three/three.module.min.js">
 </head>
@@ -242,7 +250,18 @@ body.edit #hallbar,body.drawer.narrow #hallbar,body.drawer.narrow #liftp,body.wr
     <button id="v-free" title="Free view of the estate"><span class="lg">Free</span><span class="sm">Free</span></button>
   </div>
   <button id="undo" class="inedit" aria-label="Undo" title="Undo">↶</button><button id="redo" class="inedit" aria-label="Redo" title="Redo">↷</button>
-  <button id="editbtn" class="edonly" title="Decorate (B)">Decorate</button>
+  <div id="vers" role="group" aria-label="This design">
+    <button id="keepb" aria-label="Save my version" aria-expanded="false" aria-controls="keep" title="Save my version"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h11a1 1 0 0 1 1 1v16L12 15.800l-6.500 4.700v-16a1 1 0 0 1 1-1z"/></svg><span>Save my version</span></button>
+    <button id="overb" aria-label="Start over" aria-expanded="false" aria-controls="over" title="Start over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 4.500v5h5M4.900 9.500a8 8 0 1 1-.7 4.500"/></svg><span>Start over</span></button>
+    <div id="keep" hidden>
+      <p class="note">After you’ve customised your own design, name it, and it will be saved as a new look under “Home Themes”</p>
+      <div class="row"><input type="text" id="dname" aria-label="Name for your version" maxlength="60" placeholder="e.g. Cosy living room"><button id="save">Save</button></div>
+    </div>
+    <div id="over" hidden>
+      <p class="note" id="overn"></p>
+      <div class="row"><button id="stay">Keep my changes</button><button id="reset">Reset to original</button></div>
+    </div>
+  </div>
 </div>
 
 <div id="hello" hidden><div class="ui"><button id="hx" aria-label="Close" hidden>✕</button><h1>Which home is yours?</h1>
@@ -253,7 +272,8 @@ body.edit #hallbar,body.drawer.narrow #hallbar,body.drawer.narrow #liftp,body.wr
 <div id="side" class="ui">
   <div class="tabs" role="tablist">
     <button data-tab="designs" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4.5h7v7h-7zM13.5 4.5h7v7h-7zM3.5 14.5h7v5h-7zM13.5 14.5h7v5h-7z"/></svg>Designs</button>
-    <button data-tab="custom" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 11V7.500a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V11"/><path d="M3 12.500a1.800 1.800 0 0 1 3.600 0V14h10.800v-1.500a1.800 1.800 0 0 1 3.600 0V18H3zM5.500 18v1.500M18.500 18v1.500"/></svg>Rooms</button>
+    <button data-tab="custom" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16h-5.500M10.500 20H4V4M4 11.500h5M12.500 11.500H20M12.500 4v7.500"/></svg>Rooms</button>
+    <button data-tab="furniture" role="tab" id="editbtn" title="Furniture (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.500 11V7.500a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V11"/><path d="M3 12.500a1.800 1.800 0 0 1 3.600 0V14h10.800v-1.500a1.800 1.800 0 0 1 3.600 0V18H3zM5.500 18v1.500M18.500 18v1.500"/></svg>Furniture</button>
     <button data-tab="people" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.500" r="3.700"/><path d="M4.800 20.500c.5-4.200 3.300-6.500 7.200-6.500s6.700 2.300 7.200 6.500"/></svg>People</button>
     <button data-tab="view" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12s3.500-6.500 9.500-6.500S21.500 12 21.500 12s-3.500 6.500-9.500 6.500S2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>View</button>
     <button data-tab="share" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.600"/><circle cx="17.500" cy="5.500" r="2.600"/><circle cx="17.500" cy="18.500" r="2.600"/><path d="m8.300 10.700 6.900-3.900M8.300 13.300l6.900 3.900"/></svg>Share</button>
@@ -278,11 +298,6 @@ body.edit #hallbar,body.drawer.narrow #hallbar,body.drawer.narrow #liftp,body.wr
     <button class="fold" data-f="lights"><b>Lighting</b><span></span></button>
     <div><button id="litmove">✥ Move or add lights</button><div id="litbox"><div id="litplan"></div><div><b id="litname"></b><div class="grp" id="litc"></div></div></div>
     <div class="grp" id="litkind"></div></div>
-    <button class="fold" data-f="keep" aria-controls="keep"><b>Save my version</b><span></span></button>
-    <div id="keep">
-      <p class="note">After you’ve customised your own design, name it, and it will be saved as a new look under “Home Themes”</p>
-      <div class="row"><input type="text" id="dname" aria-label="Name for your version" maxlength="60" placeholder="e.g. Cosy living room"><button id="save">Save</button></div>
-    </div>
   </section>
   <section data-pane="custom">
     <button class="fold" data-f="layoutf"><b>Furniture layout</b><span id="curlay"></span></button>
@@ -294,8 +309,6 @@ body.edit #hallbar,body.drawer.narrow #hallbar,body.drawer.narrow #liftp,body.wr
     <div><div class="grp" id="kitchen"><button data-k="slide">Closed, sliding door</button><button data-k="solid">Closed, solid door</button><button data-k="open">Open</button></div></div>
     <button class="fold" data-f="altarf"><b>Altar</b><span></span></button>
     <div><div class="grp" id="altar"></div></div>
-    <button class="fold" data-f="resetf"><b>Start over</b><span></span></button>
-    <div><div class="grp"><button id="reset">Reset to original</button></div></div>
   </section>
   <section data-pane="people" style="padding-top:12px">
     <div id="youg" class="faces"></div><div id="whog" class="faces"></div><div id="breeds" class="faces" hidden></div><b id="breedn" hidden></b>
@@ -358,7 +371,7 @@ body.edit #hallbar,body.drawer.narrow #hallbar,body.drawer.narrow #liftp,body.wr
 </div>
 <div id="wheel" class="ui" hidden><div class="disc"><canvas id="wcv" width="440" height="440" aria-label="Colour wheel"></canvas><span id="wdrop" hidden><i></i></span></div><div class="row"><i id="wnow"></i><input type="text" id="whex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Colour code"><button id="wx" aria-label="Done">✓</button></div></div>
 <div id="build" class="ui">
-  <div class="shelfbar"><button id="shopb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Assets</button><span class="meter" role="meter" aria-label="How full the home is" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500V20H4z"/></svg><b><i></i></b></span><div id="cats"></div><button id="buildx" aria-label="Close decorating" title="Close (B)">✕</button></div>
+  <div class="shelfbar"><button id="shopb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Assets</button><span class="meter" role="meter" aria-label="How full the home is" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 5l8 6.500V20H4z"/></svg><b><i></i></b></span><div id="cats"></div><button id="buildx" aria-label="Close furniture" title="Close (B)">✕</button></div>
   <div id="cat"></div>
 </div>
 <div id="hint" class="ui"></div>
@@ -3191,7 +3204,7 @@ function handleKey(e){const k=e.code;if(duel)return duelKey(e);if(k==='Digit4'){
  if(k==='Digit1')setView('third');if(k==='Digit2')setView('first');if(k==='Digit3')setView('top');
  if(k==='KeyV')setView({third:'first',first:'top',top:$('v-free').hidden?'third':'free',free:'third'}[roam?'free':view]);
  if(k==='KeyR'&&!(editing&&selected))recenter();if(k==='KeyC')cycleWalls();if(k==='BracketLeft')stepDesign(-1);if(k==='BracketRight')stepDesign(1);if(k==='KeyM')setDrawer(!document.body.classList.contains('drawer'));if(k==='KeyN')toggleEvening();if(k==='KeyB')setEdit(!editing);if(k==='KeyG')setShop(!shopOn);
- if(k==='Escape'){if(!$('wheel').hidden){closeWheel();return}if(shopOn&&!carry){wanted?$('pkback').click():setShop(false);return}placing=null;select(null);setDrawer(false);hint()}
+ if(k==='Escape'){if(document.body.classList.contains('versing')){openVers('');return}if(!$('wheel').hidden){closeWheel();return}if(shopOn&&!carry){wanted?$('pkback').click():setShop(false);return}placing=null;select(null);setDrawer(false);hint()}
  if(editing&&selected){if(k==='KeyQ')rotateSel(-15);if(k==='KeyE')rotateSel(15);if(k==='KeyR')rotateSel(90);if(k==='Delete'||k==='Backspace'){e.preventDefault();delSel()}if(k==='KeyF')dupSel()}
  if(k.startsWith('Arrow')||k==='Space')e.preventDefault()}
 
@@ -3225,27 +3238,27 @@ function drawTod(){$('todg').querySelectorAll('button').forEach(b=>b.classList.t
 function setReal(on){litWas=null;real=on;if(evening)setEvening(false);else{drawTod();applyLighting();persistUI()}}
 function setEvening(on){litWas=null;evening=on;if(on)real=false;drawTod();applyLighting();persistUI()}
 function toggleEvening(){setEvening(!evening)}
-function setEdit(on){if(on&&VISIT)return;if(on&&roam)setView('top');editing=on;document.body.classList.toggle('edit',on);$('editbtn').hidden=on;if(on){curCat='';if(inRoom<0)inRoom=roomHere();drawCats();drawUndo()}if(!on){setShop(false);closeWheel();inRoom=-1;select(null);placing=null;standClear();if(fromPlay)setMode(true)}if(on&&document.body.classList.contains('narrow'))setDrawer(false);hint()}
-// the menu: one panel with four tabs
-let tab='designs';
+function setEdit(on){if(on&&VISIT)return;if(on&&roam)setView('top');editing=on;document.body.classList.toggle('edit',on);if(on&&tab!=='furniture'){tabWas=tab;tab='furniture'}else if(!on&&tab==='furniture')tab=tabWas;if(on){curCat='';if(inRoom<0)inRoom=roomHere();drawCats();drawUndo()}if(!on){setShop(false);closeWheel();inRoom=-1;select(null);placing=null;standClear();if(fromPlay)setMode(true)}if(on&&document.body.classList.contains('narrow'))setDrawer(false);else setDrawer(document.body.classList.contains('drawer'));hint()}
+// the menu: one panel with tabs. Furniture is the editing mode: its tab only shows the row of tabs, the pieces lie along the bottom
+let tab='designs',tabWas='designs';
 // the Designs and Rooms tabs fold: one part of each is open at a time
 const folds={designs:'plans',custom:'layoutf'};
-function openFold(f,t=f?document.querySelector(`.fold[data-f=${f}]`).closest('section').dataset.pane:tab){folds[t]=f;document.querySelectorAll(`[data-pane=${t}] .fold`).forEach(b=>{const on=b.dataset.f===f;b.classList.toggle('open',on);b.setAttribute('aria-expanded',on)});showColours();if(f==='keep')$('dname').placeholder='e.g. '+copyName();if(f==='floors')drawFloors()}
+function openFold(f,t=f?document.querySelector(`.fold[data-f=${f}]`).closest('section').dataset.pane:tab){folds[t]=f;document.querySelectorAll(`[data-pane=${t}] .fold`).forEach(b=>{const on=b.dataset.f===f;b.classList.toggle('open',on);b.setAttribute('aria-expanded',on)});showColours();if(f==='floors')drawFloors()}
 // parts where the home should stay in view while choosing
 const showColours=()=>document.body.classList.toggle('colours',document.body.classList.contains('drawer')&&['colours','floors','lights','kitchenf','altarf'].includes(folds[tab]));
 document.querySelectorAll('.fold').forEach(b=>b.onclick=()=>{openFold(folds[tab]===b.dataset.f?'':b.dataset.f,tab);drawPics();b.scrollIntoView({block:'nearest'})});
 // a name that says what it is, for when none is typed
 function copyName(){const l=saved.map(d=>d.name),b=(state.name.replace(/ in [^,]+$| \d+$/,'')+' in '+PAL().n).slice(0,54);let n=b,i=2;while(l.includes(n))n=b+' '+i++;return n}
-function setDrawer(on,t){if(t)tab=t;document.body.classList.toggle('drawer',on);$('tbtn').setAttribute('aria-expanded',String(on));$('tbtn').textContent=on?'✕':'☰';
+function setDrawer(on,t){if(t)tab=t;document.body.classList.toggle('drawer',on);$('tbtn').setAttribute('aria-expanded',String(on));$('tbtn').textContent=on?'✕':'☰';if(!on)openVers('');
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('#side section').forEach(s=>s.classList.toggle('on',s.dataset.pane===tab));showColours();if(on){drawDesignTabs();drawPics()}if(on&&tab==='people')drawYou()}
 $('tbtn').onclick=()=>setDrawer(!document.body.classList.contains('drawer'));
-document.querySelector('.tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(t)setDrawer(true,t)};
+document.querySelector('.tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(!t)return;if(t==='furniture')return setEdit(true);if(editing){fromPlay=false;setEdit(false)}setDrawer(true,t)};
 $('ctr').onclick=recenter;$('fov').oninput=e=>{wideFov=+e.target.value;if(view!=='first')setView('first')};$('fov').onchange=()=>persistUI();$('v-third').onclick=()=>setView('third');$('v-first').onclick=()=>setView('first');$('v-top').onclick=()=>setView('top');$('v-free').onclick=()=>setView('free');
 $('wallsg').onclick=e=>{const w=e.target.closest('button')?.dataset.w;if(w)setWalls(w)};
 $('todg').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t==='real')setReal(true);else if(t){real=false;setEvening(t==='eve')}};
 $('rst').oninput=e=>{rsMin=+e.target.value;applyLighting()};$('rst').onchange=persistUI;$('rsd').oninput=e=>{rsDate=new Date(rsDate.getFullYear(),+e.target.value,21);applyLighting();drawTod()};$('rsd').onchange=persistUI;
 $('sun').onclick=()=>{if(real){real=false;setEvening(false)}else setReal(true)};
-$('editbtn').onclick=()=>setEdit(true);$('buildx').onclick=()=>setEdit(false);$('undo').onclick=undo;$('redo').onclick=redo;$('wire').onclick=()=>{showWire=!showWire;$('wire').classList.toggle('on',showWire)};
+$('buildx').onclick=()=>setEdit(false);$('undo').onclick=undo;$('redo').onclick=redo;$('wire').onclick=()=>{showWire=!showWire;$('wire').classList.toggle('on',showWire)};
 // people first, then one card for cats and one for dogs that opens their breeds
 const face=([k,w])=>`<button data-who="${k}" aria-label="${w.n}" title="${w.n}"><img src="people/${k}.webp" alt="" width="54" height="72" loading="lazy"><small class="mb"></small></button>`,PET={cat:'cat',dog:'poodle'};
 $('whog').innerHTML=Object.entries(WHO).filter(([,w])=>!w.p&&!w.you).map(face).join('')+Object.keys(PET).map(p=>`<button data-pet="${p}" aria-label="${p==='cat'?'Cats':'Dogs'}"><img alt="" width="54" height="72"><small class="mb"></small></button>`).join('');
@@ -3375,7 +3388,7 @@ function drawSide(){const strip=p=>`<i>${(p.set||[p.wall,p.floor,p.fab1,p.fab2,p
  $('kitchen').querySelectorAll('button').forEach(b=>{const on=b.dataset.k===state.kitchen;b.classList.toggle('on',on);if(on)$('curkit').textContent=b.textContent});
  drawPics();$('wallsg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===wallMode));
  drawTod();
- $('reset').disabled=!(state.src?.[0]==='p'&&work[state.src]);drawDesignTabs()}
+ drawReset();drawDesignTabs()}
 function drawDesignTabs(){const card=(src,name,pal,items,ed,out)=>`<button class="plan ${state.src===src?'on':''}" data-src="${src}"><img src="${planPic(pal,items,out||[])}" alt=""><strong>${esc(name)}</strong>${weight(needs(pal,items))}${ed?'<em title="Edited"></em>':''}</button>`,cur=src=>state.src===src?state:null;
  $('curname').textContent=state.name;if(!document.body.classList.contains('drawer')||tab!=='designs')return;
  let h=VISIT?'':'<button id="duelgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h7v14h-7zM13.5 5h7v14h-7z"/></svg>Compare two</button>';h+=live?`<h2>Together</h2><div class="plans">${(d=>card('live',d.name,d.pal,d.items,0))(cur('live')||designOf(live.cur))}</div>`:'';h+=saved.length?`<h2>My looks</h2><div class="plans">${saved.map((d,i)=>{const q=cur('s'+i)||d;return`<div style="position:relative">${card('s'+i,d.name,q.pal,q.items,0).replace('class="plan','style="width:100%" class="plan')}<button class="x" data-delete="${i}" aria-label="Delete ${esc(d.name)}">✕</button></div>`}).join('')}</div><h2>Ready-made</h2>`:'<div style="height:10px"></div>';
@@ -3387,9 +3400,18 @@ $('dlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==
 $('pals').onclick=e=>{const k=e.target.closest('button')?.dataset.p;if(!k)return;state.pal=k;applyPalette();drawSide();persist()};
 $('layouts').onclick=e=>{const k=e.target.closest('button')?.dataset.l;if(!k)return;pushUndo(snapshot());state.items=[...fresh(LAYOUTS[k].items),...state.items.filter(o=>o.t==='floor'||isFixed(o))];state.lay=k;rebuildAll();persist();drawSide();toast(LAYOUTS[k].n+' layout')};
 const presetDesign=(i,orig)=>{const w=work['p'+i];const d=PRESETS[i];if(w&&!orig)return{lay:d.lay,...JSON.parse(JSON.stringify(w))};return{name:d.name,pal:d.pal,lay:d.lay,kitchen:d.kitchen||(R3?'open':'slide'),items:[...STANDARD(R3),...fresh(LAYOUTS[d.lay].items)]}};
-$('save').onclick=()=>{const name=$('dname').value.trim()||copyName();saved.push({m:3,name,pal:state.pal,kitchen:state.kitchen,out:[...state.out],items:JSON.parse(JSON.stringify(state.items))});saveStore();state.name=name;state.src='s'+(saved.length-1);saveCurrent();$('dname').value='';folds.designs='plans';drawSide();toast('Saved. “'+name+'” is under Home Themes')};
-$('dname').onkeydown=e=>{if(e.key==='Enter')$('save').click()};
-$('reset').onclick=e=>{const b=e.currentTarget;if(!state.src?.startsWith('p'))return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to reset';setTimeout(()=>{delete b.dataset.sure;b.textContent='Reset to original'},3000);return}delete b.dataset.sure;b.textContent='Reset to original';const i=+state.src.slice(1);delete work['p'+i];saveWork();loadDesign(presetDesign(i,true),'p'+i);toast('Back to the original '+PRESETS[i].name)};
+$('save').onclick=()=>{const name=$('dname').value.trim()||copyName();saved.push({m:3,name,pal:state.pal,kitchen:state.kitchen,out:[...state.out],items:JSON.parse(JSON.stringify(state.items))});saveStore();state.name=name;state.src='s'+(saved.length-1);saveCurrent();$('dname').value='';openVers('');folds.designs='plans';drawSide();toast('Saved. “'+name+'” is under Home Themes')};
+$('dname').onkeydown=e=>{if(e.key==='Enter')$('save').click();if(e.key==='Escape')openVers('')};
+// Save my version and Start over sit beside the views; each opens a small card, so one stray tap changes nothing
+function openVers(k){for(const[b,c]of[['keepb','keep'],['overb','over']]){const on=c===k;$(c).hidden=!on;$(b).classList.toggle('on',on);$(b).setAttribute('aria-expanded',String(on))}document.body.classList.toggle('versing',!!k);
+ if(k==='keep'){$('dname').placeholder='e.g. '+copyName();if(!matchMedia('(pointer:coarse)').matches)$('dname').focus()}
+ if(k==='over')$('overn').textContent='Put “'+state.name+'” back to how it first came? Your changes to it will be gone.'}
+function drawReset(){const off=!(state.src?.[0]==='p'&&work[state.src]);$('reset').disabled=off;$('overb').classList.toggle('off',off);if(off&&!$('over').hidden)openVers('')}
+$('keepb').onclick=()=>openVers($('keep').hidden?'keep':'');
+$('overb').onclick=()=>{if(!$('reset').disabled)return openVers($('over').hidden?'over':'');openVers('');toast(state.src?.[0]==='p'?'Nothing to undo yet, this is the original':'Only ready-made themes have an original to go back to')};
+$('stay').onclick=()=>openVers('');
+addEventListener('pointerdown',e=>{if(document.body.classList.contains('versing')&&!e.target.closest?.('#vers'))openVers('')},true);
+$('reset').onclick=()=>{if(!state.src?.startsWith('p'))return;const i=+state.src.slice(1);openVers('');delete work['p'+i];saveWork();loadDesign(presetDesign(i,true),'p'+i);toast('Back to the original '+PRESETS[i].name)};
 $('kitchen').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;state.kitchen=k;setKitchen(k);buildShell();refreshColliders();applyLighting();miniBase=null;drawSide();persist()};
 /* ---------- flooring: one choice for each room, kept as an item of the design ('floor': st the style, c the tone, w the size of one unit in metres), so that seeds, sharing and undo carry it. A room without one keeps the floor of its colour set ---------- */
 const WOODS=['#d9bd93','#c49a6c','#a8784a','#7a4b2a','#4b3628','#b9b0a2'],GLAZES=['#f2efe9','#d8d2c6','#b9b4ad','#8f9a94','#6f8790','#c97b55','#3f4347'],
@@ -4138,7 +4160,7 @@ const curDesign=()=>({m:3,name:state.name,pal:state.pal,lay:state.lay,kitchen:st
 function saveCurrent(){if(VISIT)return;try{localStorage.setItem(LS+'current.v2',JSON.stringify({...curDesign(),src:state.src}))}catch(e){}}
 function saveWork(){if(VISIT)return;try{localStorage.setItem(LS+'work',JSON.stringify(work))}catch(e){}}
 // every change is kept with the design it was made in, so switching designs and coming back keeps it
-function persist(){trimFinds();drawMeter();const d=curDesign();if(state.src?.[0]==='s'){const i=+state.src.slice(1);if(saved[i]){saved[i]={...d,name:saved[i].name};saveStore()}}else if(state.src?.[0]==='p'){work[state.src]=d;saveWork();$('reset').disabled=false;drawDesignTabs()}else if(state.src==='home')keepHome();else if(state.src==='live'&&live){live.cur=docsOf(d);saveLive();clearTimeout(pushSoon);pushSoon=setTimeout(pushLive,350)}saveCurrent()}
+function persist(){trimFinds();drawMeter();const d=curDesign();if(state.src?.[0]==='s'){const i=+state.src.slice(1);if(saved[i]){saved[i]={...d,name:saved[i].name};saveStore()}}else if(state.src?.[0]==='p'){work[state.src]=d;saveWork();drawReset();drawDesignTabs()}else if(state.src==='home')keepHome();else if(state.src==='live'&&live){live.cur=docsOf(d);saveLive();clearTimeout(pushSoon);pushSoon=setTimeout(pushLive,350)}saveCurrent()}
 function persistUI(){if(!VISIT&&!leaving&&!welcoming&&!duel&&!eventOn?.deck)try{localStorage.setItem('unit152.ui',JSON.stringify({view:roam?'free':view,fov:wideFov,who:stand?stand.who:who,self:lastSelf,looks,storey:liftHome||storey,unit,evening:!litWas&&evening,real:litWas?litWas.real:real,rsMin,rsd:dayStr(rsDate),lamps:layWas,nomini:document.body.classList.contains('nomini'),mini:miniAt}))}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>({r3:R3,b5:B5,cur:{m:3,name:state.name,pal:state.pal,kitchen:state.kitchen,out:state.out,items:state.items,src:state.src},player:{x:player.x,z:player.z,face:player.face},view,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),editing}));
 

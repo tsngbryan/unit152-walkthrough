@@ -28,27 +28,27 @@ function drawTod(){$('todg').querySelectorAll('button').forEach(b=>b.classList.t
 function setReal(on){litWas=null;real=on;if(evening)setEvening(false);else{drawTod();applyLighting();persistUI()}}
 function setEvening(on){litWas=null;evening=on;if(on)real=false;drawTod();applyLighting();persistUI()}
 function toggleEvening(){setEvening(!evening)}
-function setEdit(on){if(on&&VISIT)return;if(on&&roam)setView('top');editing=on;document.body.classList.toggle('edit',on);$('editbtn').hidden=on;if(on){curCat='';if(inRoom<0)inRoom=roomHere();drawCats();drawUndo()}if(!on){setShop(false);closeWheel();inRoom=-1;select(null);placing=null;standClear();if(fromPlay)setMode(true)}if(on&&document.body.classList.contains('narrow'))setDrawer(false);hint()}
-// the menu: one panel with four tabs
-let tab='designs';
+function setEdit(on){if(on&&VISIT)return;if(on&&roam)setView('top');editing=on;document.body.classList.toggle('edit',on);if(on&&tab!=='furniture'){tabWas=tab;tab='furniture'}else if(!on&&tab==='furniture')tab=tabWas;if(on){curCat='';if(inRoom<0)inRoom=roomHere();drawCats();drawUndo()}if(!on){setShop(false);closeWheel();inRoom=-1;select(null);placing=null;standClear();if(fromPlay)setMode(true)}if(on&&document.body.classList.contains('narrow'))setDrawer(false);else setDrawer(document.body.classList.contains('drawer'));hint()}
+// the menu: one panel with tabs. Furniture is the editing mode: its tab only shows the row of tabs, the pieces lie along the bottom
+let tab='designs',tabWas='designs';
 // the Designs and Rooms tabs fold: one part of each is open at a time
 const folds={designs:'plans',custom:'layoutf'};
-function openFold(f,t=f?document.querySelector(`.fold[data-f=${f}]`).closest('section').dataset.pane:tab){folds[t]=f;document.querySelectorAll(`[data-pane=${t}] .fold`).forEach(b=>{const on=b.dataset.f===f;b.classList.toggle('open',on);b.setAttribute('aria-expanded',on)});showColours();if(f==='keep')$('dname').placeholder='e.g. '+copyName();if(f==='floors')drawFloors()}
+function openFold(f,t=f?document.querySelector(`.fold[data-f=${f}]`).closest('section').dataset.pane:tab){folds[t]=f;document.querySelectorAll(`[data-pane=${t}] .fold`).forEach(b=>{const on=b.dataset.f===f;b.classList.toggle('open',on);b.setAttribute('aria-expanded',on)});showColours();if(f==='floors')drawFloors()}
 // parts where the home should stay in view while choosing
 const showColours=()=>document.body.classList.toggle('colours',document.body.classList.contains('drawer')&&['colours','floors','lights','kitchenf','altarf'].includes(folds[tab]));
 document.querySelectorAll('.fold').forEach(b=>b.onclick=()=>{openFold(folds[tab]===b.dataset.f?'':b.dataset.f,tab);drawPics();b.scrollIntoView({block:'nearest'})});
 // a name that says what it is, for when none is typed
 function copyName(){const l=saved.map(d=>d.name),b=(state.name.replace(/ in [^,]+$| \d+$/,'')+' in '+PAL().n).slice(0,54);let n=b,i=2;while(l.includes(n))n=b+' '+i++;return n}
-function setDrawer(on,t){if(t)tab=t;document.body.classList.toggle('drawer',on);$('tbtn').setAttribute('aria-expanded',String(on));$('tbtn').textContent=on?'✕':'☰';
+function setDrawer(on,t){if(t)tab=t;document.body.classList.toggle('drawer',on);$('tbtn').setAttribute('aria-expanded',String(on));$('tbtn').textContent=on?'✕':'☰';if(!on)openVers('');
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('#side section').forEach(s=>s.classList.toggle('on',s.dataset.pane===tab));showColours();if(on){drawDesignTabs();drawPics()}if(on&&tab==='people')drawYou()}
 $('tbtn').onclick=()=>setDrawer(!document.body.classList.contains('drawer'));
-document.querySelector('.tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(t)setDrawer(true,t)};
+document.querySelector('.tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(!t)return;if(t==='furniture')return setEdit(true);if(editing){fromPlay=false;setEdit(false)}setDrawer(true,t)};
 $('ctr').onclick=recenter;$('fov').oninput=e=>{wideFov=+e.target.value;if(view!=='first')setView('first')};$('fov').onchange=()=>persistUI();$('v-third').onclick=()=>setView('third');$('v-first').onclick=()=>setView('first');$('v-top').onclick=()=>setView('top');$('v-free').onclick=()=>setView('free');
 $('wallsg').onclick=e=>{const w=e.target.closest('button')?.dataset.w;if(w)setWalls(w)};
 $('todg').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t==='real')setReal(true);else if(t){real=false;setEvening(t==='eve')}};
 $('rst').oninput=e=>{rsMin=+e.target.value;applyLighting()};$('rst').onchange=persistUI;$('rsd').oninput=e=>{rsDate=new Date(rsDate.getFullYear(),+e.target.value,21);applyLighting();drawTod()};$('rsd').onchange=persistUI;
 $('sun').onclick=()=>{if(real){real=false;setEvening(false)}else setReal(true)};
-$('editbtn').onclick=()=>setEdit(true);$('buildx').onclick=()=>setEdit(false);$('undo').onclick=undo;$('redo').onclick=redo;$('wire').onclick=()=>{showWire=!showWire;$('wire').classList.toggle('on',showWire)};
+$('buildx').onclick=()=>setEdit(false);$('undo').onclick=undo;$('redo').onclick=redo;$('wire').onclick=()=>{showWire=!showWire;$('wire').classList.toggle('on',showWire)};
 // people first, then one card for cats and one for dogs that opens their breeds
 const face=([k,w])=>`<button data-who="${k}" aria-label="${w.n}" title="${w.n}"><img src="people/${k}.webp" alt="" width="54" height="72" loading="lazy"><small class="mb"></small></button>`,PET={cat:'cat',dog:'poodle'};
 $('whog').innerHTML=Object.entries(WHO).filter(([,w])=>!w.p&&!w.you).map(face).join('')+Object.keys(PET).map(p=>`<button data-pet="${p}" aria-label="${p==='cat'?'Cats':'Dogs'}"><img alt="" width="54" height="72"><small class="mb"></small></button>`).join('');
@@ -178,7 +178,7 @@ function drawSide(){const strip=p=>`<i>${(p.set||[p.wall,p.floor,p.fab1,p.fab2,p
  $('kitchen').querySelectorAll('button').forEach(b=>{const on=b.dataset.k===state.kitchen;b.classList.toggle('on',on);if(on)$('curkit').textContent=b.textContent});
  drawPics();$('wallsg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===wallMode));
  drawTod();
- $('reset').disabled=!(state.src?.[0]==='p'&&work[state.src]);drawDesignTabs()}
+ drawReset();drawDesignTabs()}
 function drawDesignTabs(){const card=(src,name,pal,items,ed,out)=>`<button class="plan ${state.src===src?'on':''}" data-src="${src}"><img src="${planPic(pal,items,out||[])}" alt=""><strong>${esc(name)}</strong>${weight(needs(pal,items))}${ed?'<em title="Edited"></em>':''}</button>`,cur=src=>state.src===src?state:null;
  $('curname').textContent=state.name;if(!document.body.classList.contains('drawer')||tab!=='designs')return;
  let h=VISIT?'':'<button id="duelgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h7v14h-7zM13.5 5h7v14h-7z"/></svg>Compare two</button>';h+=live?`<h2>Together</h2><div class="plans">${(d=>card('live',d.name,d.pal,d.items,0))(cur('live')||designOf(live.cur))}</div>`:'';h+=saved.length?`<h2>My looks</h2><div class="plans">${saved.map((d,i)=>{const q=cur('s'+i)||d;return`<div style="position:relative">${card('s'+i,d.name,q.pal,q.items,0).replace('class="plan','style="width:100%" class="plan')}<button class="x" data-delete="${i}" aria-label="Delete ${esc(d.name)}">✕</button></div>`}).join('')}</div><h2>Ready-made</h2>`:'<div style="height:10px"></div>';
@@ -190,7 +190,16 @@ $('dlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==
 $('pals').onclick=e=>{const k=e.target.closest('button')?.dataset.p;if(!k)return;state.pal=k;applyPalette();drawSide();persist()};
 $('layouts').onclick=e=>{const k=e.target.closest('button')?.dataset.l;if(!k)return;pushUndo(snapshot());state.items=[...fresh(LAYOUTS[k].items),...state.items.filter(o=>o.t==='floor'||isFixed(o))];state.lay=k;rebuildAll();persist();drawSide();toast(LAYOUTS[k].n+' layout')};
 const presetDesign=(i,orig)=>{const w=work['p'+i];const d=PRESETS[i];if(w&&!orig)return{lay:d.lay,...JSON.parse(JSON.stringify(w))};return{name:d.name,pal:d.pal,lay:d.lay,kitchen:d.kitchen||(R3?'open':'slide'),items:[...STANDARD(R3),...fresh(LAYOUTS[d.lay].items)]}};
-$('save').onclick=()=>{const name=$('dname').value.trim()||copyName();saved.push({m:3,name,pal:state.pal,kitchen:state.kitchen,out:[...state.out],items:JSON.parse(JSON.stringify(state.items))});saveStore();state.name=name;state.src='s'+(saved.length-1);saveCurrent();$('dname').value='';folds.designs='plans';drawSide();toast('Saved. “'+name+'” is under Home Themes')};
-$('dname').onkeydown=e=>{if(e.key==='Enter')$('save').click()};
-$('reset').onclick=e=>{const b=e.currentTarget;if(!state.src?.startsWith('p'))return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to reset';setTimeout(()=>{delete b.dataset.sure;b.textContent='Reset to original'},3000);return}delete b.dataset.sure;b.textContent='Reset to original';const i=+state.src.slice(1);delete work['p'+i];saveWork();loadDesign(presetDesign(i,true),'p'+i);toast('Back to the original '+PRESETS[i].name)};
+$('save').onclick=()=>{const name=$('dname').value.trim()||copyName();saved.push({m:3,name,pal:state.pal,kitchen:state.kitchen,out:[...state.out],items:JSON.parse(JSON.stringify(state.items))});saveStore();state.name=name;state.src='s'+(saved.length-1);saveCurrent();$('dname').value='';openVers('');folds.designs='plans';drawSide();toast('Saved. “'+name+'” is under Home Themes')};
+$('dname').onkeydown=e=>{if(e.key==='Enter')$('save').click();if(e.key==='Escape')openVers('')};
+// Save my version and Start over sit beside the views; each opens a small card, so one stray tap changes nothing
+function openVers(k){for(const[b,c]of[['keepb','keep'],['overb','over']]){const on=c===k;$(c).hidden=!on;$(b).classList.toggle('on',on);$(b).setAttribute('aria-expanded',String(on))}document.body.classList.toggle('versing',!!k);
+ if(k==='keep'){$('dname').placeholder='e.g. '+copyName();if(!matchMedia('(pointer:coarse)').matches)$('dname').focus()}
+ if(k==='over')$('overn').textContent='Put “'+state.name+'” back to how it first came? Your changes to it will be gone.'}
+function drawReset(){const off=!(state.src?.[0]==='p'&&work[state.src]);$('reset').disabled=off;$('overb').classList.toggle('off',off);if(off&&!$('over').hidden)openVers('')}
+$('keepb').onclick=()=>openVers($('keep').hidden?'keep':'');
+$('overb').onclick=()=>{if(!$('reset').disabled)return openVers($('over').hidden?'over':'');openVers('');toast(state.src?.[0]==='p'?'Nothing to undo yet, this is the original':'Only ready-made themes have an original to go back to')};
+$('stay').onclick=()=>openVers('');
+addEventListener('pointerdown',e=>{if(document.body.classList.contains('versing')&&!e.target.closest?.('#vers'))openVers('')},true);
+$('reset').onclick=()=>{if(!state.src?.startsWith('p'))return;const i=+state.src.slice(1);openVers('');delete work['p'+i];saveWork();loadDesign(presetDesign(i,true),'p'+i);toast('Back to the original '+PRESETS[i].name)};
 $('kitchen').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;state.kitchen=k;setKitchen(k);buildShell();refreshColliders();applyLighting();miniBase=null;drawSide();persist()};

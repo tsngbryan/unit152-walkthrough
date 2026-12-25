@@ -168,7 +168,7 @@ if (homes) Object.assign(api, homes);
 const backedUp = daily({ db, dir, env: process.env });
 // a figure's look: height, build and four colour choices, all whole numbers
 const isLook = l => Array.isArray(l) && (l.length === 6 || l.length === 25 || l.length === 26 || l.length === 27 || l.length === 45) && l.every(n => Number.isInteger(n) && n >= -100 && n <= 210);
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp', bin: 'application/octet-stream', ivf: 'video/x-ivf', json: 'application/json' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', bin: 'application/octet-stream', ivf: 'video/x-ivf', json: 'application/json' };
 // only scripts written in our own pages may run: each inline one is allowed by its hash
 const csp = html => {
   const hashes = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].filter(m => m[1].trim()).map(m => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
@@ -177,10 +177,12 @@ const csp = html => {
 const files = new Map();
 // a file is packed the first time somebody asks for it, so that the start stays quick
 // text travels as Brotli, about a tenth smaller than gzip; models do too when the page can put them back together (tight.js)
-const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext !== 'png' && ext !== 'webp' && ext !== 'ivf', br: ['html', 'js', 'json'].includes(ext) ? brotli(b) : null, type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
+const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext !== 'png' && ext !== 'jpg' && ext !== 'webp' && ext !== 'ivf', br: ['html', 'js', 'json'].includes(ext) ? brotli(b) : null, type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
 // the 3D walkthrough is the site; /planner/ stays only so earlier plans and private links still open
 add('/planner/', 'app/public/index.html');
 add('/terms', 'app/public/terms.html');
+// the picture in invitation emails, which mail programs show on their own pages
+add('/mail.jpg', 'app/public/mail.jpg');
 // the introduction page: one day in the flat, told by scrolling
 add('/welcome/', 'welcome/index.html');
 for (const f of fs.readdirSync(path.join(root, 'welcome/img'), { recursive: true })) if (/\.(webp|ivf)$/.test(f)) add('/welcome/img/' + f, 'welcome/img/' + f);
@@ -222,6 +224,7 @@ http.createServer(async (req, res) => {
     // old address: the planner page hands saved plans and designs over to the new one
     const f = files.get(SITE && host === OLD && p === '/' ? '/planner/' : p); if (!f) throw new Refuse(404, 'Not found.');
     const h = { 'Content-Type': f.type, ETag: f.tag, Vary: 'Accept-Encoding', 'Cache-Control': MARK && url.searchParams.get('v') === MARK && !f.csp ? 'public, max-age=31536000, immutable' : f.long || f.type.startsWith('image/') ? 'public, max-age=86400' : 'no-cache' };
+    if (p === '/mail.jpg') h['Cross-Origin-Resource-Policy'] = 'cross-origin';
     if (f.csp) h['Content-Security-Policy'] = f.csp;
     if (req.headers['if-none-match'] === f.tag) return send(304, undefined, h);
     if (f.type === TYPES.bin && url.searchParams.has('tight') && /\bbr\b/.test(req.headers['accept-encoding'] || '')) {

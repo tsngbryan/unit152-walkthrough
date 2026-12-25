@@ -44,7 +44,6 @@ function closeSheets(){$('sheet').hidden=true;for(const i of $('shpics').childre
 $('mksheet').onclick=openSheets;$('shx').onclick=closeSheets;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheets()});
 $('shsend').onclick=()=>navigator.share({files:sheets}).catch(()=>{});
 $('shsave').onclick=()=>[...$('shpics').children].forEach((i,n)=>{const a=document.createElement('a');a.href=i.src;a.download=sheets[n].name;a.click()});
-const keepCopy=d=>{saved.push({m:3,name:d.name,pal:d.pal,kitchen:d.kitchen,out:[...(d.out||[])],items:JSON.parse(JSON.stringify(d.items))});saveStore();return's'+(saved.length-1)};
 function closeLive(t){const d=designOf(live.cur),on=state.src==='live';live=null;saveLive();const src=keepCopy(d);if(on)loadDesign(d,src);else drawDesignTabs();showMate(null);drawDuo();toast(t)}
 function drawDuo(){$('leave').hidden=$('endlive').hidden=!live;$('duolink').hidden=true;$('invite').textContent=live?'👫 Send link':'👫 Invite'}
 const liveLink=()=>location.origin+'/#d='+live.key+'&h='+unit+'-'+storey;
@@ -58,7 +57,7 @@ async function joinLive(){if(VISIT)return;const lk=location.hash.match(/^#d=([\w
  if(guest&&from&&UNITS[+in125(from)][from]){guest=false;history.replaceState(null,'',location.pathname+back);setUnit(from,fl);if(leaving)return;setStorey(fl);drawStorey();persistUI();history.replaceState(null,'',location.pathname)}
 
  if(live?.key===key){openDesign('live');return}
- try{const r=await call('sync',{rev:0},key),m=fromServer(r.docs||{});if(/"h":3/.test((m['design/main']||'').slice(0,20))!==R3){history.replaceState(null,'',location.pathname+back);if(from&&three(from)!==R3&&UNITS[+in125(from)][from])setUnit(from,fl);else setUnit(R3?(B5?138:152):(B5?136:150));return}if(live)keepCopy(designOf(live.cur));if(!state.src)keepCopy(curDesign());live={key,rev:r.rev,cur:fitMap(m),base:{...m}};saveLive();openDesign('live');drawDuo();toast('You are designing together')}catch(e){toast(e.code===404?'This design is no longer shared':e.message)}}
+ try{const r=await call('sync',{rev:0},key),m=fromServer(r.docs||{});if(/"h":3/.test((m['design/main']||'').slice(0,20))!==R3){history.replaceState(null,'',location.pathname+back);if(from&&three(from)!==R3&&UNITS[+in125(from)][from])setUnit(from,fl);else setUnit(R3?(B5?138:152):(B5?136:150));return}if(live)keepCopy(designOf(live.cur));if(!state.src)keepCopy(curDesign());else autoSave(true);live={key,rev:r.rev,cur:fitMap(m),base:{...m}};saveLive();openDesign('live');drawDuo();toast('You are designing together')}catch(e){toast(e.code===404?'This design is no longer shared':e.message)}}
 addEventListener('hashchange',joinLive);
 // only the site itself keeps shared designs; copies elsewhere hide the button
 async function findDuo(){try{const r=await fetch('./health');const h=r.ok&&await r.json();if(h.sharing){$('duo').hidden=false;drawDuo()}if(h.neighbours)openHood()}catch(e){}}

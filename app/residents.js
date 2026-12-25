@@ -4,6 +4,7 @@
 // the people its owner chose, or to every resident if the owner said so; the unit shows only to chosen friends. Not even the founder can open a closed home here.
 // Residents never type to each other: messages are numbers in the list below.
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { parcels } from './parcels.js';
 import { petfinds } from './petfinds.js';
 import { experience, levelOf } from './experience.js';
@@ -20,7 +21,7 @@ const TOKEN = /^[A-Za-z0-9_-]{32}$/, B64 = /^[A-Za-z0-9_-]{1,4000}$/;
 const TOP = { 150: 28, 152: 28, 154: 28 }, UNITS = [130, 132, 134, 136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156];
 // a message is a place in this list, so add new ones at the end. The page shows the same list
 export const PHRASES = ['Hello!', 'Want to come visit?', 'Love this!', 'Thank you!', "You're welcome", 'Come again soon', 'On my way!', 'Not now, maybe later', 'Great idea!', 'Good night!'];
-const WHY = 4, TERMS = 2, STAY = 365, QUEUE = 200;
+const WHY = 4, TERMS = 2, STAY = 365, SAVES = 40, QUEUE = 200;
 const sha = b => crypto.createHash('sha256').update(b).digest();
 const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(a, b);
 
@@ -37,7 +38,8 @@ export function residents({ db, tx, limit, count, siteLimit, json, room, Refuse,
     CREATE TABLE IF NOT EXISTS blocks(by TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, who TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, PRIMARY KEY(by, who));
     CREATE TABLE IF NOT EXISTS notes(n INTEGER PRIMARY KEY, owner TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, sender TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, say INTEGER NOT NULL, at INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS reports(n INTEGER PRIMARY KEY, about TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, by TEXT NOT NULL, why INTEGER NOT NULL, home BLOB, at INTEGER NOT NULL);
-    CREATE TABLE IF NOT EXISTS homes(resident TEXT PRIMARY KEY REFERENCES residents(id) ON DELETE CASCADE, rev INTEGER NOT NULL, data BLOB NOT NULL);`);
+    CREATE TABLE IF NOT EXISTS homes(resident TEXT PRIMARY KEY REFERENCES residents(id) ON DELETE CASCADE, rev INTEGER NOT NULL, data BLOB NOT NULL);
+    CREATE TABLE IF NOT EXISTS saves(resident TEXT NOT NULL REFERENCES residents(id) ON DELETE CASCADE, id TEXT NOT NULL, rooms INTEGER NOT NULL, at INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY(resident, id));`);
   const post = parcels({ db, tx, Refuse, rand: n => crypto.randomInt(n) });
   const pets = petfinds({ db, tx, Refuse, rand: n => crypto.randomInt(n) });
   const game = experience({ db, tx, Refuse, seal, unseal });
@@ -239,6 +241,20 @@ export function residents({ db, tx, limit, count, siteLimit, json, room, Refuse,
         db.prepare('INSERT INTO homes VALUES(?,?,?) ON CONFLICT(resident) DO UPDATE SET rev=excluded.rev, data=excluded.data').run(r.id, rev + 1, seal(r.id, d)); live.fresh(r.id); return { rev: rev + 1 };
       });
     },
+    // saves: copies of a home its owner can go back to. Each is written once and only ever read or deleted, by its owner alone
+    async 'GET /api/home/saves'(req, url) {
+      const r = who(req, false), id = url.searchParams.get('id');
+      if (id === null) return { ids: db.prepare('SELECT id FROM saves WHERE resident=? AND rooms=? ORDER BY at, id').all(r.id, url.searchParams.get('h') === '3' ? 3 : 4).map(q => q.id) };
+      const q = db.prepare('SELECT data FROM saves WHERE resident=? AND id=?').get(r.id, id); if (!q) throw new Refuse(404, 'That save is gone.');
+      return { save: JSON.parse(zlib.inflateRawSync(Buffer.from(unseal(r.id, q.data), 'base64'), { maxOutputLength: 2 * MAX_HOME })) };
+    },
+    async 'POST /api/home/saves'(req) {
+      const r = who(req, false), { id, h, save, drop } = await json(req, MAX_HOME) || {};
+      if (drop !== undefined) { db.prepare('DELETE FROM saves WHERE resident=? AND id=?').run(r.id, String(drop)); return { ok: true }; }
+      room(); if (typeof id !== 'string' || !/^[a-z0-9]{4,24}$/.test(id) || ![3, 4].includes(h) || !save || typeof save !== 'object' || !Array.isArray(save.items) || save.items.length > 1000) throw new Refuse(400, 'That design could not be saved.');
+      if (db.prepare('SELECT count(*) n FROM saves WHERE resident=? AND id<>?').get(r.id, id).n >= SAVES) throw new Refuse(409, 'Your saves are full. Delete one first.');
+      db.prepare('INSERT OR IGNORE INTO saves VALUES(?,?,?,?,?)').run(r.id, id, h, Date.now(), seal(r.id, zlib.deflateRawSync(JSON.stringify(save)).toString('base64'))); return { ok: true };
+    },
     // one parcel for somebody without an account, and handing its piece over once they have one (doorstep.js)
     async 'POST /api/home/doorstep'(req) { limit(req, 'doorstep', 120, 60); siteLimit('doorstep', 3000); return step.open(); },
     async 'POST /api/home/keep'(req) { const r = who(req, false); notBanned(r); room(); return step.keep(r.id, (await json(req, 1000))?.ticket); },
@@ -341,7 +357,7 @@ export function residents({ db, tx, limit, count, siteLimit, json, room, Refuse,
     async 'POST /api/home/leave'(req, url, res) { if ((await json(req, 1000))?.others === true) { const r = who(req, false); return { ok: true, n: db.prepare('DELETE FROM sessions WHERE resident=? AND id<>?').run(r.id, sessionOf(req)).changes }; } db.prepare('DELETE FROM sessions WHERE id=?').run(sessionOf(req)); cookie(res, '', 0); return { ok: true }; },
     async 'DELETE /api/home/me'(req, url, res) { db.prepare('DELETE FROM residents WHERE id=?').run(who(req, false).id); cookie(res, '', 0); return { ok: true }; },
   };
-  const QUIET = ['doorstep', 'keep', 'ask', 'mail', 'enter', 'recover', 'design', 'visit', 'say', 'report', 'invite', 'beta', 'leave', 'parcels', 'petfind', 'feedback', 'inbox', 'did', 'gift', 'week', 'heart', 'move', 'call', 'callers'].map(k => 'POST /api/home/' + k);
+  const QUIET = ['doorstep', 'keep', 'ask', 'mail', 'enter', 'recover', 'design', 'saves', 'visit', 'say', 'report', 'invite', 'beta', 'leave', 'parcels', 'petfind', 'feedback', 'inbox', 'did', 'gift', 'week', 'heart', 'move', 'call', 'callers'].map(k => 'POST /api/home/' + k);
   for (const [k, f] of Object.entries(homes)) if (!k.startsWith('GET ') && !QUIET.includes(k)) homes[k] = async (...a) => { try { return await f(...a); } finally { changed++; live.check(); } };
   return { api: homes, mail: mail.health };
 }

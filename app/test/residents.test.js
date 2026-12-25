@@ -119,6 +119,16 @@ test('home design and deletion', async t => {
   assert.equal((await d('DELETE', 'me')).s, 200); assert.equal((await c('GET', 'me')).s, 401); for (const n of ['residents', 'mails', 'passkeys', 'sessions', 'homes', 'friends', 'notes']) assert.equal(a.sql('SELECT count(*) n FROM ' + n)[0].n, 0);
   assert.equal(a.sql('SELECT count(*) n FROM mailcodes WHERE box IS NOT NULL')[0].n, 0);
 });
+test('saves follow the account, never change, and stay with their owner', async t => {
+  const a = await boot(t, 4139), c = a.phone(), d = a.phone(), save = { name: 'Cosy', items: [{ t: 'sofa', x: 1, z: 1 }], pic: 'data:image/jpeg;base64,AAAA' };
+  assert.equal((await c('GET', 'saves?h=4')).s, 401); await join(a, c, 'mei@example.com', FOUNDER); const { invite } = (await c('POST', 'invite')).j; await join(a, d, 'raj@example.com', invite);
+  assert.equal((await c('POST', 'saves', { id: 'i1abcdef', h: 4, save })).s, 200); await c('POST', 'saves', { id: 'i1abcdef', h: 4, save: { ...save, name: 'Other' } });
+  assert.deepEqual((await c('GET', 'saves?h=4')).j.ids, ['i1abcdef']); assert.deepEqual((await c('GET', 'saves?h=3')).j.ids, []); assert.deepEqual((await c('GET', 'saves?id=i1abcdef')).j.save, save);
+  assert.equal((await d('GET', 'saves?id=i1abcdef')).s, 404); await d('POST', 'saves', { drop: 'i1abcdef' }); assert.equal((await c('GET', 'saves?h=4')).j.ids.length, 1);
+  for (const bad of [{ id: '../x', h: 4, save }, { id: 'i1abcdeg', h: 5, save }, { id: 'i1abcdeg', h: 4, save: {} }, { id: 'i1abcdeg', h: 4 }]) assert.equal((await c('POST', 'saves', bad)).s, 400);
+  for (let i = 0; i < 39; i++) assert.equal((await c('POST', 'saves', { id: 'many' + i, h: 3, save })).s, 200); assert.equal((await c('POST', 'saves', { id: 'onemore', h: 4, save })).s, 409);
+  await c('POST', 'saves', { drop: 'i1abcdef' }); assert.equal((await c('GET', 'saves?id=i1abcdef')).s, 404); await c('DELETE', 'me'); assert.equal(a.sql('SELECT count(*) n FROM saves')[0].n, 0);
+});
 test('homes stay private, messages come from the list, and abuse can be stopped', async t => {
   const a = await boot(t, 4115), mei = a.phone(), arif = a.phone(), tan = a.phone(); await join(a, mei, 'mei@example.com', FOUNDER); const { invite } = (await mei('POST', 'invite')).j;
   const A = (await join(a, arif, 'arif@example.com', invite, { name: 'Arif', address: { unit: 146, storey: 12 } })).j.id, T = (await join(a, tan, 'tan@example.com', invite, { name: 'Uncle Tan' })).j.id, M = (await mei('GET', 'me')).j.id;

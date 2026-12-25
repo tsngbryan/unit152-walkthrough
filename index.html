@@ -33,7 +33,7 @@ button.on{background:var(--ink);color:var(--bg)}
 #top{top:12px;left:12px;display:flex;gap:6px;align-items:center;padding:6px;max-width:calc(100% - 24px)}
 #tbtn{font-size:18px;padding:6px 12px}
 #vers{position:absolute;left:calc(100% + 9px);top:-1px;bottom:-1px;display:flex;gap:4px;align-items:center;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.12)}#vers>button{display:flex;align-items:center;justify-content:center;gap:7px;background:transparent}#vers>button:hover{background:var(--chip)}#vers>button.on{background:var(--ink)}#vers svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#vers>.off{opacity:.45}
-#keep,#over{position:absolute;left:0;top:calc(100% + 8px);width:320px;padding:12px 14px 14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.2)}#keep[hidden],#over[hidden]{display:none}#keep .note,#over .note{margin:0 0 10px;white-space:normal}#over .row button{flex:1}#reset{background:#a63a2a;color:#fff}body.versing #top{z-index:5}
+#keep,#over{position:absolute;left:0;top:calc(100% + 8px);width:320px;padding:12px 14px 14px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.2)}#keep[hidden],#over[hidden]{display:none}#keep .note,#over .note{margin:0 0 10px;white-space:normal}#over .row button{flex:1}#keep{max-height:calc(100dvh - 92px);overflow-y:auto;overscroll-behavior:contain}#keep .note{margin:10px 0 0}#keep .plans{margin-top:12px;grid-template-columns:1fr 1fr}#keep h2{margin:14px 0 -4px;font-size:14px;font-weight:500;color:var(--soft)}#keep #save{flex:none;padding:6px 14px}#dname{min-width:0}.sv{position:relative;min-width:0}.sv .plan{width:100%}.sv img{aspect-ratio:4/3;object-fit:cover}.sv strong{white-space:nowrap}.sv small{display:block;font-size:12px;opacity:.75}#reset{background:#a63a2a;color:#fff}body.versing #top{z-index:5}
 body.visiting #vers,body.playing #vers,body.making #vers{display:none}
 .seg{display:flex;background:var(--chip);border-radius:11px;padding:2px;gap:2px}
 .seg button{background:transparent;min-height:36px;padding:6px 10px}
@@ -235,7 +235,7 @@ body.edit #hallbar,body.drawer.narrow #hallbar,body.drawer.narrow #liftp,body.wr
 @media(max-width:860px){#vers>button span{display:none}#keep,#over{left:auto;right:0}}
 @media(min-width:761px) and (max-width:1100px) and (min-height:501px){#mode{top:72px}}
 @media(max-width:760px),(max-height:500px){body:not(.drawer) #vers{display:none}#vers>button span{display:inline}}
-@media(max-width:760px) and (orientation:portrait){#vers{left:-1px;width:calc(100vw - 12px);top:calc(100% + 7px);bottom:auto}#vers>button{flex:1}#keep,#over{width:auto;left:0}body.drawer:not(.visiting,.playing) #side{top:120px;max-height:calc(100% - 126px)}}
+@media(max-width:760px) and (orientation:portrait){#vers{left:-1px;width:calc(100vw - 12px);top:calc(100% + 7px);bottom:auto}#vers>button{flex:1}#keep,#over{width:auto;left:0}#keep{max-height:calc(100dvh - 146px)}body.drawer:not(.visiting,.playing) #side{top:120px;max-height:calc(100% - 126px)}}
 [data-ra="1"]{--ra:light-dark(#2c8a45,#7fdc92)}[data-ra="2"]{--ra:light-dark(#1f6fd0,#7cbcff)}[data-ra="3"]{--ra:light-dark(#7a35cc,#c79bff)}[data-ra="4"]{--ra:light-dark(#d0277f,#ff9bd0)}[data-ra="5"]{--ra:light-dark(#a86a00,#ffd257)}
 .tier{display:inline-block;vertical-align:middle;margin:0 0 0 7px;padding:2px 9px;border-radius:99px;font:700 12px/1.5 Manrope,system-ui,sans-serif;color:var(--ra,var(--soft));border:1.5px solid currentColor}.tier[data-ra="3"],.tier[data-ra="4"],.tier[data-ra="5"]{color:#fff;border-color:transparent;background:linear-gradient(100deg,#6a2bc4,#9a4cf0)}.tier[data-ra="4"]{background:linear-gradient(100deg,#d0277f,#f268b0)}.tier[data-ra="5"]{color:#2b1500;background:linear-gradient(100deg,#ffd257,#ff9fe0)}
 #ubname .tier{display:table;margin:0 auto 6px;font-size:14px;padding:3px 13px}#goods button[data-ra],#booklist button[data-ra],#mpane button[data-ra],.try button[data-ra]{box-shadow:inset 0 0 0 2px var(--ra)}
@@ -263,8 +263,9 @@ body.edit #doorn,body.drawer.narrow #doorn,body.unboxing #doorn,body.making #doo
     <button id="keepb" aria-label="Save my version" aria-expanded="false" aria-controls="keep" title="Save my version"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3.500h11a1 1 0 0 1 1 1v16L12 15.800l-6.500 4.700v-16a1 1 0 0 1 1-1z"/></svg><span>Save my version</span></button>
     <button id="overb" aria-label="Start over" aria-expanded="false" aria-controls="over" title="Start over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 4.500v5h5M4.900 9.500a8 8 0 1 1-.7 4.500"/></svg><span>Start over</span></button>
     <div id="keep" hidden>
-      <p class="note">After you’ve customised your own design, name it, and it will be saved as a new look under “Home Themes”</p>
       <div class="row"><input type="text" id="dname" aria-label="Name for your version" maxlength="60" placeholder="e.g. Cosy living room"><button id="save">Save</button></div>
+      <p class="note" id="keepn">Keep a picture of your home as it is now. Tap it later to come back.</p>
+      <div id="saves"></div>
     </div>
     <div id="over" hidden>
       <p class="note" id="overn"></p>
@@ -3663,7 +3664,7 @@ const askedOf=new Map();function needs(pal,items){const p=PALS[pal]||PALS.japand
 // under a card: how much a tap downloads, or a tick when it is all here
 const weight=l=>{const t=toFetch(l);return`<small class="mb${t?'':' here'}">${t||'✓ Ready'}</small>`};
 const order=()=>[...(live?['live']:[]),...THEMES.map(i=>'p'+i),...saved.map((d,i)=>'s'+i)];
-function stepDesign(dir){const o=order(),i=o.indexOf(state.src),n=o[(i+dir+o.length)%o.length]||'p0';openDesign(n)}
+function stepDesign(dir){const o=order(),i=o.indexOf(state.src),n=o[(i+dir+o.length)%o.length]||'p0';autoSave();openDesign(n)}
 function openDesign(src){if(src==='live'){if(live)loadDesign(designOf(live.cur),'live')}else if(src[0]==='p')loadDesign(presetDesign(+src.slice(1)),src);else{const d=saved[+src.slice(1)];if(d)loadDesign(JSON.parse(JSON.stringify(d)),src)}}
 // the first stretch of living-room wall that is long enough, has no window or door, and leaves room to stand in front
 function altarSpot(w,d,fr=.65,any=false){const L=any?ROOMS.filter(r=>r.f==='wood').flatMap(r=>r.r):ROOMS[0].r,room=(x,z)=>L.some(q=>x>X(q[0])&&x<X(q[2])&&z>Z(q[1])&&z<Z(q[3])),bad=(a,b,c,e)=>colliders.some(q=>q[0]<c-.02&&q[2]>a+.02&&q[1]<e-.02&&q[3]>b+.02),door=THRESH.map(t=>[X(t[0]),Z(t[1]),X(t[2]),Z(t[3])]),T=[];
@@ -3681,8 +3682,8 @@ const SETS={gym:{n:'Exercise',f:(W,D,I,O)=>[I('gmat',.95,D-1,90,{w:2.1,d:1.75}),
 let setRoom=0;const setItems=(k,b)=>{const m=b.m,at=(u,v)=>[X(b.u)+m*u,Z(b.v)+v],mk=wall=>(t,u,v,a,o={})=>{const[x,z]=at(u,v);return{t,x:+x.toFixed(3),z:+z.toFixed(3),r:a===180||!a?a:a*m,...(wall?{wall:1,snap:1,y:CAT[t].y0||1.55}:{}),...o}};return SETS[k].f((b.e-b.u)*S*m,(b.f-b.v)*S,mk(0),mk(1))};
 // the design keeps its curtains, lights and wiring; everything else in that room makes way
 function setTo(k){const b=BEDS[setRoom%BEDS.length],inR=o=>{const a=o.r*D2R,q=CAT[o.t]?.wall?.2:0;return roomIn1(o.x+Math.sin(a)*q,o.z+Math.cos(a)*q)===b.i};
- pushUndo(snapshot());let altar=null;state.items=state.items.filter(o=>{const d=CAT[o.t];if(!d||d.e||d.lk||o.t==='lit'||o.t==='floor'||o.t==='curtain'||o.t==='paint'||!inR(o))return true;if(o.t==='altar')altar=o.st||'classic';return false}).concat(fresh(setItems(k,b)));
- select(null);const[x,z]=mid1(b.i);player.x=x;player.z=z;player.target=null;rebuildAll();if(altar){setAltar(altar);undoS.pop()}standClear();persist();drawSets()}
+ autoSave();pushUndo(snapshot());let altar=null;state.items=state.items.filter(o=>{const d=CAT[o.t];if(!d||d.e||d.lk||o.t==='lit'||o.t==='floor'||o.t==='curtain'||o.t==='paint'||!inR(o))return true;if(o.t==='altar')altar=o.st||'classic';return false}).concat(fresh(setItems(k,b)));
+ select(null);const[x,z]=mid1(b.i);player.x=x;player.z=z;player.target=null;rebuildAll();if(altar){setAltar(altar);undoS.pop()}standClear();persist();setCalm();drawSets()}
 function setOf(b){return Object.keys(SETS).find(k=>setItems(k,b).every(q=>CAT[q.t].wall||state.items.some(o=>o.t===q.t&&Math.abs(o.x-q.x)<.02&&Math.abs(o.z-q.z)<.02)))}
 function drawSets(){const b=BEDS[setRoom%BEDS.length],on=setOf(b);
  $('setplan').hidden=BEDS.length<2;$('setplan').innerHTML=`<svg viewBox="${planBox()}">`+ROOMS.map((r,i)=>{const n=BEDS.findIndex(q=>q.i===i);return`<g ${n<0?'class="off"':`data-n="${n}" class="${BEDS[n]===b?'on':''}" role="button" tabindex="0" aria-label="${r.n}"`}>${roomRects(r)}</g>`}).join('')+'</svg>';
@@ -3704,29 +3705,28 @@ function drawSide(){const strip=p=>`<i>${(p.set||[p.wall,p.floor,p.fab1,p.fab2,p
  drawPics();$('wallsg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.w===wallMode));
  drawTod();
  drawReset();drawDesignTabs()}
-function drawDesignTabs(){const card=(src,name,pal,items,ed,out)=>`<button class="plan ${state.src===src?'on':''}" data-src="${src}"><img src="${planPic(pal,items,out||[])}" alt=""><strong>${esc(name)}</strong>${weight(needs(pal,items))}${ed?'<em title="Edited"></em>':''}</button>`,cur=src=>state.src===src?state:null;
+function drawDesignTabs(){const card=(src,name,pal,items,ed,out,pic)=>`<button class="plan ${state.src===src?'on':''}" data-src="${src}"><img src="${pic||planPic(pal,items,out||[])}" alt=""><strong>${esc(name)}</strong>${weight(needs(pal,items))}${ed?'<em title="Edited"></em>':''}</button>`,cur=src=>state.src===src?state:null;
  $('curname').textContent=state.name;if(!document.body.classList.contains('drawer')||tab!=='designs')return;
- let h=VISIT?'':'<button id="duelgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h7v14h-7zM13.5 5h7v14h-7z"/></svg>Compare two</button>';h+=live?`<h2>Together</h2><div class="plans">${(d=>card('live',d.name,d.pal,d.items,0))(cur('live')||designOf(live.cur))}</div>`:'';h+=saved.length?`<h2>My looks</h2><div class="plans">${saved.map((d,i)=>{const q=cur('s'+i)||d;return`<div style="position:relative">${card('s'+i,d.name,q.pal,q.items,0).replace('class="plan','style="width:100%" class="plan')}<button class="x" data-delete="${i}" aria-label="Delete ${esc(d.name)}">✕</button></div>`}).join('')}</div><h2>Ready-made</h2>`:'<div style="height:10px"></div>';
+ let h=VISIT?'':'<button id="duelgo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h7v14h-7zM13.5 5h7v14h-7z"/></svg>Compare two</button>';h+=live?`<h2>Together</h2><div class="plans">${(d=>card('live',d.name,d.pal,d.items,0))(cur('live')||designOf(live.cur))}</div>`:'';h+=saved.length?`<h2>My looks</h2><div class="plans">${saved.map((d,i)=>{return`<div style="position:relative">${card('s'+i,d.name,d.pal,d.items,!!cur('s'+i)&&isEdited(),d.out,d.pic).replace('class="plan','style="width:100%" class="plan')}<button class="x" data-delete="${i}" aria-label="Delete ${esc(d.name)}">✕</button></div>`}).join('')}</div><h2>Ready-made</h2>`:'<div style="height:10px"></div>';
  h+=`<div class="plans">${THEMES.map(i=>{const d=PRESETS[i],w=work['p'+i],q=cur('p'+i)||w||{pal:d.pal,items:[...STANDARD(R3),...LAYOUTS[d.lay].items]};return card('p'+i,d.name,q.pal,q.items,!!w)}).join('')}</div>`;
  $('dlist').innerHTML=h}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-$('dlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='duelgo')return startDuel();if(b.dataset.src){openDesign(b.dataset.src);openFold('floors');$('side').querySelector('section.on').scrollTop=0;return}
- if(b.dataset.delete){const i=+b.dataset.delete;if(b.dataset.sure){saved.splice(i,1);saveStore();if(state.src==='s'+i)state.src='';else if(state.src?.[0]==='s'&&+state.src.slice(1)>i)state.src='s'+(+state.src.slice(1)-1);saveCurrent();drawSide()}else{b.dataset.sure=1;b.textContent='Delete?'}}};
-$('pals').onclick=e=>{const k=e.target.closest('button')?.dataset.p;if(!k)return;state.pal=k;applyPalette();drawSide();persist()};
-$('layouts').onclick=e=>{const k=e.target.closest('button')?.dataset.l;if(!k)return;pushUndo(snapshot());state.items=[...fresh(LAYOUTS[k].items),...state.items.filter(o=>o.t==='floor'||isFixed(o))];state.lay=k;rebuildAll();persist();drawSide();toast(LAYOUTS[k].n+' layout')};
+$('dlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='duelgo')return startDuel();if(b.dataset.src){autoSave();openDesign(b.dataset.src);openFold('floors');$('side').querySelector('section.on').scrollTop=0;return}
+ if(b.dataset.delete){const i=+b.dataset.delete;if(b.dataset.sure){dropSaved(i);syncSaves();drawSide()}else{b.dataset.sure=1;b.textContent='Delete?'}}};
+$('pals').onclick=e=>{const k=e.target.closest('button')?.dataset.p;if(!k||k===state.pal)return;autoSave();state.pal=k;applyPalette();drawSide();persist();setCalm()};
+$('layouts').onclick=e=>{const k=e.target.closest('button')?.dataset.l;if(!k)return;autoSave();pushUndo(snapshot());state.items=[...fresh(LAYOUTS[k].items),...state.items.filter(o=>o.t==='floor'||isFixed(o))];state.lay=k;rebuildAll();persist();setCalm();drawSide();toast(LAYOUTS[k].n+' layout')};
 const presetDesign=(i,orig)=>{const w=work['p'+i];const d=PRESETS[i];if(w&&!orig)return{lay:d.lay,...JSON.parse(JSON.stringify(w))};return{name:d.name,pal:d.pal,lay:d.lay,kitchen:d.kitchen||(R3?'open':'slide'),items:[...STANDARD(R3),...fresh(LAYOUTS[d.lay].items)]}};
-$('save').onclick=()=>{const name=$('dname').value.trim()||copyName();saved.push({m:3,name,pal:state.pal,kitchen:state.kitchen,out:[...state.out],items:JSON.parse(JSON.stringify(state.items))});saveStore();state.name=name;state.src='s'+(saved.length-1);saveCurrent();$('dname').value='';openVers('');folds.designs='plans';drawSide();toast('Saved. “'+name+'” is under Home Themes')};
 $('dname').onkeydown=e=>{if(e.key==='Enter')$('save').click();if(e.key==='Escape')openVers('')};
 // Save my version and Start over sit beside the views; each opens a small card, so one stray tap changes nothing
 function openVers(k){for(const[b,c]of[['keepb','keep'],['overb','over']]){const on=c===k;$(c).hidden=!on;$(b).classList.toggle('on',on);$(b).setAttribute('aria-expanded',String(on))}document.body.classList.toggle('versing',!!k);
- if(k==='keep'){$('dname').placeholder='e.g. '+copyName();if(!matchMedia('(pointer:coarse)').matches)$('dname').focus()}
- if(k==='over')$('overn').textContent='Put “'+state.name+'” back to how it first came? Your changes to it will be gone.'}
-function drawReset(){const off=!(state.src?.[0]==='p'&&work[state.src]);$('reset').disabled=off;$('overb').classList.toggle('off',off);if(off&&!$('over').hidden)openVers('')}
+ if(k==='keep'){drawSaves();$('keep').scrollTop=0;if(my&&Date.now()-synced>3e4)syncSaves();$('dname').placeholder='e.g. '+copyName();if(!matchMedia('(pointer:coarse)').matches)$('dname').focus()}
+ if(k==='over'){$('overn').textContent='Put “'+state.name+'” back to how '+(lookSaved()?'you saved it':'it first came')+'? Your changes stay in your saves.';$('reset').textContent=lookSaved()?'Back to my save':'Reset to original'}}
+function drawReset(){const off=!isEdited();$('reset').disabled=off;$('overb').classList.toggle('off',off);if(off&&!$('over').hidden)openVers('')}
 $('keepb').onclick=()=>openVers($('keep').hidden?'keep':'');
-$('overb').onclick=()=>{if(!$('reset').disabled)return openVers($('over').hidden?'over':'');openVers('');toast(state.src?.[0]==='p'?'Nothing to undo yet, this is the original':'Only ready-made themes have an original to go back to')};
+$('overb').onclick=()=>{if(!$('reset').disabled)return openVers($('over').hidden?'over':'');openVers('');state.src?.[0]==='p'||lookSaved()?toast('Nothing to undo yet, this is '+(lookSaved()?'your save':'the original')):openVers('keep')};
 $('stay').onclick=()=>openVers('');
 addEventListener('pointerdown',e=>{if(document.body.classList.contains('versing')&&!e.target.closest?.('#vers'))openVers('')},true);
-$('reset').onclick=()=>{if(!state.src?.startsWith('p'))return;const i=+state.src.slice(1);openVers('');delete work['p'+i];saveWork();loadDesign(presetDesign(i,true),'p'+i);toast('Back to the original '+PRESETS[i].name)};
+$('reset').onclick=()=>{const q=lookSaved();if(!q&&!state.src?.startsWith('p'))return;const i=+state.src.slice(1);openVers('');autoSave(true);if(q){openDesign(state.src);toast('Back to “'+q.name+'”');return}delete work['p'+i];saveWork();loadDesign(presetDesign(i,true),'p'+i);toast('Back to the original '+PRESETS[i].name)};
 $('kitchen').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;state.kitchen=k;setKitchen(k);buildShell();refreshColliders();applyLighting();miniBase=null;drawSide();persist()};
 /* ---------- flooring: one choice for each room, kept as an item of the design ('floor': st the style, c the tone, w the size of one unit in metres), so that seeds, sharing and undo carry it. A room without one keeps the floor of its colour set ---------- */
 const WOODS=['#d9bd93','#c49a6c','#a8784a','#7a4b2a','#4b3628','#b9b0a2'],GLAZES=['#f2efe9','#d8d2c6','#b9b4ad','#8f9a94','#6f8790','#c97b55','#3f4347'],
@@ -4138,7 +4138,7 @@ function endDuel(keep){if(!duel)return;const D=duel,q=keep===undefined?null:D.pi
  if(D.homes){const at=keep??[0,1].find(i=>D.pick[i].d===D.was)??0;moveTo(at?0:1);dropHere();D.at=at?0:1;const h=D.homes[at];beHome(h);showHere(true);if(lit3.lamps!==lampLights&&lit3.lamps.length===lampLights.length)putLights({...lit3,lamps:lampLights})}
  duel=null;for(const g of[mate?.g])if(g)g.visible=false;document.body.classList.remove('duel');$('duel').hidden=true;$('dpick').hidden=true;
  const o=D.back;evening=o.evening;real=o.real;drawTod();lampLayer=D.lamps;Object.assign(player,o.player);
- if(q&&!same){if(!D.was.src)keepCopy(D.was);undoS=[];redoS=[];trimFinds()}
+ if(q&&!same){if(!D.was.src)keepCopy(D.was);else if(inSaves(D.was.src))addRoll(D.was,'');calm='';undoS=[];redoS=[];trimFinds()}
  else{if(state!==D.mine&&state.items!==D.mine.items){state=D.mine;setKitchen(state.kitchen);applyPalette()}else state=D.mine}
  setLights();applyLighting();refreshColliders();joinRooms();miniBase=null;lastSize='';resize();setView(o.view);Object.assign(topCam,o.top);standClear();drawSide();if(q)saveCurrent();persistUI();if(q)toast(state.name)}
 
@@ -4454,6 +4454,56 @@ function swapInto(o,t,st){if(t!==o.t&&CAT[t].pet&&!petOk(t,o))return;const was={
  rebuildOne(o);settle(on,2.1);saveChange()}
 $('swapb').onclick=()=>{swapFor=swapFor?null:selected;drawSwap()};
 $('swaps').onclick=e=>{const b=e.target.closest('button'),o=b&&findItem(swapFor);if(o&&!b.classList.contains('on'))swapInto(o,b.dataset.t,b.dataset.st)};
+/* ---------- saves: a picture and a copy of the home that never change, to go back to with one tap ----------
+   `saved` are the ones somebody made (My looks under Home Themes shows the same list); with an account they follow it. `rolls` are made by themselves before a big change and stay in this browser */
+const MOSTSAVES=30,MOSTROLLS=8,inSaves=t=>t[0]==='s';let rolls=[];try{rolls=JSON.parse(localStorage.getItem(LS+'rolls')||'[]').filter(q=>Array.isArray(q?.items)).map(q=>fit(q))}catch(e){}
+// what a design is made of, whatever order its pieces are in
+const sigs=new WeakMap(),sigNow=d=>JSON.stringify([d.pal,d.kitchen||'slide',d.out||[],d.items.map(o=>Object.keys(o).filter(k=>k!=='id').sort().map(k=>k+':'+o[k]).join()).sort()]),sigOf=q=>{if(!sigs.has(q))sigs.set(q,sigNow(q));return sigs.get(q)};
+const lookSaved=()=>inSaves(state.src||'')?saved[+state.src.slice(1)]:null,isEdited=()=>{const q=lookSaved();return q?sigNow(state)!==sigOf(q):state.src?.[0]==='p'&&!!work[state.src]};
+// `calm`: how the home looked after the last tap that anybody can repeat. Only what was done by hand since then is worth an automatic save
+let calm='';const setCalm=()=>{calm=sigNow(state)};
+// a design that has just been opened: a ready-made one or a save is a tap away, anything else is not
+const calmStart=()=>{if(state.src?.[0]==='p'&&!work[state.src]||lookSaved()&&!isEdited())setCalm();else calm=''};
+function saveRolls(){if(VISIT)return;for(;;)try{localStorage.setItem(LS+'rolls',JSON.stringify(rolls));return}catch(e){if(!rolls.length)return;rolls.pop()}}
+function addRoll(d,src,pic){const s=sigNow(d);if(VISIT||!d.items.length||[...saved,...rolls].some(q=>sigOf(q)===s))return;rolls.unshift({...JSON.parse(JSON.stringify(d)),src,id:uid(),at:Date.now(),...(pic?{pic}:{})});rolls.length=Math.min(rolls.length,MOSTROLLS);saveRolls()}
+// before a big change. sure: also what a tap could bring back, for when it is about to be replaced on purpose
+function autoSave(sure){if(VISIT||duel)return;if(state.src?.[0]==='p'&&!work[state.src])return;const s=sigNow(state);if(!sure&&s===calm||[...saved,...rolls].some(q=>sigOf(q)===s))return;addRoll(curDesign(),state.src,homePic())}
+// the home from above, as it stands: no people, neighbours or labels
+const savCam=new THREE.PerspectiveCamera(30,4/3,1,80);
+function homePic(){try{const was={view,roam,wallMode,x:topCam.x,z:topCam.z,p:camera.position.clone()},off=[ctx,site,town,sky,avatar,marker,mate?.g,selBox,...[...pals4.values(),...castIn.values()].map(p=>p.g)].filter(g=>g?.visible);
+ savCam.position.set(CEN.x,20.4,CEN.z+9.2);savCam.lookAt(CEN.x,0,CEN.z-.25);savCam.updateMatrixWorld();let pic='';
+ try{for(const g of off)g.visible=false;view='top';roam=false;wallMode='cut';topCam.x=CEN.x;topCam.z=CEN.z;camera.position.copy(savCam.position);cutaway(9);pic=cornerPic(scene,savCam,320,240,isDark()?'#2c2825':'#ece5da',renderer.toneMappingExposure)}
+ finally{({view,roam,wallMode}=was);topCam.x=was.x;topCam.z=was.z;camera.position.copy(was.p);for(const g of off)g.visible=true;cutaway(9)}return pic}catch(e){return''}}
+const picOf=q=>q.pic||planPic(q.pal,q.items,q.out||[]);
+function saveStore(){if(VISIT)return true;for(;;)try{localStorage.setItem(LS+'designs',JSON.stringify(saved));return true}catch(e){if(!rolls.length)return false;rolls.pop();saveRolls()}}
+{const old=saved.filter(q=>!q.id);for(const q of old)q.id=uid();if(old.length)saveStore()}
+function keepCopy(d,pic){saved.push({m:3,id:uid(),at:Date.now(),name:d.name,pal:d.pal,lay:d.lay||'',kitchen:d.kitchen,out:[...(d.out||[])],items:JSON.parse(JSON.stringify(d.items)),...(pic?{pic}:{})});if(!saveStore())toast('This browser has no room left. Delete a save first.');syncSaves();return's'+(saved.length-1)}
+// designs are known by their place in the list, so the one on the screen moves up when an earlier one goes
+function dropSaved(i,here){const[q]=saved.splice(i,1);if(!q)return;if(!here&&q.up){binned.push([q.up,q.id]);saveBinned()}saveStore();if(state.src==='s'+i)state.src='';else if(inSaves(state.src||'')&&+state.src.slice(1)>i)state.src='s'+(+state.src.slice(1)-1);saveCurrent()}
+$('save').onclick=()=>{if(saved.length>=MOSTSAVES)return toast('Your '+MOSTSAVES+' saves are full. Delete one first.');const name=$('dname').value.trim()||copyName(),src=keepCopy({...curDesign(),name},homePic());
+ // your home, and the one shared with a partner, stay where they are: the save is a copy of them
+ if(state.src!=='home'&&state.src!=='live'){state.name=name;state.src=src;saveCurrent()}setCalm();$('dname').value='';folds.designs='plans';drawSide();openVers('');toast('Saved “'+name+'”')};
+// back to a save. What was there goes into an automatic one first, so going back can be undone the same way
+function goBack(q,roll){autoSave(true);const at=saved.indexOf(q),src=state.src==='home'||state.src==='live'&&live?state.src:!roll?'s'+at:q.src?.[0]==='p'||q.src==='home'&&my?q.src:'';
+ loadDesign(JSON.parse(JSON.stringify(q)),src);if(!inSaves(src))persist();setCalm();drawSide();openVers('');if(document.body.classList.contains('narrow'))setDrawer(false);toast('Back to “'+q.name+'”')}
+function drawSaves(){const n=sigNow(state),card=(q,i,k)=>`<div class="sv"><button class="plan${sigOf(q)===n?' on':''}" data-${k}="${i}"><img src="${picOf(q)}" alt=""><strong>${esc(q.name)}</strong><small>${q.at?ago(q.at).replace(/^now$/,'Just now').replace(/(\d)( \w+)$/,'$1$2 ago'):''}</small></button><button class="x" data-no${k}="${i}" aria-label="Delete ${esc(q.name)}">✕</button></div>`;
+ $('keepn').hidden=!!(saved.length+rolls.length);$('saves').innerHTML=(saved.length?`<div class="plans">${saved.map((q,i)=>[q.at||0,i,card(q,i,'save')]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]).map(q=>q[2]).join('')}</div>`:'')+(rolls.length?`<h2>Automatic</h2><div class="plans">${rolls.map((q,i)=>card(q,i,'roll')).join('')}</div>`:'')}
+$('saves').onclick=e=>{const b=e.target.closest('button'),d=b?.dataset;if(!b)return;if(d.save)return goBack(saved[d.save]);if(d.roll)return goBack(rolls[d.roll],true);
+ if(!twice(b,'Delete?'))return;if(d.nosave){dropSaved(+d.nosave);syncSaves();drawSide()}else{rolls.splice(+d.noroll,1);saveRolls()}drawSaves()};
+
+/* with an account: saves go up once and never change there; q.up is the account that has a copy. A save deleted on one phone goes from the others */
+let binned=[],copying=false,copyAgain=false,synced=0;try{binned=JSON.parse(localStorage.getItem(LS+'binned')||'[]').filter(q=>Array.isArray(q))}catch(e){}
+const saveBinned=()=>{try{localStorage.setItem(LS+'binned',JSON.stringify(binned))}catch(e){}};
+async function syncSaves(){if(!my||VISIT||leaving)return;if(copying){copyAgain=true;return}copying=true;synced=Date.now();const me1=my.id;let changed1=false;
+ try{const{ids}=await home('saves?h='+(R3?3:4)),there=new Set(ids);
+  for(const g of binned.filter(g=>g[0]===me1)){if(there.delete(g[1]))await home('saves',{drop:g[1]});binned=binned.filter(q=>q!==g);saveBinned()}
+  for(const q of saved.filter(q=>q.up===me1&&!there.has(q.id))){dropSaved(saved.indexOf(q),true);changed1=true}
+  for(const id of there){if(saved.some(q=>q.id===id))continue;const{save:v}=await home('saves?id='+id),pic=/^data:image\/jpeg;base64,[\w+/=]{1,60000}$/.test(v?.pic)?v.pic:'';if(my?.id!==me1)return;if(saved.some(q=>q.id===id)||binned.some(g=>g[1]===id))continue;
+   saved.push({...cleanDesign(v),id,at:+v.at||0,up:me1,...(pic?{pic}:{})});changed1=true}
+  for(const q of[...saved]){if(q.up)continue;const{up,...v}=q;try{await home('saves',{id:q.id,h:R3?3:4,save:v})}catch(e){if([400,409,413].includes(e.code))continue;throw e}q.up=me1;if(!saved.includes(q)){binned.push([me1,q.id]);saveBinned();copyAgain=true}}
+  saveStore()}
+ catch(e){/* tried again with the next save, or the next time the page opens */saveStore()}
+ finally{copying=false;if(changed1){drawDesignTabs();drawReset();if(!$('keep').hidden)drawSaves()}if(copyAgain){copyAgain=false;syncSaves()}}}
 /* ---------- seeds: a design packed into text. Reading one never trusts it: size is capped and every field is checked ---------- */
 const b64=u=>{let s='';for(const c of u)s+=String.fromCharCode(c);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 async function pack(tag,o){const z=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return tag+b64(new Uint8Array(await new Response(z).arrayBuffer()))}
@@ -4465,18 +4515,17 @@ function cleanItem(o){if(!o||typeof o!=='object'||!own(CAT,o.t))return null;cons
 // a home stops taking pieces at 300; the rest is room for its floors and lights. A bigger design is opened in part, and says so
 const KEEP_ITEMS=440;function cleanDesign(d){if(d?.items?.length>KEEP_ITEMS)setTimeout(toast,900,`Only the first ${KEEP_ITEMS} of ${d.items.length} pieces fit`);if(!d||!Array.isArray(d.items))throw Error('That is not a design');d=fit(d,d.h===3);return{m:3,...(d.h===3?{h:3}:{}),name:String(d.name||'Shared design').slice(0,60),pal:own(PALS,d.pal)?d.pal:'japandi',kitchen:['slide','solid','open'].includes(d.kitchen)?d.kitchen:'slide',...(cleanOut(d.out).length?{out:cleanOut(d.out)}:{}),items:d.items.slice(0,KEEP_ITEMS).map(cleanItem).filter(Boolean)}}
 $('copy').onclick=async()=>{const code=await pack('HOME1-',{m:3,...(R3?{h:3}:{}),name:state.name,pal:state.pal,kitchen:state.kitchen,...(state.out.length?{out:state.out}:{}),items:state.items.map(({id,...o})=>o)});try{await navigator.clipboard.writeText(code);toast('Seed copied. Anyone who loads it gets their own copy.')}catch(e){$('paste').value=code;$('paste').select();toast('Copy the seed from the box below')}};
-$('import').onclick=async()=>{const t=$('paste').value.trim();try{const d=cleanDesign(t[0]==='{'&&t.length<4e5?JSON.parse(t):await unpack('HOME1-',t));if((d.h===3)!==R3){localStorage.setItem((R3?'unit152.':'unit152.3.')+'current.v2',JSON.stringify({...d,src:''}));setUnit(R3?(B5?138:152):(B5?136:150));return}loadDesign(d,'');$('paste').value='';toast('Your own copy is loaded. Save it to keep it.')}catch(e){toast(e instanceof SyntaxError?'That seed could not be read':e.message)}};
+$('import').onclick=async()=>{const t=$('paste').value.trim();try{const d=cleanDesign(t[0]==='{'&&t.length<4e5?JSON.parse(t):await unpack('HOME1-',t));if((d.h===3)!==R3){localStorage.setItem((R3?'unit152.':'unit152.3.')+'current.v2',JSON.stringify({...d,src:''}));setUnit(R3?(B5?138:152):(B5?136:150));return}autoSave(true);loadDesign(d,'');$('paste').value='';toast('Your own copy is loaded. Save it to keep it.')}catch(e){toast(e instanceof SyntaxError?'That seed could not be read':e.message)}};
 const fresh=items=>items.map(o=>({...o,id:uid()}));
-function loadDesign(d,src){undoS=[];redoS=[];select(null);state.name=d.name;state.pal=d.pal;state.lay=d.lay||'';state.kitchen=d.kitchen||'slide';state.out=cleanOut(d.out);state.items=d.items.map(o=>({...o,id:o.id||uid()}));state.src=src;if(src!=='home')trimFinds();setKitchen(state.kitchen);applyPalette();standClear();drawSide();saveCurrent()}
+function loadDesign(d,src){undoS=[];redoS=[];select(null);state.name=d.name;state.pal=d.pal;state.lay=d.lay||'';state.kitchen=d.kitchen||'slide';state.out=cleanOut(d.out);state.items=d.items.map(o=>({...o,id:o.id||uid()}));state.src=src;if(src!=='home')trimFinds();setKitchen(state.kitchen);applyPalette();standClear();calmStart();drawSide();saveCurrent()}
 function applyPalette(){joinRooms();matCache.clear();artCache.forEach(t=>t.dispose());artCache.clear();buildShell();finishShell();rebuildAll();applyLighting();miniBase=null;drawCats()}
 try{if((localStorage.getItem('planner.mine')||'').length>2||localStorage.getItem('planner.key'))$('oldplan').hidden=false}catch(e){}
-function saveStore(){if(VISIT)return;try{localStorage.setItem(LS+'designs',JSON.stringify(saved))}catch(e){}}
 let work={};try{work=JSON.parse(localStorage.getItem(LS+'work')||'{}')||{};for(const k in work)work[k]=fit(work[k])}catch(e){}
 const curDesign=()=>({m:3,name:state.name,pal:state.pal,lay:state.lay,kitchen:state.kitchen,out:[...state.out],items:JSON.parse(JSON.stringify(state.items))});
 function saveCurrent(){if(VISIT)return;try{localStorage.setItem(LS+'current.v2',JSON.stringify({...curDesign(),src:state.src}))}catch(e){}}
 function saveWork(){if(VISIT)return;try{localStorage.setItem(LS+'work',JSON.stringify(work))}catch(e){}}
 // every change is kept with the design it was made in, so switching designs and coming back keeps it
-function persist(){trimFinds();drawMeter();const d=curDesign();if(state.src?.[0]==='s'){const i=+state.src.slice(1);if(saved[i]){saved[i]={...d,name:saved[i].name};saveStore()}}else if(state.src?.[0]==='p'){work[state.src]=d;saveWork();drawReset();drawDesignTabs()}else if(state.src==='home')keepHome();else if(state.src==='live'&&live){live.cur=docsOf(d);saveLive();clearTimeout(pushSoon);pushSoon=setTimeout(pushLive,350)}saveCurrent()}
+function persist(){trimFinds();drawMeter();const d=curDesign();if(lookSaved()){drawReset();drawDesignTabs()}else if(state.src?.[0]==='p'){work[state.src]=d;saveWork();drawReset();drawDesignTabs()}else if(state.src==='home')keepHome();else if(state.src==='live'&&live){live.cur=docsOf(d);saveLive();clearTimeout(pushSoon);pushSoon=setTimeout(pushLive,350)}saveCurrent()}
 function persistUI(){if(!VISIT&&!leaving&&!welcoming&&!duel&&!eventOn?.deck)try{localStorage.setItem('unit152.ui',JSON.stringify({view:roam?'free':hand.back?'top':view,fov:wideFov,who:stand?stand.who:who,self:lastSelf,looks,cast,storey:liftHome||storey,unit,evening:!litWas&&evening,real:litWas?litWas.real:real,rsMin,rsd:dayStr(rsDate),lamps:layWas,nomini:document.body.classList.contains('nomini'),mini:miniAt,doors:[...doorRest]}))}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>({r3:R3,b5:B5,cur:{m:3,name:state.name,pal:state.pal,kitchen:state.kitchen,out:state.out,items:state.items,src:state.src},player:{x:player.x,z:player.z,face:player.face},view,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),editing}));
 
@@ -5433,7 +5482,7 @@ async function giveCode(){const code=$('six').value.replace(/\D/g,'');if(code.le
 async function cameIn(r){const first=!my;document.activeElement?.blur();my=r;mailAsk=null;joinCode=joinMail='';signing=moving=false;keepAsk();typed.alias=typed.mail='';wear(my);if(!first)return toast('You now sign in with '+my.mail);
  await met();if(!my.rev)homeRev(0);else if(state.src==='home'?my.rev>homeRev():state.src?.[0]==='p')await openHome()}
 // other files that wait for somebody to be signed in: the parcel at a visitor's door
-const met=async()=>{if(my&&!VISIT&&typeof signedIn==='function')try{await signedIn()}catch(e){toast(e.message)}};
+const met=async()=>{syncSaves();if(my&&!VISIT&&typeof signedIn==='function')try{await signedIn()}catch(e){toast(e.message)}};
 // the sign-up screen, for an invitation of any kind, or the sign-in screen without one
 function openJoin(invite){if(invite){joinCode=invite;joinMail='';mailAsk=null}signing=!joinCode;keepAsk();setDrawer(true,'hood');drawHoodTab()}
 // before email codes there were passkeys. One made then still opens its home, and the page asks for an address straight away
@@ -5447,7 +5496,7 @@ async function pushHome(){if(homeBusy||!my||state.src!=='home')return;homeBusy=t
  catch(e){if(e.code===409){keepCopy(curDesign());toast('Changed on another phone. Your copy is under Home Themes.');homeBusy=false;await openHome();return}else if(e.code===401)my=null;else{toast(e.message);if(!e.code||e.code>=500||e.code===429)late=true}}finally{homeBusy=false}
  // a save that could not get through is tried again
  if(late){clearTimeout(homeSoon);homeSoon=setTimeout(pushHome,15000)}else if(state.src==='home'&&JSON.stringify(homeDoc())!==sent)keepHome()}
-async function openHome(){const r=await home('design');if(!r.design)return;if((r.design.h===3)!==R3){sessionStorage.setItem('openhome','1');setUnit(my.address&&three(my.address.unit)===(r.design.h===3)?my.address.unit:r.design.h===3?(B5?136:150):(B5?138:152));return}homeRev(r.rev);my.rev=r.rev;loadDesign(cleanDesign(r.design),'home')}
+async function openHome(){const r=await home('design');if(!r.design)return;if((r.design.h===3)!==R3){sessionStorage.setItem('openhome','1');setUnit(my.address&&three(my.address.unit)===(r.design.h===3)?my.address.unit:r.design.h===3?(B5?136:150):(B5?138:152));return}homeRev(r.rev);my.rev=r.rev;if(state.src!=='home')autoSave(true);loadDesign(cleanDesign(r.design),'home')}
 /* visiting */
 const visit=async id=>goIn(id,await home('visit',{id}));
 // back: the door to come out at afterwards (29l)
@@ -5533,7 +5582,9 @@ const DOES={
  async enter(){await cameIn(await useKey())},lost(){$('lostbox').hidden=false;$('lostcode').focus();return 1},async recover(){await cameIn(await home('recover',{code:$('lostcode').value.trim()}))},
  move(){setDrawer(false);welcome(true)},
  async leave(){await home('leave',{});my=desk=null;hood=[];notes=[]},
- async keep(b){if(my.rev&&!twice(b,'Tap again to replace'))return 1;homeRev(my.rev);state.src='home';saveCurrent();drawSide();await pushHome()},open:()=>openHome(),
+ async keep(b){if(my.rev&&!twice(b,'Tap again to replace'))return 1;
+  // the home that makes way becomes an automatic save
+  if(my.rev){const r=await home('design');if(r.design&&(r.design.h===3)===R3)addRoll(cleanDesign(r.design),'home');my.rev=r.rev}homeRev(my.rev);state.src='home';saveCurrent();drawSide();await pushHome()},open:()=>openHome(),
  async door(b){my=await home('me',{door:b.dataset.id})},visit:b=>visit(b.dataset.id),async knock(b){await home('knock',{id:b.dataset.id})},more(b){more=more===b.dataset.id?'':b.dataset.id},
  async yes(b){await home('friend',{id:b.dataset.id,yes:true});if(my.door==='closed')toast('Friend added. Your door is still closed.')},async no(b){await home('friend',{id:b.dataset.id,yes:false})},
  async say(b){await home('say',{id:b.dataset.id,say:+b.dataset.n});toast('Sent: '+PHRASES[b.dataset.n]);more=''},async block(b){if(!twice(b,'Tap again to block'))return 1;await home('block',{id:b.dataset.id});more=''},
@@ -6332,7 +6383,6 @@ function closeSheets(){$('sheet').hidden=true;for(const i of $('shpics').childre
 $('mksheet').onclick=openSheets;$('shx').onclick=closeSheets;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheets()});
 $('shsend').onclick=()=>navigator.share({files:sheets}).catch(()=>{});
 $('shsave').onclick=()=>[...$('shpics').children].forEach((i,n)=>{const a=document.createElement('a');a.href=i.src;a.download=sheets[n].name;a.click()});
-const keepCopy=d=>{saved.push({m:3,name:d.name,pal:d.pal,kitchen:d.kitchen,out:[...(d.out||[])],items:JSON.parse(JSON.stringify(d.items))});saveStore();return's'+(saved.length-1)};
 function closeLive(t){const d=designOf(live.cur),on=state.src==='live';live=null;saveLive();const src=keepCopy(d);if(on)loadDesign(d,src);else drawDesignTabs();showMate(null);drawDuo();toast(t)}
 function drawDuo(){$('leave').hidden=$('endlive').hidden=!live;$('duolink').hidden=true;$('invite').textContent=live?'👫 Send link':'👫 Invite'}
 const liveLink=()=>location.origin+'/#d='+live.key+'&h='+unit+'-'+storey;
@@ -6346,7 +6396,7 @@ async function joinLive(){if(VISIT)return;const lk=location.hash.match(/^#d=([\w
  if(guest&&from&&UNITS[+in125(from)][from]){guest=false;history.replaceState(null,'',location.pathname+back);setUnit(from,fl);if(leaving)return;setStorey(fl);drawStorey();persistUI();history.replaceState(null,'',location.pathname)}
 
  if(live?.key===key){openDesign('live');return}
- try{const r=await call('sync',{rev:0},key),m=fromServer(r.docs||{});if(/"h":3/.test((m['design/main']||'').slice(0,20))!==R3){history.replaceState(null,'',location.pathname+back);if(from&&three(from)!==R3&&UNITS[+in125(from)][from])setUnit(from,fl);else setUnit(R3?(B5?138:152):(B5?136:150));return}if(live)keepCopy(designOf(live.cur));if(!state.src)keepCopy(curDesign());live={key,rev:r.rev,cur:fitMap(m),base:{...m}};saveLive();openDesign('live');drawDuo();toast('You are designing together')}catch(e){toast(e.code===404?'This design is no longer shared':e.message)}}
+ try{const r=await call('sync',{rev:0},key),m=fromServer(r.docs||{});if(/"h":3/.test((m['design/main']||'').slice(0,20))!==R3){history.replaceState(null,'',location.pathname+back);if(from&&three(from)!==R3&&UNITS[+in125(from)][from])setUnit(from,fl);else setUnit(R3?(B5?138:152):(B5?136:150));return}if(live)keepCopy(designOf(live.cur));if(!state.src)keepCopy(curDesign());else autoSave(true);live={key,rev:r.rev,cur:fitMap(m),base:{...m}};saveLive();openDesign('live');drawDuo();toast('You are designing together')}catch(e){toast(e.code===404?'This design is no longer shared':e.message)}}
 addEventListener('hashchange',joinLive);
 // only the site itself keeps shared designs; copies elsewhere hide the button
 async function findDuo(){try{const r=await fetch('./health');const h=r.ok&&await r.json();if(h.sharing){$('duo').hidden=false;drawDuo()}if(h.neighbours)openHood()}catch(e){}}
@@ -6375,7 +6425,7 @@ async function start(data){
  for(const k in WHO)if(isLook(ui?.looks?.[k],k)&&ui.looks[k][0]>=(WHO[k].lo||80))looks[k]=ui.looks[k];
  if(Object.hasOwn(WHO,ui?.who||'')&&(!WHO[ui.who].you||looks.me))who=ui.who;if(looks.me&&!WHO[who].you&&!WHO[who].p)who='me';if(Array.isArray(ui?.cast))cast=[...new Set(ui.cast)].filter(k=>Object.hasOwn(WHO,k)&&!WHO[k].p&&!WHO[k].you).slice(0,MOST);if(Object.hasOwn(WHO,ui?.self||'')&&!WHO[ui.self].p)lastSelf=ui.self;
  if(!WHO[who].you)firstKit={name:who,p:kitOf(who)};
- applyPalette();drawSide();setDrawer(false);setView(ui?.view||'third');if(data?.editing)setEdit(true);
+ applyPalette();calmStart();drawSide();setDrawer(false);setView(ui?.view||'third');if(data?.editing)setEdit(true);
  resize();update(.016);buildShaders();await new Promise(f=>whenBuilt(f));draw();drawn=true;shaderSets.add(lightKey(lit3));
  $('load').remove();
  if(state.src==='live'){if(live){state.src='';openDesign('live')}else state.src=''}

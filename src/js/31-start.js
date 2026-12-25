@@ -22,7 +22,7 @@ async function start(data){
  for(const k in WHO)if(isLook(ui?.looks?.[k],k)&&ui.looks[k][0]>=(WHO[k].lo||80))looks[k]=ui.looks[k];
  if(Object.hasOwn(WHO,ui?.who||'')&&(!WHO[ui.who].you||looks.me))who=ui.who;if(looks.me&&!WHO[who].you&&!WHO[who].p)who='me';if(Array.isArray(ui?.cast))cast=[...new Set(ui.cast)].filter(k=>Object.hasOwn(WHO,k)&&!WHO[k].p&&!WHO[k].you).slice(0,MOST);if(Object.hasOwn(WHO,ui?.self||'')&&!WHO[ui.self].p)lastSelf=ui.self;
  if(!WHO[who].you)firstKit={name:who,p:kitOf(who)};
- applyPalette();drawSide();setDrawer(false);setView(ui?.view||'third');if(data?.editing)setEdit(true);
+ applyPalette();calmStart();drawSide();setDrawer(false);setView(ui?.view||'third');if(data?.editing)setEdit(true);
  resize();update(.016);buildShaders();await new Promise(f=>whenBuilt(f));draw();drawn=true;shaderSets.add(lightKey(lit3));
  $('load').remove();
  if(state.src==='live'){if(live){state.src='';openDesign('live')}else state.src=''}

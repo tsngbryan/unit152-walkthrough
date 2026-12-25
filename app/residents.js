@@ -141,7 +141,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     async 'POST /api/home/join'(req, url, res) {
       limit(req, 'join', 200, 60); siteLimit('join', 600); room();
       const b = await json(req, 20_000) || {}; if (b.terms !== TERMS) throw new Refuse(403, 'Please accept the terms of use first.');
-      const name = cleanName(b.name), address = cleanAddress(b.address), look = cleanLook(b.look?.a25 ? { ...b.look, a25: 0 } : b.look), k = newKey('join', b.passkey), id = k.q.user, code = recovery();
+      const name = cleanName(b.name), address = cleanAddress(b.address), look = cleanLook(b.look?.a25 || b.look?.a26 ? { ...b.look, a25: 0, a26: 0 } : b.look), k = newKey('join', b.passkey), id = k.q.user, code = recovery();
       tx(() => {
         // checked again here, so two people cannot both become the founder
         const first = k.q.invite === founder && !db.prepare('SELECT 1 FROM residents').get();
@@ -226,7 +226,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     // walking together (together.js). The answer stays open, and the moves that follow carry its ticket
     async 'GET /api/home/live'(req, url, res) { const me = game.need(who(req)), id = url.searchParams.get('id'); if (!may(me.id, id)) throw new Refuse(404, GONE); live.enter({ id: me.id, name: me.name, look: JSON.parse(me.look), title: week.titleOf(me.id) }, id, res); },
     async 'POST /api/home/move'(req) { return live.move(await json(req, 1500), (id, l) => { const s = cleanLook(l); post.checkLook(id, l); return JSON.parse(s); }); },
-    async 'POST /api/home/gift'(req) { const me = game.need(who(req)), { id, item } = await json(req, 1000) || {}, o = other(me, id), h = db.prepare('SELECT data FROM homes WHERE resident=?').get(me.id), r = post.give(me.id, o.id, item, h ? unseal(me.id, h.data).items : []); return { won: game.earn(me.id, 'gift'), ...r, ...game.state(me.id) }; },
+    async 'POST /api/home/gift'(req) { const me = game.need(who(req)), { id, item, tier, ask } = await json(req, 1000) || {}, o = other(me, id), h = db.prepare('SELECT data FROM homes WHERE resident=?').get(me.id), r = post.give(me.id, o.id, item, h ? unseal(me.id, h.data).items : [], Date.now(), tier || 0, ask === true); if (ask === true) return r; return { won: game.earn(me.id, 'gift'), ...r, ...game.state(me.id) }; },
     // the week (week.js): theme, votes, hearts and titles
     async 'GET /api/home/week'(req) { return week.view(game.need(who(req)).id); },
     async 'POST /api/home/week'(req) {

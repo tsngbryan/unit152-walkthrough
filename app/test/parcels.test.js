@@ -7,10 +7,10 @@ import { parcels, draw, sgDay, FINDS } from '../parcels.js';
 
 class Refuse extends Error { constructor(s, m) { super(m); this.status = s; } }
 const DAY = 86_400_000, NOON = Date.UTC(2026, 11, 24, 4);
-function set() {
+function set(roll) {
   const db = new DatabaseSync(':memory:'); db.exec("PRAGMA foreign_keys=ON; CREATE TABLE residents(id TEXT PRIMARY KEY, name TEXT); INSERT INTO residents VALUES('a','Mei'),('b','Raj')");
   const tx = f => { db.exec('BEGIN'); try { const r = f(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; } };
-  let k = 0; return { db, p: parcels({ db, tx, Refuse, rand: n => k++ % n, spare: () => false }) };
+  let k = 0; return { db, p: parcels({ db, tx, Refuse, rand: n => k++ % n, spare: () => false, roll: roll || (() => 0) }) };
 }
 test('one parcel a day, three at most, and the day turns at midnight in Singapore', () => {
   const { p } = set(); assert.equal(p.round('a', NOON).waiting.length, 2); assert.equal(p.round('a', NOON + 3_600_000).waiting.length, 2);

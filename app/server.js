@@ -167,7 +167,7 @@ const homes = residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, ne
 if (homes) Object.assign(api, homes);
 const backedUp = daily({ db, dir, env: process.env });
 // a figure's look: height, build and four colour choices, all whole numbers
-const isLook = l => Array.isArray(l) && (l.length === 6 || l.length === 25) && l.every(n => Number.isInteger(n) && n >= -100 && n <= 210);
+const isLook = l => Array.isArray(l) && (l.length === 6 || l.length === 25 || l.length === 26 || l.length === 44) && l.every(n => Number.isInteger(n) && n >= -100 && n <= 210);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp', bin: 'application/octet-stream', ivf: 'video/x-ivf', json: 'application/json' };
 // only scripts written in our own pages may run: each inline one is allowed by its hash
 const csp = html => {

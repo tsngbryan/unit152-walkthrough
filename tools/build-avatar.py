@@ -31,6 +31,28 @@ FACE = [
     ('mouth', {'mouth/mouth-scale-horiz-decr': .9}, {'mouth/mouth-scale-horiz-incr': .9}),
     ('lips', {'mouth/mouth-upperlip-height-decr': .7, 'mouth/mouth-lowerlip-height-decr': .7}, {'mouth/mouth-upperlip-height-incr': .9, 'mouth/mouth-lowerlip-height-incr': .9}),
 ]
+# the second set of sliders, kept to the head so that no collar has to follow. 'mix' leans the bone structure towards two other MakeHuman faces, {sex} is filled in
+FACE2 = [
+    ('mix', {'macrodetails/african-{sex}-young': 1, 'macrodetails/asian-{sex}-young': -1}, {'macrodetails/caucasian-{sex}-young': 1, 'macrodetails/asian-{sex}-young': -1}),
+    ('shape', {'head/head-oval': 1}, {'head/head-square': 1}),
+    ('taper', {'head/head-triangular': 1}, {'head/head-invertedtriangular': 1}),
+    ('long', {'head/head-scale-vert-decr': .8, 'head/head-round': .6}, {'head/head-scale-vert-incr': .8, 'head/head-rectangular': .6}),
+    ('brow', {'forehead/forehead-nubian-incr': .5, 'forehead/forehead-trans-forward': 1}, {'forehead/forehead-trans-backward': .8, 'eyebrows/eyebrows-trans-forward': .25}),
+    ('bones', both(('cheek', 'cheek-bones-decr'), ('cheek', 'cheek-trans-down')), both(('cheek', 'cheek-bones-incr'), ('cheek', 'cheek-trans-up'))),
+    ('lids', both(('eyes', 'eye-height2-decr'), ('eyes', 'eye-eyefold-down')), both(('eyes', 'eye-height2-incr'), ('eyes', 'eye-eyefold-up'))),
+    ('fold', both(('eyes', 'eye-epicanthus-in'), ('eyes', 'eye-eyefold-convex')), both(('eyes', 'eye-epicanthus-out'), ('eyes', 'eye-eyefold-concave'))),
+    ('deep', both(('eyes', 'eye-push1-out'), ('eyes', 'eye-push2-out')), both(('eyes', 'eye-push1-in'), ('eyes', 'eye-push2-in'))),
+    ('frown', {'eyebrows/eyebrows-angle-up': 1}, {'eyebrows/eyebrows-angle-down': 1}),
+    ('nlong', {'nose/nose-scale-vert-decr': 1}, {'nose/nose-scale-vert-incr': 1}),
+    ('tip', {'nose/nose-point-down': 1, 'nose/nose-curve-convex': .7}, {'nose/nose-point-up': 1, 'nose/nose-curve-concave': .7}),
+    ('wings', {'nose/nose-flaring-decr': 1, 'nose/nose-point-width-decr': 1}, {'nose/nose-flaring-incr': 1, 'nose/nose-point-width-incr': 1}),
+    ('mhigh', {'mouth/mouth-trans-down': 1}, {'mouth/mouth-trans-up': 1}),
+    ('corners', {'mouth/mouth-angles-down': 1}, {'mouth/mouth-angles-up': 1}),
+    ('chinout', {'chin/chin-prominent-decr': 1, 'chin/chin-prognathism-decr': .7}, {'chin/chin-prominent-incr': 1, 'chin/chin-prognathism-incr': .5}),
+    ('ears', both(('ears', 'ear-scale-decr'), ('ears', 'ear-wing-decr')), both(('ears', 'ear-scale-incr'), ('ears', 'ear-wing-incr'))),
+]
+# brows to choose from besides the usual pair, one small file each
+BROWS = ['eyebrow002', 'eyebrow004', 'eyebrow009', 'eyebrow003', 'eyebrow007', 'eyebrow011']
 HAIRS = dict(short1='short01', short2='short02', short3='short03', short4='short04', bob1='bob01', bob2='bob02', long='long01', tail='ponytail01', braid='braid01', afro='afro01')
 FITS = {'f': dict(tee='female_casualsuit01', shorts='female_casualsuit02', skirt='female_elegantsuit01', shirt='male_casualsuit01', stripe='male_casualsuit03', jacket='male_casualsuit05', loose='male_casualsuit06', suit='male_elegantsuit01', overall='male_worksuit01'),
         'm': dict(tee='male_casualsuit02', vest='male_casualsuit04', shirt='male_casualsuit01', stripe='male_casualsuit03', jacket='male_casualsuit05', loose='male_casualsuit06', suit='male_elegantsuit01', overall='male_worksuit01')}
@@ -48,6 +70,12 @@ class Body:
         old = shaped(BV, {f'macrodetails/asian-{sex}-old': 1, m: 1, **G['SOFT']}); at = joints[rig['head']['head']]; d = old - v; d -= d[at].mean(0)
         self.morphs = {'full': self.full, 'old': v + d * head}
         for name, lo, hi in FACE: self.morphs[name + '-'] = shaped(v, lo); self.morphs[name + '+'] = shaped(v, hi)
+        top = np.clip((WB[:, bi('head')] - .15) / .7, 0, 1)[:, None]
+        for name, *ends in FACE2:
+            for end, mix in zip('-+', ends):
+                d = shaped(v, {t.format(sex=sex): n for t, n in mix.items()}) - v
+                if name == 'mix': d -= d[at].mean(0)
+                self.morphs[name + end] = v + d * top
 
     def garment(self, folder):
         p, uv, f, W, gone = fitted(folder, self.v); return p, uv, f, W, gone, {k: fitted(folder, q)[0] for k, q in self.morphs.items()}
@@ -65,7 +93,7 @@ def save(name, B, parts, base=False, hide=None):
             q = rig[b]['parent']
             while q and q not in BONES: q = rig[q]['parent']
             parent.append(bi(q) if q else -1)
-        head.update(parent=parent, at=((np.array([B.J[b] for b in BONES]) - B.mid) * B.scale).round(4).tolist(), face=[f[0] for f in FACE])
+        head.update(parent=parent, at=((np.array([B.J[b] for b in BONES]) - B.mid) * B.scale).round(4).tolist(), face=[f[0] for f in FACE + FACE2])
     def put(b): blob.write(b'\0' * (-blob.tell() % 4)); o = blob.tell(); blob.write(b); return [o, len(b)]
     for kind, (p, n, uv, W, ix, moves), pic, col, *more in parts:
         top = np.argsort(-W, 1)[:, :4]; ww = np.take_along_axis(W, top, 1); ww = np.round(ww / ww.sum(1, keepdims=True) * 255); ww[:, 0] += 255 - ww.sum(1); q = {'k': kind, 'x': {}}
@@ -131,6 +159,8 @@ if __name__ == '__main__':
             for t, at, li in (('dark', 'young_darkskinned_%s_diffuse', 1.9), ('old', 'old_lightskinned_%s_diffuse2', 1.02)): (OUT / f'you-{k}-{t}.webp').write_bytes(picture(DATA / 'skins/textures' / (at % sex + '.png'), 1024, sat=.62, light=li))
             b = 'eyebrow001' if k == 'm' else 'eyebrow005'; p, uv, f, W, d, mv = B.garment(DATA / 'eyebrows' / b); parts.append(('brow', B.cut(p, uv, f, W, mv), grey(DATA / 'eyebrows' / b / (b + '.png'), .95, alpha=True, size=128), None))
             save(f'you-{k}', B, parts, base=True)
+        for n, b in enumerate(BROWS, 1):
+            if want('brow'): p, uv, f, W, d, mv = B.garment(DATA / 'eyebrows' / b); save(f'you-{k}-brow{n}', B, [('brow', B.cut(p, uv, f, W, mv), grey(DATA / 'eyebrows' / b / (b + '.png'), .95, alpha=True, size=128), None)])
         for n, folder in HAIRS.items():
             if want(n): p, uv, f, W, d, mv = B.garment(DATA / 'hair' / folder); pic = next((DATA / 'hair' / folder).glob('*_diffuse.png')); save(f'you-{k}-{n}', B, [('hair', B.cut(p, uv, f, W, mv), grey(pic, .95, alpha=True, size=512), None)])
         for n, folder in FITS[k].items():

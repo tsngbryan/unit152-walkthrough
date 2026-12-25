@@ -13,7 +13,7 @@ async function boot(t, port, env = {}) {
   const box = await mailbox(); t.after(box.close); const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'homes-')), u = 'http://127.0.0.1:' + port;
   const p = spawn(process.execPath, [path.join(import.meta.dirname, '../server.js')], { env: { ...process.env, PORT: port, DATA_DIR: dir, SITE_HOST: HOST, NEIGHBOURS: 'on', ADDRESS_KEY: crypto.randomBytes(32).toString('base64'), FOUNDER_INVITE: FOUNDER, ...box.env, ...env } }); t.after(() => p.kill());
   for (let i = 0; i < 50; i++) { try { await fetch(u + '/health'); break; } catch { await new Promise(r => setTimeout(r, 100)); } }
-  const phone = () => { let jar = ''; const c = async (m, q, body) => { const r = await fetch(u + '/api/home/' + q, { method: m, headers: { cookie: jar }, body: body && JSON.stringify(body) }), k = r.headers.get('set-cookie'); if (k) { c.set = k; jar = k.split(';')[0]; } return { s: r.status, j: await r.json() }; }; return c; };
+  let n = 0; const phone = (ip = '10.0.0.' + ++n) => { let jar = ''; const c = async (m, q, body) => { const r = await fetch(u + '/api/home/' + q, { method: m, headers: { cookie: jar, 'x-real-ip': ip }, body: body && JSON.stringify(body) }), k = r.headers.get('set-cookie'); if (k) { c.set = k; jar = k.split(';')[0]; } return { s: r.status, j: await r.json() }; }; return c; };
   const sql = (q, ...v) => { const db = new DatabaseSync(path.join(dir, 'plans.db')); try { return /^select/i.test(q) ? db.prepare(q).all(...v) : db.prepare(q).run(...v); } finally { db.close(); } };
   return { dir, u, phone, box, sql };
 }
@@ -25,24 +25,24 @@ function chip(a, resident) {
 }
 // asks for a code, reads the email and types it
 async function pass(a, c, mail, body, more) { const n = a.box.count(mail), q = await c('POST', 'mail', { mail, ...body }); return q.s === 200 ? c('POST', 'code', { ticket: q.j.ticket, code: await a.box.code(mail, n + 1), ...more }) : q; }
-const NEW = { terms: 2, name: 'Mei', address: { unit: 152, storey: 7 } };
+const NEW = { terms: 3, name: 'Mei', address: { unit: 152, storey: 7 } };
 const join = (a, c, mail, invite, more = {}) => pass(a, c, mail, { invite }, { ...NEW, ...more }), enter = (a, c, mail) => pass(a, c, mail);
 const not = c => c === '000000' ? '111111' : '000000', wait = ms => new Promise(r => setTimeout(r, ms));
 
 test('off unless switched on with a key', async t => {
   for (const [i, env] of [{ NEIGHBOURS: '' }, { ADDRESS_KEY: '' }].entries()) { const a = await boot(t, 4110 + i, env); assert.equal((await a.phone()('POST', 'ask', { to: 'enter' })).s, 404); assert.equal((await (await fetch(a.u + '/health')).json()).neighbours, false); }
 });
-test('joining needs an invite, the terms, a clean name and a real home', async t => {
+test('joining needs the terms, a clean name and a real home', async t => {
   const a = await boot(t, 4112), c = a.phone();
-  assert.equal((await join(a, c, 'mei@example.com', 'x'.repeat(32))).s, 403); for (const mail of ['', 'mei', 'a@b.com\nBcc: c@d.com', null, ['a@b.com']]) assert.equal((await c('POST', 'mail', { mail, invite: FOUNDER })).s, 400);
+  assert.equal((await join(a, c, 'mei@example.com', 'mei')).s, 403); for (const mail of ['', 'mei', 'a@b.com\nBcc: c@d.com', null, ['a@b.com']]) assert.equal((await c('POST', 'mail', { mail, invite: FOUNDER })).s, 400);
   // a mistake in the form does not cost the code
   const { ticket } = (await c('POST', 'mail', { mail: ' Mei@Example.com ', invite: FOUNDER })).j, code = await a.box.code('mei@example.com'), go = more => c('POST', 'code', { ticket, code, ...NEW, ...more });
-  assert.equal((await go({ terms: 1 })).s, 403); assert.equal((await go({ name: 'Unit 152' })).s, 400); assert.equal((await go({ address: { unit: 152, storey: 29 } })).s, 400);
+  assert.equal((await go({ terms: 2 })).s, 403); assert.equal((await go({ name: 'Unit 152' })).s, 400); assert.equal((await go({ address: { unit: 152, storey: 29 } })).s, 400);
   const j = await go(); assert.equal(j.s, 200); assert.equal(j.j.founder, true); assert.equal(j.j.mail, 'M•••@Example.com'); assert.match(c.set, /^__Host-home=.{32}; Path=\/; Max-Age=31536000; Secure; HttpOnly; SameSite=Strict$/);
   assert.equal((await join(a, a.phone(), 'raj@example.com', FOUNDER)).s, 403);
-  const old = (await c('POST', 'invite')).j.invite, { invite } = (await c('POST', 'invite')).j; assert.equal((await join(a, a.phone(), 'raj@example.com', old)).s, 403);
+  const invite = 'open';
   for (const [i, bad] of [{ name: 'x' }, { name: '<b>hi</b>' }, { name: 'a'.repeat(21) }, { name: 5 }, { address: { unit: 151, storey: 7 } }, { address: { unit: 146, storey: 1 } }, { look: { hair: 'red' } }].entries()) assert.equal((await join(a, a.phone(), `bad${i}@example.com`, invite, bad)).s, 400);
-  assert.equal((await join(a, a.phone(), 'raj@example.com', invite, { look: { hair: 3 } })).j.state, 'waiting');
+  assert.equal((await join(a, a.phone(), 'raj@example.com', invite, { look: { hair: 3 } })).j.state, 'in');
   const all = fs.readdirSync(a.dir).filter(f => f.startsWith('plans.db')).map(f => fs.readFileSync(path.join(a.dir, f), 'latin1')).join(''); assert.doesNotMatch(all, /example\.com|storey/i); assert.ok(!all.includes(code));
 });
 test('two people with the founder link: one becomes the founder', async t => {
@@ -66,16 +66,15 @@ test('nobody learns whether an address has a home here, and an address cannot be
   await a.box.code('mei@example.com', 2); await wait(300); assert.equal(a.box.got.length, before + 1); assert.equal(a.box.count('nobody@example.com'), 0);
   // every guess for a stranger's address fails in the same words
   const w1 = await c('POST', 'code', { ticket: yes.j.ticket, code: not(await a.box.code('mei@example.com', 2)) }), w2 = await c('POST', 'code', { ticket: no.j.ticket, code: '000000' }); assert.deepEqual(w1, w2);
-  await c('POST', 'mail', { mail: 'nobody@example.com' }); // as many as the other address has had
   const tries = async mail => { const s = []; for (let i = 0; i < 5; i++) s.push((await c('POST', 'mail', { mail })).s); return s; }; assert.deepEqual(await tries('mei@example.com'), await tries('nobody@example.com')); assert.equal((await c('POST', 'mail', { mail: 'nobody@example.com' })).s, 429);
   // ten a day for one address, wherever they are asked from
   a.sql("INSERT INTO mailcodes SELECT id||'x'||value, kind, who, invite, mark, code, NULL, at, until, 5, sent FROM mailcodes, (SELECT 1 value UNION SELECT 2 UNION SELECT 3) WHERE mark=(SELECT mark FROM mails)");
   const r = await fetch(a.u + '/api/home/mail', { method: 'POST', headers: { 'x-real-ip': '9.9.9.9' }, body: JSON.stringify({ mail: 'mei@example.com' }) }); assert.equal(r.status, 429);
 });
 test('newcomers leave emails over for people who live here', async t => {
-  const a = await boot(t, 4118, { MAIL_DAY: 5 }), c = a.phone(); await join(a, c, 'mei@example.com', FOUNDER); const { invite } = (await c('POST', 'invite')).j;
-  for (const n of ['a', 'b']) assert.equal((await a.phone()('POST', 'mail', { mail: n + '@example.com', invite })).s, 200);
-  assert.equal((await a.phone()('POST', 'mail', { mail: 'c@example.com', invite })).s, 429); assert.equal((await enter(a, a.phone(), 'mei@example.com')).s, 200);
+  const a = await boot(t, 4118, { MAIL_DAY: 5 }), c = a.phone(); await join(a, c, 'mei@example.com', FOUNDER); const invite = 'open';
+  for (const n of ['a', 'b', 'c']) assert.equal((await a.phone()('POST', 'mail', { mail: n + '@example.com', invite })).s, 200);
+  assert.equal((await a.phone()('POST', 'mail', { mail: 'd@example.com', invite })).s, 429); assert.equal((await enter(a, a.phone(), 'mei@example.com')).s, 200);
 });
 test('when the email service is down everyone hears it, and health says so', async t => {
   const a = await boot(t, 4119, { MAIL_CHECK: 'on' }), c = a.phone(), health = async () => (await (await fetch(a.u + '/health')).json()).mail; await wait(300);
@@ -89,7 +88,7 @@ test('a busy second at the email service only delays a code', async t => {
   await a.box.code('mei@example.com', 2); const [x, y] = a.box.got; assert.deepEqual([x.subject, x.h['idempotency-key']], [y.subject, y.h['idempotency-key']]); assert.equal((await c('POST', 'code', { ticket, code: x.subject.slice(0, 6), ...NEW })).s, 200);
 });
 test('changing the address, and signing out other phones', async t => {
-  const a = await boot(t, 4122), c = a.phone(), d = a.phone(), raj = a.phone(); await join(a, c, 'mei@example.com', FOUNDER); await enter(a, d, 'mei@example.com'); const { invite } = (await c('POST', 'invite')).j; await join(a, raj, 'raj@example.com', invite, { name: 'Raj' });
+  const a = await boot(t, 4122), c = a.phone(), d = a.phone(), raj = a.phone(); await join(a, c, 'mei@example.com', FOUNDER); await enter(a, d, 'mei@example.com'); const invite = 'open'; await join(a, raj, 'raj@example.com', invite, { name: 'Raj' });
   assert.equal((await a.phone()('POST', 'mail', { mail: 'x@example.com', add: true })).s, 401); assert.equal((await pass(a, c, 'raj@example.com', { add: true })).s, 409);
   // a code asked for by one account is no use to another
   const q = (await raj('POST', 'mail', { mail: 'mei2@example.com', add: true })).j; assert.equal((await c('POST', 'code', { ticket: q.ticket, code: await a.box.code('mei2@example.com') })).s, 403);
@@ -120,12 +119,11 @@ test('home design and deletion', async t => {
   assert.equal(a.sql('SELECT count(*) n FROM mailcodes WHERE box IS NOT NULL')[0].n, 0);
 });
 test('homes stay private, messages come from the list, and abuse can be stopped', async t => {
-  const a = await boot(t, 4115), mei = a.phone(), arif = a.phone(), tan = a.phone(); await join(a, mei, 'mei@example.com', FOUNDER); const { invite } = (await mei('POST', 'invite')).j;
+  const a = await boot(t, 4115), mei = a.phone(), arif = a.phone(), tan = a.phone(); await join(a, mei, 'mei@example.com', FOUNDER); const invite = 'open';
   const A = (await join(a, arif, 'arif@example.com', invite, { name: 'Arif', address: { unit: 146, storey: 12 } })).j.id, T = (await join(a, tan, 'tan@example.com', invite, { name: 'Uncle Tan' })).j.id, M = (await mei('GET', 'me')).j.id;
   assert.equal((await arif('POST', 'design', { rev: 0, design: { name: 'typed text', items: [{ t: 'bed' }] } })).s, 200);
-  for (const r of [await arif('GET', 'neighbours'), await arif('POST', 'visit', { id: M })]) assert.equal(r.s, 403);
-  assert.deepEqual((await mei('GET', 'neighbours')).j.neighbours, []); for (const id of [A, T]) assert.equal((await mei('POST', 'desk', { id, to: 'in' })).s, 200);
-  for (const c of [arif, tan]) { assert.equal((await c('GET', 'desk')).s, 404); assert.equal((await c('POST', 'invite')).s, 404); assert.equal((await c('POST', 'desk', { id: M, to: 'banned' })).s, 404); }
+  assert.equal((await mei('GET', 'neighbours')).j.neighbours.length, 2); assert.equal((await arif('POST', 'visit', { id: M })).s, 404);
+  for (const c of [arif, tan]) { assert.equal((await c('GET', 'desk')).s, 404); assert.equal((await c('POST', 'desk', { id: M, to: 'banned' })).s, 404); }
   const visit = async c => (await c('POST', 'visit', { id: A }));
   // closed to everyone, the founder included, and to a friend while the door is closed
   assert.equal((await visit(mei)).s, 404); await tan('POST', 'knock', { id: A }); assert.equal((await visit(tan)).s, 404); await arif('POST', 'friend', { id: T, yes: true }); assert.equal((await visit(tan)).s, 404);
@@ -144,6 +142,23 @@ test('homes stay private, messages come from the list, and abuse can be stopped'
   assert.equal((await tan('POST', 'say', { id: A, say: 2 })).s, 200); for (const say of ['hi', 99, -1, 1.5]) assert.equal((await tan('POST', 'say', { id: A, say })).s, 400);
   assert.deepEqual((await arif('GET', 'notes')).j.notes.map(n => [n.name, n.say]), [['Uncle Tan', 2]]);
   await arif('POST', 'block', { id: T }); assert.equal((await visit(tan)).s, 404); assert.deepEqual((await doors(tan)).j, { doors: [] }); assert.equal((await tan('POST', 'say', { id: A, say: 0 })).s, 404); assert.deepEqual((await arif('GET', 'notes')).j.notes, []); assert.equal((await tan('GET', 'neighbours')).j.neighbours.some(n => n.id === A), false);
-  await mei('POST', 'desk', { id: A, to: 'banned' }); assert.equal((await arif('GET', 'me')).s, 401); assert.equal((await enter(a, a.phone(), 'arif@example.com')).s, 403); assert.equal((await visit(mei)).s, 404);
+  await mei('POST', 'desk', { id: A, to: 'banned' }); assert.equal((await arif('GET', 'me')).s, 401); for (const mail of ['arif@example.com', 'Arif+2@example.com']) assert.equal((await join(a, a.phone(), mail, invite)).s, 403); assert.equal((await enter(a, a.phone(), 'arif@example.com')).s, 403); assert.equal((await visit(mei)).s, 404);
   const db = new DatabaseSync(path.join(a.dir, 'plans.db')); assert.doesNotMatch(Buffer.from(db.prepare('SELECT data FROM homes').get().data).toString('latin1'), /bed|typed/); db.close();
+});
+test('the founder link works however many have joined, once, also for somebody who lives here', async t => {
+  const a = await boot(t, 4125), raj = a.phone(), mei = a.phone(); assert.deepEqual((({ founder, state, play, door }) => ({ founder, state, play, door }))((await join(a, raj, 'raj@example.com', 'open')).j), { founder: false, state: 'in', play: true, door: 'closed' });
+  await join(a, mei, 'mei@example.com', 'x'.repeat(32)); assert.equal((await mei('GET', 'desk')).s, 404); assert.equal((await mei('POST', 'redeem', { code: 'x'.repeat(32) })).j.founder, false);
+  assert.equal((await mei('POST', 'redeem', { code: FOUNDER })).j.founder, true); assert.equal((await mei('GET', 'desk')).s, 200); assert.equal((await raj('POST', 'redeem', { code: FOUNDER })).s, 403); assert.equal((await raj('GET', 'me')).j.founder, false);
+  const b = await boot(t, 4126), siti = b.phone(); await join(b, siti, 'siti@example.com', 'open'); assert.equal((await join(b, b.phone(), 'siti@example.com', FOUNDER)).j.founder, true); assert.equal((await join(b, b.phone(), 'tan@example.com', FOUNDER)).s, 403);
+  // it does not wait for the newcomers' share of the emails
+  const c = await boot(t, 4127, { MAIL_DAY: 5 }); for (const n of ['a', 'b', 'c']) await c.phone()('POST', 'mail', { mail: n + '@example.com', invite: 'open' }); assert.equal((await join(c, c.phone(), 'mei@example.com', FOUNDER)).j.founder, true);
+});
+test('one mailbox has one home, and one connection cannot take everybody\'s emails', async t => {
+  const a = await boot(t, 4128), c = a.phone(); await join(a, c, 'mei.tan@gmail.com', 'open'); for (const mail of ['meitan@gmail.com', 'mei.tan+2@googlemail.com']) assert.equal((await join(a, a.phone(), mail, 'open')).s, 409);
+  const raj = a.phone(); await join(a, raj, 'raj.k@example.com', 'open'); assert.equal((await join(a, a.phone(), 'rajk@example.com', 'open')).s, 200); assert.equal((await pass(a, raj, 'm.eitan@gmail.com', { add: true })).s, 409); assert.equal((await pass(a, raj, 'raj.k+home@example.com', { add: true })).s, 200);
+  assert.equal((await join(a, a.phone(), 'raj.k@example.com', 'open')).s, 409); assert.equal((await enter(a, a.phone(), 'mei.tan@gmail.com')).s, 200);
+  // four emails a day for one address to join with, and some left to sign in
+  for (let i = 0, s; i < 5; i++) { s = (await a.phone()('POST', 'mail', { mail: 'tan@example.com', invite: 'open' })).s; assert.equal(s, i < 4 ? 200 : 429); } assert.equal((await a.phone()('POST', 'mail', { mail: 'tan@example.com' })).s, 200);
+  // a phone changes its last IPv6 digits as it likes
+  const s = []; for (let i = 0; i < 12; i++) s.push((await a.phone('2001:db8:1:2:' + i + '::9')('POST', 'mail', { mail: 'p' + i + '@example.com', invite: 'open' })).s); assert.deepEqual([s.filter(x => x === 200).length, s.at(-1)], [10, 429]);
 });

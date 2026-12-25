@@ -43,7 +43,13 @@ class Refuse extends Error { constructor(code, msg) { super(msg); this.code = co
 const hits = new Map();
 setInterval(() => { const t = Date.now(); for (const [k, v] of hits) if (v.until < t) hits.delete(k); }, 60_000).unref();
 // many phones share one address on a mobile network, so an address gets room for a crowd and each design or resident has a limit of its own
-const limit = (req, kind, max, minutes) => count(kind + (req.headers['x-real-ip'] || req.socket.remoteAddress), max, minutes);
+const limit = (req, kind, max, minutes) => count(kind + netOf(req.headers['x-real-ip'] || req.socket.remoteAddress || ''), max, minutes);
+// a home or phone gets a whole /64 of IPv6 addresses, so those count as one
+function netOf(ip) {
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [a, b] = ip.split('::').map(s => s.split(':').filter(Boolean)); if (b) while (a.length + b.length < 8) a.push('0');
+  return a.concat(b || []).slice(0, 4).join(':');
+}
 function count(k, max, minutes) {
   const t = Date.now();
   let h = hits.get(k); if (!h || h.until < t) hits.set(k, h = { n: 0, until: t + minutes * 60_000 });

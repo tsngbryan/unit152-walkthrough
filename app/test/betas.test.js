@@ -18,7 +18,7 @@ async function boot(t, port, env = {}) {
 }
 // asks for a code, reads the email and types it
 async function pass(m, c, mail, body, more) { const n = m.count(mail), q = await c('POST', 'mail', { mail, ...body }); return q.s === 200 ? c('POST', 'code', { ticket: q.j.ticket, code: await m.code(mail, n + 1), ...more }) : q; }
-const NEW = { terms: 2, name: 'Mei', address: { unit: 152, storey: 7 } };
+const NEW = { terms: 3, name: 'Mei', address: { unit: 152, storey: 7 } };
 // the way through a group, founder or one-person link; `walk` is an emailed invitation, which needs no second code
 const join = (m, c, name, invite) => pass(m, c, name.toLowerCase() + '@example.com', { invite }, { ...NEW, name }), walk = (c, invite, more) => c('POST', 'join', { ...NEW, name: 'Raj', invite, ...more });
 async function mailbox(t) { const m = await fakeMail(); t.after(m.close); return m; }
@@ -45,7 +45,7 @@ test('another address than the invited one, and people who live here already', a
   // the invitation went to one address, its reader wants to use another
   const c1 = await send('raj@example.com'), raj = a.phone(); assert.equal((await pass(m, raj, 'raj.home@example.com', { invite: c1 }, { ...NEW, name: 'Raj' })).j.play, true); assert.equal((await walk(a.phone(), c1)).s, 403);
   // an old invitation never opens a home that exists: that takes a fresh code
-  const { invite } = (await f('POST', 'invite')).j, siti = a.phone(); assert.equal((await join(m, siti, 'Siti', invite)).j.state, 'waiting'); const c2 = await send('siti@example.com');
+  const siti = a.phone(); await f('POST', 'desk', { open: false }); assert.equal((await join(m, siti, 'Siti', 'open')).j.play, undefined); const c2 = await send('siti@example.com');
   assert.equal((await walk(a.phone(), c2)).s, 409); const r = await pass(m, a.phone(), 'siti@example.com', { invite: c2 }); assert.deepEqual([r.j.name, r.j.state, r.j.play], ['Siti', 'in', true]); assert.equal((await walk(a.phone(), c2)).s, 403);
   // a one-person link carries no address, so it asks for one
   const { code } = (await f('POST', 'beta', { link: true })).j; assert.equal((await f('POST', 'ask', { to: 'join', invite: code })).j.mail, null); assert.equal((await walk(a.phone(), code)).s, 400);
@@ -72,7 +72,7 @@ test('a refused email leaves the earlier invitation alone; no answer keeps the n
 });
 test('a resident can use a code too', async t => {
   const m = await mailbox(t), a = await boot(t, 4294, m.env), f = a.phone(); await join(m, f, 'Mei', FOUNDER);
-  const raj = a.phone(), { invite } = (await f('POST', 'invite')).j; assert.equal((await join(m, raj, 'Raj', invite)).j.state, 'waiting');
+  const raj = a.phone(); await f('POST', 'desk', { open: false }); assert.equal((await join(m, raj, 'Raj', 'open')).j.play, undefined);
   assert.equal((await raj('POST', 'redeem', { code: 'AAAA-AAAA-AAAA' })).s, 403); const { code } = (await f('POST', 'beta', { link: true })).j;
   assert.equal((await f('POST', 'redeem', { code })).s, 200); // the founder has everything already, so the code is not spent
   const r = await raj('POST', 'redeem', { code }); assert.deepEqual([r.j.state, r.j.play], ['in', true]); assert.equal((await raj('GET', 'me')).j.play, true); assert.equal((await a.phone()('POST', 'ask', { to: 'join', invite: code })).s, 403);

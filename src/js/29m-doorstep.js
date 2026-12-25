@@ -13,14 +13,14 @@ async function openDoor(){const r=await home('doorstep',{});setDoor({t:r.ticket,
 let note='';const drawNote=()=>{const e=$('doorn');e.hidden=!note||!!my||!playing||(note==='loan'?!onLoan():!stepWait().length);document.body.classList.toggle('noted',!e.hidden);if(!e.hidden)e.innerHTML=note==='loan'?`<img src="${asset(`shop/${FINDS[door.i].join('.')}.webp`)}" alt="" width="64" height="48"><div><b>${loanName()}</b><small>Yours for ${daysLeft()}</small></div><button data-a="keepit" class="go">Keep it</button><button data-a="x" aria-label="Not now">✕</button>`:'<span>📦</span><div><b>A parcel for you</b><small>At your front door</small></div><button data-a="open" class="go">Open</button><button data-a="x" aria-label="Not now">✕</button>'};
 const daysLeft=()=>{const n=Math.max(1,Math.round((door.u-Date.now())/864e5));return n+(n===1?' day':' days')};
 function showNote(k){note=k;drawNote()}
-$('doorn').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;showNote('');if(a==='open')openParcel(0);else if(a==='keepit')openJoin(door.t)};
+$('doorn').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a)return;showNote('');if(a==='open')openParcel(0);else if(a==='keepit')openJoin('open')};
 // it comes when somebody without an account turns Experience on, and is looked at
 const guestHere=()=>hasHood()&&!my&&!VISIT&&state.src!=='live';
 function bringParcel(){if(!Number.isInteger(door.w))setDoor({w:Math.floor(Math.random()*WRAPPED.length)});layDoor();drawMode();showNote('here');const q=step.children[0]?.position;if(!q)return;if(view!=='third')setView('third');look3={x:q.x,z:q.z,px:player.x,pz:player.z,free:true};player.yaw=.5;player.pitch=.8;player.dist=innerWidth<innerHeight?5:4}
 // only the first time; somebody who had an account here, or holds an invitation, is not a guest
-function firstParcel(){if(guestHere()&&!door.done&&!door.t&&!joinCode&&!homeRev())bringParcel()}
+function firstParcel(){if(guestHere()&&!door.done&&!door.t&&!byInvite()&&!homeRev())bringParcel()}
 // the button in Experience for whoever has no account yet, or waits to be let in
-function meetHood(){if(!guestHere()||joinCode||homeRev())my?setDrawer(true,'hood'):openJoin();else if(onLoan())openJoin(door.t);else bringParcel()}
+function meetHood(){if(!guestHere()||byInvite()||homeRev())my?setDrawer(true,'hood'):openJoin();else if(onLoan())openJoin('open');else bringParcel()}
 setInterval(()=>{if(document.hidden||VISIT||!hasHood())return;if(my){if(!door.done&&!door.t)setDoor({done:1});return}if(door.t&&!onLoan())return loanOver();if(stepWait().length&&!post.waiting.length){layDoor();drawMode()}},5000);
 // put up in the living room straight away and looked at, so that it is seen where it would live
 function placeLoan(f){const o={id:uid(),t:f[0],st:f[1],x:0,z:0,r:0},there=atHome(o.t,o.st)[0];if(!there&&!roomFor(o.t))return;if(editing)setEdit(false);setDrawer(false);

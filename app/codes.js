@@ -4,7 +4,7 @@
 // Whoever asks cannot tell whether an address has an account: a stranger's address gets the same answer, but no email.
 import crypto from 'node:crypto';
 
-const LAST = 10 * 60_000, TRIES = 5, PER_DAY = 10, DAY = 86_400_000, TICKET = /^[A-Za-z0-9_-]{32}$/;
+const LAST = 10 * 60_000, TRIES = 5, PER_DAY = 10, HOUR = 3_600_000, DAY = 86_400_000, TICKET = /^[A-Za-z0-9_-]{32}$/;
 const font = '-apple-system,Segoe UI,Roboto,Arial,sans-serif';
 export const letter = code => ({
   subject: `${code} is your Smart Home Picker code`,
@@ -19,14 +19,22 @@ export function codes({ db, Refuse, secret, seal, unseal, hash, newId, post }) {
   db.exec('CREATE TABLE IF NOT EXISTS mailcodes(id TEXT PRIMARY KEY, kind TEXT NOT NULL, who TEXT NOT NULL, invite TEXT NOT NULL, mark TEXT NOT NULL, code TEXT NOT NULL, box BLOB, at INTEGER NOT NULL, until INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL)');
   const mac = (...a) => crypto.createHmac('sha256', secret).update(a.join(':')).digest('hex');
   const markOf = to => mac('mail', to.toLowerCase());
+  // the same mailbox however it is written: no +tag, and Gmail ignores dots
+  const kinOf = to => { let [, a, at] = to.toLowerCase().match(/^(.*)@([^@]*)$/); a = a.replace(/(.)\+.*/, '$1'); if (/^(gmail|googlemail)\.com$/.test(at)) { a = a.replaceAll('.', ''); at = 'gmail.com'; } return mac('kin', a + '@' + at); };
 
   // kind 'in' joins or signs in, 'add' gives account `who` this address. The email goes out only when `real`
   function ask({ to, kind, who = '', invite = '', real }) {
     if (post.down()) throw new Refuse(503, 'Email is not working right now. Try again in a few minutes.');
-    const mark = markOf(to), t = Date.now(), n = (q, ...a) => db.prepare('SELECT count(*) n FROM mailcodes WHERE at>? AND ' + q).get(t - DAY, ...a).n;
-    if (n('mark=?', mark) >= PER_DAY) throw new Refuse(429, 'That is a lot of codes for one address. Try again tomorrow.');
-    // newcomers cannot use up the day's emails: the rest is kept for people who already live here
-    if (invite && n("invite<>''") >= post.perDay * .6) throw new Refuse(429, 'Many neighbours are joining today. Try again tomorrow.');
+    const mark = markOf(to), t = Date.now(), n = (q, back, ...a) => db.prepare('SELECT count(*) n FROM mailcodes WHERE at>? AND ' + q).get(t - back, ...a).n;
+    if (n('mark=?', DAY, mark) >= PER_DAY) throw new Refuse(429, 'That is a lot of codes for one address. Try again tomorrow.');
+    // Anyone may ask to join, with any address. So newcomers get 60% of the day's emails and 20% in one hour: the rest is kept for people
+    // who already live here. One address gets four such emails a day, and that leaves it six for signing in
+    if (invite.startsWith('open:')) {
+      const OPEN = "invite LIKE 'open:%'";
+      if (n(OPEN + ' AND mark=?', DAY, mark) >= 4) throw new Refuse(429, 'That is a lot of codes for one address. Try again tomorrow.');
+      if (n(OPEN, DAY) >= post.perDay * .6) throw new Refuse(429, 'Many people joined today. Try again tomorrow. Your design stays on this phone.');
+      if (n(OPEN, HOUR) >= Math.max(3, post.perDay * .2)) throw new Refuse(429, 'Many people are joining right now. Try again in an hour. Your design stays on this phone.');
+    }
     const ticket = newId(), id = hash(ticket), code = String(crypto.randomInt(1_000_000)).padStart(6, '0');
     db.prepare('INSERT INTO mailcodes(id, kind, who, invite, mark, code, box, at, until, sent) VALUES(?,?,?,?,?,?,?,?,?,?)').run(id, kind, who, invite, mark, mac('code', id, code), seal(id, to), t, t + LAST, real ? 1 : 0);
     // sent after the answer, so the time it takes gives nothing away
@@ -43,5 +51,5 @@ export function codes({ db, Refuse, secret, seal, unseal, hash, newId, post }) {
   }
   const done = id => db.prepare('UPDATE mailcodes SET box=NULL WHERE id=?').run(id);
   const sweep = (t = Date.now()) => { db.prepare('UPDATE mailcodes SET box=NULL WHERE until<=? AND box IS NOT NULL').run(t); db.prepare('DELETE FROM mailcodes WHERE at<=?').run(t - DAY); };
-  return { ask, check, done, sweep, markOf };
+  return { ask, check, done, sweep, markOf, kinOf };
 }

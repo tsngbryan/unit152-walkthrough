@@ -1,8 +1,8 @@
-// two residents and a partner on the real server, with its real security rules: join, approve, knock, visit, avatar, shared edit.
-// node tools/check/people.mjs <repo folder> <free port>
+// two residents and a partner on the real server, with its real security rules: join, knock, visit, avatar, shared edit.
+// node tools/check/people.mjs <repo folder> <free port> [hood|partner]. The two halves can run side by side
 import {mailbox} from './mailbox.mjs';
 import {createRequire} from 'node:module';const {chromium}=createRequire(execSync('npm root -g').toString().trim()+'/')('playwright');import {spawn,execSync} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import crypto from 'node:crypto';
-const root=process.argv[2],port=process.argv[3],U='http://127.0.0.1:'+port,F='f'.repeat(32),H='https://homes.test/';
+const root=process.argv[2],port=process.argv[3],half=process.argv[4],U='http://127.0.0.1:'+port,F='f'.repeat(32),H='https://homes.test/';
 const box=await mailbox();
 const srv=spawn('npx',['--yes','node@24',root+'/app/server.js'],{detached:true,env:{...process.env,PORT:port,DATA_DIR:fs.mkdtempSync(os.tmpdir()+'/hood-'),SITE_HOST:'homes.test',NEIGHBOURS:'on',ADDRESS_KEY:crypto.randomBytes(32).toString('base64'),FOUNDER_INVITE:F,...box.env}});
 for(let i=0;i<80;i++){try{await fetch(U+'/health');break}catch{await new Promise(r=>setTimeout(r,150))}}
@@ -16,12 +16,12 @@ try{
 const A=await mk('A',152);await A.addInitScript(()=>{window.prompt=(t,u)=>{window.__link=u}});await join(A,H+'#j='+F,'Mei');
 await click(A,'[data-a=keep]');await A.waitForTimeout(2500);say('design kept as home',/Saving/.test(await txt(A,'#hood')));
 await click(A,'[data-a=door][data-id=some]');await A.waitForTimeout(500);await A.evaluate(()=>{navigator.clipboard.writeText=u=>{window.__link=u;return Promise.resolve()}});await click(A,'[data-a=link]');await A.waitForFunction(()=>window.__link);const link=await A.evaluate(()=>window.__link);
-const B=await mk('B',146);await join(B,link,'Raj');await A.reload();await wait(A,'#mine');await A.waitForTimeout(4000);await click(A,'#tbtn').catch(()=>{});say('founder sees newcomer',await wait(A,'[data-a=in]'));await click(A,'[data-a=in]');await A.waitForTimeout(800);
-await B.reload();await B.waitForTimeout(4000);say('newcomer sees neighbour',await wait(B,'[data-a=knock]'));await click(B,'[data-a=knock]');await B.waitForTimeout(600);
+if(half!=='partner'){const B=await mk('B',146);await join(B,link,'Raj');await B.reload();await B.waitForTimeout(4000);say('newcomer sees neighbour',await wait(B,'[data-a=knock]'));await click(B,'[data-a=knock]');await B.waitForTimeout(600);
 await A.reload();await A.waitForTimeout(4000);say('knock arrives',await wait(A,'[data-a=yes]'));await click(A,'[data-a=yes]');await A.waitForTimeout(600);await B.reload();await B.waitForTimeout(4000);say('door is open',await wait(B,'[data-a=visit]'));
 const before=await B.evaluate(()=>JSON.stringify(localStorage));await click(B,'[data-a=visit]');say('visit opens',await wait(B,'#guestbar',40000));await B.waitForFunction(()=>!document.getElementById('load'));await B.waitForTimeout(2500);say('visit writes nothing',before===await B.evaluate(()=>JSON.stringify(localStorage)));await click(B,'#gohome');await B.waitForTimeout(5000);say('back home',await B.evaluate(()=>document.getElementById('guestbar').hidden));
-await click(B,'#tbtn');await B.waitForTimeout(300);await click(B,'.tabs [data-tab=hood]');await wait(B,'[data-a=avatar]');await click(B,'[data-a=avatar]');await B.waitForTimeout(4000);say('avatar maker opens',await B.evaluate(()=>/mak|creat/.test(document.body.className)));
+await click(B,'#tbtn');await B.waitForTimeout(300);await click(B,'.tabs [data-tab=hood]');await wait(B,'[data-a=avatar]');await click(B,'[data-a=avatar]');await B.waitForTimeout(4000);say('avatar maker opens',await B.evaluate(()=>/mak|creat/.test(document.body.className)));}
+if(half!=='hood'){
 await click(A,'.tabs [data-tab=share]').catch(()=>{});await click(A,'#invite');await A.waitForFunction(()=>document.getElementById('duolink').value,null,{timeout:20000});const l2=await A.evaluate(()=>document.getElementById('duolink').value);const C=await mk('C',152);await C.goto(l2);await C.waitForFunction(()=>!document.getElementById('load'),null,{timeout:40000});await C.waitForTimeout(4000);const n=p=>p.evaluate(()=>{const l=JSON.parse(localStorage.getItem('unit152.live')||'null');return l&&Object.keys(l.cur).length});
-await click(C,'#tbtn').catch(()=>{});await click(C,'.tabs [data-tab=custom]');await click(C,'.fold[data-f=altarf]');await C.waitForTimeout(800);await click(C,'#altar [data-k=plain]');const s=p=>p.waitForFunction(()=>JSON.stringify(localStorage).split('altar').length>1,null,{timeout:40000}).then(()=>true,()=>false);const c=await s(C);say('partner edits',c);say('partner edit arrives',await s(A));
+await click(C,'#tbtn').catch(()=>{});await click(C,'.tabs [data-tab=custom]');await click(C,'.fold[data-f=altarf]');await C.waitForTimeout(800);await click(C,'#altar [data-k=plain]');const s=p=>p.waitForFunction(()=>JSON.stringify(localStorage).split('altar').length>1,null,{timeout:40000}).then(()=>true,()=>false);const c=await s(C);say('partner edits',c);say('partner edit arrives',await s(A));}
 }catch(e){say(String(e).slice(0,300),false)}
 console.log('errors',err.filter(e=>!/ERR_FAILED|fonts/.test(e)));await b.close();process.kill(-srv.pid);process.exit(ok?0:1)

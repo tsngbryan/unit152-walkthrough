@@ -30,13 +30,12 @@ Seeds are for sharing a build with anyone else. A seed is text that recreates th
 
 ## Accounts for the virtual neighbourhood
 
-`app/residents.js` lets residents join from an invitation, sign in with a six-digit code sent by email and keep one home on the server. Homes start closed; the owner picks who may visit. Messages come from a fixed list, never typed text. It stays off, and every route answers 404, until these are set on Railway:
+`app/residents.js` lets anyone join and sign in with a six-digit code sent by email and keep one home on the server. Homes start closed; the owner picks who may visit. Messages come from a fixed list, never typed text. It stays off, and every route answers 404, until these are set on Railway:
 
 - `NEIGHBOURS=on`
 - `ADDRESS_KEY`: 32 random bytes in base64. It encrypts the real unit. Losing it makes the stored units unreadable, so keep a copy somewhere safe.
-- `FOUNDER_INVITE`: 32 letters or digits. It admits the first resident, the founder, and then stops working. The founder makes the group link, approves newcomers, reads reports and can close accounts.
-
-- `RESEND_API_KEY` (or `resend_api_key`): sends the codes and invitations through Resend. Nobody can join or sign in without it. Verify the domain in `SITE_HOST` there first. `MAIL_FROM` changes the sender. `MAIL_DAY` is how many emails a day the plan allows (100 if not set); newcomers can use 60% of them.
+- `FOUNDER_INVITE`: 32 letters or digits. The link `/#j=` with it makes one person the founder, however many others have joined before, and then stops working. It also works for somebody who has an account already. The founder reads reports and feedback and can close accounts.
+- `RESEND_API_KEY` (or `resend_api_key`): sends the codes and invitations through Resend. Nobody can join or sign in without it. Verify the domain in `SITE_HOST` there first. `MAIL_FROM` changes the sender. `MAIL_DAY` is how many emails a day the plan allows (100 if not set); newcomers can use 60% of them, and 20% within an hour, so people who live here can always sign in.
 
 Email addresses are stored encrypted, beside a keyed hash to find them by (`app/codes.js`). No phone number or password is stored. `/health` shows `"mail":true` when the last email went through; one goes to Resend's test address each day.
 

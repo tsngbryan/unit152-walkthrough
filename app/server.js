@@ -163,8 +163,8 @@ const api = {
 const SCANS = fs.readdirSync(path.join(root, 'furniture')).filter(f => /^[a-zA-Z0-9]+\.(bin|webp)$/.test(f));
 const SHOP = fs.readdirSync(path.join(root, 'shop')).filter(f => /^[a-zA-Z0-9.]+\.webp$/.test(f));
 const PEOPLE = ['man', 'woman', 'tall', 'elder', 'chair', 'child', 'cook', 'baby', 'cat', 'british', 'siamese', 'ragdoll', 'singapura', 'calico', 'poodle', 'shihtzu', 'pug', 'chihuahua', 'jack', 'pom', 'schnauzer', 'special', 'me', 'meold', 'mechair'], AVATAR = fs.readdirSync(new URL('../people/', import.meta.url)).filter(f => /^you-[a-z0-9-]+\.(bin|webp)$/.test(f));
-const homes = residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, newId, origin: 'https://' + (SITE || OLD), env: process.env });
-if (homes) Object.assign(api, homes);
+const homes = residents({ db, tx, limit, count, siteLimit, json, room, Refuse, hash, newId, origin: 'https://' + (SITE || OLD), env: process.env });
+if (homes) Object.assign(api, homes.api);
 const backedUp = daily({ db, dir, env: process.env });
 // a figure's look: height, build and four colour choices, all whole numbers
 const isLook = l => Array.isArray(l) && (l.length === 6 || l.length === 25 || l.length === 26 || l.length === 27 || l.length === 45) && l.every(n => Number.isInteger(n) && n >= -100 && n <= 210);
@@ -202,7 +202,7 @@ http.createServer(async (req, res) => {
   const sendJson = (code, o) => send(code, JSON.stringify(o), { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   try {
     const url = new URL(req.url, 'http://x'), p = url.pathname;
-    if (p === '/health') return sendJson(200, { ok: true, sharing: !!db, neighbours: !!homes, backup: backedUp() });
+    if (p === '/health') return sendJson(200, { ok: true, sharing: !!db, neighbours: !!homes, backup: backedUp(), mail: homes?.mail() });
     if (p === '/site') return sendJson(200, { host: SITE, old: OLD });
     const host = String(req.headers.host || '').toLowerCase();
     if (SITE && host === 'www.' + SITE) return send(301, '', { Location: 'https://' + SITE + '/' });

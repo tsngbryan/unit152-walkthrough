@@ -107,6 +107,8 @@ let WALK;function walkable(){WALK=[...ROOMS.flatMap(r=>r.r),...THRESH,ENTRY].map
 // the corridor, the lift lobby and the short corridor to units 144 and 146
 const WAYS=[{HALL:[[8.98,-.75,12.75,1.19],[8.75,-2.06,23.4,.05],[23.4,-1.5,30.4,.05],[10.7,-3.65,20.8,-2.06],[20.8,-4.2,23.1,-2.06]],LOB:{x:47.52,z:6.05,a:-55*D2R,hl:4.1,hw:1.7},LINK:obb(48.24,12.4,44.76,17.36,1.35),DIAG:obb(30.17,-.25,48.81,12.8,1.6)},
  {HALL:[[6.5,-1.53,40.9,0],[40.9,-1.53,43.4,-.5],[38.75,-3.8,43.4,-1.53],[43.4,-3.8,47.7,-2.3],[47.7,-8.5,50.3,-2.3],[43.4,-2.3,45.2,3.05]],LOB:{x:43.6,z:-7.94,a:-90*D2R,hl:4.1,hw:1.7},LINK:obb(50.35,-9.2,48.6,-1.7,1.6),DIAG:null}],{HALL,LOB,LINK,DIAG}=WAYS[+B5];
+// block 126A above the 28th storey: homes 150, 152 and 154 have ended, and the corridor runs from the stairs past 156 and on over the slanted part to the lifts
+const HIGH=[[20.8,-2.06,23.4,.05],WAYS[0].HALL[2],WAYS[0].HALL[4]],hallsAt=(k5,n)=>k5||n<29?WAYS[+k5].HALL:HIGH;
 // a point beside the slanted corridor, t metres along it; the refuse room walls stand on these lines
 const onDiag=(t,side)=>{const c=Math.cos(DIAG.a),n=Math.sin(DIAG.a),w=DIAG.hw+.08,u=t-DIAG.hl;return[DIAG.x+c*u-n*side*w,DIAG.z+n*u+c*side*w]};
 const REFUSE=[B5?[45.3,-2.22,45.3,3.1]:[...onDiag(11,-1),...onDiag(14,-1)]];

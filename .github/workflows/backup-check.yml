@@ -1,4 +1,4 @@
-name: Backup check
+name: Backup and email check
 on:
   schedule: [{ cron: '30 3 * * *' }]
   workflow_dispatch:
@@ -8,3 +8,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: curl -fsS --retry 5 --retry-all-errors https://smarthomepicker.com/health | grep '"backup":true'
+      # nobody can sign in without email
+      - run: curl -fsS --retry 5 --retry-all-errors https://smarthomepicker.com/health | grep '"mail":true'

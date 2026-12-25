@@ -110,7 +110,7 @@ body.touch #joy{display:block}
 body.edit #joy,body.drawer.narrow #joy{display:none}
 #load{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:var(--bg);font-size:17px;text-align:center}
 #load small{display:block;color:var(--soft);font-size:13px;margin-top:6px}
-#toast{position:fixed;z-index:5;left:50%;top:68px;transform:translateX(-50%);padding:8px 14px;display:none;max-width:calc(100% - 24px)}
+#toast{pointer-events:none;position:fixed;z-index:5;left:50%;top:68px;transform:translateX(-50%);padding:8px 14px;display:none;max-width:calc(100% - 24px)}
 @media(max-width:760px),(max-height:500px){.lg{display:none}.sm{display:inline}.seg{flex:none}.seg button{padding:6px 8px}#side{left:6px;right:6px;width:auto;top:64px;max-height:calc(100% - 70px)}#hint,#mini{display:none}#top{top:6px;left:6px;max-width:calc(100% - 12px)}body.edit #top{right:auto}button{min-height:36px;padding:6px 10px}#build{left:6px;right:6px;bottom:6px;padding:6px;gap:6px}#cat button{min-width:72px;padding:4px 6px}#cat button img{width:72px;height:54px}#joy{left:16px;bottom:16px}#toast{top:56px}}
 @media(max-width:760px) and (orientation:portrait){#sel{left:6px;right:6px;top:auto;bottom:6px;width:auto;padding:10px}body.picked #build{display:none}.sw{display:flex;overflow-x:auto}.sw button{flex:0 0 38px;min-height:36px}}
 @media(max-width:760px) and (orientation:portrait){#sel.swap #swaps{display:flex;max-height:none;overflow:auto hidden}#swaps button{flex:0 0 104px}}

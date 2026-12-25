@@ -113,7 +113,7 @@ canvas.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);clearTimeout
  if(editing){if(measuring){select(null);held=lookAt(e);return}setRay(e);if(!selected&&playTap(ray.ray))return;select(null);return}
  // the first of two taps on a ceiling light: stay put, so the second one lands on it too
  if(lampLayer&&view!=='first'){const g=pickItem(e);if(g&&CAT[g.userData.item.t].lk)return}
- setRay(e);if(!editing&&playTap(ray.ray))return;
+ setRay(e);if(!editing&&(playTap(ray.ray)||useTap(e)))return;
  if(view!=='first'){const p=new THREE.Vector3();const fh=ray.intersectObjects(floorMeshes,false)[0];if(fh||ray.ray.intersectPlane(floorPlane,p)&&onFloor(p.x,p.z)){if(fh)p.copy(fh.point);if(!press.walked&&onFloor(p.x,p.z)){stroll=[];player.target={x:p.x,z:p.z};marker.position.set(p.x,.02,p.z);marker.visible=true}}}});
 canvas.addEventListener('wheel',e=>{e.preventDefault();const c=view==='top'?topCam:player;if(view==='first')return;const k=1+Math.sign(e.deltaY)*.1;if(roam){if(e.timeStamp-free.rolled>300)grabFree(e);free.rolled=e.timeStamp}if(view==='top')return zoomTop(k);backTo();c.dist=Math.max(1.6,Math.min(maxDist(),c.dist*k))},{passive:false});
 // joystick

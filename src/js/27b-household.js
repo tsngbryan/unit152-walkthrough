@@ -1,4 +1,4 @@
-/* ---------- people who live here besides you: up to four, added in the People tab. They walk about, stand and look round, and come over now and then. They belong to this browser, like your avatar, and stay when the design changes ---------- */
+/* ---------- people who live here besides you: up to four, added in the People tab. They walk about, use the furniture (27c), and come over now and then. They belong to this browser, like your avatar, and stay when the design changes ---------- */
 const MOST=4,castIn=new Map(),sightF=new THREE.Frustum(),sightM=new THREE.Matrix4(),sightB=new THREE.Sphere(new THREE.Vector3(),1.5);let cast=[],chosen='',houseKey='',castLook=0;
 // up to two cats, or one dog. `but` is a pet about to give up its place
 const petRoom=(t,but)=>{const l=state.items.filter(o=>CAT[o.t]?.pet&&o!==but);return t==='petdog'?!l.length:l.length<2&&!l.some(o=>o.t==='petdog')};
@@ -14,10 +14,11 @@ function liveCast(dt){if(VISIT)return;castLook-=dt;if(castLook<=0){castLook=.5;
    const near=drawn&&performance.now()>2e4&&indoors(player.x,player.z),c=near?[player.x-Math.sin(player.yaw)*1.1,player.z-Math.cos(player.yaw)*1.1]:null,w=wayTo(f,roomy(f,near?nearest(...c):anywhere))?.at(-1);if(w){[f.x,f.z]=w;f.face=Math.atan2(player.x-f.x,player.z-f.z)}
    makePerson(k,lookOf(k)).then(b=>{if(f.gone){scrap(b.g);return}dress(b,lookOf(k));f.b=b;f.g.add(b.g);scene.add(f.g);bringIn(b.g);drawWho()}).catch(()=>{if(!f.gone){castIn.delete(k);castLook=20}})}
   // furniture was put where somebody stands: they step out of it
-  for(const f of castIn.values()){const m=floorMap(f.fat);if(!f.way&&!m.ok[cellOf(m,f.x,f.z)])f.way=wayTo(f,roomy(f,(_,q)=>q[0]))}}
+  for(const f of castIn.values()){const m=floorMap(f.fat);if(!f.way&&!f.stage&&!m.ok[cellOf(m,f.x,f.z)])f.way=wayTo(f,roomy(f,(_,q)=>q[0]))}}
  if(!castIn.size)return;const hide=!!(liftHome||eventOn?.scene);sightF.setFromProjectionMatrix(sightM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
  for(const f of castIn.values()){if(!f.b)continue;f.shy-=dt;let sp=0;const at=f.way?.[0],me=Math.hypot(player.x-f.x,player.z-f.z);
-  if(at){const dx=at[0]-f.x,dz=at[1]-f.z,d=Math.hypot(dx,dz),ux=dx/(d||1),uz=dz/(d||1);
+  if(f.stage)sp=liveOne(f,dt);
+  else if(at){const dx=at[0]-f.x,dz=at[1]-f.z,d=Math.hypot(dx,dz),ux=dx/(d||1),uz=dz/(d||1);
    // someone right in front: wait a moment, then choose another way
    const ahead=[...castIn.values(),...indoors(player.x,player.z)?[player]:[]].some(q=>{if(q===f)return false;const a=q.x-f.x,b=q.z-f.z,l=Math.hypot(a,b);return l<.6&&l>.01&&(a*ux+b*uz)/l>.6});
    if(d<.05){f.way.shift();if(!f.way.length){f.way=null;f.left=5+Math.random()*12}}
@@ -26,7 +27,7 @@ function liveCast(dt){if(VISIT)return;castLook-=dt;if(castLook<=0){castLook=.5;
   else{if(me<2&&f.near)turnTo(f,Math.atan2(player.x-f.x,player.z-f.z),dt*4);
    // you walk up close: they make room. While you furnish, everybody stays put
    if(me<.42&&f.shy<=0){f.shy=3;f.way=wayTo(f,roomy(f,nearest(f.x,f.z)))}
-   else if(!editing&&(f.left-=dt)<=0){f.near=Math.random()<.3&&indoors(player.x,player.z);const a=Math.random()*6.3;f.way=wayTo(f,roomy(f,f.near?nearest(player.x+Math.sin(a)*1.1,player.z+Math.cos(a)*1.1):anywhere));f.left=4}}
-  sightB.center.set(f.x,.9,f.z);f.g.visible=!hide&&sightF.intersectsSphere(sightB);f.t+=dt*sp*3.6;f.g.position.set(f.x,0,f.z);f.g.rotation.y=f.face;if(f.g.visible)stride(dt,sp,f.b,f.t)}}
+   else if(!editing&&(f.left-=dt)<=0){if(Math.random()<.8&&canUse(f)&&choose(f))continue;f.near=Math.random()<.3&&indoors(player.x,player.z);const a=Math.random()*6.3;f.way=wayTo(f,roomy(f,f.near?nearest(player.x+Math.sin(a)*1.1,player.z+Math.cos(a)*1.1):anywhere));f.left=4}}
+  sightB.center.set(f.x,.9,f.z);f.g.visible=!hide&&sightF.intersectsSphere(sightB);f.t+=dt*sp*3.6;if(f.g.visible){stride(dt,sp,f.b,f.t);if(f.stage)figure(f,dt)}f.g.position.set(f.gx??f.x,0,f.gz??f.z);f.g.rotation.y=f.yaw??f.face}}
 // the People tab follows pets that come and go elsewhere: the shop, undo, another design
 function drawHouse(){const k=state.items.filter(o=>CAT[o.t]?.pet).map(breed).join()+'|'+cast;if(k===houseKey)return;houseKey=k;if(chosen&&!livesHere(chosen))chosen='';drawWho()}

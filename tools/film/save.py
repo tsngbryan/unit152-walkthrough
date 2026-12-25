@@ -8,7 +8,8 @@ import json, os, shutil, struct, subprocess, sys, tempfile
 S, D, KEY, BLEND = '/tmp/s/c/', 'welcome/img/', 16, 12
 # name: folder, size, loops, quality (VP9, H.264; lower is better)
 FILMS = {'fly-wide': ('wide', (1280, 800), False, 45, 31), 'fly-tall': ('tall', (720, 1152), False, 45, 32), 'sun': ('sun', (1280, 800), False, 39, 27),
-         **{k: (k, (1280, 800), True, 41, 28) for k in ['man', 'baby', 'dog', 'elder', 'chair']}, 'near': ('near', (1120, 700), True, 41, 28), 'cat': ('cat', (1120, 700), True, 41, 28)}
+         **{k: (k, (1280, 800), True, 41, 28) for k in ['man', 'baby', 'dog', 'elder', 'chair']}, 
+         **{k + '2': (k + '2', (960, 1040), True, 41, 28) for k in ['man', 'baby', 'dog', 'elder', 'chair']}, 'near': ('near', (1120, 700), True, 41, 28), 'cat': ('cat', (1120, 700), True, 41, 28)}
 def tone(a): return ImageEnhance.Contrast(ImageEnhance.Color(a).enhance(1.12)).enhance(1.04)
 def ivf(path, frames, size):
     with open(path, 'wb') as f:

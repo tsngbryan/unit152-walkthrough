@@ -24,7 +24,7 @@ const clearKey=o=>cleared(o).map(q=>[q.id,q.x-o.x,q.z-o.z,q.y].join()).join(';')
 function clearFor(g,o){const l=cleared(o);g.userData.clear=clearKey(o);if(!l.length)return;g.updateMatrixWorld(true);const c=Math.cos((o.r||0)*D2R),n=Math.sin((o.r||0)*D2R),out=[],b=new THREE.Box3();g.traverse(m=>{if(!m.isMesh)return;b.setFromObject(m);const w=b.max.x-b.min.x,d=b.max.z-b.min.z;if(Math.max(w,d)>.4||b.max.y-b.min.y>.5)return;for(const q of l){const x=q.x-o.x,z=q.z-o.z,u=x*c-z*n,v=x*n+z*c,R=(CAT[q.t].d||.4)*.45,y=q.y-baseY(o);if(b.min.y>y-.03&&b.min.y<y+.5&&u>b.min.x-R&&u<b.max.x+R&&v>b.min.z-R&&v<b.max.z+R){out.push(m);break}}});out.forEach(m=>m.removeFromParent())}
 function makeRoom(){for(const g of[...furn.children]){const o=g.userData.item;if(clearKey(o)===(g.userData.clear||''))continue;const off=g.userData.off;unbuild(o.id);const n=buildItem(o);n.userData.off=off;}}
 function buildItem(o){const d=CAT[o.t];if(!d)return null;const g=new THREE.Group();const p=PAL();d.b(g,o,p,catColor(o.t,o,p));if(o.t==='plant'||o.t==='tall')g.userData.foot=[[-.2,-.2,.2,.2]];// only the pot stands in the way, leaves don't
- stretch(g,o);clearFor(g,o);bake(g);g.userData.item=o;g.position.set(o.x,baseY(o),o.z);g.rotation.y=(o.r||0)*D2R;g.traverse(m=>{if(m.isMesh){m.userData.root=g;if(d.flat)m.castShadow=false}});
+ stretch(g,o);clearFor(g,o);bake(g);if(o.ra)aura(g,o.ra);g.userData.item=o;g.position.set(o.x,baseY(o),o.z);g.rotation.y=(o.r||0)*D2R;g.traverse(m=>{if(m.isMesh){m.userData.root=g;if(d.flat)m.castShadow=false}});
  furn.add(g);objById.set(o.id,g);return g}
 // joins the parts of a piece that share a material, so each piece costs the phone a few draws instead of dozens. The outline of each part is kept for the soft shadows
 // the room a part takes up, for the soft shadows
@@ -64,7 +64,8 @@ let homeFull=0;function drawMeter(){homeFull=homeLoad();const v=Math.min(1,homeF
 function roomFor(t){if(CAT[t]?.pet&&!petOk(t))return false;drawMeter();if(homeFull<1)return true;toast('Your home is full. Remove a piece to add another.');return false}
 function rebuildAll(){furn.children.forEach(unbake);furn.clear();objById.clear();state.items.forEach(o=>{if(!o.id)o.id=uid();buildItem(o);const g=objById.get(o.id);if(g)g.userData.off=unhung(o)});wallsSnapPending();layFloors();refreshColliders();refreshLights();if(selected&&!objById.has(selected))select(null);drawMeter()}
 // one piece in, one piece out, and what every change ends with: where people can walk, the light, and saving
-function putIn(o){state.items.push(o);buildItem(o)}
+// of a piece from a parcel, the rarest copy that is left goes up first
+function putIn(o){if(isFind(o.t)&&o.ra===undefined&&!VISIT){const n=raTop(raLeft(o.t,styleOf(o),state.items));if(n)o.ra=n}state.items.push(o);buildItem(o)}
 function takeOut(o){state.items=state.items.filter(q=>q!==o);unbuild(o.id)}
 function saveChange(){refreshColliders();refreshLights();persist()}
 function rebuildOne(o){unbuild(o.id);buildItem(o);refreshColliders();refreshLights();if(selected===o.id)select(o.id)}

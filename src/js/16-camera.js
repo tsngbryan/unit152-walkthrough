@@ -9,7 +9,7 @@ let last=performance.now(),stuck=0;
 let homeHull=null;const besideIt=b=>{homeHull??=[0,1,2,3].map(i=>Math[i<2?'min':'max'](...WALK.slice(0,-1).map(q=>q[i])));const[a,c,d,e]=homeHull,p=camera.position,g=.3;return p.x>b[2]&&a>b[2]-g||p.x<b[0]&&d<b[0]+g||p.z>b[3]&&c>b[3]-g||p.z<b[1]&&e<b[1]+g};
 function farWall(b,u,n){const cx=(b[0]+b[2])/2,cz=(b[1]+b[3])/2,k=b.join();if(u.farK!==k){u.farK=k;const w=b[2]-b[0],d=b[3]-b[1],L=Math.max(w,d)/2-.05,F=WALK.slice(0,-1);u.far=(n?[[-n[0],-n[1]]]:w<d?[[1,0],[-1,0]]:[[0,1],[0,-1]]).filter(([x,z])=>{for(const t of L>.1?[-.9,-.45,0,.45,.9]:[0]){const X0=cx+Math.abs(z)*t*L,Z0=cz+Math.abs(x)*t*L;for(let e=.25;e<14;e+=.25){const X1=X0+x*e,Z1=Z0+z*e;if(F.some(([a,c,f,g])=>X1>a&&X1<f&&Z1>c&&Z1<g))return false}}return true})}
  return u.far.some(([x,z])=>(camera.position.x-cx)*x+(camera.position.z-cz)*z<0)}
-function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);keyWatch(dt);
+function update(dt){if(!still.matches)raT.value=(raT.value+dt)%3600;if(making)return pose(dt);if(unboxing)return boxPose(dt);keyWatch(dt);
  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
  if(calling||eventOn?.scene||isText(document.activeElement))ix=iz=0;press.walked=ix||iz?.35:Math.max(0,press.walked-dt);ix*=mir;
  const yaw=view==='first'?player.face:view==='top'?topCam.yaw:player.yaw;

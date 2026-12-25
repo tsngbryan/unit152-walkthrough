@@ -1,10 +1,12 @@
 // A small find that a pet brings its owner, on about every second day. It is chosen here and waits until it is picked up, so a missed day costs nothing.
 import { FINDS, sgDay } from './parcels.js';
 import { finish } from './collections.js';
+import { findsOf, count, rareTable } from './rarity.js';
 
 const SMALL = FINDS.flatMap((f, i) => f[0] === 'petfind' ? [i] : []);
 
 export function petfinds({ db, tx, Refuse, rand }) {
+  rareTable(db);
   // item is the find that waits, or -1
   db.exec('CREATE TABLE IF NOT EXISTS petfinds(resident TEXT PRIMARY KEY REFERENCES residents(id) ON DELETE CASCADE, day INTEGER NOT NULL, item INTEGER NOT NULL)');
   const row = id => db.prepare('SELECT day, item FROM petfinds WHERE resident=?').get(id);
@@ -20,8 +22,8 @@ export function petfinds({ db, tx, Refuse, rand }) {
   function take(id) {
     return tx(() => {
       const q = row(id); if (!q || q.item < 0) throw new Refuse(404, 'That was picked up already.');
-      put(id, q.day, -1); db.prepare('INSERT INTO finds VALUES(?,?,1) ON CONFLICT(resident, item) DO UPDATE SET count=count+1').run(id, q.item);
-      const prize = finish(db, id); return { item: q.item, ...prize, finds: db.prepare('SELECT item, count FROM finds WHERE resident=? ORDER BY item').all(id).map(f => [f.item, f.count]) };
+      put(id, q.day, -1); count(db, id, q.item, 0);
+      const prize = finish(db, id); return { item: q.item, ...prize, finds: findsOf(db, id) };
     });
   }
   return { look, take };

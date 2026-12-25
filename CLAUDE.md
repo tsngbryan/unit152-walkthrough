@@ -85,7 +85,7 @@ People online (`app/online.js`, `POST /api/here`): every open page sends a rando
 - `node tools/check/parcels.mjs . 4300`: the first parcel, points and feedback on a phone screen.
 - `node tools/check/events.mjs 152 man 0 <folder> [smoke|skip]`: the rain and the smoke hunt, played through (`smoke` leaves out the rain, `skip` also the scene at the door).
 - `node tools/check/rarity.mjs . 4300 [folder]`: tiers from the database to the home, forged ones, a rare hat, the founder's trial, on a phone screen (about a minute).
-- `node tools/check/week.mjs . 4300 <folder>`: corners for the weekly theme, a vote and the board.
+- `node tools/check/week.mjs . 4300 <folder> [gift]`: corners for the weekly theme, a vote, the board and a spare for a neighbour (about 6 minutes without a graphics card; `gift` runs the last part alone).
 - `node tools/check/live.mjs . 4300`: three phones in one home over https: moving, talking, a closed door.
 - `node tools/check/callers.mjs . 4300`: a lion, a dragon and agents at the door on a phone screen (about 6 minutes).
 - `node tools/check/corridor.mjs . 4300 <folder>`: out of the door, knocking, the lift, a visit and back, on a phone screen (about 90 seconds).

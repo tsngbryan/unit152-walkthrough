@@ -17,7 +17,7 @@ function reachFor(p,s,leg,to,pole,k,twist=0){const J=bones(p,s,leg);frameOf(p,J.
 // the foot stays level whatever the shin does; tip lifts the toes
 function footAt(p,s,to,pole,k,tip=0,yaw=0){const q=reachFor(p,s,1,to,pole,k).clone();bones(p,s,1).E.quaternion.slerp(q4.copy(q).invert().multiply(q2.setFromEuler(new THREE.Euler(tip,yaw,0,'YXZ'))),k)}
 // shoulder and forearm as they hang
-const limp=(p,s)=>{if(p.clav)p.B['clavicle_'+s].quaternion.copy(p.clav[s]);for(const k of['turn','back'])for(const t of p.grips?.[s][k]||[]){t.quaternion.identity();t.scale.setScalar(1)}};
+const limp=(p,s)=>{if(p.clav)p.B['clavicle_'+s].quaternion.copy(p.clav[s]);for(const k of['turn','back'])for(const t of p.grips?.[s][k]||[]){t.quaternion.identity();t.scale.setScalar(1)}for(const f of p.grips?.[s].list||[])f.o1.scale.setScalar(1)};
 const tallOf=p=>p.tall*p.k/1.72,smooth=k=>k*k*(3-2*k),mixN=(a,b,k)=>a+(b-a)*k;
 // a place measured from the chest, so that it follows when the body leans
 const chestAt=(p,x,y,z)=>{const u=p.tall/1.72;frameOf(p,p.B.spine_03,a1,q1);return a1.add(a2.set(x,y,z).multiplyScalar(u).applyQuaternion(q1)).multiplyScalar(p.k).toArray()},crownAt=(p,x,y,z)=>{const u=p.tall/1.72;frameOf(p,p.B.head,a1,q1);return a1.add(a2.set(x,y,z).multiplyScalar(u).applyQuaternion(q1)).multiplyScalar(p.k).toArray()};
@@ -172,6 +172,8 @@ const DO={
  art(d,o){const q=o||oneOf(state.items.filter(PICS));return!!q&&begin(d,'art',standBy(d,q,0,.75,size(q).w>1?1.7:1.35),{o:q})},
  mirror(d,o){const q=o||oneOf(state.items.filter(q=>q.t==='mirror'));return!!q&&begin(d,'mirror',standBy(d,q,0,.5,.95))},
  drink(d,o){const q=o||oneOf(state.items.filter(POURS));if(!q||!objById.has(q.id))return false;if(OPENS1.has(q.t))return openAct(d,q);const x=q.t==='kbase'?atSink(q):0;return begin(d,'drink',standBy(d,q,x,size(q).d/2,size(q).d/2+.3))},
+ oven(d,o){const q=o||oneOf(state.items.filter(HEATS));return!!q&&pullAct(d,q,'oven')},
+ drawer(d,o){const q=o||oneOf(state.items.filter(PULLS));return!!q&&pullAct(d,q,'drawer')},
  robe(d,o){const q=o||oneOf(state.items.filter(o=>['wardrobe','tallcab'].includes(o.t)));return!!q&&openAct(d,q)},
  cook(d,o){const q=o||oneOf(state.items.filter(COOKS));if(!q)return false;return begin(d,'cook',standBy(d,q,nearHob(q),size(q).d/2,size(q).d/2+.27),{o:q})},
  read(d,o){const q=o||oneOf(state.items.filter(q=>q.t==='shelf'));return!!q&&begin(d,'reads',standBy(d,q,0,size(q).d/2,size(q).d/2+.45))},
@@ -180,13 +182,13 @@ const DO={
 function useTap(e){if(editing||eventOn||calling||duel||VISIT&&!person||!canUse(self1)||stand||!indoors(player.x,player.z))return false;if(doorTap(e))return true;if(self1.dr)doorEnd(self1);const g=pickItem(e),o=g?.userData.item;if(!o){tellOnce();return false}self1.x=player.x;self1.z=player.z;const on=self1.stage==='on'&&self1.spot;
  if(isTV(o)){if(self1.tv===o.id){self1.zap=1;return true}if(on&&['sit','read','tv'].includes(self1.act)&&tvFrom(self1.spot)?.id===o.id){self1.act='tv';self1.set=o.id;self1.at=0;self1.zapAt=1.2;return true}return DO.tv(self1,o)}
  if(on&&self1.spot.o===o&&o.t==='sofa'){if(self1.act==='lie'){self1.act='sit';self1.at=0;return true}const s=sofaPlace(self1,o,self1.spot);if(s){self1.spot=s;self1.act='lie';self1.tv=null;emptyHands(self1);self1.at=0;return true}return true}
- const k=o.t==='bed'?'lie':SEATS.has(o.t)?'sit':PICS(o)?'art':o.t==='mirror'?'mirror':COOKS(o)&&(!POURS(o)||on&&self1.act==='drink'&&self1.spot.o===o)?'cook':POURS(o)?'drink':o.t==='shelf'?'read':OPENS1.has(o.t)?'robe':'';
+ const k=ovenHit(o,g)?'oven':PULLS(o)?'drawer':o.t==='bed'?'lie':SEATS.has(o.t)?'sit':PICS(o)?'art':o.t==='mirror'?'mirror':COOKS(o)&&(!POURS(o)||on&&self1.act==='drink'&&self1.spot.o===o)?'cook':POURS(o)?'drink':o.t==='shelf'?'read':OPENS1.has(o.t)?'robe':'';
  if(['desk','gdesk','wdesk','bidesk'].includes(o.t)){const s=state.items.filter(q=>['chair','gchair','seat'].includes(q.t)&&Math.hypot(q.x-o.x,q.z-o.z)<1.5).flatMap(seatsOf).find(s=>deskBy(s)===o);return s?DO.sit(self1,s.o):false}
  return k?!!DO[k](self1,o):false}
 // said once, the first time somebody taps the floor to walk
 function tellOnce(){if(VISIT||view!=='third')return;try{if(localStorage.getItem('unit152.uses'))return;localStorage.setItem('unit152.uses','1')}catch(e){return}toast('Tap the sofa, bed or TV to use it')}
 /* what the others feel like doing next, and for how long in seconds */
-const FEEL={sit:[4,18,40],tv:[3,25,60],lie:[2,20,50],art:[3,9,18],mirror:[.7,5,8],drink:[2.2,12,13],cook:[1.6,12,24],read:[1.2,12,24],view:[1.4,8,16],robe:[1.6,9,9]};
+const FEEL={sit:[4,18,40],tv:[3,25,60],lie:[2,20,50],art:[3,9,18],mirror:[.7,5,8],drink:[2.2,12,13],cook:[1.6,12,24],read:[1.2,12,24],view:[1.4,8,16],robe:[1.6,9,9],oven:[1.1,9,9],drawer:[1.3,9,9]};
 function choose(d,only){let l=Object.keys(FEEL).filter(k=>k!==d.was&&(!only||only.includes(k)));for(let i=0;i<5&&l.length;i++){let r=Math.random()*l.reduce((a,k)=>a+FEEL[k][0],0),k=l[0];for(const q of l)if((r-=FEEL[q][0])<0){k=q;break}l=l.filter(q=>q!==k);if(DO[k](d)){const[,a,b]=FEEL[k];d.left=a+Math.random()*(b-a);d.was=k;return true}}return false}
 /* every frame: go there, settle, do it, get up */
 function carryOn(d,dt){if(!d.stage)return 0;const s=d.spot,p=d.b,v=WHO[d.ME?who:d.k]?.v||1;let sp=0;d.at+=dt;
@@ -197,7 +199,7 @@ function carryOn(d,dt){if(!d.stage)return 0;const s=d.spot,p=d.b,v=WHO[d.ME?who:
   const ahead=d.way[0]&&doers().find(q=>q!==d&&(q.ME?!!person&&!liftHome:q.b)&&Math.hypot(((q.ME?player.x:q.x)-d.x),((q.ME?player.z:q.z)-d.z))<.5&&off(Math.atan2((q.ME?player.x:q.x)-d.x,(q.ME?player.z:q.z)-d.z),d.face)<.9);
   if(ahead&&(d.wait+=dt)<1.4)return 0;if(!ahead)d.wait=0;if(!d.way.length){s.end=[d.x,d.z];if(s.a==null){d.left-=dt;if(d.left<0)quit(d,true);return 0}d.stage='in'}else if(step(...d.way[0]))d.way.shift();return sp}
  if(d.stage==='in'){const to=s.thin?.[d.thin||=0];if(to){if(step(...to))d.thin++;return sp}const there=step(...s.stance);if(there){turnTo(d,s.a,dt*7);if(off(d.face,s.a)<.12){d.stage='on';d.at=0}}return sp}
- if(d.stage==='on'){if(d.act==='open'){d.left=9;sp=openStep(d,dt)}d.left-=dt;const lying=d.act==='lie';d.down=Math.min(1,d.down+dt/1.1);if(d.down===1)d.lay=Math.max(0,Math.min(1,d.lay+(lying?1:-1)*dt/1.5));if(s.y===undefined)turnTo(d,s.a+(d.look||0),dt*5);if(d.left<0||d.done){d.done=0;quit(d)}}
+ if(d.stage==='on'){if(d.act==='open'){d.left=9;sp=openStep(d,dt)}else if(d.act==='pull'){d.left=9;sp=pullStep(d,dt)}d.left-=dt;const lying=d.act==='lie';d.down=Math.min(1,d.down+dt/1.1);if(d.down===1)d.lay=Math.max(0,Math.min(1,d.lay+(lying?1:-1)*dt/1.5));if(s.y===undefined)turnTo(d,s.a+(d.look||0),dt*5);if(d.left<0||d.done){d.done=0;quit(d)}}
  if(d.stage==='off'){emptyHands(d);if(d.lay>0)d.lay=Math.max(0,d.lay-dt/(d.hush||1.3));else if(d.down>0){d.down=Math.max(0,d.down-dt/(d.hush||1));if(!d.down)melt(p,.5)}else if(d.thin>0){if(step(...s.thin[d.thin-1]))d.thin--}else if(!s.end||step(...s.end))quit(d,true)}
  return sp}
 /* from one pose to the next without a jump. `shown` is how the figure looked in the last picture; after `melt` it goes from there to whatever the poses ask for, in `s` seconds. While that lasts the bones hold a mixture, so `thaw` puts back what was asked for before the next step is worked out */
@@ -239,7 +241,7 @@ function atEase(d,p,u,f,n){if(p.chair)return;const B=p.B,w=Math.tanh(2.6*Math.si
  ['l','r'].forEach((s,i)=>{const g=sideOf(s),free=Math.max(0,-g*w),q=feet[i];footAt(p,s,[q.x+g*(.022+.03*free)*u*f,q.y,q.z+(.075*free-.02)*u*f],[g*(.16+.2*free),.1,1],1,0,g*(.14+.16*free)*f)})}
 const idly=(n,a,b)=>Math.sin(n*a)*.6+Math.sin(n*b+1.3)*.4;
 const POSES={
- walk(){},open(q){openPose(q)},
+ walk(){},open(q){openPose(q)},pull(q){pullPose(q)},
  sit({d,p,B,u,k,l,n,hand}){if(l>.01)return POSES.lie(arguments[0]);if(!p.chair){d.cross??=Math.random()<.5&&d.spot.y<.6;d.crossK=Math.max(0,Math.min(1,(d.crossK||0)+(d.down===1&&d.stage==='on'&&d.at>2?.012:-.05)))}
   B.head.rotation.y=.45*idly(n,.31,.17)*k;B.neck_01.rotation.y=.15*idly(n,.31,.17)*k;const c=d.crossK||0;for(const s of['l','r'])onThigh(p,s,k,s===d.side?.7:.58)},
  lie({d,p,B,u,k,l,n,hand}){d.kneeUp??=Math.random()<.6;d.behind??=Math.random()<.6;d.cross=false;d.crossK=0;const m=smooth(l);B.head.rotation.y=.35*idly(n,.13,.07)*m;for(const s of['l','r'])if(m<1)onThigh(p,s,k);if(m>0){const s=d.side,o=s==='l'?'r':'l',g=sideOf(s),br=Math.sin(n*1.7)*.003;onBelly(p,o,-g*.02,d.behind?-.13:-.17,m,br);if(d.behind)handAt(p,s,crownAt(p,g*.035,.07,-.105),turned(p,'head',[-g,.3,0]),turned(p,'head',[0,0,1]),turned(p,'head',[g,.5,-.1]),m,.15);else onBelly(p,s,g*.05,-.07,m,br)}},
@@ -280,10 +282,10 @@ function liveUse(dt,moving){if(self1.of!==person){quit(self1,true);if(self1.dr)d
    // first person starts by looking where the figure looks, and is free to turn from there
    else if(self1.stage==='on'&&self1.faced!==self1.act+self1.spot.key){self1.faced=self1.act+self1.spot.key;const b=self1.act==='lie'&&self1.spot.bed;player.face=(b?b.a:self1.spot.a+(self1.act==='open'?openGlance(self1):0))+Math.PI;player.fpPitch=b?.12:self1.act==='art'?0:REST}}}if(!self1.stage){self1.gx=self1.gz=self1.yaw=undefined}}
  // left alone for a while, you find something to do in the same room
- else if(ok&&view==='third'&&!moving&&!player.target&&!stroll.length&&!still.matches&&indoors(player.x,player.z)&&!VISIT&&!document.body.classList.contains('drawer')&&performance.now()-touched>25000){if((idleFor+=dt)>8){idleFor=0;self1.x=player.x;self1.z=player.z;const r=roomIn1(self1.x,self1.z),was=self1.was;if(choose(self1,['sit','tv','art','mirror','drink','read','view','robe'])&&roomIn1(...self1.spot.stance)!==r){quit(self1,true);self1.was=was}}}
+ else if(ok&&view==='third'&&!moving&&!player.target&&!stroll.length&&!still.matches&&indoors(player.x,player.z)&&!VISIT&&!document.body.classList.contains('drawer')&&performance.now()-touched>25000){if((idleFor+=dt)>8){idleFor=0;self1.x=player.x;self1.z=player.z;const r=roomIn1(self1.x,self1.z),was=self1.was;if(choose(self1,['sit','tv','art','mirror','drink','read','view','robe','oven','drawer'])&&roomIn1(...self1.spot.stance)!==r){quit(self1,true);self1.was=was}}}
  if(self1.dr)doorHand(self1,avatar,dt);flow(person,avatar,dt);livePads(dt);if(TELE.size)liveTele(dt);if(ajar.size)liveAjar(dt);if(!VISIT)feelOne(dt)}
 let touched=performance.now();for(const e of['pointerdown','keydown','wheel'])addEventListener(e,()=>touched=performance.now(),{capture:true,passive:true});
 // one step for somebody who lives here (27b); once they are done they stand about for a moment
 function liveOne(f,dt){const sp=carryOn(f,dt);if(!f.stage)f.left=1.5+Math.random()*4;f.gx=f.gz=f.yaw=undefined;return sp}
 // first person sees from where the head is
-const headNow=new THREE.Vector3();function eyesAt(eye){if(self1.stage&&self1.stage!=='go'&&self1.spot.y!==undefined&&person&&!person.cat){avatar.updateWorldMatrix(true,false);frameOf(person,person.B.head,a1,q1);headNow.copy(a1.add(a2.set(0,.07,.08).applyQuaternion(q1)).multiplyScalar(person.k)).applyMatrix4(avatar.matrixWorld);headNow.y+=.24*self1.lay;return headNow}if(self1.act==='open'&&self1.stage==='on')return headNow.set(self1.x,eye,self1.z);return headNow.set(player.x,eye,player.z)}
+const headNow=new THREE.Vector3();function eyesAt(eye){if(self1.stage&&self1.stage!=='go'&&self1.spot.y!==undefined&&person&&!person.cat){avatar.updateWorldMatrix(true,false);frameOf(person,person.B.head,a1,q1);headNow.copy(a1.add(a2.set(0,.07,.08).applyQuaternion(q1)).multiplyScalar(person.k)).applyMatrix4(avatar.matrixWorld);headNow.y+=.24*self1.lay;return headNow}if((self1.act==='open'||self1.act==='pull')&&self1.stage==='on')return headNow.set(self1.x,eye,self1.z);return headNow.set(player.x,eye,player.z)}

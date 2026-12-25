@@ -34,7 +34,7 @@ function update(dt){if(!still.matches)raT.value=(raT.value+dt)%3600;if(making)re
   // the camera hangs on an arm from what it looks at: turning and zooming ease the arm, so its length only changes when zooming
   const u=easing(dt,view==='top'?1:Math.min(1,dt*12)),turned=c.yaw-arm.yaw;arm.yaw+=Math.atan2(Math.sin(turned),Math.cos(turned))*u;arm.pitch+=(pitch-arm.pitch)*u;arm.dist+=(c.dist-arm.dist)*u;
   camera.position.set(tx+Math.sin(arm.yaw)*Math.cos(arm.pitch)*arm.dist,ty+Math.sin(arm.pitch)*arm.dist,tz+Math.cos(arm.yaw)*Math.cos(arm.pitch)*arm.dist);camera.lookAt(tx,ty,tz)}
- camera.near=view==='first'?.1:roam?Math.max(.5,Math.min(1.5,arm.dist*.04)):view==='top'?Math.max(.5,topCam.dist*.04):.25;camera.far=view==='top'?Math.max(1500,topCam.dist*12):1500;
+ camera.near=view==='first'?Math.max(.1,(eventOn?.film?eventOn.far1:0)*.04):roam?Math.max(.5,Math.min(1.5,arm.dist*.04)):view==='top'?Math.max(.5,topCam.dist*.04):.25;camera.far=view==='top'?Math.max(1500,topCam.dist*12):1500;
  frameLift(dt);camera.updateProjectionMatrix();
  tickLight(dt);cutaway(dt);if(!roam&&!eventOn?.film){bringBack();over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
  if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
@@ -58,7 +58,7 @@ function cutaway(dt){
  // feature walls sink like the others, with what hangs on them, except the one being placed
  const FW=furn.children.filter(g=>g.userData.item.t==='fwall');for(const g of FW){const o=g.userData.item,u=g.userData,h=fwSize(o).h;if(h<1.4)continue;const b=footBoxes(g),B=[0,1].map(i=>Math.min(...b.map(q=>q[i]))).concat([2,3].map(i=>Math.max(...b.map(q=>q[i])))),s=low(B,u.cw||={})&&selected!==o.id&&carry?.o!==o;u.sunk=s;g.scale.y+=((s?.3/h:1)-g.scale.y)*Math.min(1,dt*10);if(Math.abs(g.scale.y-1)<.002)g.scale.y=1}
  furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const on=FW.find(f=>fwHolds(f.userData.item)&&fwOn(f.userData.item,o));if(on){g.visible=!g.userData.off&&!on.userData.sunk;return}const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil&&!d.hang)g.visible=!!(fp||lampLayer||mode==='up'&&!d.lk||d.e&&wire);if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
- ceiling.visible=lits.visible=fp;{const afar=roam&&free.whole>.98&&arm.dist>90;furn.visible=!afar&&!liftHome;shell.visible=!liftHome;for(const g of PORCH)g.visible=!afar}tickLit(fp);over.visible=fp||whole;
+ ceiling.visible=lits.visible=fp;{const afar=roam&&free.whole>.98&&arm.dist>90||!!eventOn?.film&&eventOn.far1>80;furn.visible=!afar&&!liftHome;shell.visible=!liftHome;for(const g of PORCH)g.visible=!afar}tickLit(fp);over.visible=fp||whole;
 }
 let running=true;
 /* mirrors: the nearest one in view shows the room for real, drawn into a small picture just before the main frame */
@@ -80,14 +80,14 @@ function reflect(){for(const m of mirList)m.material.uniforms.on.value=0;if(!mir
  const av=avatar.visible,au=renderer.shadowMap.autoUpdate;b.visible=false;avatar.visible=true;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(mirT);renderer.clear();renderer.render(scene,mirCam);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=au;avatar.visible=av;b.visible=true;b.material.uniforms.on.value=1}
 // phones redraw the sun's shadows at most every third frame, and only when something that throws one has moved, with a slow beat for breathing
 let shN=0,shWas=0,shAt=-99;const shadowMark=()=>{let h=sun.position.x*3+sun.position.y*5+sun.position.z*7;const w=o=>{if(!o.visible||o.isBone)return;if(o.castShadow){const e=o.matrixWorld.elements;h=(h*1.3+e[0]+e[2]*1.7+e[5]*2.3+e[12]*3.1+e[13]*5.3+e[14]*7.7+o.id)%1e6}for(const c of o.children)w(c)};w(scene);return h};
-function shadowsDue(){if(!lit3.sun||sun.intensity<.001)return false;if(!coarse)return true;if(shN++%3)return false;const h=shadowMark();if(h===shWas&&shN-shAt<30)return false;shWas=h;shAt=shN;return true}
+function shadowsDue(){if(!lit3.sun||sun.intensity<.001||eventOn?.film&&eventOn.far1>40)return false;if(!coarse)return true;if(shN++%3)return false;const h=shadowMark();if(h===shWas&&shN-shAt<30)return false;shWas=h;shAt=shN;return true}
 renderer.shadowMap.autoUpdate=false;
 function draw(){if(making||unboxing){const x=renderer.toneMappingExposure;renderer.toneMappingExposure=1.1;const k=envK.value;envK.value=1;making?renderer.render(stage,stageCam):renderer.render(boxStage,boxCam);envK.value=k;renderer.toneMappingExposure=x;return}if(duel)return drawDuel();reflect();renderer.shadowMap.needsUpdate=shadowsDue();const calm=tremble();renderer.render(scene,camera);calm?.()}
 // Phones: at most about 90 pictures a second, and 30 while nothing but breathing and pets moves, which keeps the phone cool. Any touch, key or camera movement brings back full speed at once
 let drawn=false,busyAt=0;const camWas=new THREE.Matrix4(),busy=()=>{busyAt=performance.now()};if(coarse)for(const e of['pointerdown','pointermove','pointerup','wheel','keydown','input'])addEventListener(e,busy,{capture:true,passive:true});
 // and when pictures still come slowly, they are drawn a little smaller. If that doesn't help (a phone saving battery caps the rate by itself) the size goes back
 let sizeN=0,sizeT=0,sizeWas=0,sizeLock=false;const SIZES=[1,.85,.72];let sizeI=0;
-function fitSize(ms){if(sizeLock||ms>250||performance.now()-busyAt>300){return}sizeT+=ms;if(++sizeN<45)return;const a=sizeT/sizeN;sizeN=sizeT=0;
+function fitSize(ms){if(sizeLock||eventOn?.film||ms>250||performance.now()-busyAt>300){return}sizeT+=ms;if(++sizeN<45)return;const a=sizeT/sizeN;sizeN=sizeT=0;
  if(sizeWas){if(a>sizeWas*.92){sizeI--;sizeLock=true;renderer.setPixelRatio(SIZES[sizeI]);return}sizeWas=0}
  if(a>26&&sizeI<SIZES.length-1){sizeWas=a;renderer.setPixelRatio(SIZES[++sizeI])}}
 let redraw=false;// a small picture was drawn on the canvas, so the next frame can't be skipped

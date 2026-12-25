@@ -36,27 +36,56 @@ async function openScene(){firstTime.on=false;setPup(true);document.body.classLi
 function skyWay(S,end){mapSolids();const tall=innerWidth<innerHeight,[ox,oz]=S.W.out,open1=(x,y,z)=>{const tx=S.W.x+ox*3,ty=2,tz=S.W.z+oz*3,n=Math.ceil(Math.hypot(tx-x,tz-z)/2.5);for(let i=0;i<=n;i++){const k=i/n,a=x+(tx-x)*k,b=y+(ty-y)*k,c=z+(tz-z)*k;for(const o of solidsF)if(o.top>5&&b<o.top+1&&nearTo(o.P,a,c,.5))return false;if(i<n-1)for(const o of mineF)if(b<o.top&&nearTo(o.P,a,c,.5))return false}return true};
  let best=null;for(const dist of tall?[185,150,120,95,72,52,36]:[150,125,100,78,58,40])for(const t of[.62,-.62,.4,-.4,.2,-.2,0])for(const h of[.3,.55]){const a=end.yaw+t,up=Math.max(9,dist*h);if(!open1(S.x+Math.sin(a)*dist,up,S.z+Math.cos(a)*dist)||!open1(S.x+Math.sin(end.yaw+t*.6)*dist*.45,up*.5,S.z+Math.cos(end.yaw+t*.6)*dist*.45))continue;const v=dist+Math.abs(t)*45-(h>.4?18:0);if(!best||v>best.v)best={v,dist,yaw:a,up}}
  return best||{dist:30,yaw:end.yaw,up:9}}
-const FLY=6.6,HELLO=4.2;
-function playOpening(S){const[ox,oz]=S.W.out,E=eventOn={scene:true,film:true,t:0,dog:0,at:S};stroll=[];player.target=null;marker.visible=false;quit(self1,true);view='first';ring.visible=turn.visible=false;
- player.x=S.x;player.z=S.z;player.face=Math.atan2(S.c[0]-S.x,S.c[2]-S.z);avatar.rotation.y=player.face;player.yaw=player.face;
- if(scene.fog){scene.fog.near=190;scene.fog.far=640}
- const end={yaw:Math.atan2(S.c[0]-S.x,S.c[2]-S.z),dist:Math.hypot(S.c[0]-S.x,S.c[2]-S.z),y:S.c[1]},far=still.matches?0:1,tall=innerWidth<innerHeight,
-  from=skyWay(S,end),dog=()=>[...pals4.values()].find(p=>p.b?.dog&&!p.me),ball=()=>{const o=petThings('pettoy')[0];return o&&toyOf(o)},soft=(a,b,t)=>smooth(Math.max(0,Math.min(1,(t-a)/(b-a))));
- // the dog waits at one side, and runs when the camera is about to come in
- const p=dog();if(p&&S.run){drop1(p);Object.assign(p,{x:S.run[0][0],z:S.run[0][1],y:0,way:null,hops:null,jump:null,act:'',aim:null,do:'sit',left:99,lie:0,sit:1,ae:0});p.face=Math.atan2(S.run[1][0]-p.x,S.run[1][1]-p.z)}
- const roll1=()=>{const p=dog(),t=ball();if(!p||!t||!S.run||p.do==='play')return;const near=S.run.map(q=>Math.hypot(q[0]-p.x,q[1]-p.z)),to=S.run[near[0]>near[1]?0:1],a=Math.atan2(to[0]-p.x,to[1]-p.z),d=Math.hypot(to[0]-p.x,to[1]-p.z);t.by=null;t.x=p.x+Math.sin(a)*.4;t.z=p.z+Math.cos(a)*.4;t.y=.1;shove(t,a,Math.min(2.6,.7+d*.75),1.1);goFor(p,t)};
- E.pose=dt=>{const t=E.t-FLY*.86*far;if(!person||person.cat||person.crawl)return;E.me||={stage:'on',act:'hello',down:1,lay:0,spot:{a:player.face},side:'l'};Object.assign(E.me,{b:person,g:avatar,x:player.x,z:player.z,face:player.face,at:t});figure(E.me,dt)};
- E.tick=dt=>{E.t+=dt;ring.visible=turn.visible=false;player.x=S.x;player.z=S.z;const p=dog();// it drops the ball where it caught it and is after it again
-  if(p?.toy&&p.stage==='back'&&p.left<8.6){p.toy.by=null;p.toy=null;p.do='sit';p.sit=0;p.way=null;roll1()}else if(E.t>E.dog+FLY*.7*far){roll1();E.dog+=1}if(E.t>FLY*far+HELLO)E.stop()};
- E.cam=()=>{const t=Math.min(1,E.t/FLY),k=far?t*t*t*(t*(6*t-15)+10)*.55+soft(0,1,t)*.45:1,turned1=soft(0,.8,k),near1=smooth(Math.max(0,Math.min(1,(E.t-FLY*far)/HELLO)))*.25,dist=-near1+Math.exp(Math.log(from.dist)*(1-k)+Math.log(end.dist)*k),yaw=from.yaw+(end.yaw-from.yaw)*turned1,aim=soft(.15,.85,k);
-  // it aims at the block first, then at whoever waits inside; from the window on it flies level
-  const fx=S.x,fz=S.z,fy=mixN(Math.min(tall?34:30,from.dist*.2),1,aim),up=mixN(from.up,end.y,soft(0,.84,k)),hang=E.t>FLY?.02*Math.sin((E.t-FLY)*.7):0;
-  camera.position.set(fx+Math.sin(yaw+hang)*dist,up,fz+Math.cos(yaw+hang)*dist);camera.lookAt(fx,fy,fz);camera.fov=mixN(50,tall?62:56,soft(.6,1,k));E.far1=dist;sky.position.copy(CEN);
+/* the scene in seconds: the flight takes FLY. Just before it ends the ball is thrown (TOSS), and the dog is after it. Then whoever threw it notices the camera (SEES), turns with two steps, waves, and looks down at the dog that has come back */
+const FLY=8,HELLO=5,TOSS=6.3,SEES=7.9,WAVES=8.5,WAVED=2.9,BACK=11.6;
+const easeIn3=(t,a,b)=>smooth(Math.max(0,Math.min(1,(t-a)/(b-a)))),turnBy=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// an underarm throw, seconds from the moment of letting go: where the palm is, where the fingers point, where the palm looks, all seen from the chest
+const THROW=[[-9,[-.17,-.13,.31],[.25,.05,1],[.1,1,-.1]],[-.95,[-.17,-.13,.31],[.25,.05,1],[.1,1,-.1]],[-.62,[-.27,-.4,.12],[0,-.6,.8],[.1,.8,.6]],[-.34,[-.29,-.42,-.24],[-.05,-.95,-.45],[.1,-.35,.9]],[-.14,[-.27,-.47,.06],[0,-.9,.3],[.1,.3,.95]],[0,[-.2,-.16,.46],[.05,.1,1],[.1,1,-.1]],[.22,[-.15,.13,.45],[.1,.75,.7],[.1,.6,-.8]],[.55,[-.17,.02,.42],[.1,.4,.9],[.1,.8,-.5]],[1.15,[-.25,-.42,.1],[0,-1,.15],[1,0,0]]];
+function throwAt(t){let i=0;while(i<THROW.length-2&&t>THROW[i+1][0])i++;const A=THROW[i],B=THROW[i+1],k=Math.max(0,Math.min(1,(t-A[0])/(B[0]-A[0]))),P=THROW[Math.max(0,i-1)],N=THROW[Math.min(THROW.length-1,i+2)],w=B[0]-A[0];
+ // smooth through every point: the speed at each one comes from its neighbours, as far apart in time as they are
+ return[1,2,3].map(c=>A[c].map((a,j)=>{const b=B[c][j],m=i?(b-P[c][j])/(B[0]-P[0])*w:0,n=i+2<THROW.length?(N[c][j]-a)/(N[0]-A[0])*w:0,k2=k*k,k3=k2*k;return a*(2*k3-3*k2+1)+m*(k3-2*k2+k)+b*(3*k2-2*k3)+n*(k3-k2)}))}
+POSES.fetch=q=>{const{d,p,B,u,n,t,dt}=q,g=t-WAVES;if(g>0)POSES.hello({...q,t:g});else atEase(d,p,u,1,n);
+ // turning on the spot: one foot, then the other, each lifted on its way round
+ if(!p.chair&&t>SEES&&t<SEES+1.6)['l','r'].forEach((s,i)=>{const a=SEES+.2+(i===(d.turn>0?0:1)?0:.38),e=easeIn3(t,a,a+.5),off=d.turn*(e-d.round),f=frameOf(p,B['foot_'+s],a1,q1).clone().multiplyScalar(p.k),c=Math.cos(off),w=Math.sin(off),o=sideOf(s);footAt(p,s,[f.x*c+f.z*w,f.y+.055*u*Math.sin(e*Math.PI),f.z*c-f.x*w],[o*.16+w,.1,c],1,0,o*.14+off)});
+ const h=t-TOSS;if(!p.elder&&h<1.15){const[P,D,F]=throwAt(h),k=1-easeIn3(h,.55,1.15),swing=easeIn3(h,-.95,-.34)*(1-easeIn3(h,-.3,.1)),on=easeIn3(h,-.2,.1)*(1-easeIn3(h,.3,1));B.spine_02.rotation.x+=.07*swing+.1*on;B.spine_03.rotation.y+=-.16*swing+.14*on;handAt(p,'r',chestAt(p,...P),turned(p,'spine_03',D),turned(p,'spine_03',F),[-.5,-.6,-.8],k,h<0?.75:.3,h<0?.5:.2,.55,-.1)}
+ // the head goes to what is looked at, some of it from the chest, and never further than a neck turns
+ // It is eased as a direction in the room, so that the eyes stay on you while the body turns under them
+ const cap=v=>Math.max(-1.15,Math.min(1.15,v)),to=[d.face+cap(d.see[0]),Math.max(-.3,Math.min(.62,d.see[1]))],e=1-Math.exp(-dt*8),G=d.gaze||=[...to],W=d.lag||=[...to];for(const i of[0,1]){W[i]+=(to[i]-W[i])*e;G[i]+=(W[i]-G[i])*e}const L=[cap(G[0]-d.face),G[1]]
+ B.spine_03.rotation.y+=L[0]*.16;B.neck_01.rotation.y+=L[0]*.3;B.head.rotation.y+=L[0]*.54;B.neck_01.rotation.x+=L[1]*.35;B.head.rotation.x+=L[1]*.6};
+// the pane and thin curtains, let through from 0 (gone) to 1 (as they are)
+const paneOf=()=>{const l=new Set();for(const g of[...glassMeshes,...furn.children.filter(g=>g.userData.item.t==='curtain')])g.traverse(m=>{if(m.isMesh&&!Array.isArray(m.material)&&m.material.transparent)l.add(m.material)});return[...l].map(m=>[m,m.opacity])},clearPane=(l,k)=>{for(const[m,o]of l)m.opacity=o*Math.max(0,Math.min(1,k))};
+function playOpening(S){const[ox,oz]=S.W.out,E=eventOn={scene:true,film:true,t:0,far1:0,at:S,warm:[0,2,4,5,5.8,6.4,7,FLY],calm:0,held:0,panes:paneOf()};stroll=[];player.target=null;marker.visible=false;quit(self1,true);view='first';ring.visible=turn.visible=false;
+ player.x=S.x;player.z=S.z;if(scene.fog){scene.fog.near=190;scene.fog.far=640}
+ const toC=Math.atan2(S.c[0]-S.x,S.c[2]-S.z),end={yaw:toC,dist:Math.hypot(S.c[0]-S.x,S.c[2]-S.z),y:S.c[1]},far=still.matches?0:1,tall=innerWidth<innerHeight,from=skyWay(S,end),dog=()=>[...pals4.values()].find(p=>p.b?.dog&&!p.me),ball=()=>{const o=petThings('pettoy')[0];return o&&toyOf(o)};
+ // the dog waits at the near end of its run, and the ball goes to the other. Whoever throws stands sideways to the camera
+ const run=S.run&&[...S.run].sort((a,b)=>Math.hypot(a[0]-S.x,a[1]-S.z)-Math.hypot(b[0]-S.x,b[1]-S.z)),aim0=run?Math.atan2(run[1][0]-S.x,run[1][1]-S.z):toC+1,side=Math.sign(turnBy(aim0-toC))||1,a0=toC+side*Math.max(.7,Math.min(1.35,Math.abs(turnBy(aim0-toC)))),a1c=toC+side*.22;
+ player.face=player.yaw=avatar.rotation.y=a0;if(!far)E.t=TOSS-1.2;
+ const p0=dog();if(p0&&run){drop1(p0);Object.assign(p0,{x:run[0][0],z:run[0][1],y:0,way:null,hops:null,jump:null,act:'',aim:()=>Math.atan2(player.x-p0.x,player.z-p0.z),do:'sit',left:99,lie:0,sit:1,ae:0});p0.face=p0.aim()}
+ const fling=()=>{const p=dog(),t=ball();E.flung=true;if(!t)return;const to=run?.[1]||[player.x+Math.sin(a0)*2,player.z+Math.cos(a0)*2],d=Math.hypot(to[0]-t.x,to[1]-t.z);t.by=null;shove(t,Math.atan2(to[0]-t.x,to[1]-t.z),Math.min(2.9,.45+d*.72),1.3);if(p)goFor(p,t)};
+ // back early with the ball: it pushes it off again by itself and is after it once more
+ const again=dt=>{const p=dog(),t=ball();if(!p||!t||!run||!E.flung||p.do!=='near'||t.go){E.rest=0;return}if((E.rest=(E.rest||0)+dt)<.7||E.t>FLY+HELLO-2)return;const far1=q=>Math.hypot(q[0]-t.x,q[1]-t.z),to=far1(run[0])>far1(run[1])?run[0]:run[1],d=far1(to);if(d<.8)return;shove(t,Math.atan2(to[0]-t.x,to[1]-t.z),Math.min(2.4,.6+d*.75),.8);goFor(p,t)};
+ const me={stage:'on',act:'fetch',down:1,lay:0,spot:{a:a0},side:side>0?'l':'r',long:WAVED,turn:turnBy(a1c-a0),see:[0,0]};
+ E.pose=dt=>{const t=E.t,p=person;if(!p||p.cat||p.crawl)return;me.round=easeIn3(t,SEES+.15,SEES+1.15);player.face=avatar.rotation.y=a0+me.turn*me.round;
+  // what they look at: the ball in the hand or the dog waiting, the ball as it flies, the dog, then you, and at last the dog again
+  const D=dog(),b=ball(),o=t<TOSS-1||!b?D:t<TOSS+.7?b:D,cam3=t>SEES&&t<BACK,X=cam3?camera.position.x:o?.x??S.x,Z=cam3?camera.position.z:o?.z??S.z,Y=cam3?camera.position.y:o===b&&b?b.y:.25,l=Math.max(.5,Math.hypot(X-S.x,Z-S.z));me.see=[turnBy(Math.atan2(X-S.x,Z-S.z)-player.face),Math.atan2(p.eye-Y,l)*(cam3?1:.8)];
+  Object.assign(me,{b:p,g:avatar,x:player.x,z:player.z,face:player.face,at:t});E.me=me;figure(me,dt);
+  // the ball lies in the hand until it is let go
+  if(b&&!E.flung){const H=heldBy(p,'r'),s=Math.sin(player.face),c=Math.cos(player.face);if(H){const q=H.at.addScaledVector(H.face,b.r+.012*H.m);Object.assign(b,{x:avatar.position.x+q.x*c+q.z*s,y:Math.max(0,q.y-b.r),z:avatar.position.z-q.x*s+q.z*c,go:false,by:null,v:[0,0,0]})}}
+  const shut=[1.2,4.4,6.9,8.15,10.1,11.75].reduce((a,q)=>Math.max(a,1-Math.abs(t-q)/.09),0);wearFace(p,.45+.65*easeIn3(t,SEES+.25,SEES+.9)-.25*easeIn3(t,BACK,BACK+.6),smooth(Math.max(0,shut))*.92)};
+ E.tick=dt=>{ring.visible=turn.visible=false;player.x=S.x;player.z=S.z;
+  // behind the cover every part of the way is drawn once, so that nothing has to be prepared during the flight. It starts when pictures come steadily
+  if(E.warm){E.warm.shift();if(E.warm.length)return;E.warm.push(E.t);E.held+=dt;E.calm=dt<.04?E.calm+1:0;if(E.calm<10&&E.held<1.6)return;E.warm=null;const v=$('fade');v.classList.remove('on');setTimeout(()=>{if(!v.classList.contains('on'))v.hidden=true},500);return}
+  E.t+=dt;if(E.t>=TOSS&&!E.flung)fling();again(dt);if(E.t>FLY+HELLO)E.stop()};
+ E.cam=()=>{const s=E.warm?.length?E.warm[0]:E.t,t=Math.min(1,s/FLY),k=far?t*t*t*(t*(6*t-15)+10)*.55+easeIn3(t,0,1)*.45:1,near1=easeIn3(s,FLY-.8,FLY+HELLO),dist=Math.exp(Math.log(from.dist)*(1-k)+Math.log(end.dist)*k)-near1*.12,yaw=from.yaw+turnBy(end.yaw-from.yaw)*easeIn3(k,0,.8)-side*.05*near1,aim=easeIn3(k,.15,.85);
+  // it aims at the block first, then at the room beside whoever waits inside, so that they stand to one side of the picture. From the window on it flies level
+  const off=side*(tall?.16:.55)*easeIn3(k,.5,1),fx=S.x,fz=S.z,fy=mixN(Math.min(tall?34:30,from.dist*.2),1,aim),up=mixN(from.up,end.y,easeIn3(k,0,.84));
+  camera.position.set(fx+Math.sin(yaw)*dist,up,fz+Math.cos(yaw)*dist);camera.lookAt(fx+Math.cos(yaw)*off,fy,fz-Math.sin(yaw)*off);camera.fov=mixN(50,tall?62:56,easeIn3(k,.6,1));E.far1=dist;sky.position.copy(CEN);// the pane clears as the camera comes up to it, so that going through it is no jump
+  clearPane(E.panes,((camera.position.x-S.W.x)*ox+(camera.position.z-S.W.z)*oz-.25)/3.2);
   mapSolids();if(dist>14)clearWay(camera.position.x,up,camera.position.z);else bringBack()};
- E.end=()=>{bringBack();ring.visible=!person?.chair;turn.visible=!!person?.chair;if(E.me){melt(person,.7);self1.of=person}reach();$('skip').hidden=true};
+ E.end=()=>{bringBack();clearPane(E.panes,1);if(person)wearFace(person,0,0);ring.visible=!person?.chair;turn.visible=!!person?.chair;if(E.me){melt(person,.7);self1.of=person}reach();$('skip').hidden=true};
  E.stop=()=>{if(eventOn!==E)return;const c=camera.position.clone(),wide=camera.fov;stopEvent();view='first';setView('third');const ty=eyeY()*.62,dx=c.x-player.x,dz=c.z-player.z,h=Math.hypot(dx,dz);
   if(h<9){Object.assign(arm,{yaw:Math.atan2(dx,dz),pitch:Math.atan2(c.y-ty,h),dist:Math.hypot(h,c.y-ty)});glide.x=player.x;glide.z=player.z;hand.t=still.matches?0:GLIDE;rise.lens=wide-50}openLooks(end.yaw)};
- $('skip').hidden=false;$('skip').onclick=E.stop;redraw=true;const v=$('fade');v.classList.remove('on');setTimeout(()=>{if(!v.classList.contains('on'))v.hidden=true},500)}
+ $('skip').hidden=false;$('skip').onclick=E.stop;redraw=true}
 /* choosing a theme: the home stays in view above a strip of pictures, and every tap shows it at once */
 const lookPic=i=>typeof themePic==='function'&&themePic(i)||(d=>planPic(d.pal,[...STANDARD(R3),...LAYOUTS[d.lay].items]))(PRESETS[i]);
 function drawLooks(){$('lookl').innerHTML=THEMES.filter(i=>LAYOUTS[PRESETS[i].lay]?.items.length).sort((a,b)=>(b===0)-(a===0)).map(i=>{const d=PRESETS[i];return`<button class="plan ${state.src==='p'+i?'on':''}" data-i="${i}" aria-pressed="${state.src==='p'+i}"><img src="${lookPic(i)}" alt=""><strong>${esc(d.name)}</strong>${weight(needs(d.pal,[...STANDARD(R3),...LAYOUTS[d.lay].items]))}</button>`}).join('')}

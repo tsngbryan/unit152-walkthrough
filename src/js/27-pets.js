@@ -22,6 +22,8 @@ const petSay=(p,t)=>{p.say=t;p.sayT=1.8;p.tag.textContent=t};
 const ACTS={scratch:[3,1.5,3.2],stretch:[1.5,1.5,3],chase:[1.5,.25,3.6],shake:[1.2,.2,1.3],groom:[0,3.5,6],claw:[0,2.5,4],eat:[1,1,5],play:[3,3,0]};
 const petThings=t=>state.items.filter(o=>o.t===t&&!(o.y>.3)&&objById.has(o.id)&&indoors(o.x,o.z)),oneOf=l=>l[Math.random()*l.length|0];
 const bodyOf=p=>p.b.eye*.42,sleeping=q=>q.b&&!q.me&&q.do==='nap'&&q.lie>.6&&q.y<.2;
+// on the move it swings round with some weight: the turning itself speeds up and slows down
+const swing=(p,a,dt)=>{const d=Math.atan2(Math.sin(a-p.face),Math.cos(a-p.face)),v=p.tv=(p.tv||0)+(Math.max(-7,Math.min(7,d*8))-(p.tv||0))*Math.min(1,dt*16);p.face+=Math.abs(v*dt)>Math.abs(d)?d:v*dt};
 const turnTo=(p,a,k)=>{p.face+=Math.atan2(Math.sin(a-p.face),Math.cos(a-p.face))*Math.min(1,k)};
 // a point of a piece, given from its middle, after it was turned and resized
 const onPiece=(o,[x,y,z])=>{const n=size({t:o.t,st:o.st}),q=size(o),c=Math.cos((o.r||0)*D2R),s=Math.sin((o.r||0)*D2R),u=x*q.w/n.w,v=z*q.d/n.d;return[o.x+u*c+v*s,y*(o.h?o.h/(sizeOf(o)?.h||o.h):1),o.z-u*s+v*c]};
@@ -113,7 +115,7 @@ function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.item
   if(j){j.t+=dt/j.T;const u=Math.min(1,j.t),e=u*u*(3-2*u),[ax,ay,az]=j.a,[bx,by,bz]=j.b;p.x=ax+(bx-ax)*e;p.z=az+(bz-az)*e;if(j.b.out){const k=Math.sin(u*Math.PI);p.x+=j.b.out[0]*k;p.z+=j.b.out[1]*k}p.y=ay+(by-ay)*(by>ay?1-(1-u)**2:u*u)+Math.sin(u*Math.PI)*j.h;if(j.b.face!=null)p.face=j.f0+Math.atan2(Math.sin(j.b.face-j.f0),Math.cos(j.b.face-j.f0))*e;else if(Math.hypot(bx-ax,bz-az)>.05)turnTo(p,Math.atan2(bx-ax,bz-az),dt*12);if(u>=1){p.y=by;p.jump=null;p.pause=.22}}
   // down from wherever it lay before going anywhere
   else if(p.y>.01&&(at||!p.hops?.length&&(p.do!=='nap'&&p.do!=='perch'||p.left<=0))){const m=floorMap(),w=p.foot&&Math.hypot(p.foot[0]-p.x,p.foot[1]-p.z)<1.2&&m.ok[cellOf(m,...p.foot)]?p.foot:wayTo(p,(m,q)=>q[0])?.at(-1)||[p.x,p.z];p.foot=null;if(!at)p.hops=null;leap(p,[w[0],0,w[1]],.3+p.y*.14,.05)}
-  else if(at){const dx=at[0]-p.x,dz=at[1]-p.z,d=Math.hypot(dx,dz);if(d<.05)p.way.shift();else{const want=Math.atan2(dx,dz),off=Math.abs(Math.atan2(Math.sin(want-p.face),Math.cos(want-p.face)));sp=NATURE[p.k][5]*(eventOn?.film?1.5:1)*(p.do==='run'||p.do==='play'&&p.stage==='go'?2.4:p.glad?1.7:1)*(off>.9?.15:1)*(1-Math.min(1,up+p.ae));const st=Math.min(d,sp*dt);p.x+=dx/d*st;p.z+=dz/d*st;turnTo(p,want,dt*8)}if(p.do==='near'&&p.way?.length<2&&Math.hypot(player.x-p.x,player.z-p.z)<.55)p.way=null}
+  else if(at){const dx=at[0]-p.x,dz=at[1]-p.z,d=Math.hypot(dx,dz);if(d<.05)p.way.shift();else{const want=Math.atan2(dx,dz),off=Math.abs(Math.atan2(Math.sin(want-p.face),Math.cos(want-p.face)));sp=NATURE[p.k][5]*(eventOn?.film?1.5:1)*(p.do==='run'||p.do==='play'&&p.stage==='go'?2.4:p.glad?1.7:1)*(off>.9?.15:1)*(1-Math.min(1,up+p.ae));const st=Math.min(d,sp*dt);p.x+=dx/d*st;p.z+=dz/d*st;swing(p,want,dt)}if(p.do==='near'&&p.way?.length<2&&Math.hypot(player.x-p.x,player.z-p.z)<.55)p.way=null}
   else if(p.hops?.length){if((p.pause=(p.pause||0)-dt)<0){const h=p.hops.shift();leap(p,h,.34+(h[1]-p.y)*.22,.1)}}
   else if(p.do==='run'&&p.runs-->0)p.way=wayTo(p,anywhere);
   else if(p.do==='play'){if(p.stage==='go')dwell=true}

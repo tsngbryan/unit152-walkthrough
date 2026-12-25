@@ -25,18 +25,18 @@ function update(dt){if(!still.matches)raT.value=(raT.value+dt)%3600;if(making)re
   if(view!=='first')player.face=Math.atan2(dx,dz);const went=Math.hypot(player.x-ox,player.z-oz)/(st||1);speed*=Math.min(1,went);if(went<.2){if((stuck+=dt)>.3){player.target=null;marker.visible=false;stuck=0}}else stuck=0}}
  // avatar
  const nd=nudge();lean[0]+=(nd[0]-lean[0])*Math.min(1,dt*10);lean[1]+=(nd[1]-lean[1])*Math.min(1,dt*10);avatar.position.set(player.x+lean[0],0,player.z+lean[1]);const cur=avatar.rotation.y;let df=player.face-cur;df=Math.atan2(Math.sin(df),Math.cos(df));avatar.rotation.y=cur+df*Math.min(1,dt*12);
- player.walkT+=dt*(dm??speed)*3.6;if(person)person.room=speed>.05&&dm===null?roomAhead():1;thaw(person);stride(dt,speed);liveUse(dt,ix||iz);walkMate(dt);livePets(dt);liveCast(dt);playFrame(dt);if(!still.matches)wind.value=(wind.value+dt)%6283;
- avatar.visible=view!=='first';if(turn.visible)room();const eye=eyeY();
+ player.walkT+=dt*(dm??speed)*3.6;if(person)person.room=speed>.05&&dm===null?roomAhead():1;thaw(person);stride(dt,speed);eventOn?.pose?.(dt);liveUse(dt,ix||iz);walkMate(dt);livePets(dt);liveCast(dt);playFrame(dt);if(!still.matches)wind.value=(wind.value+dt)%6283;
+ avatar.visible=view!=='first'||!!eventOn?.film;if(turn.visible)room();const eye=eyeY();
  // camera
- keepNear();handBack();hand.t=Math.max(0,hand.t-dt);if(view==='first'){camera.fov=camera.aspect<1?Math.min(100,wideFov+14):wideFov;const E=eyesAt(eye),p=player.fpPitch;camera.position.copy(E);camera.lookAt(E.x-Math.sin(player.face)*Math.cos(p),E.y+Math.sin(p),E.z-Math.cos(player.face)*Math.cos(p))}
+ keepNear();handBack();hand.t=Math.max(0,hand.t-dt);if(eventOn?.film)eventOn.cam();else if(view==='first'){camera.fov=camera.aspect<1?Math.min(100,wideFov+14):wideFov;const E=eyesAt(eye),p=player.fpPitch;camera.position.copy(E);camera.lookAt(E.x-Math.sin(player.face)*Math.cos(p),E.y+Math.sin(p),E.z-Math.cos(player.face)*Math.cos(p))}
  else if(roam)freeCam(dt);
- else{const c=view==='top'?topCam:player;if(look3&&(view!=='third'||!editing&&!look3.free||!look3.hold&&Math.hypot(player.x-look3.px,player.z-look3.pz)>.05))look3=null;const F=view==='top'?topCam:look3||player,gl=easing(dt,look3||glide.t>0?Math.min(1,dt*7):1),tx=glide.x+=(F.x-glide.x)*gl,tz=glide.z+=(F.z-glide.z)*gl,ty=view==='top'?0:eye*.62;glide.t=look3?.6:Math.max(0,glide.t-dt);camera.fov=50;outside=view==='third'&&(!look3||look3.free)&&showCtx&&!indoors(player.x,player.z);climb+=(climbFor(c,look3?.hold?look3.x:player.x,look3?.hold?look3.z:player.z)-climb)*Math.min(1,dt*6);const pitch=c.pitch+(view==='third'?climb:0);
+ else{const c=view==='top'?topCam:player;if(look3&&(view!=='third'||!editing&&!look3.free||!look3.hold&&Math.hypot(player.x-look3.px,player.z-look3.pz)>.05))look3=null;const F=view==='top'?topCam:look3||player,gl=easing(dt,look3||glide.t>0?Math.min(1,dt*7):1),tx=glide.x+=(F.x-glide.x)*gl,tz=glide.z+=(F.z-glide.z)*gl,ty=view==='top'?0:eye*.62;glide.t=look3?.6:Math.max(0,glide.t-dt);camera.fov=50+rise.lens*(hand.t/GLIDE)**2;outside=view==='third'&&(!look3||look3.free)&&showCtx&&!indoors(player.x,player.z);climb+=(climbFor(c,look3?.hold?look3.x:player.x,look3?.hold?look3.z:player.z)-climb)*Math.min(1,dt*6);const pitch=c.pitch+(view==='third'?climb:0);
   // the camera hangs on an arm from what it looks at: turning and zooming ease the arm, so its length only changes when zooming
   const u=easing(dt,view==='top'?1:Math.min(1,dt*12)),turned=c.yaw-arm.yaw;arm.yaw+=Math.atan2(Math.sin(turned),Math.cos(turned))*u;arm.pitch+=(pitch-arm.pitch)*u;arm.dist+=(c.dist-arm.dist)*u;
   camera.position.set(tx+Math.sin(arm.yaw)*Math.cos(arm.pitch)*arm.dist,ty+Math.sin(arm.pitch)*arm.dist,tz+Math.cos(arm.yaw)*Math.cos(arm.pitch)*arm.dist);camera.lookAt(tx,ty,tz)}
  camera.near=view==='first'?.1:roam?Math.max(.5,Math.min(1.5,arm.dist*.04)):view==='top'?Math.max(.5,topCam.dist*.04):.25;camera.far=view==='top'?Math.max(1500,topCam.dist*12):1500;
- camera.updateProjectionMatrix();
- tickLight(dt);cutaway(dt);if(!roam){bringBack();over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
+ frameLift(dt);camera.updateProjectionMatrix();
+ tickLight(dt);cutaway(dt);if(!roam&&!eventOn?.film){bringBack();over.scale.y=1;sky.position.copy(CEN)}for(const q of spins)q.rotation.y+=dt*3.2;sunIn.value+=(sunTo-sunIn.value)*Math.min(1,dt*7);
  if(selBox){const g=objById.get(selected);if(g&&selBox.object!==g)selBox.setFromObject(g);else selBox.update()}
  camera.updateMatrixWorld();drawLabels();drawPins();drawMini();drawMeasure();placeArcs();
 }

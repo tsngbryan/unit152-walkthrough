@@ -9,7 +9,7 @@ async function start(data){
  // a starting point nobody has edited follows the current template
  if(/^p\d+$/.test(cur?.src)&&PRESETS[cur.src.slice(1)]&&!work[cur.src])cur={...presetDesign(+cur.src.slice(1)),src:cur.src};
  if(cur&&Array.isArray(cur.items)&&PALS[cur.pal]){state.name=cur.name||'My design';state.pal=cur.pal;state.lay=cur.lay||'';state.items=cur.items;state.src=cur.src||'';state.kitchen=cur.kitchen||'slide';state.out=cleanOut(cur.out)}
- else{const d=presetDesign(6);Object.assign(state,{name:d.name,pal:d.pal,lay:d.lay,kitchen:d.kitchen,items:d.items,src:'p6'})}
+ else{const d=presetDesign(0);Object.assign(state,{name:d.name,pal:d.pal,lay:d.lay,kitchen:d.kitchen,items:d.items,src:'p0'})}
  setKitchen(state.kitchen);
  let ui=data;if(!ui?.view)try{ui=JSON.parse(localStorage.getItem('unit152.ui')||'null')}catch(e){}
  if(VISIT){ui={...ui,unit:VISIT.unit,storey:VISIT.storey};showCtx=VISIT.known}
@@ -22,14 +22,14 @@ async function start(data){
  for(const k in WHO)if(isLook(ui?.looks?.[k],k)&&ui.looks[k][0]>=(WHO[k].lo||80))looks[k]=ui.looks[k];
  if(Object.hasOwn(WHO,ui?.who||'')&&(!WHO[ui.who].you||looks.me))who=ui.who;if(looks.me&&!WHO[who].you&&!WHO[who].p)who='me';if(Array.isArray(ui?.cast))cast=[...new Set(ui.cast)].filter(k=>Object.hasOwn(WHO,k)&&!WHO[k].p&&!WHO[k].you).slice(0,MOST);if(Object.hasOwn(WHO,ui?.self||'')&&!WHO[ui.self].p)lastSelf=ui.self;
  if(!WHO[who].you)firstKit={name:who,p:kitOf(who)};
- applyPalette();calmStart();drawSide();setDrawer(false);setView(ui?.view||'third');if(data?.editing)setEdit(true);
+ applyPalette();bringPup();calmStart();drawSide();setDrawer(false);setView(ui?.view||'third');if(data?.editing)setEdit(true);
  resize();update(.016);buildShaders();await new Promise(f=>whenBuilt(f));draw();drawn=true;shaderSets.add(lightKey(lit3));
  $('load').remove();
  if(state.src==='live'){if(live){state.src='';openDesign('live')}else state.src=''}
- {const u=ui?.unit||UI0?.unit,n=ui?.storey||UI0?.storey;if(u)setUnit(u);if(n)setStorey(n);const pick=homeLink();if(welcoming&&!pick)welcome();else if(pick&&!welcoming){if(pick[0]!==unit||pick[1]!==storey)welcome(true,pick)}else if(pick){welcoming=false;setUnit(...pick);if(!leaving)setStorey(pick[1])}if(!leaving)persistUI()}drawStorey();findDuo();if(!VISIT){joinLive();openDuel()}
+ {const u=ui?.unit||UI0?.unit,n=ui?.storey||UI0?.storey;if(u)setUnit(u);if(n)setStorey(n);const pick=homeLink();if(welcoming&&!pick)welcome();else if(pick&&!welcoming){if(pick[0]!==unit||pick[1]!==storey)welcome(true,pick)}else if(pick){welcoming=false;firstTime.on=true;setUnit(...pick);if(!leaving)setStorey(pick[1])}if(!leaving)persistUI()}drawStorey();findDuo();if(!VISIT){joinLive();openDuel()}
  // the flat goes on the screen before anything else is made. A tab in the background draws nothing, so it doesn't wait for long
  const painted=()=>new Promise(f=>{setTimeout(f,400);requestAnimationFrame(()=>setTimeout(f))});await painted();
- requestAnimationFrame(t=>{last=t;loop(t)});loadPerson(who);await painted();setTimeout(buildSurroundings,250);
+ requestAnimationFrame(t=>{last=t;loop(t)});loadPerson(who);await painted();setTimeout(buildSurroundings,250);if(firstTime.on&&!welcoming&&!leaving&&!VISIT)openScene();
 }
 // the corridor, lifts and neighbours come in after the flat shows, then the estate
 function buildSurroundings(){if(!showCtx)return;if(!ctxBuilt){buildStorey();bringIn(ctx,()=>showCtx)}if(!siteBuilt)setTimeout(()=>{if(showCtx){buildSite();bringIn(site,()=>showCtx)}},400)}

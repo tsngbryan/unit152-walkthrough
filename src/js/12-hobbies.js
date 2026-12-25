@@ -84,5 +84,5 @@ function art(g,o,p,c,w,h){o.s=o.s||Math.floor(Math.random()*1e5);const st=o.st||
  const key=[o.s,st,state.pal,w,h].join();let t=artCache.get(key);if(!t){t=artTex(o.s,st,p.art,w,h);artCache.set(key,t)}
  const pl=new THREE.Mesh(new THREE.PlaneGeometry(w-.1,h-.1),new THREE.MeshStandardMaterial({map:t,roughness:.9}));pl.position.z=.036;g.add(pl)}
 const artCache=new Map();
-const catColor=(t,o,p)=>o.c||p[o.slot||CAT[t]?.col]||p.fab1;
+const catColor=(t,o,p)=>o.c||CAT[t]?.tone?.(o,p)||p[o.slot||CAT[t]?.col]||p.fab1;
 

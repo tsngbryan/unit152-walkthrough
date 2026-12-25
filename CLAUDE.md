@@ -14,7 +14,7 @@
 | 04 | three.js, shaders for indoor light, helpers (`box`, `M`, `cg`, `geoOf`) |
 | 06 | the flat's own walls, floors and doors |
 | 07, 08 | corridor, both blocks, the estate and the district; 08b night lamps, 08c the footbridge, 08d the festive garden below each block (`LOOKS`, `setDeck(look, step)`) |
-| 09 to 13 | the furniture catalogue `CAT`, scans, `bake`, soft light; 12a more scanned pieces and their sizes (`STYDIM`), 12b drawn plants, 12c drawn appliances, 12i the lion and 12j the dragon, 12f towers, beds and toys for pets, 12k kitchen, yard and bathroom pieces (first places: `STANDARD` in 03) |
+| 09 to 13 | the furniture catalogue `CAT`, scans, `bake`, soft light; 12a more scanned pieces and their sizes (`STYDIM`), 12b drawn plants, 12c drawn appliances, 12i the lion and 12j the dragon, 12f towers, beds and toys for pets, 12k kitchen, yard and bathroom pieces (first places: `STANDARD` in 03), 12l feature walls (`FWALLS` shapes, `FINS` finishes, `o.fn`) |
 | 14 to 18 | people, walking, cameras, the frame loop, labels, minimap; 16a draws parts that share a shape or a room together |
 | 19 to 23 | pointer, measuring, placing, selecting, undo, keys; 19a is the free camera |
 | 24 to 26 | menus, seeds, designing with a partner; 24a is flooring, 24b daylight and dusk, 24c ceiling lights, 24d the shop (`AISLES`, names in `CALLED`, where a piece lands), 24e the colour wheel, 24f comparing two designs, 24g the sun's path and the hours it comes in, 24h main colours of scanned pieces (`SHADES`, from `tools/shades.py`), 24i Replace (`KIN`: kinds that stand in for each other) |
@@ -38,6 +38,7 @@
 - Comparing two designs keeps a second home in the scene. Anything new at the top level that belongs to one home (a group, a list, a cache of its pieces) goes into `homeNow()`, `beHome()` and `emptyHome()` in 24f, and work every home needs goes through `eachHome()`.
 - Curtains and other wall pieces stay on their wall through `keepOnWall()` (20); curtains go to windows with `onWindow()`.
 - A new piece or style needs a name in `CALLED`, a shelf in `AISLES` and a picture: `node tools/shop-pictures.mjs <port> <folder>`, then `python3 tools/shop-pictures.py <folder> shop`.
+- Feature walls (`fwall`, 12l) are pieces, not `wallMeshes`: they sink in `cutaway()`, block people through `foot` and snap with `fwSnap()`. Only the straight one holds wall pieces (`fwHolds`): `fwPick()` finds its face for `pickWall()`, `fwHang()` puts a piece on it, `ridersOf()` and `settle()` carry it along or take it away with the wall. Add shapes and finishes at the end.
 - Leaves sway in the vertex shader: `swayM(material, metres, height)` (04), no work per plant in the loop. Don't rebuild or redraw shadows for it.
 - As a pet (`stand` in 27) `person` is the pet's own figure and the human waits in `stand`. Call `beHuman()` before anything that replaces, scraps or moves `person`.
 - While you do something (`self1.stage`, 27c) `player` stays on the floor beside the piece and only `avatar` moves onto it. Call `quit(self1,true)` before anything that takes over the figure. Seats are felt out on the built piece (`seatsOf`), so new furniture needs its type in `SEATS`, `PICS`, `POURS` or `COOKS` and nothing else.

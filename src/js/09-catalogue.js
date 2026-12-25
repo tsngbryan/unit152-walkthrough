@@ -2,7 +2,7 @@
 // what can be resized on older items, and by which builder field
 // a dining table gets as many chairs as its length holds, once somebody has changed its size
 const tableOf=o=>{const w=o.w||(o.n>4?1.9:1.6);return{w,d:o.d||.9,h:o.h||.75,n:o.w?2*Math.max(1,Math.min(6,Math.floor(w/.6))):o.n||4}};
-const size=o=>{const d=sizeOf(o)||CAT[o.t];return{w:o.w||d.w,d:o.d||d.d,h:o.h||d.h}};
+const size=o=>{if(o.t==='fwall')return fwSize(o);const d=sizeOf(o)||CAT[o.t];return{w:o.w||d.w,d:o.d||d.d,h:o.h||d.h}};
 function fronts(g,w,y0,y1,d,c,p,step){const n=Math.max(1,Math.round(w/step));for(let i=0;i<n;i++){const x=-w/2+w*(i+.5)/n;box(g,w/n-.01,y1-y0-.01,.02,M(c,{roughness:.6}),x,(y0+y1)/2,d/2-.01);box(g,.015,Math.min(.3,(y1-y0)*.4),.02,M(p.metal),x+(i%2?-1:1)*(w/n/2-.05),Math.min(1.1,(y0+y1)/2),d/2+.01,false)}}
 // wiring badges: a coloured disc with a drawn symbol, so a small plate can be seen and tapped from across the flat
 const ICON={
@@ -94,5 +94,5 @@ const MADE={sofa:'w',bed:'w',wardrobe:'w',desk:'w',tv:'w',slats:'w',curtain:'w',
 const sizesOf=o=>{const d=CAT[o.t];return d.rs||(d.e||d.ceil?'':d.wall?'wh':d.flat?o.t==='rugR'?'w':'wd':'wdh')};
 // the size a piece has before anyone changes it; where the catalogue has none, it is measured from the built piece
 function natural(o,k,g){const d=CAT[o.t],z=sizeOf(o);if(z)return z[k];if(o.t==='dining'&&k!=='d')return k==='h'?.75:o.n>4?1.9:1.6;if(d[k]&&!(o.t==='sofa'&&k==='d'))return d[k];const n=g?.userData.nat;return n?n[k]:d[k]||1}
-function limitOf(o,k,g){const n=natural(o,k,g);return made(o.t,k)?LIM[k]:[Math.max(.05,n*.5),Math.min(k==='h'?H-.02:8,n*2)]}
+function limitOf(o,k,g){if(CAT[o.t].lim)return CAT[o.t].lim(o,k);const n=natural(o,k,g);return made(o.t,k)?LIM[k]:[Math.max(.05,n*.5),Math.min(k==='h'?H-.02:8,n*2)]}
 function stretch(g,o){const b=new THREE.Box3().setFromObject(g);g.userData.nat={w:b.max.x-b.min.x,d:b.max.z-b.min.z,h:b.max.y};const s=['w','h','d'].map(k=>o[k]&&!made(o.t,k)?Math.max(.3,Math.min(3,o[k]/natural(o,k,g))):1);if(!g.children.length||s.every(v=>Math.abs(v-1)<.004))return;const q=new THREE.Group();q.add(...g.children);q.scale.set(...s);g.add(q);if(g.userData.foot)g.userData.foot=g.userData.foot.map(([a,b,c,d])=>[a*s[0],b*s[2],c*s[0],d*s[2]])}

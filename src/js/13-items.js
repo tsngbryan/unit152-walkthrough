@@ -4,19 +4,20 @@ let objById=new Map();
 const baseY=o=>CAT[o.t].wall?(o.y||1.5):o.y||0;
 // small pieces that go on top of whatever they are dropped on
 const SMALL=new Set(SMALL_MORE);
-const canHold=q=>{const d=CAT[q.t];return !d.flat&&!d.soft&&!d.ceil&&(!d.wall||q.t==='wshelf')&&!SMALL.has(q.t)};
+const canHold=q=>{const d=CAT[q.t];return !d.flat&&!d.soft&&!d.ceil&&(q.t!=='fwall'||fwSize(q).h<1.4)&&(!d.wall||q.t==='wshelf')&&!SMALL.has(q.t)};
 const holders=()=>furn.children.filter(g=>canHold(g.userData.item)&&!g.userData.off);
 const dropRay=new THREE.Raycaster(),flatHit=h=>h.face&&Math.abs(v3.copy(h.face.normal).transformDirection(h.object.matrixWorld).y)>.7;
 // the height of the surface around a spot, looking down from `top`; five feelers, so that a book or a vase doesn't count as the table
 function levelAt(x,z,list,top){const seen=[];for(const[a,b]of[[0,0],[.1,0],[-.1,0],[0,.1],[0,-.1]]){dropRay.set(v3.set(x+a,top,z+b).clone(),DOWN);dropRay.far=top;const h=dropRay.intersectObjects(list,true).find(flatHit);if(h&&h.point.y>.08)seen.push(h.point.y);else if(!a&&!b)return 0}
  let best=0,n=0;for(const y of seen){const k=seen.filter(q=>Math.abs(q-y)<.025).length;if(k>n||k===n&&y>best){best=y;n=k}}return+best.toFixed(3)}
 // the pieces standing on this one, and moving, turning or lifting them along with it
-function ridersOf(o){const g=objById.get(o.id);if(!g||!canHold(o))return[];g.updateMatrixWorld(true);const c=Math.cos((o.r||0)*D2R),n=Math.sin((o.r||0)*D2R);return state.items.filter(q=>q!==o&&q.y>.05&&SMALL.has(q.t)&&Math.hypot(q.x-o.x,q.z-o.z)<3).filter(q=>{const y=levelAt(q.x,q.z,[g],q.y+.04);return y&&Math.abs(y-q.y)<.07}).map(q=>{const x=q.x-o.x,z=q.z-o.z;return{q,x:x*c-z*n,z:x*n+z*c,y:q.y-baseY(o),r:(q.r||0)-(o.r||0)}})}
+function ridersOf(o){const g=objById.get(o.id);if(!g)return[];const c=Math.cos((o.r||0)*D2R),n=Math.sin((o.r||0)*D2R),hung=fwHolds(o)?state.items.filter(q=>CAT[q.t].wall&&fwOn(o,q)).map(q=>{const x=q.x-o.x,z=q.z-o.z;return{q,x:x*c-z*n,z:x*n+z*c,y:q.y,r:(q.r||0)-(o.r||0),fw:o}}):[];if(!canHold(o))return hung;g.updateMatrixWorld(true);return hung.concat(state.items.filter(q=>q!==o&&q.y>.05&&SMALL.has(q.t)&&Math.hypot(q.x-o.x,q.z-o.z)<3).filter(q=>{const y=levelAt(q.x,q.z,[g],q.y+.04);return y&&Math.abs(y-q.y)<.07}).map(q=>{const x=q.x-o.x,z=q.z-o.z;return{q,x:x*c-z*n,z:x*n+z*c,y:q.y-baseY(o),r:(q.r||0)-(o.r||0)}}))}
 function carryAlong(o,l){const c=Math.cos((o.r||0)*D2R),n=Math.sin((o.r||0)*D2R);for(const{q,x,z,y,r}of l){q.x=+(o.x+x*c+z*n).toFixed(3);q.z=+(o.z-x*n+z*c).toFixed(3);q.y=+(baseY(o)+y).toFixed(3);q.r=((r+(o.r||0)+180)%360+360)%360-180;place(q)}}
 const place=o=>{const g=objById.get(o.id);if(!g)return;g.position.set(o.x,baseY(o),o.z);g.rotation.y=(o.r||0)*D2R};
 const setY=(o,y)=>{if(y>.01)o.y=+y.toFixed(3);else delete o.y};
 // what they stood on changed or went away: they come down to the next surface
-function settle(l,top){const list=holders();list.forEach(g=>g.updateMatrixWorld(true));for(const{q}of l){setY(q,levelAt(q.x,q.z,list,top||q.y+.04));place(q)}}
+function settle(l,top){const list=holders();list.forEach(g=>g.updateMatrixWorld(true));for(const{q,x,z,fw}of l){// what hung on a feature wall stays on it, or goes with it
+  if(fw){if(state.items.includes(fw)&&fwHolds(fw)){fwHang({f:fw,u:x,side:z<0?-1:1},q);if(q.t==='paint'||q.t==='slats')rebuildOne(q);else place(q)}else takeOut(q);continue}setY(q,levelAt(q.x,q.z,list,top||q.y+.04));place(q)}}
 // the vase or the books that belong to a table make room for what is put there
 const cleared=o=>canHold(o)&&!['desk','gdesk','tv','kbase','basin'].includes(o.t)?state.items.filter(q=>q.y>.05&&SMALL.has(q.t)&&q!==o&&Math.hypot(q.x-o.x,q.z-o.z)<2):[];
 const clearKey=o=>cleared(o).map(q=>[q.id,q.x-o.x,q.z-o.z,q.y].join()).join(';');

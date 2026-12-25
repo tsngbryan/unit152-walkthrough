@@ -3334,7 +3334,7 @@ function drawHomes(el,b,sel){const w=WAYS[+b],T='text-anchor="middle" dominant-b
 const drawStorey=()=>{$('mine').textContent='#'+String(storey).padStart(2,'0')+'-'+unit};
 // first visit: tap your home on the map and set the storey. Later visits open where the last one ended
 let welcoming=false,guest=false;
-function welcome(again){let b=again?B5:false,u=again?unit:0,n=again?storey:7;welcoming=!again;const w=$('hello');$('hx').hidden=!again;$('hx').onclick=()=>{w.hidden=true};w.hidden=false;const D=()=>{drawHomes($('hmap'),b,u);$('hblk').querySelectorAll('button').forEach(e=>e.classList.toggle('on',(e.dataset.b==='1')===b));const top=u?topOf(u):40;n=Math.min(n,top);$('hsty').max=top;$('hsty').value=n;$('hn').textContent=n;$('hgo').disabled=!u;$('hgo').textContent=u?'Open #'+String(n).padStart(2,'0')+'-'+u:'Tap your unit'};
+function welcome(again,pick){let b=pick?in125(pick[0]):again?B5:false,u=pick?pick[0]:again?unit:0,n=pick?pick[1]:again?storey:7;welcoming=!again;const w=$('hello');$('hx').hidden=!again;$('hx').onclick=()=>{w.hidden=true};w.hidden=false;const D=()=>{drawHomes($('hmap'),b,u);$('hblk').querySelectorAll('button').forEach(e=>e.classList.toggle('on',(e.dataset.b==='1')===b));const top=u?topOf(u):40;n=Math.min(n,top);$('hsty').max=top;$('hsty').value=n;$('hn').textContent=n;$('hgo').disabled=!u;$('hgo').textContent=u?'Open #'+String(n).padStart(2,'0')+'-'+u:'Tap your unit'};
  $('hblk').onclick=e=>{const t=e.target.closest('button');if(t){b=t.dataset.b==='1';u=0;D()}};$('hmap').onclick=e=>{const t=+e.target.closest('[data-u]')?.dataset.u;if(t){u=t;D()}};$('hmap').onkeydown=e=>{const t=+e.target.closest('[data-u]')?.dataset.u;if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();u=t;D();$('hgo').focus()}};
  $('hsty').oninput=e=>{n=+e.target.value;D()};$('hgo').onclick=()=>{welcoming=false;w.hidden=true;setUnit(u,n);if(!leaving){setStorey(n);drawStorey();persistUI()}};D()}
 $('move').onclick=()=>{setDrawer(false);welcome(true)};
@@ -5623,6 +5623,8 @@ addEventListener('hashchange',joinLive);
 async function findDuo(){try{const r=await fetch('./health');const h=r.ok&&await r.json();if(h.sharing){$('duo').hidden=false;drawDuo()}if(h.neighbours)openHood()}catch(e){}}
 
 /* ---------- start ---------- */
+// the introduction page ends in a link that names a home, such as #home-07-152. A first visit opens it; somebody who has a home already is asked
+function homeLink(){const h=location.hash.match(/^#home-(\d\d)-(\d{3})$/);if(!h||VISIT)return null;history.replaceState(null,'',location.pathname);const u=+h[2],n=+h[1];return Object.hasOwn({...UNITS[0],...UNITS[1]},u)&&n>=2&&n<=topOf(u)?[u,n]:null}
 async function start(data){
  if(data&&(!!data.r3!==R3||!!data.b5!==B5))data=null;
  const msg=t=>{const e=$('loadmsg');if(e)e.textContent=t};msg('Building the flat…');await new Promise(r=>setTimeout(r,30));
@@ -5648,7 +5650,7 @@ async function start(data){
  resize();update(.016);buildShaders();await new Promise(f=>whenBuilt(f));draw();drawn=true;shaderSets.add(lightKey(lit3));
  $('load').remove();
  if(state.src==='live'){if(live){state.src='';openDesign('live')}else state.src=''}
- {const u=ui?.unit||UI0?.unit,n=ui?.storey||UI0?.storey;if(u)setUnit(u);if(n)setStorey(n);if(welcoming)welcome();persistUI()}drawStorey();findDuo();if(!VISIT){joinLive();openDuel()}
+ {const u=ui?.unit||UI0?.unit,n=ui?.storey||UI0?.storey;if(u)setUnit(u);if(n)setStorey(n);const pick=homeLink();if(welcoming&&!pick)welcome();else if(pick&&!welcoming){if(pick[0]!==unit||pick[1]!==storey)welcome(true,pick)}else if(pick){welcoming=false;setUnit(...pick);if(!leaving)setStorey(pick[1])}if(!leaving)persistUI()}drawStorey();findDuo();if(!VISIT){joinLive();openDuel()}
  // the flat goes on the screen before anything else is made. A tab in the background draws nothing, so it doesn't wait for long
  const painted=()=>new Promise(f=>{setTimeout(f,400);requestAnimationFrame(()=>setTimeout(f))});await painted();
  requestAnimationFrame(t=>{last=t;loop(t)});loadPerson(who);await painted();setTimeout(buildSurroundings,250);

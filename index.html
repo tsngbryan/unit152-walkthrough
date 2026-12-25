@@ -549,6 +549,8 @@ let WALK;function walkable(){WALK=[...ROOMS.flatMap(r=>r.r),...THRESH,ENTRY].map
 // the corridor, the lift lobby and the short corridor to units 144 and 146
 const WAYS=[{HALL:[[8.98,-.75,12.75,1.19],[8.75,-2.06,23.4,.05],[23.4,-1.5,30.4,.05],[10.7,-3.65,20.8,-2.06],[20.8,-4.2,23.1,-2.06]],LOB:{x:47.52,z:6.05,a:-55*D2R,hl:4.1,hw:1.7},LINK:obb(48.24,12.4,44.76,17.36,1.35),DIAG:obb(30.17,-.25,48.81,12.8,1.6)},
  {HALL:[[6.5,-1.53,40.9,0],[40.9,-1.53,43.4,-.5],[38.75,-3.8,43.4,-1.53],[43.4,-3.8,47.7,-2.3],[47.7,-8.5,50.3,-2.3],[43.4,-2.3,45.2,3.05]],LOB:{x:43.6,z:-7.94,a:-90*D2R,hl:4.1,hw:1.7},LINK:obb(50.35,-9.2,48.6,-1.7,1.6),DIAG:null}],{HALL,LOB,LINK,DIAG}=WAYS[+B5];
+// block 126A above the 28th storey: homes 150, 152 and 154 have ended, and the corridor runs from the stairs past 156 and on over the slanted part to the lifts
+const HIGH=[[20.8,-2.06,23.4,.05],WAYS[0].HALL[2],WAYS[0].HALL[4]],hallsAt=(k5,n)=>k5||n<29?WAYS[+k5].HALL:HIGH;
 // a point beside the slanted corridor, t metres along it; the refuse room walls stand on these lines
 const onDiag=(t,side)=>{const c=Math.cos(DIAG.a),n=Math.sin(DIAG.a),w=DIAG.hw+.08,u=t-DIAG.hl;return[DIAG.x+c*u-n*side*w,DIAG.z+n*u+c*side*w]};
 const REFUSE=[B5?[45.3,-2.22,45.3,3.1]:[...onDiag(11,-1),...onDiag(14,-1)]];
@@ -935,7 +937,7 @@ const signs=new Map();function sign(txt,w,h,{bg='#fff',fg='#222',size=.62,glow=0
  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),signs.get(k));return m}
 const putSign=(g,m,x,y,z,ry=0)=>{m.position.set(x,y,z);m.rotation.y=ry;g.add(m);return m};
 // every floor people can walk on outside the homes, as turned boxes: corridors, lobby and the space before each front door
-function areas(){const o=HALL.filter((q,i)=>B5||(storey<29||i===2)).map(q=>rectO(...q));if(DIAG)o.push(DIAG);o.push({...LOB,hl:LOB.hl+.3,hw:LOB.hw+.05},LINK);for(const u of READY){if(storey>topOf(u))continue;const t=UNIT[u][2]*D2R,N=three(u)?[[6.57,.04,8.1,2.05],[8.1,.04,10,1.1]]:[[8.98,-.75,10.7,1.99],[10.7,-.75,12.7,1.15]];for(const[a,b,c,d]of N){const[x,z]=onStorey(u,(a+c)/2,(b+d)/2);o.push({x,z,a:t,hl:(c-a)/2,hw:(d-b)/2,home:u})}}return o}
+function areas(){const o=hallsAt(B5,storey).map(q=>rectO(...q));if(DIAG)o.push(DIAG);o.push({...LOB,hl:LOB.hl+.3,hw:LOB.hw+.05},LINK);for(const u of READY){if(storey>topOf(u))continue;const t=UNIT[u][2]*D2R,N=three(u)?[[6.57,.04,8.1,2.05],[8.1,.04,10,1.1]]:[[8.98,-.75,10.7,1.99],[10.7,-.75,12.7,1.15]];for(const[a,b,c,d]of N){const[x,z]=onStorey(u,(a+c)/2,(b+d)/2);o.push({x,z,a:t,hl:(c-a)/2,hw:(d-b)/2,home:u})}}return o}
 // everything standing on this storey that closes a side of the corridor: homes, stairs, refuse rooms and lifts
 const STAIRS=[[[20.8,-10.4,23.1,-4.2]],[[.9,-2.5,6.4,-.05],[40.95,-.45,43.35,5.8]]];
 const CORES=STAIRS[+B5];
@@ -956,7 +958,7 @@ function lightHall(){const A=areas(),L=[];for(const o of A){const lng=o.hl>=o.hw
  lightPic(hallMap,d,nx,nz);
  const cm=hallCeil(),lm=M('#fdfcf8',LAMP);
  parts={};A.forEach((o,i)=>part(cm,o.hl*2+.3,.2,o.hw*2+.3,o.x,H+.14,o.z,-o.a));L.forEach(([x,z,a])=>{part(M('#8d9398',{roughness:.5}),1.22,.035,.17,x,H+.022,z,-a);part(lm,1.16,.05,.12,x,H-.01,z,-a)});
- {const o=newStack(),b=new THREE.Matrix4().makeTranslation(0,.14,0);for(const u of READY)stack(o,B5,u,storey+1,40,b,false);putStack(o,over);hallStack(B5,storey+1,B5?40:28,over,null,.42)}
+ {const o=newStack(),b=new THREE.Matrix4().makeTranslation(0,.14,0);for(const u of READY)stack(o,B5,u,storey+1,40,b,false);putStack(o,over);hallStack(B5,storey+1,40,over,null,.42)}
  for(const u of READY)if(storey<=topOf(u))for(const[a,b,c,d]of footprint(three(u))){const[x,z]=onStorey(u,(X(a)+X(c))/2/FIT,(Z(b)+Z(d))/2/FIT);part(cm,(c-a)*S/FIT-.06,.2,(d-b)*S/FIT-.06,x,H+.26,z,-UNIT[u][2]*D2R)}
  flushParts(over);ctx.add(over);over.visible=view==='first'}
 // a neighbouring flat at this storey: a closed white box with its front door, plus the floors below it
@@ -1013,9 +1015,12 @@ const newStack=()=>({g:{},w:[[],[]]});
 // corridors, lobby and stairs on the other storeys: a white parapet with shade behind it
 // staircases and lift shafts stand on the ground; the lobby between the shafts stays open, and so does the way in beside the two lifts
 const coreFeet=k5=>{const L=WAYS[+k5].LOB,v=L.hw+1.15;return[...STAIRS[+k5].map(q=>rectO(...q)),...[[0,-v,L.hl],[-1.62,v,2.48]].map(([u,w,hl])=>({...L,x:L.x+Math.cos(L.a)*u-Math.sin(L.a)*w,z:L.z+Math.sin(L.a)*u+Math.cos(L.a)*w,hl,hw:1.15}))]};
-function hallStack(k5,a,b,to,base,up=0){if(b<a)return;const w=WAYS[+k5],O=[...w.HALL.map(q=>rectO(...q)),...(w.DIAG?[w.DIAG]:[]),w.LINK],C=[...STAIRS[+k5].map(q=>rectO(...q)),{...w.LOB,hw:w.LOB.hw+2.3}],q=new THREE.Quaternion(),E=new THREE.Euler(),mk=(o,y,h,g)=>{const m=new THREE.Matrix4().compose(new THREE.Vector3(o.x,y+h/2,o.z),q.setFromEuler(E.set(0,-o.a,0)),new THREE.Vector3(o.hl*2-g*2,h,o.hw*2-g*2));return base?m.premultiply(base):m},P=[],K=[],n=b-a+1,y0=(a-storey)*2.8-.3+up;
- for(const o of O){if(o.hl<.05)continue;K.push(mk(o,y0,n*2.8-.03-up,.22));for(let i=a;i<=b;i++)P.push(mk(o,(i-storey)*2.8-.3+(i===a?up:0),1.42-(i===a?up:0),0))}for(const o of C){P.push(mk(o,y0,n*2.8-up,0));if(b===40)P.push(mk(o,y0+n*2.8-up,4.4,.5))}
- for(const[l,c]of[[P,PAINT.w],[K,'#7d8389']]){const im=new THREE.InstancedMesh(BOX,c===PAINT.w?extM('w'):cg('voidM',()=>hallGlow(airy(new THREE.MeshStandardMaterial({color:c,roughness:.9,envMapIntensity:.4})))),l.length);l.forEach((m,i)=>im.setMatrixAt(i,m));im.computeBoundingSphere();to.add(im)}}
+function hallStack(k5,a,b,to,base,up=0){const w=WAYS[+k5],C=[...STAIRS[+k5].map(q=>rectO(...q)),{...w.LOB,hw:w.LOB.hw+2.3}],q=new THREE.Quaternion(),E=new THREE.Euler(),mk=(o,y,h,g)=>{const m=new THREE.Matrix4().compose(new THREE.Vector3(o.x,y+h/2,o.z),q.setFromEuler(E.set(0,-o.a,0)),new THREE.Vector3(o.hl*2-g*2,h,o.hw*2-g*2));return base?m.premultiply(base):m},P=[],K=[],foot=n=>(n-storey)*2.8-.3;
+ // each length of corridor from its lowest to its highest storey, with a flat roof where it ends
+ const run=(l,lo,hi,end)=>{const n=hi-lo+1;if(n<0)return;for(const o of l){if(o.hl<.05)continue;if(n){K.push(mk(o,foot(lo)+up,n*2.8-.03-up,.22));for(let i=lo;i<=hi;i++){const c=i===a?up:0;P.push(mk(o,foot(i)+c,1.42-c,0))}}if(end)P.push(mk(o,foot(hi+1)-.06+(n?0:up),.3,0))}},on=n=>hallsAt(k5,n).map(q=>rectO(...q)),rest=[...w.DIAG?[w.DIAG]:[],w.LINK];
+ run(rest,a,b,b===40);if(k5)run(on(2),a,b,b===40);else{run(on(28),a,Math.min(b,28),b>=28);run(on(29),Math.max(a,29),b,b===40)}
+ for(const o of C){if(b>=a)P.push(mk(o,foot(a)+up,(b-a+1)*2.8-up,0));if(b===40)P.push(mk(o,foot(41)+(b<a?up:0),4.4,.5))}
+ for(const[l,c]of[[P,PAINT.w],[K,'#7d8389']]){if(!l.length)continue;const im=new THREE.InstancedMesh(BOX,c===PAINT.w?extM('w'):cg('voidM',()=>hallGlow(airy(new THREE.MeshStandardMaterial({color:c,roughness:.9,envMapIntensity:.4})))),l.length);l.forEach((m,i)=>im.setMatrixAt(i,m));im.computeBoundingSphere();to.add(im)}}
 // where the estate's other block stands, in the frame of this one
 function otherBase(){const[ax,ay]=B5?[416,424]:[285,569],t2=(B5?5:26)*D2R,t1=TILT*D2R,c0=[6.24,4.6],a=t2-t1,dx=(ax-SITE[0])*.25,dy=(ay-SITE[1])*.25,x=c0[0]+(dx*Math.cos(t1)+dy*Math.sin(t1))/FIT,z=c0[1]+(-dx*Math.sin(t1)+dy*Math.cos(t1))/FIT;
  return new THREE.Matrix4().makeTranslation(x,0,z).multiply(new THREE.Matrix4().makeRotationY(-a)).multiply(new THREE.Matrix4().makeTranslation(-c0[0],0,-c0[1]))}
@@ -3374,7 +3379,7 @@ function mapSolids(){const key=[unit,storey,TOWN.f.length,ctxBuilt,showCtx].join
  // the other block goes as a whole. In this home's own block only the home or corridor that the camera is in goes, up to this storey: the storeys above fold away by themselves
  for(const k5 of[B5,!B5]){const own=k5===B5,base=own?null:otherBase(),P=[],T=new THREE.Matrix4(),S1=new THREE.Vector3(1,1,1),turn=a=>new THREE.Quaternion().setFromEuler(new THREE.Euler(0,-a,0));
   for(const u in UNITS[+k5]){const[ox,oz,t,m]=UNITS[+k5][u];T.compose(new THREE.Vector3(ox,0,oz),turn(t*D2R),new THREE.Vector3(1/FIT,1,m/FIT));const x0=X(118),x1=X(1120),z0=Z(100),z1=Z(832);P.push([of([[x0,z0],[x1,z0],[x1,z1],[x0,z1]],T,base),up(topOf(u))+3,+u===unit])}
-  const w=WAYS[+k5];for(const o of[...w.HALL.map(q=>rectO(...q)),...w.DIAG?[w.DIAG]:[],w.LINK,{...w.LOB,hw:w.LOB.hw+2.3}]){T.compose(new THREE.Vector3(o.x,0,o.z),turn(o.a),S1);P.push([of([[-o.hl,-o.hw],[o.hl,-o.hw],[o.hl,o.hw],[-o.hl,o.hw]],T,base),up(own&&!B5?28:40)])}
+  const w=WAYS[+k5];for(const o of[...w.HALL.map(q=>({...rectO(...q),end:!k5&&!HIGH.includes(q)})),...k5?[]:[rectO(...HIGH[0])],...w.DIAG?[w.DIAG]:[],w.LINK,{...w.LOB,hw:w.LOB.hw+2.3}]){T.compose(new THREE.Vector3(o.x,0,o.z),turn(o.a),S1);P.push([of([[-o.hl,-o.hw],[o.hl,-o.hw],[o.hl,o.hw],[-o.hl,o.hw]],T,base),up(o.end?28:40)])}
   if(!own)add(P.map(q=>q[0]),GY-9,Math.max(...P.map(q=>q[1])),B=>within3(ctx,B,skip,1e4));
   else for(const[p,h,mine]of P){mineF.push({P:boxed([p]),top:h});add([p],GY-9,mine?-.6:2.4,B=>within3(ctx,B,skip,mine?-.4:3.4))}}}
 // takes away what the camera is in, a little before it gets there so that nothing is ever seen from inside, and puts it back once it is well clear

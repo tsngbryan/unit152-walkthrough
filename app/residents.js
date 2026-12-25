@@ -11,6 +11,7 @@ import { together } from './together.js';
 import { weekly } from './week.js';
 import { callers } from './callers.js';
 import { betas } from './betas.js';
+import { doorstep } from './doorstep.js';
 
 const DAY = 86_400_000, MAX_HOME = 300_000, COOKIE = '__Host-home';
 const TOKEN = /^[A-Za-z0-9_-]{32}$/, B64 = /^[A-Za-z0-9_-]{1,4000}$/;
@@ -40,6 +41,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
   const calls = callers({ db, tx, Refuse, earn: game.earn });
   const week = weekly({ db, tx, Refuse, seal, unseal, earn: game.earn, rand: n => crypto.randomInt(n) });
   const beta = betas({ db, Refuse, seal, unseal, secret, newId, origin, env });
+  const step = doorstep({ db, tx, Refuse, rand: n => crypto.randomInt(n), seal, unseal });
   let changed = 0;
   const sweep = () => { const t = Date.now(); game.sweep(t); week.sweep(t); if (week.settle(t)) changed++; calls.sweep(t); beta.sweep(t); db.prepare('DELETE FROM sessions WHERE until<?').run(t); db.prepare('DELETE FROM invites WHERE until<?').run(t); for (const [k, v] of asked) if (v.until < t) asked.delete(k); };
   const asked = new Map(); sweep(); setInterval(sweep, 60_000).unref();
@@ -103,7 +105,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     // counted per resident: many phones share one address on a mobile network
     limit({ headers: { 'x-real-ip': r.id } }, 'resident', 600, 10); if (inside && r.state !== 'in') throw new Refuse(403, 'You can design your home now. Visiting opens once you are approved.'); return r;
   }
-  const show = r => ({ id: r.id, name: r.name, look: JSON.parse(r.look), door: r.door, state: r.state, founder: !!r.founder, ...(game.plays(r) && { play: true }), address: unseal(r.id, r.address), rev: db.prepare('SELECT rev FROM homes WHERE resident=?').get(r.id)?.rev || 0 });
+  const show = r => ({ id: r.id, name: r.name, look: JSON.parse(r.look), door: r.door, state: r.state, founder: !!r.founder, ...(game.plays(r) ? { play: true } : post.kept(r.id)), address: unseal(r.id, r.address), rev: db.prepare('SELECT rev FROM homes WHERE resident=?').get(r.id)?.rev || 0 });
   // the founder's code works only while nobody lives here
   const invited = code => {
     if (typeof code !== 'string' || !TOKEN.test(code)) return null; const id = hash(code);
@@ -197,6 +199,9 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
         db.prepare('INSERT INTO homes VALUES(?,?,?) ON CONFLICT(resident) DO UPDATE SET rev=excluded.rev, data=excluded.data').run(r.id, rev + 1, seal(r.id, d)); live.fresh(r.id); return { rev: rev + 1 };
       });
     },
+    // one parcel for somebody without an account, and handing its piece over once they have one (doorstep.js)
+    async 'POST /api/home/doorstep'(req) { limit(req, 'doorstep', 120, 60); siteLimit('doorstep', 3000); return step.open(); },
+    async 'POST /api/home/keep'(req) { const r = who(req, false); notBanned(r); room(); return step.keep(r.id, (await json(req, 1000))?.ticket); },
     // parcels are for approved residents. Opening one is what decides its contents
     async 'GET /api/home/parcels'(req) { const me = game.need(who(req)); return { ...post.round(me.id), ...game.state(me.id) }; },
     async 'POST /api/home/parcels'(req) { const me = game.need(who(req)), r = post.open(me.id, (await json(req, 1000))?.n, levelOf(game.total(me.id))), won = game.earn(me.id, 'parcel'); return { ...r, won, ...game.state(me.id) }; },
@@ -295,7 +300,7 @@ export function residents({ db, tx, limit, siteLimit, json, room, Refuse, hash, 
     async 'POST /api/home/leave'(req, url, res) { db.prepare('DELETE FROM sessions WHERE id=?').run(sessionOf(req)); cookie(res, '', 0); return { ok: true }; },
     async 'DELETE /api/home/me'(req, url, res) { db.prepare('DELETE FROM residents WHERE id=?').run(who(req, false).id); cookie(res, '', 0); return { ok: true }; },
   };
-  const QUIET = ['ask', 'enter', 'recover', 'add', 'design', 'visit', 'say', 'report', 'invite', 'beta', 'leave', 'parcels', 'petfind', 'feedback', 'inbox', 'did', 'gift', 'week', 'heart', 'move', 'call', 'callers'].map(k => 'POST /api/home/' + k);
+  const QUIET = ['doorstep', 'keep', 'ask', 'enter', 'recover', 'add', 'design', 'visit', 'say', 'report', 'invite', 'beta', 'leave', 'parcels', 'petfind', 'feedback', 'inbox', 'did', 'gift', 'week', 'heart', 'move', 'call', 'callers'].map(k => 'POST /api/home/' + k);
   for (const [k, f] of Object.entries(homes)) if (!k.startsWith('GET ') && !QUIET.includes(k)) homes[k] = async (...a) => { try { return await f(...a); } finally { changed++; live.check(); } };
   return homes;
 }

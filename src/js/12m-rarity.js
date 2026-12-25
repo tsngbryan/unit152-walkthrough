@@ -10,11 +10,11 @@ const raMat=(k,u,vertexShader,fragmentShader)=>cg('ram'+k,()=>new THREE.ShaderMa
 // nothing measures or taps an effect: its box is empty, and only its sphere is used, to leave it out when it is out of view
 const raGeo=(k,f)=>cg('rag'+k,()=>{const g=f();g.boundingBox=new THREE.Box3();g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),3.4);return g});
 const raMesh=(g,geo,m,o)=>{const q=new THREE.Mesh(geo,m);q.raycast=()=>{};q.renderOrder=o;q.userData.own=1;g.add(q)};
-/* glow and mist: one sheet facing the camera, drawn a little in front so that no wall cuts it. The middle of a glow stays behind the front of the piece (hug), so that the piece keeps its own colours */
+/* glow and mist: one sheet facing the camera, drawn a little in front so that no wall cuts it. The middle of a glow stays behind the front of the piece (hug), so that the piece keeps its own colours; seen from above, less of it does, or the floor would cut the glow */
 const RA_RING=`float ell(vec2 u){u=abs(u);return pow(pow(u.x,2.4)+pow(u.y,2.4),1./2.4);}`;
 const RA_SHEET=RA_VERT+`uniform float grow,hug;varying vec2 vR,vE;${RA_RING}void main(){vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);vec3 a=(modelViewMatrix*vec4(1.,0.,0.,0.)).xyz,b=(modelViewMatrix*vec4(0.,1.,0.,0.)).xyz,d=(modelViewMatrix*vec4(0.,0.,1.,0.)).xyz;
  vE=abs(a.xy)+abs(b.xy)+abs(d.xy);float z=abs(a.z)+abs(b.z)+abs(d.z),m=clamp(.5*(vE.x+vE.y),.06,.55)*grow;vR=vE+m;vS=fract(modelMatrix[3].x*3.7+modelMatrix[3].z*5.3)*40.;vQ=position.xy;
- float e=ell(vE/vR/1.33),pull=mix(1.,smoothstep(e*.97,e*1.12,ell(vQ)),hug);vec3 p=c.xyz;p.xy+=position.xy*vR;p*=1.-min(.5,(z+.03+min(.7,max(vR.x,vR.y)*1.2))/max(.1,length(c.xyz)))*pull;gl_Position=projectionMatrix*vec4(p,1.);}`;
+ float e=ell(vE/vR/1.33),low=.3*smoothstep(0.,-.35,position.y)*smoothstep(.15,.5,abs(viewMatrix[1].z)),pull=mix(1.,smoothstep(e*(.97-low),e*(1.12-low),ell(vQ)),hug);vec3 p=c.xyz;p.xy+=position.xy*vR;p*=1.-min(.5,(z+.03+min(.7,max(vR.x,vR.y)*1.2))/max(.1,length(c.xyz)))*pull;gl_Position=projectionMatrix*vec4(p,1.);}`;
 const raGlow=(k,c1,c2,power,grow)=>raMat('glow'+k,{c1,c2,power,grow,hug:1},RA_SHEET,`uniform vec3 c1,c2;uniform float power,raT;varying vec2 vQ,vR,vE;varying float vS;${RA_RING}
 void main(){float s=ell(vQ),e=ell(vE/vR/1.33),out1=1.-smoothstep(e*.6,1.,s),k=out1*out1*mix(.06,1.,smoothstep(e*.58,e*1.,s))*power*(.86+.14*sin(raT*1.7+vS));OUT(mix(c1,c2,smoothstep(e*.95,.98,s)),k,.86);}`);
 const raMist=(k,c1,c2,c3,power,grow,inner)=>raMat('mist'+k,{c1,c2,c3,power,grow,inner,hug:0},RA_SHEET,`uniform vec3 c1,c2,c3;uniform float power,inner,raT;varying vec2 vQ,vR,vE;varying float vS;${RA_RING}${RA_NOISE}

@@ -90,5 +90,7 @@ export function parcels({ db, tx, Refuse, rand, spare = () => rand(5) === 0, rol
     const w = look?.a25, t = look?.a26; if (!w && !t) return; const q = mine(id).find(([i]) => FINDS[i][0] === 'wear' && FINDS[i][1] === w);
     if (!q || t && !(t > 0 && t <= RATES.length && tiersOf(q)[t])) throw new Refuse(400, 'You have not unwrapped that yet.');
   }
-  return { give, round, add, waiting, open, checkHome, checkLook };
+  // what a resident without Experience has: the piece of a visitor's parcel
+  const kept = id => { const f = mine(id); return f.length ? { finds: f } : {}; };
+  return { kept, give, round, add, waiting, open, checkHome, checkLook };
 }

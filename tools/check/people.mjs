@@ -1,16 +1,17 @@
 // two residents and a partner on the real server, with its real security rules: join, approve, knock, visit, avatar, shared edit.
 // node tools/check/people.mjs <repo folder> <free port>
+import {mailbox} from './mailbox.mjs';
 import {createRequire} from 'node:module';const {chromium}=createRequire(execSync('npm root -g').toString().trim()+'/')('playwright');import {spawn,execSync} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import crypto from 'node:crypto';
 const root=process.argv[2],port=process.argv[3],U='http://127.0.0.1:'+port,F='f'.repeat(32),H='https://homes.test/';
-const srv=spawn('npx',['--yes','node@24',root+'/app/server.js'],{detached:true,env:{...process.env,PORT:port,DATA_DIR:fs.mkdtempSync(os.tmpdir()+'/hood-'),SITE_HOST:'homes.test',NEIGHBOURS:'on',ADDRESS_KEY:crypto.randomBytes(32).toString('base64'),FOUNDER_INVITE:F}});
+const box=await mailbox();
+const srv=spawn('npx',['--yes','node@24',root+'/app/server.js'],{detached:true,env:{...process.env,PORT:port,DATA_DIR:fs.mkdtempSync(os.tmpdir()+'/hood-'),SITE_HOST:'homes.test',NEIGHBOURS:'on',ADDRESS_KEY:crypto.randomBytes(32).toString('base64'),FOUNDER_INVITE:F,...box.env}});
 for(let i=0;i<80;i++){try{await fetch(U+'/health');break}catch{await new Promise(r=>setTimeout(r,150))}}
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),err=[];let ok=true;const say=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)ok=false};
 const mk=async(n,unit)=>{const c=await b.newContext({viewport:{width:420,height:300}});let jar='';const p=await c.newPage();p.on('pageerror',e=>err.push(n+' '+e));p.on('console',m=>['error','warning'].includes(m.type())&&!/GL Driver|GPU stall|swiftshader/i.test(m.text())&&err.push(n+' '+m.text().slice(0,200)));
  await p.route('**/*',async r=>{const u=new URL(r.request().url());if(u.host!=='homes.test'||u.pathname.endsWith('/home/live'))return r.abort();const h={...r.request().headers(),host:'homes.test',cookie:jar};delete h['accept-encoding'];const q=await r.fetch({url:U+u.pathname+u.search,headers:h,maxRedirects:0});const o={...q.headers()},k=o['set-cookie'];if(k)jar=k.split(';')[0];delete o['set-cookie'];delete o['content-encoding'];delete o['content-length'];await r.fulfill({status:q.status(),headers:o,body:await q.body()})});
- const s=await c.newCDPSession(p);await s.send('WebAuthn.enable');await s.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}});
  await p.addInitScript(u=>{localStorage.getItem('unit152.ui')||localStorage.setItem('unit152.ui',JSON.stringify({unit:u,storey:7,view:'top'}));const raf=requestAnimationFrame;window.requestAnimationFrame=f=>raf(()=>setTimeout(()=>f(performance.now()),250))},unit);return p};
 const click=(p,s)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)throw Error('no '+s);e.click()},s),wait=(p,s,t=25000)=>p.waitForFunction(s=>{const e=document.querySelector(s);return e&&!e.hidden},s,{timeout:t}).then(()=>true,()=>false),txt=(p,s)=>p.evaluate(s=>document.querySelector(s)?.textContent||'',s);
-const join=async(p,link,name)=>{await p.goto(link);say(name+' sees the join form',await wait(p,'#alias',40000));await p.evaluate(n=>{document.getElementById('alias').value=n;document.getElementById('agree').checked=true},name);await click(p,'[data-a=join]');say(name+' gets a recovery code',await wait(p,'[data-a=gotcode]'));await click(p,'[data-a=gotcode]');say(name+' is in',await wait(p,'[data-a=door]'))};
+const join=async(p,link,name)=>{await p.goto(link);say(name+' sees the join form',await wait(p,'#alias',40000));await box.join(p,name);say(name+' is in',await wait(p,'[data-a=door]'))};
 try{
 const A=await mk('A',152);await A.addInitScript(()=>{window.prompt=(t,u)=>{window.__link=u}});await join(A,H+'#j='+F,'Mei');
 await click(A,'[data-a=keep]');await A.waitForTimeout(2500);say('design kept as home',/Saving/.test(await txt(A,'#hood')));

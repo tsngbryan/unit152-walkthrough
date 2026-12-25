@@ -60,7 +60,7 @@ function inspect(file, env) {
   try {
     if (db.prepare('PRAGMA integrity_check').get().integrity_check !== 'ok') throw new Error('The copy is damaged');
     const has = t => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t), n = t => has(t) ? db.prepare(`SELECT count(*) n FROM ${t}`).get().n : 0;
-    const sealed = has('residents') ? db.prepare('SELECT id, address b FROM residents WHERE address IS NOT NULL UNION ALL SELECT resident, data FROM homes').iterate() : [];
+    const sealed = has('residents') ? db.prepare('SELECT id, address b FROM residents WHERE address IS NOT NULL UNION ALL SELECT resident, data FROM homes' + (has('mails') ? ' UNION ALL SELECT resident, box FROM mails' : '')).iterate() : [];
     for (const { id, b } of sealed) { const x = Buffer.from(b), d = crypto.createDecipheriv('aes-256-gcm', key, x.subarray(0, 12)).setAAD(Buffer.from(id)); d.setAuthTag(x.subarray(-16)); d.update(x.subarray(12, -16)); d.final(); }
     return { residents: n('residents'), homes: n('homes'), designs: n('plans'), photos: n('photos') };
   } finally { db.close(); }

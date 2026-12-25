@@ -1,19 +1,20 @@
 // residents walk together on the real server over https: come in, see each other move, talk, watch the home change, and leave when the door closes.
 // node tools/check/live.mjs <repo folder> <free port, and the two after it> [folder for pictures]
+import {mailbox} from './mailbox.mjs';
 import {createRequire} from 'node:module';import {spawn,execSync} from 'node:child_process';import fs from 'node:fs';import os from 'node:os';import http from 'node:http';import net from 'node:net';import https from 'node:https';import crypto from 'node:crypto';const {chromium}=createRequire(execSync('npm root -g').toString().trim()+'/')('playwright');
 const [,,root,port,out]=process.argv,F='f'.repeat(32),dir=fs.mkdtempSync(os.tmpdir()+'/live-');
-const srv=spawn('npx',['--yes','node@24',root+'/app/server.js'],{detached:true,stdio:'ignore',env:{...process.env,PORT:port,DATA_DIR:dir,SITE_HOST:'homes.test',NEIGHBOURS:'on',ADDRESS_KEY:crypto.randomBytes(32).toString('base64'),FOUNDER_INVITE:F}});
+const box=await mailbox();
+const srv=spawn('npx',['--yes','node@24',root+'/app/server.js'],{detached:true,stdio:'ignore',env:{...process.env,PORT:port,DATA_DIR:dir,SITE_HOST:'homes.test',NEIGHBOURS:'on',ADDRESS_KEY:crypto.randomBytes(32).toString('base64'),FOUNDER_INVITE:F,...box.env}});
 for(let i=0;i<80;i++){try{await fetch(`http://127.0.0.1:${port}/health`);break}catch{await new Promise(r=>setTimeout(r,150))}}
-// passkeys and the sign-in cookie need https, so a throwaway certificate stands in front of the server
+// the sign-in cookie needs https, so a throwaway certificate stands in front of the server
 execSync(`openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout ${dir}/k.pem -out ${dir}/c.pem -days 2 -subj /CN=homes.test -addext subjectAltName=DNS:homes.test 2>/dev/null`);const cert=fs.readFileSync(dir+'/c.pem'),pin=crypto.createHash('sha256').update(new crypto.X509Certificate(cert).publicKey.export({type:'spki',format:'der'})).digest('base64');
 https.createServer({key:fs.readFileSync(dir+'/k.pem'),cert},(q,r)=>{const u=http.request({port,host:'127.0.0.1',path:q.url,method:q.method,headers:q.headers},a=>{r.writeHead(a.statusCode,a.headers);a.pipe(r)});u.on('error',()=>r.destroy());r.on('close',()=>u.destroy());q.pipe(u)}).listen(+port+1);
 // the browser's own little proxy: homes.test is the server above, and nothing else is reachable
 http.createServer((q,r)=>{r.writeHead(502);r.end()}).on('connect',(q,c)=>{c.on('error',()=>{});if(q.url!=='homes.test:443'){c.end('HTTP/1.1 502 No\r\n\r\n');return}const s=net.connect(+port+1,'127.0.0.1',()=>{c.write('HTTP/1.1 200 OK\r\n\r\n');s.pipe(c);c.pipe(s)});s.on('error',()=>c.destroy())}).listen(+port+2);
 const H='https://homes.test/',b=await chromium.launch({proxy:{server:'http://127.0.0.1:'+(+port+2)},args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-certificate-errors-spki-list='+pin]}),err=[];let ok=true;const say=(n,v)=>{console.log(v?'ok  ':'FAIL',n);if(!v)ok=false};
 async function phone(name,unit,link){const c=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true,deviceScaleFactor:out?1.5:.5}),p=await c.newPage();p.on('pageerror',e=>err.push(name+' '+e));p.on('console',m=>m.type()==='error'&&!/ERR_TUNNEL|ERR_FAILED|fonts/.test(m.text())&&err.push(name+' '+m.text().slice(0,200)));
- const s=await c.newCDPSession(p);await s.send('WebAuthn.enable');await s.send('WebAuthn.addVirtualAuthenticator',{options:{protocol:'ctap2',transport:'internal',hasResidentKey:true,hasUserVerification:true,isUserVerified:true,automaticPresenceSimulation:true}});
  await p.addInitScript(u=>{localStorage.getItem('unit152.ui')||localStorage.setItem('unit152.ui',JSON.stringify({unit:u,storey:7,view:'third',nomini:1}));const raf=requestAnimationFrame;window.requestAnimationFrame=f=>raf(()=>setTimeout(()=>f(performance.now()),200))},unit);
- await p.goto(link);await p.waitForSelector('#alias',{timeout:60000});await p.evaluate(n=>{document.getElementById('alias').value=n;document.getElementById('agree').checked=true;document.querySelector('[data-a=join]').click()},name);await p.waitForSelector('[data-a=gotcode]');await p.evaluate(()=>document.querySelector('[data-a=gotcode]').click());return p}
+ await p.goto(link);await p.waitForSelector('#alias',{timeout:60000});await box.join(p,name);return p}
 const api=(p,m,q,j)=>p.evaluate(async([m,q,j])=>{const r=await fetch('/api/home/'+q,{method:m,body:j&&JSON.stringify(j)});return r.json()},[m,q,j]),until=(p,f,a,t=30000)=>p.waitForFunction(f,a,{timeout:t}).then(()=>true,()=>false),pic=(p,n)=>out&&p.screenshot({path:`${out}/${n}.jpg`,type:'jpeg',quality:85});
 const tag=(p,n)=>until(p,n=>[...document.querySelectorAll('.tag b')].some(b=>b.textContent===n),n),where=(p,n)=>p.evaluate(n=>{const t=[...document.querySelectorAll('.tag')].find(t=>t.textContent.includes(n));return t?.style.transform||''},n);
 try{

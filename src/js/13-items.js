@@ -75,8 +75,8 @@ function wallsSnapPending(){scene.updateMatrixWorld(true);state.items.forEach(o=
 function footBoxes(g){const f=g.userData.foot,bb=new THREE.Box3();if(!f){bb.setFromObject(g);return[[bb.min.x,bb.min.z,bb.max.x,bb.max.z]]}g.updateMatrixWorld();return f.map(([a,b,c,d])=>{bb.makeEmpty();for(const[x,z]of[[a,b],[c,b],[c,d],[a,d]])bb.expandByPoint(new THREE.Vector3(x,.1,z).applyMatrix4(g.matrixWorld));return[bb.min.x,bb.min.z,bb.max.x,bb.max.z]})}
 function refreshColliders(){makeRoom();mirList=[];furn.updateMatrixWorld(true);furn.traverse(m=>{if(m.userData.mirror)mirList.push(m)});colliders=[];wallMeshes.forEach(m=>{if(m.userData.wall.a<1)colliders.push(m.userData.box)});
  const bb=new THREE.Box3();
- // the shelter door is drawn shut but lets people through
- doorLeaves.forEach(g=>{if(g.userData.pass)return;bb.setFromObject(g);colliders.push([bb.min.x,bb.min.z,bb.max.x,bb.max.z])});
+ // an open leaf is in the way; a shut one is opened by whoever comes (27d)
+ colliders.push(...leafBoxes());
  furn.children.forEach(g=>{const d=CAT[g.userData.item.t];if(d.wall||d.flat||d.soft||d.ceil||g.userData.item.y>.25)return;colliders.push(...footBoxes(g))});roomLight()}
 // builds the soft light picture: walls and windows once for each set of walls, furniture whenever it moves
 let roomKey='',roomWall=null,roomSky=null,roomIn=null;

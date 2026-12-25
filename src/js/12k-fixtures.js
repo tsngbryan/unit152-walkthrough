@@ -67,4 +67,5 @@ drawnType('screen','Shower screen','Bathroom','metal',[
  ['curtain',.12,.9,2.05,(t,c,p)=>{cyl(t,.012,.012,.92,chrome(),0,2.02,0,12).rotation.x=Math.PI/2;const d=drape(.9,1.9,MF(c||'#f1ede4',{side:THREE.DoubleSide}),false);d.rotation.y=Math.PI/2;d.position.y=1.06;t.add(d)}]],{fx:1});
 drawnType('bmat','Bath mat','Bathroom','fab3',[['plain',.62,.42,.02,(g,c,p,k)=>rbox(g,.62,.016,.42,weave('plain',k,shade(k,.8)),0,.008,0,.006,false)],['slats',.62,.42,.03,(g,c,p)=>{const w=wood(c||p.wood);for(let i=0;i<8;i++)box(g,.62,.014,.042,w,0,.022,-.187+i*.0535);for(const s of[-1,1])box(g,.03,.015,.4,w,s*.24,.008,0)}]],{flat:1});
 // what stands in these rooms is joined for drawing, room by room (16a), and the first pieces of these kinds leave the home meter alone
-const FIXT=new Set(['kbase','kwall','ktop','laundry','srack','condenser','toilet','basin','bmirror','shower','screen','bmat']),JOINT=new Set([...FIXT,'fridge','washer','cooker','counter']);
+// a fridge stands by itself, since it is swapped for an open one while somebody uses it (27e)
+const FIXT=new Set(['kbase','kwall','ktop','laundry','srack','condenser','toilet','basin','bmirror','shower','screen','bmat']),JOINT=new Set([...FIXT,'washer','cooker','counter']);

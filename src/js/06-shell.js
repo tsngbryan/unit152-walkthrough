@@ -1,6 +1,8 @@
 /* ---------- shell: floors, walls ---------- */
 // not constants: comparing two designs (24f) keeps a second home and changes places with it
 let shell=new THREE.Group(),furn=new THREE.Group();scene.add(shell,furn);
+// doors that you left another way than the flat is drawn with: 1 open, 0 shut
+const doorRest=new Map(Array.isArray(UI0?.doors)?UI0.doors.filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&(q[1]===0||q[1]===1)).slice(0,40):[]);
 let doorFrames=[],wallMeshes=[],glassMeshes=[],ceiling,colliders=[],floorMeshes=[],shellTex=[],trim=null;
 function floorRect([a,b,c,d],mat,y=0,uvs=1.2){const w=(c-a)*S,dd=(d-b)*S;const g=new THREE.PlaneGeometry(w,dd);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/uvs+X(a)/uvs,(uv.getY(i)-1)*dd/uvs-Z(b)/uvs);const m=new THREE.Mesh(g,mat);m.rotation.x=-Math.PI/2;m.position.set(X(a)+w/2,y,Z(b)+dd/2);m.receiveShadow=true;return m}
 function buildShell(){
@@ -53,24 +55,38 @@ function buildShell(){
 }));
  ceiling.visible=view==='first';shell.add(ceiling);bake(blinds);shell.add(blinds);trim.userData.baked.push(...blinds.userData.baked);
  // door frames and doors
- const df=M(p.wood2,{roughness:.6}),leafM=M(p.door||'#f1efe9',{roughness:.45}),steel=M('#7f8489',{roughness:.35,metalness:.6}),hm=M('#c9c9c9',{metalness:.85,roughness:.25}),
+ const df=M(p.wood2,{roughness:.6}),leafM=M(p.door||'#f1efe9',{roughness:.45}),steel=M('#a9b0b3',{roughness:.45,metalness:.12}),hm=M('#c9c9c9',{metalness:.85,roughness:.25}),
   gd=new THREE.MeshPhysicalMaterial({color:'#e9eef0',transparent:true,opacity:.55,roughness:.55,envMapIntensity:.6}),oak=M(p.wood,{roughness:.55});
- THRESH.forEach(q=>{if(q.open)return;const[a,b,c,d]=q;const horiz=(c-a)>(d-b);const L=(horiz?c-a:d-b)*S,T=(horiz?d-b:c-a)*S+.04;const g=new THREE.Group();
+ THRESH.forEach(q=>{if(q.open)return;const[a,b,c0,d]=q;const horiz=(c0-a)>(d-b);const L=(horiz?c0-a:d-b)*S,T=(horiz?d-b:c0-a)*S+.04;const g=new THREE.Group();
   for(const s of[-1,1])box(g,horiz?.04:T,2.1,horiz?T:.04,df,horiz?s*L/2:0,1.05,horiz?0:s*L/2,false);box(g,horiz?L:T,.04,horiz?T:L,df,0,2.1,0,false);
-  g.position.set(X((a+c)/2),0,Z((b+d)/2));g.userData.box=[X(a),Z(b),X(c),Z(d)];bake(g);shell.add(g);doorFrames.push(g);
-  const lf=q.leaf;if(!lf)return;const lg=new THREE.Group();
-  if(lf.m==='slide'){const len=L+.06;box(lg,len,2.08,.04,oak,0,1.04,0);const pnl=new THREE.Mesh(BOX,gd);pnl.scale.set(len-.1,1.98,.045);pnl.position.y=1.04;lg.add(pnl);for(let i=1;i<8;i++)box(lg,.012,1.98,.05,M(shade(p.wood,1.1)),-len/2+.05+(len-.1)*i/8,1.04,0,false);box(lg,.03,.35,.03,hm,len/2-.08,1.0,.035,false);box(lg,len+.3,.05,.06,hm,-len*.4,2.14,0,false);
-   lg.position.set(X((a+c)/2)-L*.8,0,Z(b)-.05)}
-  else{const len=lf.m==='fold'?(L-.06)/2:L-.06;const mat=lf.m==='steel'?steel:lf.m==='main'?M(p.wood2,{roughness:.5}):leafM;
+  g.position.set(X((a+c0)/2),0,Z((b+d)/2));g.userData.box=[X(a),Z(b),X(c0),Z(d)];bake(g);shell.add(g);doorFrames.push(g);
+  const lf=q.leaf;if(!lf)return;const lg=new THREE.Group(),D=lg.userData.dr={id:q.slice(0,4).join(),m:lf.m||'door',k:1,rest:1,hand:[]},c=horiz?[lf.h?-1:1,0]:[0,lf.h?-1:1];
+  // a lever on both sides: plate, stem and grip, 1 m up. `x` is where its middle is along the leaf, `z` the face it stands on
+  const lever=(g,x,t,z=0)=>{for(const sd of[-1,1]){box(g,.04,.15,.006,hm,x+.045,1,z+sd*(t/2+.003),false);box(g,.014,.014,.05,hm,x+.045,1.0,z+sd*(t/2+.025),false);box(g,.125,.017,.013,hm,x,1.0,z+sd*(t/2+.05),false);D.hand.push({g,x:x-.012,z:z+sd*(t/2+.05)})}};
+  if(lf.m==='slide'){const len=L+.06;box(lg,len,2.08,.04,oak,0,1.04,0);const pnl=new THREE.Mesh(BOX,gd);pnl.scale.set(len-.1,1.98,.045);pnl.position.y=1.04;lg.add(pnl);for(let i=1;i<8;i++)box(lg,.012,1.98,.05,M(shade(p.wood,1.1)),-len/2+.05+(len-.1)*i/8,1.04,0,false);box(lg,len+.3,.05,.06,hm,-len*.4,2.14,0,false);
+   for(const sd of[-1,1]){box(lg,.018,.35,.014,hm,len/2-.08,1.0,sd*.055,false);for(const y of[.85,1.15])box(lg,.012,.012,.035,hm,len/2-.08,y,sd*.035,false);D.hand.push({g:lg,x:len/2-.08,z:sd*.055,up:1})}
+   lg.position.set(X((a+c0)/2)-L*.8,0,Z(b)-.05);Object.assign(D,{x1:X((a+c0)/2)-L*.8,x0:X((a+c0)/2),len:L,o:[0,1],c:[1,0],hx:X(a),hz:Z(b)-.05})}
+  else{const fold=lf.m==='fold',len=fold?(L-.06)/2:L-.06,mat=lf.m==='steel'?steel:lf.m==='main'?M(p.wood2,{roughness:.5}):leafM,o=lf.m==='steel'?(horiz?[0,-1]:[-1,0]):lf.d;
+   // the angle when shut, and the quarter turn to where it stands open
+   const a0=Math.atan2(-c[1],c[0]);let da=Math.atan2(-o[1],o[0])-a0;da=Math.atan2(Math.sin(da),Math.cos(da));
    if(lf.m==='glass'){box(lg,len,2.03,.032,oak,len/2,1.015,0);const pnl=new THREE.Mesh(BOX,gd);pnl.scale.set(len-.12,1.85,.04);pnl.position.set(len/2,1.015,0);lg.add(pnl)}
-   else{box(lg,len,2.03,lf.m==='fold'?.07:.032,mat,len/2,1.015,0);if(lf.m!=='fold'&&lf.m!=='steel')for(const y of[.55,1.45])box(lg,len-.2,.5,.044,M(shade(lf.m==='main'?p.wood2:(p.door||'#f1efe9'),.96)),len/2,y,0,false)}
-   for(const sd of[-1,1])box(lg,.12,.02,.02,hm,len-.1,1.0,sd*.035,false);
-   lg.children.forEach(m=>m.position.x+=.03);
-   const hx=horiz?(lf.h?c:a):(a+c)/2,hz=horiz?(b+d)/2:(lf.h?d:b);lg.position.set(X(hx),0,Z(hz));lg.rotation.y=Math.atan2(-lf.d[1],lf.d[0])}
-  lg.userData.box=g.userData.box;lg.userData.pass=lf.m==='steel';lg.traverse(m=>{if(m.isMesh){m.castShadow=true}});bake(lg);shell.add(lg);doorFrames.push(lg);doorLeaves.push(lg)});
+   else if(fold){// two leaves with their hinges on the face that folds inwards
+    const q=Math.sign(Math.sin(a0)*o[0]+Math.cos(a0)*o[1])||1,lb=D.b=new THREE.Group();lb.position.x=len+.03;lg.add(lb);for(const[g,x]of[[lg,len/2],[lb,len/2]])box(g,len-.004,2.03,.033,mat,x,1.015,q*.0175);for(const sd of[-1,1]){box(lb,.022,.11,.03,hm,len-.055,1.0,q*.0175+sd*.031,false);D.hand.push({g:lb,x:len-.055,z:q*.0175+sd*.04,up:1})}
+    bake(lb);lb.traverse(m=>{if(m.isMesh){m.userData.own=1;m.castShadow=true}})}
+   else{box(lg,len,2.03,.032,mat,len/2,1.015,0);if(lf.m!=='steel')for(const y of[.55,1.45])box(lg,len-.2,.5,.044,M(shade(lf.m==='main'?p.wood2:(p.door||'#f1efe9'),.96)),len/2,y,0,false);
+    // the shelter's door is a plate of steel: a stiff rim and two bolts
+    else{for(const y of[.06,1.97])box(lg,len-.02,.07,.05,steel,len/2,y,0,false);for(const x of[.045,len-.045])box(lg,.07,1.98,.05,steel,x,1.015,0,false);for(const y of[.45,1.6])box(lg,.09,.05,.075,M('#7d8488',{roughness:.4,metalness:.3}),len-.06,y,0,false)}}
+   if(!fold)lever(lg,len-.1,lf.m==='steel'?.05:lf.m==='glass'?.04:.044);
+   lg.children.forEach(m=>{if(m!==D.b)m.position.x+=.03});if(!fold)for(const h of D.hand)h.x+=.03;
+   // the shelter's door lies in the outer face of its thick wall, so that it can swing out
+   const hx=lf.m==='steel'&&!horiz?X(a)+.03:X(horiz?(lf.h?c0:a):(a+c0)/2),hz=Z(horiz?(b+d)/2:(lf.h?d:b));lg.position.set(hx,0,hz);Object.assign(D,{hx,hz,c,o,len:fold?len*2+.03:len+.03,a0,da})}
+  g.userData.leaf=D;D.dep=T-.04;lg.userData.box=g.userData.box;lg.traverse(m=>{if(m.isMesh)m.castShadow=true});bake(lg);if(D.b)lg.userData.baked.push(...D.b.userData.baked);
+  D.home=lf.m==='steel'?0:1;D.rest=D.k=doorRest.get(D.id)??D.home;setLeaf(lg);shell.add(lg);doorFrames.push(lg);doorLeaves.push(lg)});
  gather(shell); 
 }
 let doorLeaves=[];
+/* every leaf knows how far it is open: D.k from 0 shut to 1 open, D.rest where it stays when nobody uses it. `c` runs from the hinge along the opening, `o` to the side it swings to. 27d moves them */
+function setLeaf(g){const D=g.userData.dr;if(D.m==='slide')g.position.x=D.x0+(D.x1-D.x0)*D.k;else{g.rotation.y=D.a0+D.da*D.k;if(D.b)D.b.rotation.y=-2*D.da*D.k}}
 // tiles on the walls of the kitchen, yard and bathrooms: the wall material works out from its own position which room each face looks into
 function tiledWall(m,p){const base=THREE.MeshStandardMaterial.prototype.onBeforeCompile,v3=c=>{const q=new THREE.Color(c);return`vec3(${q.r.toFixed(4)},${q.g.toFixed(4)},${q.b.toFixed(4)})`},mix=(a,b,t)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),t).getHexString();
  const test=f=>ROOMS.filter(r=>r.f===f).flatMap(r=>r.r).map(q=>`all(greaterThan(w,vec2(${X(q[0]).toFixed(3)},${Z(q[1]).toFixed(3)})))&&all(lessThan(w,vec2(${X(q[2]).toFixed(3)},${Z(q[3]).toFixed(3)})))`).map(s=>'('+s+')').join('||')||'false',kc=mix(p.tile,'#ffffff',.35),bc=mix(p.tile2,'#f4f1ea',.72);

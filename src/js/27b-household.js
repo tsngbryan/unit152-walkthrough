@@ -17,7 +17,8 @@ function liveCast(dt){if(VISIT)return;castLook-=dt;if(castLook<=0){castLook=.5;
   for(const f of castIn.values()){const m=floorMap(f.fat);if(!f.way&&!f.stage&&!m.ok[cellOf(m,f.x,f.z)])f.way=wayTo(f,roomy(f,(_,q)=>q[0]))}}
  if(!castIn.size)return;const hide=!!(liftHome||eventOn?.scene);sightF.setFromProjectionMatrix(sightM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
  for(const f of castIn.values()){if(!f.b)continue;thaw(f.b);f.shy-=dt;let sp=0;const at=f.way?.[0],me=Math.hypot(player.x-f.x,player.z-f.z);
-  if(f.stage)sp=liveOne(f,dt);
+  const held=!f.dr&&doorWait(f);if(f.dr)sp=doorStep(f,dt);else if(held);
+  else if(f.stage)sp=liveOne(f,dt);
   else if(at){const dx=at[0]-f.x,dz=at[1]-f.z,d=Math.hypot(dx,dz),ux=dx/(d||1),uz=dz/(d||1);
    // someone right in front: wait a moment, then choose another way
    const ahead=[...castIn.values(),...indoors(player.x,player.z)?[player]:[]].some(q=>{if(q===f)return false;const a=q.x-f.x,b=q.z-f.z,l=Math.hypot(a,b);return l<.6&&l>.01&&(a*ux+b*uz)/l>.6});
@@ -28,6 +29,6 @@ function liveCast(dt){if(VISIT)return;castLook-=dt;if(castLook<=0){castLook=.5;
    // you walk up close: they make room. While you furnish, everybody stays put
    if(me<.42&&f.shy<=0){f.shy=3;f.way=wayTo(f,roomy(f,nearest(f.x,f.z)))}
    else if(!editing&&(f.left-=dt)<=0){if(Math.random()<.8&&canUse(f)&&choose(f)){flow(f.b,f.g,dt);continue}f.near=Math.random()<.3&&indoors(player.x,player.z);const a=Math.random()*6.3;f.way=wayTo(f,roomy(f,f.near?nearest(player.x+Math.sin(a)*1.1,player.z+Math.cos(a)*1.1):anywhere));f.left=4}}
-  sightB.center.set(f.x,.9,f.z);f.g.visible=!hide&&sightF.intersectsSphere(sightB);f.t+=dt*sp*3.6;if(f.g.visible){stride(dt,sp,f.b,f.t);if(f.stage)figure(f,dt)}f.g.position.set(f.gx??f.x,0,f.gz??f.z);f.g.rotation.y=f.yaw??f.face;flow(f.b,f.g,dt)}}
+  sightB.center.set(f.x,.9,f.z);f.g.visible=!hide&&sightF.intersectsSphere(sightB);f.t+=dt*sp*3.6;if(f.g.visible){stride(dt,Math.abs(sp),f.b,f.t);if(f.stage)figure(f,dt)}f.g.position.set(f.gx??f.x,0,f.gz??f.z);f.g.rotation.y=f.yaw??f.face;if(f.dr&&f.g.visible)doorHand(f,f.g,dt);flow(f.b,f.g,dt)}}
 // the People tab follows pets that come and go elsewhere: the shop, undo, another design
 function drawHouse(){const k=state.items.filter(o=>CAT[o.t]?.pet).map(breed).join()+'|'+cast;if(k===houseKey)return;houseKey=k;if(chosen&&!livesHere(chosen))chosen='';drawWho()}

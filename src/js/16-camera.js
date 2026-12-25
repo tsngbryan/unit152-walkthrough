@@ -13,13 +13,14 @@ function update(dt){if(!still.matches)raT.value=(raT.value+dt)%3600;if(making)re
  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
  if(calling||eventOn?.scene||isText(document.activeElement))ix=iz=0;press.walked=ix||iz?.35:Math.max(0,press.walked-dt);ix*=mir;
  const yaw=view==='first'?player.face:view==='top'?topCam.yaw:player.yaw;
- const run=(keys.ShiftLeft||keys.ShiftRight?2:1)*(WHO[who].v||1);let speed=0;
+ const run=(keys.ShiftLeft||keys.ShiftRight?2:1)*(WHO[who].v||1);let speed=0;liveDoors(dt);const dm=doorMe(dt,ix,iz,yaw);if(dm!==null){if(view!=='top')ix=iz=0;speed=Math.abs(dm)}
  if(view==='top'&&(ix||iz)){const sp=(roam?Math.max(6,topCam.dist*.6):6)*dt;topCam.x+=(Math.cos(yaw)*ix+Math.sin(yaw)*iz)*sp;topCam.z+=(-Math.sin(yaw)*ix+Math.cos(yaw)*iz)*sp}
+ else if(dm!==null);
  else if(ix||iz){player.target=null;marker.visible=false;const l=Math.min(1,Math.hypot(ix,iz));const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);let mx=(rx*ix-fx*iz),mz=(rz*ix-fz*iz);const n=Math.hypot(mx,mz)||1;mx/=n;mz/=n;speed=2.2*run*l;speed*=tryMove(mx*speed*dt,mz*speed*dt);if(view!=='first')player.face=Math.atan2(mx,mz)+0}
  else if(player.target){const dx=player.target.x-player.x,dz=player.target.z-player.z,dd=Math.hypot(dx,dz);if(dd<.08){player.target=null;marker.visible=false}else{speed=Math.min(2.4*(WHO[who].v||1),dd*4);const st=Math.min(dd,speed*dt);const ox=player.x,oz=player.z;tryMove(dx/dd*st,dz/dd*st);if(view!=='first')player.face=Math.atan2(dx,dz);const went=Math.hypot(player.x-ox,player.z-oz)/(st||1);speed*=Math.min(1,went);if(went<.2){if((stuck+=dt)>.3){player.target=null;marker.visible=false;stuck=0}}else stuck=0}}
  // avatar
  const nd=nudge();lean[0]+=(nd[0]-lean[0])*Math.min(1,dt*10);lean[1]+=(nd[1]-lean[1])*Math.min(1,dt*10);avatar.position.set(player.x+lean[0],0,player.z+lean[1]);const cur=avatar.rotation.y;let df=player.face-cur;df=Math.atan2(Math.sin(df),Math.cos(df));avatar.rotation.y=cur+df*Math.min(1,dt*12);
- player.walkT+=dt*speed*3.6;if(person)person.room=speed>.05?roomAhead():1;thaw(person);stride(dt,speed);liveUse(dt,ix||iz);walkMate(dt);livePets(dt);liveCast(dt);playFrame(dt);if(!still.matches)wind.value=(wind.value+dt)%6283;
+ player.walkT+=dt*(dm??speed)*3.6;if(person)person.room=speed>.05&&dm===null?roomAhead():1;thaw(person);stride(dt,speed);liveUse(dt,ix||iz);walkMate(dt);livePets(dt);liveCast(dt);playFrame(dt);if(!still.matches)wind.value=(wind.value+dt)%6283;
  avatar.visible=view!=='first';if(turn.visible)room();const eye=eyeY();
  // camera
  keepNear();if(view==='first'){camera.fov=camera.aspect<1?Math.min(100,wideFov+14):wideFov;const E=eyesAt(eye),p=player.fpPitch;camera.position.copy(E);camera.lookAt(E.x-Math.sin(player.face)*Math.cos(p),E.y+Math.sin(p),E.z-Math.cos(player.face)*Math.cos(p))}
@@ -46,8 +47,8 @@ function cutaway(dt){
  wallMeshes.forEach(m=>{const u=m.userData,w=u.wall;const tgt=low(u.box,u)?Math.min(w.b,.3):w.b;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);const h=u.cur-w.a;if(h<.01){m.visible=false}else{m.visible=true;m.scale.y=h;m.position.y=w.a+h/2+(w.a?.002:0)}});
  ctxCut.forEach(m=>{const u=m.userData.cut;const tgt=!outside&&low(u.box,u,null,true)?(u.cap?0:Math.min(u.h,.3)):u.h;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);if(u.cur<.01){m.visible=false}else{m.visible=true;if(!u.cap){m.scale.y=u.cur;m.position.y=u.y0+u.cur/2}}});
  glassMeshes.forEach(g=>{g.visible=!low(g.userData.box,g.userData)});
- // door frames sink with their walls instead of blinking out
- doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
+ // door frames sink with their walls instead of blinking out, but a door that somebody is using stays up, so that you see it move
+ doorFrames.forEach(g=>{const u=g.userData,D=u.dr||u.leaf,t=low(u.box,u)&&!(D&&(D.by||D.k!==D.rest))?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
  const wire=showWire||editing&&curCat==='Wiring';
  // feature walls sink like the others, with what hangs on them, except the one being placed
  const FW=furn.children.filter(g=>g.userData.item.t==='fwall');for(const g of FW){const o=g.userData.item,u=g.userData,h=fwSize(o).h;if(h<1.4)continue;const b=footBoxes(g),B=[0,1].map(i=>Math.min(...b.map(q=>q[i]))).concat([2,3].map(i=>Math.max(...b.map(q=>q[i])))),s=low(B,u.cw||={})&&selected!==o.id&&carry?.o!==o;u.sunk=s;g.scale.y+=((s?.3/h:1)-g.scale.y)*Math.min(1,dt*10);if(Math.abs(g.scale.y-1)<.002)g.scale.y=1}

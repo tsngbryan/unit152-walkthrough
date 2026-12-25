@@ -785,6 +785,8 @@ const PAL=()=>PALS[state.pal]||PALS.japandi;
 /* ---------- shell: floors, walls ---------- */
 // not constants: comparing two designs (24f) keeps a second home and changes places with it
 let shell=new THREE.Group(),furn=new THREE.Group();scene.add(shell,furn);
+// doors that you left another way than the flat is drawn with: 1 open, 0 shut
+const doorRest=new Map(Array.isArray(UI0?.doors)?UI0.doors.filter(q=>Array.isArray(q)&&typeof q[0]==='string'&&(q[1]===0||q[1]===1)).slice(0,40):[]);
 let doorFrames=[],wallMeshes=[],glassMeshes=[],ceiling,colliders=[],floorMeshes=[],shellTex=[],trim=null;
 function floorRect([a,b,c,d],mat,y=0,uvs=1.2){const w=(c-a)*S,dd=(d-b)*S;const g=new THREE.PlaneGeometry(w,dd);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/uvs+X(a)/uvs,(uv.getY(i)-1)*dd/uvs-Z(b)/uvs);const m=new THREE.Mesh(g,mat);m.rotation.x=-Math.PI/2;m.position.set(X(a)+w/2,y,Z(b)+dd/2);m.receiveShadow=true;return m}
 function buildShell(){
@@ -837,24 +839,38 @@ function buildShell(){
 }));
  ceiling.visible=view==='first';shell.add(ceiling);bake(blinds);shell.add(blinds);trim.userData.baked.push(...blinds.userData.baked);
  // door frames and doors
- const df=M(p.wood2,{roughness:.6}),leafM=M(p.door||'#f1efe9',{roughness:.45}),steel=M('#7f8489',{roughness:.35,metalness:.6}),hm=M('#c9c9c9',{metalness:.85,roughness:.25}),
+ const df=M(p.wood2,{roughness:.6}),leafM=M(p.door||'#f1efe9',{roughness:.45}),steel=M('#a9b0b3',{roughness:.45,metalness:.12}),hm=M('#c9c9c9',{metalness:.85,roughness:.25}),
   gd=new THREE.MeshPhysicalMaterial({color:'#e9eef0',transparent:true,opacity:.55,roughness:.55,envMapIntensity:.6}),oak=M(p.wood,{roughness:.55});
- THRESH.forEach(q=>{if(q.open)return;const[a,b,c,d]=q;const horiz=(c-a)>(d-b);const L=(horiz?c-a:d-b)*S,T=(horiz?d-b:c-a)*S+.04;const g=new THREE.Group();
+ THRESH.forEach(q=>{if(q.open)return;const[a,b,c0,d]=q;const horiz=(c0-a)>(d-b);const L=(horiz?c0-a:d-b)*S,T=(horiz?d-b:c0-a)*S+.04;const g=new THREE.Group();
   for(const s of[-1,1])box(g,horiz?.04:T,2.1,horiz?T:.04,df,horiz?s*L/2:0,1.05,horiz?0:s*L/2,false);box(g,horiz?L:T,.04,horiz?T:L,df,0,2.1,0,false);
-  g.position.set(X((a+c)/2),0,Z((b+d)/2));g.userData.box=[X(a),Z(b),X(c),Z(d)];bake(g);shell.add(g);doorFrames.push(g);
-  const lf=q.leaf;if(!lf)return;const lg=new THREE.Group();
-  if(lf.m==='slide'){const len=L+.06;box(lg,len,2.08,.04,oak,0,1.04,0);const pnl=new THREE.Mesh(BOX,gd);pnl.scale.set(len-.1,1.98,.045);pnl.position.y=1.04;lg.add(pnl);for(let i=1;i<8;i++)box(lg,.012,1.98,.05,M(shade(p.wood,1.1)),-len/2+.05+(len-.1)*i/8,1.04,0,false);box(lg,.03,.35,.03,hm,len/2-.08,1.0,.035,false);box(lg,len+.3,.05,.06,hm,-len*.4,2.14,0,false);
-   lg.position.set(X((a+c)/2)-L*.8,0,Z(b)-.05)}
-  else{const len=lf.m==='fold'?(L-.06)/2:L-.06;const mat=lf.m==='steel'?steel:lf.m==='main'?M(p.wood2,{roughness:.5}):leafM;
+  g.position.set(X((a+c0)/2),0,Z((b+d)/2));g.userData.box=[X(a),Z(b),X(c0),Z(d)];bake(g);shell.add(g);doorFrames.push(g);
+  const lf=q.leaf;if(!lf)return;const lg=new THREE.Group(),D=lg.userData.dr={id:q.slice(0,4).join(),m:lf.m||'door',k:1,rest:1,hand:[]},c=horiz?[lf.h?-1:1,0]:[0,lf.h?-1:1];
+  // a lever on both sides: plate, stem and grip, 1 m up. `x` is where its middle is along the leaf, `z` the face it stands on
+  const lever=(g,x,t,z=0)=>{for(const sd of[-1,1]){box(g,.04,.15,.006,hm,x+.045,1,z+sd*(t/2+.003),false);box(g,.014,.014,.05,hm,x+.045,1.0,z+sd*(t/2+.025),false);box(g,.125,.017,.013,hm,x,1.0,z+sd*(t/2+.05),false);D.hand.push({g,x:x-.012,z:z+sd*(t/2+.05)})}};
+  if(lf.m==='slide'){const len=L+.06;box(lg,len,2.08,.04,oak,0,1.04,0);const pnl=new THREE.Mesh(BOX,gd);pnl.scale.set(len-.1,1.98,.045);pnl.position.y=1.04;lg.add(pnl);for(let i=1;i<8;i++)box(lg,.012,1.98,.05,M(shade(p.wood,1.1)),-len/2+.05+(len-.1)*i/8,1.04,0,false);box(lg,len+.3,.05,.06,hm,-len*.4,2.14,0,false);
+   for(const sd of[-1,1]){box(lg,.018,.35,.014,hm,len/2-.08,1.0,sd*.055,false);for(const y of[.85,1.15])box(lg,.012,.012,.035,hm,len/2-.08,y,sd*.035,false);D.hand.push({g:lg,x:len/2-.08,z:sd*.055,up:1})}
+   lg.position.set(X((a+c0)/2)-L*.8,0,Z(b)-.05);Object.assign(D,{x1:X((a+c0)/2)-L*.8,x0:X((a+c0)/2),len:L,o:[0,1],c:[1,0],hx:X(a),hz:Z(b)-.05})}
+  else{const fold=lf.m==='fold',len=fold?(L-.06)/2:L-.06,mat=lf.m==='steel'?steel:lf.m==='main'?M(p.wood2,{roughness:.5}):leafM,o=lf.m==='steel'?(horiz?[0,-1]:[-1,0]):lf.d;
+   // the angle when shut, and the quarter turn to where it stands open
+   const a0=Math.atan2(-c[1],c[0]);let da=Math.atan2(-o[1],o[0])-a0;da=Math.atan2(Math.sin(da),Math.cos(da));
    if(lf.m==='glass'){box(lg,len,2.03,.032,oak,len/2,1.015,0);const pnl=new THREE.Mesh(BOX,gd);pnl.scale.set(len-.12,1.85,.04);pnl.position.set(len/2,1.015,0);lg.add(pnl)}
-   else{box(lg,len,2.03,lf.m==='fold'?.07:.032,mat,len/2,1.015,0);if(lf.m!=='fold'&&lf.m!=='steel')for(const y of[.55,1.45])box(lg,len-.2,.5,.044,M(shade(lf.m==='main'?p.wood2:(p.door||'#f1efe9'),.96)),len/2,y,0,false)}
-   for(const sd of[-1,1])box(lg,.12,.02,.02,hm,len-.1,1.0,sd*.035,false);
-   lg.children.forEach(m=>m.position.x+=.03);
-   const hx=horiz?(lf.h?c:a):(a+c)/2,hz=horiz?(b+d)/2:(lf.h?d:b);lg.position.set(X(hx),0,Z(hz));lg.rotation.y=Math.atan2(-lf.d[1],lf.d[0])}
-  lg.userData.box=g.userData.box;lg.userData.pass=lf.m==='steel';lg.traverse(m=>{if(m.isMesh){m.castShadow=true}});bake(lg);shell.add(lg);doorFrames.push(lg);doorLeaves.push(lg)});
+   else if(fold){// two leaves with their hinges on the face that folds inwards
+    const q=Math.sign(Math.sin(a0)*o[0]+Math.cos(a0)*o[1])||1,lb=D.b=new THREE.Group();lb.position.x=len+.03;lg.add(lb);for(const[g,x]of[[lg,len/2],[lb,len/2]])box(g,len-.004,2.03,.033,mat,x,1.015,q*.0175);for(const sd of[-1,1]){box(lb,.022,.11,.03,hm,len-.055,1.0,q*.0175+sd*.031,false);D.hand.push({g:lb,x:len-.055,z:q*.0175+sd*.04,up:1})}
+    bake(lb);lb.traverse(m=>{if(m.isMesh){m.userData.own=1;m.castShadow=true}})}
+   else{box(lg,len,2.03,.032,mat,len/2,1.015,0);if(lf.m!=='steel')for(const y of[.55,1.45])box(lg,len-.2,.5,.044,M(shade(lf.m==='main'?p.wood2:(p.door||'#f1efe9'),.96)),len/2,y,0,false);
+    // the shelter's door is a plate of steel: a stiff rim and two bolts
+    else{for(const y of[.06,1.97])box(lg,len-.02,.07,.05,steel,len/2,y,0,false);for(const x of[.045,len-.045])box(lg,.07,1.98,.05,steel,x,1.015,0,false);for(const y of[.45,1.6])box(lg,.09,.05,.075,M('#7d8488',{roughness:.4,metalness:.3}),len-.06,y,0,false)}}
+   if(!fold)lever(lg,len-.1,lf.m==='steel'?.05:lf.m==='glass'?.04:.044);
+   lg.children.forEach(m=>{if(m!==D.b)m.position.x+=.03});if(!fold)for(const h of D.hand)h.x+=.03;
+   // the shelter's door lies in the outer face of its thick wall, so that it can swing out
+   const hx=lf.m==='steel'&&!horiz?X(a)+.03:X(horiz?(lf.h?c0:a):(a+c0)/2),hz=Z(horiz?(b+d)/2:(lf.h?d:b));lg.position.set(hx,0,hz);Object.assign(D,{hx,hz,c,o,len:fold?len*2+.03:len+.03,a0,da})}
+  g.userData.leaf=D;D.dep=T-.04;lg.userData.box=g.userData.box;lg.traverse(m=>{if(m.isMesh)m.castShadow=true});bake(lg);if(D.b)lg.userData.baked.push(...D.b.userData.baked);
+  D.home=lf.m==='steel'?0:1;D.rest=D.k=doorRest.get(D.id)??D.home;setLeaf(lg);shell.add(lg);doorFrames.push(lg);doorLeaves.push(lg)});
  gather(shell); 
 }
 let doorLeaves=[];
+/* every leaf knows how far it is open: D.k from 0 shut to 1 open, D.rest where it stays when nobody uses it. `c` runs from the hinge along the opening, `o` to the side it swings to. 27d moves them */
+function setLeaf(g){const D=g.userData.dr;if(D.m==='slide')g.position.x=D.x0+(D.x1-D.x0)*D.k;else{g.rotation.y=D.a0+D.da*D.k;if(D.b)D.b.rotation.y=-2*D.da*D.k}}
 // tiles on the walls of the kitchen, yard and bathrooms: the wall material works out from its own position which room each face looks into
 function tiledWall(m,p){const base=THREE.MeshStandardMaterial.prototype.onBeforeCompile,v3=c=>{const q=new THREE.Color(c);return`vec3(${q.r.toFixed(4)},${q.g.toFixed(4)},${q.b.toFixed(4)})`},mix=(a,b,t)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),t).getHexString();
  const test=f=>ROOMS.filter(r=>r.f===f).flatMap(r=>r.r).map(q=>`all(greaterThan(w,vec2(${X(q[0]).toFixed(3)},${Z(q[1]).toFixed(3)})))&&all(lessThan(w,vec2(${X(q[2]).toFixed(3)},${Z(q[3]).toFixed(3)})))`).map(s=>'('+s+')').join('||')||'false',kc=mix(p.tile,'#ffffff',.35),bc=mix(p.tile2,'#f4f1ea',.72);
@@ -1587,9 +1603,16 @@ const woodM=new Map();function wood(c,o={}){const k=c+JSON.stringify(o);if(woodM
 // a leg that narrows to the floor and leans outward
 const taper=(g,x,z,h,m,lean=.12,r=.02)=>{const l=cyl(g,r,r*.55,h,m,x+Math.sign(x)*lean*h/2,h/2,z+Math.sign(z)*lean*h/2,12);l.rotation.set(-Math.sign(z)*lean,0,Math.sign(x)*lean)};
 const feet=(g,w,d,h,m,inset=.1,lean=.12)=>{for(const x of[-1,1])for(const z of[-1,1])taper(g,x*(w/2-inset),z*(d/2-inset*.7),h,m,lean)};
+/* Cold boxes, wardrobes and tall cupboards are solid blocks. Only while somebody opens one is a second copy built, with AJAR set: then the fronts listed in it hang on hinges and the block is hollow, with things inside (27e) */
+let AJAR=null;
+// a front that can swing: hx is its hinge, s the side its handle is on (1 right), w its width. grip: where the hand goes, y from low to high
+const leafOf=(g,hx,z,s,w,grip,fn)=>{if(!AJAR)return fn(g);const q=new THREE.Group(),i=new THREE.Group();q.position.set(hx,0,z);i.position.set(-hx,0,-z);q.add(i);g.add(q);AJAR.leaves.push({g:q,s,w,grip});fn(i)};
+// the block round an opening, and its lining. zb and zf are its back and its front
+function hollow(g,w,y0,h,zb,zf,m,[a,b,c,e],lin,t=.03){const put=(x0,x1,p,q,z0,z1,k)=>x1-x0>.002&&q-p>.002&&box(g,x1-x0,q-p,z1-z0,k,(x0+x1)/2,(p+q)/2,(z0+z1)/2),W=w/2;put(-W,W,y0,c,zb,zf,m);put(-W,W,e,h,zb,zf,m);put(-W,a+t,c,e,zb,zf,m);put(b-t,W,c,e,zb,zf,m);put(a+t,b-t,c,e,zb,zb+t,m);
+ const T=.004,l=(x0,x1,p,q,z0,z1)=>box(g,x1-x0,q-p,z1-z0,lin,(x0+x1)/2,(p+q)/2,(z0+z1)/2,false);l(a+t,b-t,c,e,zb+t,zb+t+T);for(const x of[a+t,b-t-T])l(x,x+T,c,e,zb+t,zf-.003);for(const y of[c,e-T])l(a+t,b-t,y,y+T,zb+t,zf-.003);return[a+t+T,b-t-T,c+T,e-T,zb+t+T,zf-.01]}
 // a run of framed doors with an even dark gap, from y0 to y1 on a front at depth z
-function doors(g,w,y0,y1,z,c,step,metal,pull='bar'){const n=Math.max(1,Math.round(w/step)),dw=w/n,m=M(c,{roughness:.5}),h=y1-y0;box(g,w-.01,h-.004,.006,M(shade(c,.35)),0,(y0+y1)/2,z-.004,false);for(let i=0;i<n;i++){const x=-w/2+dw*(i+.5);box(g,dw-.006,h-.006,.018,m,x,(y0+y1)/2,z+.008);if(h>.35){const f=.055;for(const q of[-1,1]){box(g,f,h-.006,.008,m,x+q*(dw/2-.003-f/2),(y0+y1)/2,z+.02,false);box(g,dw-.006-f*2,f,.008,m,x,(y0+y1)/2+q*(h/2-.003-f/2),z+.02,false)}}
- const s=n===1||i%2?-1:1,hy=h>1.2?1.05:y1>1.5?y0+.12:y1-.13,l=h>1.2?.32:.14,k=M(metal,{metalness:.75,roughness:.28,envMapIntensity:1});if(h>.35){box(g,.011,l,.011,k,x+s*(dw/2-.035),hy,z+.048,false);for(const q of[-1,1])box(g,.009,.009,.026,k,x+s*(dw/2-.035),hy+q*(l/2-.012),z+.034,false)}else{box(g,.14,.011,.011,k,x,(y0+y1)/2,z+.044,false);for(const q of[-1,1])box(g,.009,.009,.024,k,x+q*.055,(y0+y1)/2,z+.03,false)}}}
+function doors(g,w,y0,y1,z,c,step,metal,pull='bar'){const n=Math.max(1,Math.round(w/step)),dw=w/n,m=M(c,{roughness:.5}),h=y1-y0,open=AJAR?.pick&&h>1?AJAR.pick:[];for(let i=0;i<(open.length?n:1);i++)if(!open.includes(i))box(g,(open.length?dw:w)-.01,h-.004,.006,M(shade(c,.35)),open.length?-w/2+dw*(i+.5):0,(y0+y1)/2,z-.004,false);for(let i=0;i<n;i++){const x=-w/2+dw*(i+.5),one=g=>{box(g,dw-.006,h-.006,.018,m,x,(y0+y1)/2,z+.008);if(h>.35){const f=.055;for(const q of[-1,1]){box(g,f,h-.006,.008,m,x+q*(dw/2-.003-f/2),(y0+y1)/2,z+.02,false);box(g,dw-.006-f*2,f,.008,m,x,(y0+y1)/2+q*(h/2-.003-f/2),z+.02,false)}}
+ const s=n===1||i%2?-1:1,hy=h>1.2?1.05:y1>1.5?y0+.12:y1-.13,l=h>1.2?.32:.14,k=M(metal,{metalness:.75,roughness:.28,envMapIntensity:1});if(h>.35){box(g,.011,l,.011,k,x+s*(dw/2-.035),hy,z+.048,false);for(const q of[-1,1])box(g,.009,.009,.026,k,x+s*(dw/2-.035),hy+q*(l/2-.012),z+.034,false)}else{box(g,.14,.011,.011,k,x,(y0+y1)/2,z+.044,false);for(const q of[-1,1])box(g,.009,.009,.024,k,x+q*.055,(y0+y1)/2,z+.03,false)}};const S=n===1||i%2?-1:1;if(open.includes(i))leafOf(g,x-S*dw/2,z,S,dw,{x:x+S*(dw/2-.035),y:[1.05-.13,1.05+.13],z:z+.048},one);else one(g)}}
 /* books: spines drawn once per theme (cloth, bands, made-up titles), then a rounded cover with a paler page block set inside it */
 const TITLES='The Quiet House|Salt and Smoke|Tropical Modern|A Year of Bread|Slow Mornings|Notes on Light|The Long Table|Small Spaces|Monsoon|Tide Tables|Wood and Joinery|Kopi Stories|The Night Garden|Islands|On Ceramics|Garden City|Paper Lanterns|Rain Trees|A Field Guide to Ferns|The Weavers|North Window|Five Spice|Maps of Home|The Orchard|Letters from Ipoh|Colour at Home|Harbour Lights|The Tailor|Still Water|Shophouse'.split('|'),WHOM='L. Moreau|A. Tanaka|R. Hale|Mei Chua|J. Osei|N. Ferro|S. Rahim|K. Lindqvist|P. Adeyemi|I. Vance'.split('|'),bookSets=new Map();
 function bookSet(p){const key=palKey(p);let e=bookSets.get(key);if(e)return e;const N=32,W=128,Ht=512,cv=document.createElement('canvas');cv.width=2048;cv.height=1024;const x=cv.getContext('2d'),r=rng(41),mix=(a,b,t)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),t).getHexString(),lum=c=>{const q=new THREE.Color(c);return q.r*.3+q.g*.59+q.b*.11};
@@ -1644,10 +1667,10 @@ const full=p=>({japandi:.25,scandi:.4,coastal:.45,terracotta:.55,midnight:.7,jew
 useScan('shelf',(g,o,p,c)=>{const k=kind(p,'shelf',o),[H1,own,bays]=CASES[k];if(!scan(g,k,{w:.9,d:.35,h:H1,c:o.c||own}))return false;const[a,b]=SCAN.get(k).size,sx=.9/a,sy=H1/b;dressBays(g,p,bays.map(q=>[q[0]*sx,q[1]*sx,q[2]*sy+.004,q[3]*sy-.012]),.35-.02,spot(o),full(p));return true});
 CAT.openshelf.b=(g,o,p,c)=>{const{w,d,h}=size(o),m=wood(c),n=Math.max(1,Math.round(w/.7)),k=Math.max(2,Math.round(h/.38)),B=[];box(g,w,h,.016,wood(shade(c,.84)),0,h/2,-d/2+.01);for(let i=0;i<=n;i++)box(g,.026,h,d,m,-w/2+.013+(w-.026)*i/n,h/2,0);for(let j=0;j<=k;j++)box(g,w,.026,d,m,0,.013+(h-.026)*j/k,0);for(let i=0;i<n;i++)for(let j=0;j<k;j++)B.push([-w/2+(w-.026)*i/n+.026,-w/2+(w-.026)*(i+1)/n,.027+(h-.026)*j/k,(h-.026)/k-.03]);dressBays(g,p,B,d,spot(o),full(p))};
 CAT.wshelf.b=(g,o,p,c)=>{rbox(g,1,.035,.22,wood(c),0,-.12,.11,.006);const q=new THREE.Group();q.position.z=.11;g.add(q);dressBays(q,p,[[-.48,.48,-.102,.3]],.21,o.s||3,.5)};
-CAT.wardrobe.b=(g,o,p,c)=>{const w=o.w||1.5;box(g,w-.04,.08,.54,M(shade(c,.5)),0,.04,-.01);box(g,w,2.3,.575,M(c,{roughness:.55}),0,1.23,-.012);doors(g,w-.01,.09,2.36,.278,c,.5,p.metal);box(g,w+.03,.035,.62,M(c,{roughness:.5}),0,2.395,0)};
+CAT.wardrobe.b=(g,o,p,c)=>{const w=o.w||1.5;box(g,w-.04,.08,.54,M(shade(c,.5)),0,.04,-.01);if(AJAR)robeIn(g,hollow(g,w,.08,2.38,-.2995,.2755,M(c,{roughness:.55}),[...ajarSpan(w-.01),.1,2.35],M(shade(c,.9),{emissive:'#fff1d8',emissiveIntensity:.12})),p);else box(g,w,2.3,.575,M(c,{roughness:.55}),0,1.23,-.012);doors(g,w-.01,.09,2.36,.278,c,.5,p.metal);box(g,w+.03,.035,.62,M(c,{roughness:.5}),0,2.395,0)};
 CAT.cabinet.b=(g,o,p,c)=>{const w=.8,d=.35,t=wood(p.wood);feet(g,w,d,.16,t,.08,.14);rbox(g,w,.96,d-.02,M(c,{roughness:.5}),0,.64,-.01,.008);for(const x of[-1,1]){box(g,w/2-.008,.94,.012,M(shade(c,.4)),x*w/4,.64,d/2-.018,false);for(let i=0;i<13;i++)box(g,.024,.93,.014,M(c,{roughness:.55}),x*w/4-w/4+.028+i*(w/2-.056)/12,.64,d/2-.008,false)}rbox(g,w+.03,.028,d+.02,t,0,1.135,0,.008);scan(g,'vase2',{h:.22,x:-.22,y:1.15});scan(g,'potplant',{h:.3,x:.22,y:1.15});rbox(g,.2,.02,.14,M(p.acc),0,1.16,.03,.005)};
 CAT.basecab.b=(g,o,p,c)=>{const{w,d,h}=size(o);box(g,w-.02,.08,d-.08,M(shade(c,.45)),0,.04,-.03);box(g,w,h-.12,d-.03,M(c,{roughness:.55}),0,h/2+.02,-.012);doors(g,w-.008,.085,h-.045,d/2-.024,c,.5,p.metal);rbox(g,w+.02,.035,d+.02,M(p.top,{roughness:.3,envMapIntensity:.6}),0,h-.018,0,.006)};
-CAT.tallcab.b=(g,o,p,c)=>{const{w,d,h}=size(o);box(g,w-.02,.08,d-.08,M(shade(c,.45)),0,.04,-.03);box(g,w,h-.08,d-.03,M(c,{roughness:.55}),0,h/2+.04,-.012);doors(g,w-.008,.085,h-.01,d/2-.024,c,.5,p.metal)};
+CAT.tallcab.b=(g,o,p,c)=>{const{w,d,h}=size(o);box(g,w-.02,.08,d-.08,M(shade(c,.45)),0,.04,-.03);if(AJAR)shelvesIn(g,hollow(g,w,.08,h,-d/2+.003,d/2-.027,M(c,{roughness:.55}),[...ajarSpan(w-.008),.1,h-.03],M(shade(c,.92),{emissive:'#fff1d8',emissiveIntensity:.1})),p);else box(g,w,h-.08,d-.03,M(c,{roughness:.55}),0,h/2+.04,-.012);doors(g,w-.008,.085,h-.01,d/2-.024,c,.5,p.metal)};
 CAT.upcab.b=(g,o,p,c)=>{const{w,d,h}=size(o);box(g,w,h,d-.03,M(c,{roughness:.55}),0,0,d/2-.015);const q=new THREE.Group();q.position.y=-h/2;g.add(q);doors(q,w-.008,.004,h-.004,d-.028,c,.45,p.metal)};
 CAT.bench.b=(g,o,p,c)=>{const m=wood(c);rbox(g,1.4,.045,.38,m,0,.44,0,.018);feet(g,1.4,.38,.42,m,.16,.13);rbox(g,1.1,.035,.33,MF(p.fab2),0,.475,0,.016)};
 useScan('gdesk',(g,o,p,c)=>{const b=M('#1d1e21',{roughness:.45});rbox(g,1.6,.035,.75,M('#26272b',{roughness:.6}),0,.735,0,.012);for(const x of[-1,1]){rbox(g,.07,.05,.7,b,x*.62,.03,0,.02);const l=rbox(g,.08,.68,.09,b,x*.62,.38,-.03,.02);l.rotation.x=.1;rbox(g,.06,.04,.6,b,x*.62,.7,0,.015)}for(const x of[-.37,.37]){const m=new THREE.Group();m.position.set(x,0,-.2);m.rotation.y=x<0?.2:-.2;g.add(m);screen(m,0,.755,0,.68)}
@@ -1992,16 +2015,17 @@ const front=(g,w,h,x,y,z,m,r=.012)=>{box(g,w-.002,h-.002,.01,M('#26282b'),x,y,z-
 const knob=(g,x,y,z,r=.02,m=dark2())=>{cyl(g,r,r*1.08,.022,m,x,y,z+.011,24).rotation.x=Math.PI/2;box(g,.003,r*1.2,.003,M('#eee'),x,y+r*.35,z+.0235,false)};
 // a type drawn in several styles: f gets (g, item, palette, colour or null, size)
 function drawnType(t,n,c,col,l,o={}){const[k0,w,d,h]=l[0];CAT[t]={n,c,w,d,col,...o,b:(g,q,p,cc)=>{const e=l.find(z=>z[0]===q.st)||l[0];if(CAT[t].wall||!e[5])e[4](g,q.c||null,p,cc);else{const r=new THREE.Group();r.rotation.y=e[5];g.add(r);e[4](r,q.c||null,p,cc)}}};if(o.wall)CAT[t].h=h;addKinds(t,l.map(([k,w,d,h])=>[k,w,d,h]));BASEMIX[t]=k0}
-/* cold and washing */
-const coldBox=(g,w,h,d,m)=>{rbox(g,w,h-.03,d-.05,m,0,h/2+.015,-.025,.012);for(const x of[-1,1])cyl(g,.02,.02,.03,dark2(),x*(w/2-.06),.015,d/2-.12,12);box(g,w-.04,.05,.01,dark2(),0,.04,d/2-.06,false)};
+/* cold and washing. The last value of coldBox is the opening behind the door that people use: left, right, bottom, top */
+const coldM=()=>M('#f1f5f6',{roughness:.5,emissive:'#eaf4ff',emissiveIntensity:.42});
+const coldBox=(g,w,h,d,m,gap)=>{if(AJAR&&gap)coldIn(g,hollow(g,w,.03,h,-d/2,d/2-.05,m,gap,coldM(),.035));else rbox(g,w,h-.03,d-.05,m,0,h/2+.015,-.025,.012);for(const x of[-1,1])cyl(g,.02,.02,.03,dark2(),x*(w/2-.06),.015,d/2-.12,12);box(g,w-.04,.05,.01,dark2(),0,.04,d/2-.06,false)};
 drawnType('fridge','Fridge','Appliances','metal',[
- ['duo',.7,.7,1.85,(g,c)=>{const m=c?M(c,{roughness:.35,metalness:.2}):steel2(),d=.7;coldBox(g,.7,1.85,d,c?m:M('#8f9396',{roughness:.5,metalness:.4}));front(g,.7,1.13,0,1.27,d/2-.05,m);front(g,.7,.6,0,.4,d/2-.05,m);bar(g,-.29,1.02,d/2-.012,.5);bar(g,-.29,.52,d/2-.012,.3);shown(g,.09,.03,'4°  -18°',0,1.7,d/2-.0085)}],
- ['french',.91,.74,1.78,(g,c)=>{const m=c?M(c,{roughness:.35,metalness:.2}):steel2(),d=.74;coldBox(g,.91,1.78,d,c?m:M('#8f9396',{roughness:.5,metalness:.4}));for(const s of[-1,1]){front(g,.455,1.0,s*.2275,1.27,d/2-.05,m);bar(g,s*.035,1.12,d/2-.012,.6)}front(g,.91,.33,0,.6,d/2-.05,m);front(g,.91,.33,0,.265,d/2-.05,m);bar(g,0,.7,d/2-.012,.7,false);bar(g,0,.37,d/2-.012,.7,false);rbox(g,.17,.3,.012,glass2(),-.24,1.35,d/2-.008,.006);box(g,.11,.12,.004,M('#2d3136'),-.24,1.29,d/2,false);shown(g,.1,.03,'3° · -18°',-.24,1.45,d/2+.001)}],
- ['side',.91,.72,1.79,(g,c)=>{const m=c?M(c,{roughness:.3,metalness:.25}):M('#2c2f33',{metalness:.55,roughness:.35,envMapIntensity:.8}),d=.72;coldBox(g,.91,1.79,d,m);front(g,.38,1.7,-.265,.93,d/2-.05,m);front(g,.53,1.7,.19,.93,d/2-.05,m);bar(g,-.105,1,d/2-.012,.95);bar(g,-.045,1,d/2-.012,.95);rbox(g,.36,.6,.012,glass2(),.24,1.25,d/2-.008,.006)}],
- ['retro',.6,.66,1.55,(g,c)=>{const m=M(c||'#a9cbbf',{roughness:.22,envMapIntensity:.8}),ch=chrome();rbox(g,.6,1.46,.55,m,0,.81,-.04,.07);rbox(g,.6,1.0,.1,m,0,.59,.27,.05);rbox(g,.6,.44,.1,m,0,1.32,.27,.05);for(const y of[1.18,.95]){rbox(g,.17,.028,.022,ch,-.16,y,.345,.01);box(g,.03,.02,.03,ch,-.22,y,.33)}rbox(g,.14,.026,.01,ch,.14,1.45,.322,.004);for(const x of[-1,1])for(const z of[-1,1])cyl(g,.022,.016,.09,ch,x*.23,.045,z*.22-.02,16)}],
- ['bespoke',.6,.66,1.85,(g,c,p)=>{const d=.66,a=M(c||'#e9ddd0',{roughness:.6}),b=M(c?shade(c,.75):'#8fa197',{roughness:.6});coldBox(g,.6,1.85,d,M('#d8d6d1',{roughness:.5}));front(g,.6,1.15,0,1.26,d/2-.05,a,.004);front(g,.6,.6,0,.38,d/2-.05,b,.004)}],
- ['wine',.6,.6,.85,(g,c)=>{const d=.6,m=c?M(c,{roughness:.4}):dark2();coldBox(g,.6,.85,d,m);front(g,.6,.76,0,.45,d/2-.05,c?m:steel2());rbox(g,.5,.66,.01,M('#1a1410',{roughness:.08,envMapIntensity:1.1}),0,.45,d/2-.006,.004);const w=wood('#b07a48');for(let i=0;i<5;i++){box(g,.47,.012,.006,w,0,.2+i*.125,d/2+.001,false);for(let k=0;k<5;k++)cyl(g,.03,.03,.006,M(['#3c1a22','#25382a','#4a1f28'][(i+k)%3],{roughness:.2}),-.18+k*.09,.238+i*.125,d/2,20).rotation.x=Math.PI/2}bar(g,.27,.5,d/2-.012,.4);shown(g,.08,.025,'12°C',0,.76,d/2)}],
- ['minibar',.48,.48,.52,(g,c)=>{const m=c?M(c,{roughness:.35}):dark2(),d=.48;coldBox(g,.48,.52,d,m);front(g,.48,.45,0,.28,d/2-.05,m);bar(g,-.2,.32,d/2-.012,.22)}]]);
+ ['duo',.7,.7,1.85,(g,c)=>{const m=c?M(c,{roughness:.35,metalness:.2}):steel2(),d=.7;coldBox(g,.7,1.85,d,c?m:M('#8f9396',{roughness:.5,metalness:.4}),[-.35,.35,.73,1.82]);front(g,.7,.6,0,.4,d/2-.05,m);bar(g,-.29,.52,d/2-.012,.3);leafOf(g,.35,d/2-.055,-1,.7,{x:-.29,y:[.8,1.24],z:d/2+.02},g=>{front(g,.7,1.13,0,1.27,d/2-.05,m);bar(g,-.29,1.02,d/2-.012,.5);shown(g,.09,.03,'4°  -18°',0,1.7,d/2-.0085);coldDoor(g,0,.7,.73,1.82,d/2-.055)})}],
+ ['french',.91,.74,1.78,(g,c)=>{const m=c?M(c,{roughness:.35,metalness:.2}):steel2(),d=.74;coldBox(g,.91,1.78,d,c?m:M('#8f9396',{roughness:.5,metalness:.4}),[-.455,.455,.79,1.75]);for(const s of[-1,1])leafOf(g,s*.455,d/2-.055,-s,.455,{x:s*.035,y:[.86,1.38],z:d/2+.02},g=>{front(g,.455,1.0,s*.2275,1.27,d/2-.05,m);bar(g,s*.035,1.12,d/2-.012,.6);coldDoor(g,s*.2275,.455,.79,1.75,d/2-.055);if(s<0){rbox(g,.17,.3,.012,glass2(),-.24,1.35,d/2-.008,.006);box(g,.11,.12,.004,M('#2d3136'),-.24,1.29,d/2,false);shown(g,.1,.03,'3° · -18°',-.24,1.45,d/2+.001)}});front(g,.91,.33,0,.6,d/2-.05,m);front(g,.91,.33,0,.265,d/2-.05,m);bar(g,0,.7,d/2-.012,.7,false);bar(g,0,.37,d/2-.012,.7,false)}],
+ ['side',.91,.72,1.79,(g,c)=>{const m=c?M(c,{roughness:.3,metalness:.25}):M('#2c2f33',{metalness:.55,roughness:.35,envMapIntensity:.8}),d=.72;coldBox(g,.91,1.79,d,m,[-.075,.455,.1,1.76]);front(g,.38,1.7,-.265,.93,d/2-.05,m);bar(g,-.105,1,d/2-.012,.95);leafOf(g,.455,d/2-.055,-1,.53,{x:-.045,y:[.6,1.4],z:d/2+.02},g=>{front(g,.53,1.7,.19,.93,d/2-.05,m);bar(g,-.045,1,d/2-.012,.95);rbox(g,.36,.6,.012,glass2(),.24,1.25,d/2-.008,.006);coldDoor(g,.19,.53,.1,1.76,d/2-.055)})}],
+ ['retro',.6,.66,1.55,(g,c)=>{const m=M(c||'#a9cbbf',{roughness:.22,envMapIntensity:.8}),ch=chrome();if(AJAR)coldIn(g,hollow(g,.6,.08,1.54,-.315,.22,m,[-.3,.3,.13,1.05],coldM(),.035));else rbox(g,.6,1.46,.55,m,0,.81,-.04,.07);leafOf(g,.3,.225,-1,.6,{x:-.17,y:[.95,.95],z:.35,flat:1},g=>{rbox(g,.6,1.0,.1,m,0,.59,.27,.05);rbox(g,.17,.028,.022,ch,-.16,.95,.345,.01);box(g,.03,.02,.03,ch,-.22,.95,.33);coldDoor(g,0,.6,.13,1.05,.222)});rbox(g,.6,.44,.1,m,0,1.32,.27,.05);for(const y of[1.18]){rbox(g,.17,.028,.022,ch,-.16,y,.345,.01);box(g,.03,.02,.03,ch,-.22,y,.33)}rbox(g,.14,.026,.01,ch,.14,1.45,.322,.004);for(const x of[-1,1])for(const z of[-1,1])cyl(g,.022,.016,.09,ch,x*.23,.045,z*.22-.02,16)}],
+ ['bespoke',.6,.66,1.85,(g,c,p)=>{const d=.66,a=M(c||'#e9ddd0',{roughness:.6}),b=M(c?shade(c,.75):'#8fa197',{roughness:.6});coldBox(g,.6,1.85,d,M('#d8d6d1',{roughness:.5}),[-.3,.3,.7,1.82]);leafOf(g,.3,d/2-.055,-1,.6,{x:-.297,y:[.95,1.25],z:d/2-.03,edge:1},g=>{front(g,.6,1.15,0,1.26,d/2-.05,a,.004);coldDoor(g,0,.6,.7,1.82,d/2-.055)});front(g,.6,.6,0,.38,d/2-.05,b,.004)}],
+ ['wine',.6,.6,.85,(g,c)=>{const d=.6,m=c?M(c,{roughness:.4}):dark2();coldBox(g,.6,.85,d,m,[-.3,.3,.08,.82]);leafOf(g,-.3,d/2-.055,1,.6,{x:.27,y:[.55,.66],z:d/2+.02},g=>{front(g,.6,.76,0,.45,d/2-.05,c?m:steel2());rbox(g,.5,.66,.01,M('#1a1410',{roughness:.08,envMapIntensity:1.1}),0,.45,d/2-.006,.004);const w=wood('#b07a48');for(let i=0;i<5;i++){box(g,.47,.012,.006,w,0,.2+i*.125,d/2+.001,false);for(let k=0;k<5;k++)cyl(g,.03,.03,.006,M(['#3c1a22','#25382a','#4a1f28'][(i+k)%3],{roughness:.2}),-.18+k*.09,.238+i*.125,d/2,20).rotation.x=Math.PI/2}bar(g,.27,.5,d/2-.012,.4);shown(g,.08,.025,'12°C',0,.76,d/2)})}],
+ ['minibar',.48,.48,.52,(g,c)=>{const m=c?M(c,{roughness:.35}):dark2(),d=.48;coldBox(g,.48,.52,d,m,[-.24,.24,.07,.49]);leafOf(g,.24,d/2-.055,-1,.48,{x:-.2,y:[.3,.4],z:d/2+.02},g=>{front(g,.48,.45,0,.28,d/2-.05,m);bar(g,-.2,.32,d/2-.012,.22);coldDoor(g,0,.48,.07,.49,d/2-.055)})}]]);
 const porthole=(g,y,z,R=.19)=>{const o=new THREE.Mesh(cg('phr'+R,()=>new THREE.TorusGeometry(R,.022,12,48)),chrome());o.position.set(0,y,z+.01);g.add(o);disc(g,R*.93,.012,M('#1c232b',{roughness:.05,envMapIntensity:1.2}),0,y,z+.008,'z',48);const q=sph(g,R*.86,M('#141a20',{roughness:.06,envMapIntensity:1.2}),0,y,z+.004,1,1,.22);q.castShadow=false;rbox(g,.03,.09,.02,dark2(),R*1.02,y,z+.026,.008)};
 const washBox=(g,y0,c,txt,dry)=>{const m=c?M(c,{roughness:.35}):white2(),d=.6;rbox(g,.6,.85,d-.03,m,0,y0+.425,-.015,.012);rbox(g,.594,.11,.02,m,0,y0+.78,d/2-.022,.006);shown(g,.13,.045,txt,.1,y0+.78,d/2-.011);knob(g,-.02,y0+.78,d/2-.012,.03,chrome());rbox(g,.15,.075,.008,M(shade(c||'#e4e5e4',.96),{roughness:.4}),-.205,y0+.78,d/2-.012,.004);porthole(g,y0+.42,d/2-.03,dry?.2:.185);box(g,.594,.004,.004,M('#9a9d9f'),0,y0+.72,d/2-.03,false);for(const x of[-1,1])cyl(g,.022,.022,.016,dark2(),x*.24,y0+.004,.2,12)};
 drawnType('washer','Washer and dryer','Appliances','top',[
@@ -2569,7 +2593,8 @@ drawnType('screen','Shower screen','Bathroom','metal',[
  ['curtain',.12,.9,2.05,(t,c,p)=>{cyl(t,.012,.012,.92,chrome(),0,2.02,0,12).rotation.x=Math.PI/2;const d=drape(.9,1.9,MF(c||'#f1ede4',{side:THREE.DoubleSide}),false);d.rotation.y=Math.PI/2;d.position.y=1.06;t.add(d)}]],{fx:1});
 drawnType('bmat','Bath mat','Bathroom','fab3',[['plain',.62,.42,.02,(g,c,p,k)=>rbox(g,.62,.016,.42,weave('plain',k,shade(k,.8)),0,.008,0,.006,false)],['slats',.62,.42,.03,(g,c,p)=>{const w=wood(c||p.wood);for(let i=0;i<8;i++)box(g,.62,.014,.042,w,0,.022,-.187+i*.0535);for(const s of[-1,1])box(g,.03,.015,.4,w,s*.24,.008,0)}]],{flat:1});
 // what stands in these rooms is joined for drawing, room by room (16a), and the first pieces of these kinds leave the home meter alone
-const FIXT=new Set(['kbase','kwall','ktop','laundry','srack','condenser','toilet','basin','bmirror','shower','screen','bmat']),JOINT=new Set([...FIXT,'fridge','washer','cooker','counter']);
+// a fridge stands by itself, since it is swapped for an open one while somebody uses it (27e)
+const FIXT=new Set(['kbase','kwall','ktop','laundry','srack','condenser','toilet','basin','bmirror','shower','screen','bmat']),JOINT=new Set([...FIXT,'washer','cooker','counter']);
 /* ---------- feature walls: free-standing walls in many shapes (st), each with a finish (fn) and a colour (c). w, d and h are the room the whole shape takes up, so a deeper curved wall bends more ---------- */
 const FW_T=.12,fwClamp=(v,a,b)=>Math.max(a,Math.min(b,v)),
 // width, depth and height at first, the finish it comes in, and how small and deep it can be made
@@ -2777,8 +2802,8 @@ function wallsSnapPending(){scene.updateMatrixWorld(true);state.items.forEach(o=
 function footBoxes(g){const f=g.userData.foot,bb=new THREE.Box3();if(!f){bb.setFromObject(g);return[[bb.min.x,bb.min.z,bb.max.x,bb.max.z]]}g.updateMatrixWorld();return f.map(([a,b,c,d])=>{bb.makeEmpty();for(const[x,z]of[[a,b],[c,b],[c,d],[a,d]])bb.expandByPoint(new THREE.Vector3(x,.1,z).applyMatrix4(g.matrixWorld));return[bb.min.x,bb.min.z,bb.max.x,bb.max.z]})}
 function refreshColliders(){makeRoom();mirList=[];furn.updateMatrixWorld(true);furn.traverse(m=>{if(m.userData.mirror)mirList.push(m)});colliders=[];wallMeshes.forEach(m=>{if(m.userData.wall.a<1)colliders.push(m.userData.box)});
  const bb=new THREE.Box3();
- // the shelter door is drawn shut but lets people through
- doorLeaves.forEach(g=>{if(g.userData.pass)return;bb.setFromObject(g);colliders.push([bb.min.x,bb.min.z,bb.max.x,bb.max.z])});
+ // an open leaf is in the way; a shut one is opened by whoever comes (27d)
+ colliders.push(...leafBoxes());
  furn.children.forEach(g=>{const d=CAT[g.userData.item.t];if(d.wall||d.flat||d.soft||d.ceil||g.userData.item.y>.25)return;colliders.push(...footBoxes(g))});roomLight()}
 // builds the soft light picture: walls and windows once for each set of walls, furniture whenever it moves
 let roomKey='',roomWall=null,roomSky=null,roomIn=null;
@@ -3046,13 +3071,14 @@ function update(dt){if(!still.matches)raT.value=(raT.value+dt)%3600;if(making)re
  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x,iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y;
  if(calling||eventOn?.scene||isText(document.activeElement))ix=iz=0;press.walked=ix||iz?.35:Math.max(0,press.walked-dt);ix*=mir;
  const yaw=view==='first'?player.face:view==='top'?topCam.yaw:player.yaw;
- const run=(keys.ShiftLeft||keys.ShiftRight?2:1)*(WHO[who].v||1);let speed=0;
+ const run=(keys.ShiftLeft||keys.ShiftRight?2:1)*(WHO[who].v||1);let speed=0;liveDoors(dt);const dm=doorMe(dt,ix,iz,yaw);if(dm!==null){if(view!=='top')ix=iz=0;speed=Math.abs(dm)}
  if(view==='top'&&(ix||iz)){const sp=(roam?Math.max(6,topCam.dist*.6):6)*dt;topCam.x+=(Math.cos(yaw)*ix+Math.sin(yaw)*iz)*sp;topCam.z+=(-Math.sin(yaw)*ix+Math.cos(yaw)*iz)*sp}
+ else if(dm!==null);
  else if(ix||iz){player.target=null;marker.visible=false;const l=Math.min(1,Math.hypot(ix,iz));const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw);let mx=(rx*ix-fx*iz),mz=(rz*ix-fz*iz);const n=Math.hypot(mx,mz)||1;mx/=n;mz/=n;speed=2.2*run*l;speed*=tryMove(mx*speed*dt,mz*speed*dt);if(view!=='first')player.face=Math.atan2(mx,mz)+0}
  else if(player.target){const dx=player.target.x-player.x,dz=player.target.z-player.z,dd=Math.hypot(dx,dz);if(dd<.08){player.target=null;marker.visible=false}else{speed=Math.min(2.4*(WHO[who].v||1),dd*4);const st=Math.min(dd,speed*dt);const ox=player.x,oz=player.z;tryMove(dx/dd*st,dz/dd*st);if(view!=='first')player.face=Math.atan2(dx,dz);const went=Math.hypot(player.x-ox,player.z-oz)/(st||1);speed*=Math.min(1,went);if(went<.2){if((stuck+=dt)>.3){player.target=null;marker.visible=false;stuck=0}}else stuck=0}}
  // avatar
  const nd=nudge();lean[0]+=(nd[0]-lean[0])*Math.min(1,dt*10);lean[1]+=(nd[1]-lean[1])*Math.min(1,dt*10);avatar.position.set(player.x+lean[0],0,player.z+lean[1]);const cur=avatar.rotation.y;let df=player.face-cur;df=Math.atan2(Math.sin(df),Math.cos(df));avatar.rotation.y=cur+df*Math.min(1,dt*12);
- player.walkT+=dt*speed*3.6;if(person)person.room=speed>.05?roomAhead():1;thaw(person);stride(dt,speed);liveUse(dt,ix||iz);walkMate(dt);livePets(dt);liveCast(dt);playFrame(dt);if(!still.matches)wind.value=(wind.value+dt)%6283;
+ player.walkT+=dt*(dm??speed)*3.6;if(person)person.room=speed>.05&&dm===null?roomAhead():1;thaw(person);stride(dt,speed);liveUse(dt,ix||iz);walkMate(dt);livePets(dt);liveCast(dt);playFrame(dt);if(!still.matches)wind.value=(wind.value+dt)%6283;
  avatar.visible=view!=='first';if(turn.visible)room();const eye=eyeY();
  // camera
  keepNear();if(view==='first'){camera.fov=camera.aspect<1?Math.min(100,wideFov+14):wideFov;const E=eyesAt(eye),p=player.fpPitch;camera.position.copy(E);camera.lookAt(E.x-Math.sin(player.face)*Math.cos(p),E.y+Math.sin(p),E.z-Math.cos(player.face)*Math.cos(p))}
@@ -3079,8 +3105,8 @@ function cutaway(dt){
  wallMeshes.forEach(m=>{const u=m.userData,w=u.wall;const tgt=low(u.box,u)?Math.min(w.b,.3):w.b;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);const h=u.cur-w.a;if(h<.01){m.visible=false}else{m.visible=true;m.scale.y=h;m.position.y=w.a+h/2+(w.a?.002:0)}});
  ctxCut.forEach(m=>{const u=m.userData.cut;const tgt=!outside&&low(u.box,u,null,true)?(u.cap?0:Math.min(u.h,.3)):u.h;u.cur+=(tgt-u.cur)*Math.min(1,dt*10);if(u.cur<.01){m.visible=false}else{m.visible=true;if(!u.cap){m.scale.y=u.cur;m.position.y=u.y0+u.cur/2}}});
  glassMeshes.forEach(g=>{g.visible=!low(g.userData.box,g.userData)});
- // door frames sink with their walls instead of blinking out
- doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
+ // door frames sink with their walls instead of blinking out, but a door that somebody is using stays up, so that you see it move
+ doorFrames.forEach(g=>{const u=g.userData,D=u.dr||u.leaf,t=low(u.box,u)&&!(D&&(D.by||D.k!==D.rest))?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
  const wire=showWire||editing&&curCat==='Wiring';
  // feature walls sink like the others, with what hangs on them, except the one being placed
  const FW=furn.children.filter(g=>g.userData.item.t==='fwall');for(const g of FW){const o=g.userData.item,u=g.userData,h=fwSize(o).h;if(h<1.4)continue;const b=footBoxes(g),B=[0,1].map(i=>Math.min(...b.map(q=>q[i]))).concat([2,3].map(i=>Math.max(...b.map(q=>q[i])))),s=low(B,u.cw||={})&&selected!==o.id&&carry?.o!==o;u.sunk=s;g.scale.y+=((s?.3/h:1)-g.scale.y)*Math.min(1,dt*10);if(Math.abs(g.scale.y-1)<.002)g.scale.y=1}
@@ -4407,7 +4433,7 @@ function saveCurrent(){if(VISIT)return;try{localStorage.setItem(LS+'current.v2',
 function saveWork(){if(VISIT)return;try{localStorage.setItem(LS+'work',JSON.stringify(work))}catch(e){}}
 // every change is kept with the design it was made in, so switching designs and coming back keeps it
 function persist(){trimFinds();drawMeter();const d=curDesign();if(state.src?.[0]==='s'){const i=+state.src.slice(1);if(saved[i]){saved[i]={...d,name:saved[i].name};saveStore()}}else if(state.src?.[0]==='p'){work[state.src]=d;saveWork();drawReset();drawDesignTabs()}else if(state.src==='home')keepHome();else if(state.src==='live'&&live){live.cur=docsOf(d);saveLive();clearTimeout(pushSoon);pushSoon=setTimeout(pushLive,350)}saveCurrent()}
-function persistUI(){if(!VISIT&&!leaving&&!welcoming&&!duel&&!eventOn?.deck)try{localStorage.setItem('unit152.ui',JSON.stringify({view:roam?'free':view,fov:wideFov,who:stand?stand.who:who,self:lastSelf,looks,cast,storey:liftHome||storey,unit,evening:!litWas&&evening,real:litWas?litWas.real:real,rsMin,rsd:dayStr(rsDate),lamps:layWas,nomini:document.body.classList.contains('nomini'),mini:miniAt}))}catch(e){}}
+function persistUI(){if(!VISIT&&!leaving&&!welcoming&&!duel&&!eventOn?.deck)try{localStorage.setItem('unit152.ui',JSON.stringify({view:roam?'free':view,fov:wideFov,who:stand?stand.who:who,self:lastSelf,looks,cast,storey:liftHome||storey,unit,evening:!litWas&&evening,real:litWas?litWas.real:real,rsMin,rsd:dayStr(rsDate),lamps:layWas,nomini:document.body.classList.contains('nomini'),mini:miniAt,doors:[...doorRest]}))}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>({r3:R3,b5:B5,cur:{m:3,name:state.name,pal:state.pal,kitchen:state.kitchen,out:state.out,items:state.items,src:state.src},player:{x:player.x,z:player.z,face:player.face},view,wallMode,evening,real,rsMin,rsd:dayStr(rsDate),editing}));
 
 /* ---------- designing together: both phones hold the same design, only changed pieces travel ---------- */
@@ -4670,7 +4696,8 @@ function liveCast(dt){if(VISIT)return;castLook-=dt;if(castLook<=0){castLook=.5;
   for(const f of castIn.values()){const m=floorMap(f.fat);if(!f.way&&!f.stage&&!m.ok[cellOf(m,f.x,f.z)])f.way=wayTo(f,roomy(f,(_,q)=>q[0]))}}
  if(!castIn.size)return;const hide=!!(liftHome||eventOn?.scene);sightF.setFromProjectionMatrix(sightM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
  for(const f of castIn.values()){if(!f.b)continue;thaw(f.b);f.shy-=dt;let sp=0;const at=f.way?.[0],me=Math.hypot(player.x-f.x,player.z-f.z);
-  if(f.stage)sp=liveOne(f,dt);
+  const held=!f.dr&&doorWait(f);if(f.dr)sp=doorStep(f,dt);else if(held);
+  else if(f.stage)sp=liveOne(f,dt);
   else if(at){const dx=at[0]-f.x,dz=at[1]-f.z,d=Math.hypot(dx,dz),ux=dx/(d||1),uz=dz/(d||1);
    // someone right in front: wait a moment, then choose another way
    const ahead=[...castIn.values(),...indoors(player.x,player.z)?[player]:[]].some(q=>{if(q===f)return false;const a=q.x-f.x,b=q.z-f.z,l=Math.hypot(a,b);return l<.6&&l>.01&&(a*ux+b*uz)/l>.6});
@@ -4681,7 +4708,7 @@ function liveCast(dt){if(VISIT)return;castLook-=dt;if(castLook<=0){castLook=.5;
    // you walk up close: they make room. While you furnish, everybody stays put
    if(me<.42&&f.shy<=0){f.shy=3;f.way=wayTo(f,roomy(f,nearest(f.x,f.z)))}
    else if(!editing&&(f.left-=dt)<=0){if(Math.random()<.8&&canUse(f)&&choose(f)){flow(f.b,f.g,dt);continue}f.near=Math.random()<.3&&indoors(player.x,player.z);const a=Math.random()*6.3;f.way=wayTo(f,roomy(f,f.near?nearest(player.x+Math.sin(a)*1.1,player.z+Math.cos(a)*1.1):anywhere));f.left=4}}
-  sightB.center.set(f.x,.9,f.z);f.g.visible=!hide&&sightF.intersectsSphere(sightB);f.t+=dt*sp*3.6;if(f.g.visible){stride(dt,sp,f.b,f.t);if(f.stage)figure(f,dt)}f.g.position.set(f.gx??f.x,0,f.gz??f.z);f.g.rotation.y=f.yaw??f.face;flow(f.b,f.g,dt)}}
+  sightB.center.set(f.x,.9,f.z);f.g.visible=!hide&&sightF.intersectsSphere(sightB);f.t+=dt*sp*3.6;if(f.g.visible){stride(dt,Math.abs(sp),f.b,f.t);if(f.stage)figure(f,dt)}f.g.position.set(f.gx??f.x,0,f.gz??f.z);f.g.rotation.y=f.yaw??f.face;if(f.dr&&f.g.visible)doorHand(f,f.g,dt);flow(f.b,f.g,dt)}}
 // the People tab follows pets that come and go elsewhere: the shop, undo, another design
 function drawHouse(){const k=state.items.filter(o=>CAT[o.t]?.pet).map(breed).join()+'|'+cast;if(k===houseKey)return;houseKey=k;if(chosen&&!livesHere(chosen))chosen='';drawWho()}
 /* ---------- people use the home: they sit, lie down, watch TV, look at art, pour a drink, cook, read, type and look out. You do it by tapping a piece or by standing still for a while; the others in the home choose for themselves ---------- */
@@ -4769,6 +4796,7 @@ const HANDS={glass:()=>{const g=new THREE.Group(),m=new THREE.MeshStandardMateri
  stream:()=>new THREE.Mesh(new THREE.CylinderGeometry(.004,.003,1,8),new THREE.MeshStandardMaterial({color:'#e2a24a',roughness:.15})),
  remote:()=>{const g=new THREE.Group(),o=new THREE.Mesh(new RoundedBoxGeometry(.04,.016,.15,2,.006),new THREE.MeshStandardMaterial({color:'#17181b',roughness:.5})),r=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.004,10),new THREE.MeshStandardMaterial({color:'#5fb0ff',roughness:.4}));r.position.set(0,.009,.05);g.add(o,r);return g},
  book:()=>{const g=new THREE.Group(),c=new THREE.MeshStandardMaterial({color:'#7a5a44',roughness:.8}),w=new THREE.MeshStandardMaterial({color:'#f5f0e4',roughness:1});for(const s of[-1,1]){const h=new THREE.Group();for(const[W,t,y,m]of[[.125,.004,0,c],[.118,.012,.008,w]]){const q=new THREE.Mesh(new THREE.BoxGeometry(W,t,.19),m);q.position.set(s*W/2,y,0);h.add(q)}h.rotation.z=s*.16;g.add(h)}const leaf=new THREE.Mesh(new THREE.PlaneGeometry(.115,.185),Object.assign(w.clone(),{side:THREE.DoubleSide}));leaf.geometry.rotateX(-Math.PI/2);leaf.geometry.translate(.058,0,0);leaf.position.y=.017;g.add(leaf);g.leaf=leaf;return g},
+ bottle:()=>{const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:'#3f6b3a',roughness:.18,envMapIntensity:1}),b=new THREE.Mesh(new THREE.LatheGeometry([[0,-.105],[.027,-.105],[.031,-.098],[.031,.03],[.028,.045],[.0145,.078],[.0135,.092],[0,.092]].map(q=>new THREE.Vector2(...q)),24),m),l=new THREE.Mesh(new THREE.CylinderGeometry(.0316,.0316,.07,24,1,true),new THREE.MeshStandardMaterial({color:'#f3efe2',roughness:.6})),c=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.016,18),new THREE.MeshStandardMaterial({color:'#f4f4f0',roughness:.4}));l.position.y=-.03;c.position.y=.095;b.castShadow=true;g.add(b,l,c);g.cap=c;return g},
  pan:()=>{const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:'#2b2d30',roughness:.45,metalness:.3,side:THREE.DoubleSide}),b=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.085,0],[.098,.012],[.108,.05],[.111,.05],[.1,.008],[.09,-.003]].map(q=>new THREE.Vector2(...q)),32),m),w=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.002,28),new THREE.MeshStandardMaterial({color:'#c8702e',roughness:.35})),h=new THREE.Mesh(new THREE.CylinderGeometry(.009,.011,.16,10),m);w.position.y=.024;h.rotation.set(1.45,0,0);h.position.set(0,.05,-.185);h.scale.z=.6;b.castShadow=true;g.add(b,w,h);return g},
  spoon:()=>{const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:'#9c6b3f',roughness:.7}),a=new THREE.Mesh(new THREE.CylinderGeometry(.006,.007,.28,10),m),b=new THREE.Mesh(new THREE.SphereGeometry(.024,12,8),m);b.scale.set(1,1.3,.4);b.position.y=-.15;g.add(a,b);return g}};
 function inHand(d,n){d.hands||={};let o=d.hands[n];if(!o||o.parent!==d.b.g){if(o)scrap(o);o=d.hands[n]=HANDS[n]();d.b.g.add(o)}o.visible=true;return o}
@@ -4856,21 +4884,22 @@ const DO={
  lie(d,o){if(d.b.chair)return false;for(const q of o?[o]:state.items.filter(q=>q.t==='bed'||q.t==='sofa').sort(()=>Math.random()-.5)){if(!objById.has(q.id))continue;const s=q.t==='bed'?bedPlace(d,q):sofaPlace(d,q);if(s)return begin(d,'lie',s)}return false},
  art(d,o){const q=o||oneOf(state.items.filter(PICS));return!!q&&begin(d,'art',standBy(d,q,0,.75,size(q).w>1?1.7:1.35),{o:q})},
  mirror(d,o){const q=o||oneOf(state.items.filter(q=>q.t==='mirror'));return!!q&&begin(d,'mirror',standBy(d,q,0,.5,.95))},
- drink(d,o){const q=o||oneOf(state.items.filter(POURS));if(!q||!objById.has(q.id))return false;const x=q.t==='kbase'?atSink(q):0;return begin(d,'drink',standBy(d,q,x,size(q).d/2,size(q).d/2+.3))},
+ drink(d,o){const q=o||oneOf(state.items.filter(POURS));if(!q||!objById.has(q.id))return false;if(OPENS1.has(q.t))return openAct(d,q);const x=q.t==='kbase'?atSink(q):0;return begin(d,'drink',standBy(d,q,x,size(q).d/2,size(q).d/2+.3))},
+ robe(d,o){const q=o||oneOf(state.items.filter(o=>['wardrobe','tallcab'].includes(o.t)));return!!q&&openAct(d,q)},
  cook(d,o){const q=o||oneOf(state.items.filter(COOKS));if(!q)return false;return begin(d,'cook',standBy(d,q,nearHob(q),size(q).d/2,size(q).d/2+.27),{o:q})},
  read(d,o){const q=o||oneOf(state.items.filter(q=>q.t==='shelf'));return!!q&&begin(d,'reads',standBy(d,q,0,size(q).d/2,size(q).d/2+.45))},
  view(d){const wet=new Set(state.items.filter(o=>o.t==='toilet').map(o=>roomIn1(...inFront(o,.3)))),l=glassMeshes.map(m=>m.userData.box).filter(b=>b&&!wet.has(roomIn1((b[0]+b[2])/2+(b[2]-b[0]>b[3]-b[1]?0:.5),(b[1]+b[3])/2+(b[2]-b[0]>b[3]-b[1]?.5:0)))&&!wet.has(roomIn1((b[0]+b[2])/2-(b[2]-b[0]>b[3]-b[1]?0:.5),(b[1]+b[3])/2-(b[2]-b[0]>b[3]-b[1]?.5:0))));if(!l.length)return false;const b=oneOf(l),x=(b[0]+b[2])/2,z=(b[1]+b[3])/2,w=b[2]-b[0]>b[3]-b[1],s=[1,-1].find(s=>indoors(x+(w?0:s*.5),z+(w?s*.5:0)));if(!s)return false;return viewAt(d,standBy(d,{id:'w'+x+z,t:'mirror',x,z,r:w?s>0?0:180:s*90},0,.35,.55))},};
 // one tap: does the piece's thing, or the next one when you are already at it
-function useTap(e){if(editing||eventOn||calling||duel||VISIT&&!person||!canUse(self1)||stand||!indoors(player.x,player.z))return false;const g=pickItem(e),o=g?.userData.item;if(!o){tellOnce();return false}self1.x=player.x;self1.z=player.z;const on=self1.stage==='on'&&self1.spot;
+function useTap(e){if(editing||eventOn||calling||duel||VISIT&&!person||!canUse(self1)||stand||!indoors(player.x,player.z))return false;if(doorTap(e))return true;if(self1.dr)doorEnd(self1);const g=pickItem(e),o=g?.userData.item;if(!o){tellOnce();return false}self1.x=player.x;self1.z=player.z;const on=self1.stage==='on'&&self1.spot;
  if(isTV(o)){if(self1.tv===o.id){self1.zap=1;return true}if(on&&['sit','read','tv'].includes(self1.act)&&tvFrom(self1.spot)?.id===o.id){self1.act='tv';self1.set=o.id;self1.at=0;self1.zapAt=1.2;return true}return DO.tv(self1,o)}
  if(on&&self1.spot.o===o&&o.t==='sofa'){if(self1.act==='lie'){self1.act='sit';self1.at=0;return true}const s=sofaPlace(self1,o,self1.spot);if(s){self1.spot=s;self1.act='lie';self1.tv=null;emptyHands(self1);self1.at=0;return true}return true}
- const k=o.t==='bed'?'lie':SEATS.has(o.t)?'sit':PICS(o)?'art':o.t==='mirror'?'mirror':COOKS(o)&&(!POURS(o)||on&&self1.act==='drink'&&self1.spot.o===o)?'cook':POURS(o)?'drink':o.t==='shelf'?'read':'';
+ const k=o.t==='bed'?'lie':SEATS.has(o.t)?'sit':PICS(o)?'art':o.t==='mirror'?'mirror':COOKS(o)&&(!POURS(o)||on&&self1.act==='drink'&&self1.spot.o===o)?'cook':POURS(o)?'drink':o.t==='shelf'?'read':OPENS1.has(o.t)?'robe':'';
  if(['desk','gdesk','wdesk','bidesk'].includes(o.t)){const s=state.items.filter(q=>['chair','gchair','seat'].includes(q.t)&&Math.hypot(q.x-o.x,q.z-o.z)<1.5).flatMap(seatsOf).find(s=>deskBy(s)===o);return s?DO.sit(self1,s.o):false}
  return k?!!DO[k](self1,o):false}
 // said once, the first time somebody taps the floor to walk
 function tellOnce(){if(VISIT||view!=='third')return;try{if(localStorage.getItem('unit152.uses'))return;localStorage.setItem('unit152.uses','1')}catch(e){return}toast('Tap the sofa, bed or TV to use it')}
 /* what the others feel like doing next, and for how long in seconds */
-const FEEL={sit:[4,18,40],tv:[3,25,60],lie:[2,20,50],art:[3,9,18],mirror:[.7,5,8],drink:[2.2,12,13],cook:[1.6,12,24],read:[1.2,12,24],view:[1.4,8,16]};
+const FEEL={sit:[4,18,40],tv:[3,25,60],lie:[2,20,50],art:[3,9,18],mirror:[.7,5,8],drink:[2.2,12,13],cook:[1.6,12,24],read:[1.2,12,24],view:[1.4,8,16],robe:[1.6,9,9]};
 function choose(d,only){let l=Object.keys(FEEL).filter(k=>k!==d.was&&(!only||only.includes(k)));for(let i=0;i<5&&l.length;i++){let r=Math.random()*l.reduce((a,k)=>a+FEEL[k][0],0),k=l[0];for(const q of l)if((r-=FEEL[q][0])<0){k=q;break}l=l.filter(q=>q!==k);if(DO[k](d)){const[,a,b]=FEEL[k];d.left=a+Math.random()*(b-a);d.was=k;return true}}return false}
 /* every frame: go there, settle, do it, get up */
 function carryOn(d,dt){if(!d.stage)return 0;const s=d.spot,p=d.b,v=WHO[d.ME?who:d.k]?.v||1;let sp=0;d.at+=dt;
@@ -4881,7 +4910,7 @@ function carryOn(d,dt){if(!d.stage)return 0;const s=d.spot,p=d.b,v=WHO[d.ME?who:
   const ahead=d.way[0]&&doers().find(q=>q!==d&&(q.ME?!!person&&!liftHome:q.b)&&Math.hypot(((q.ME?player.x:q.x)-d.x),((q.ME?player.z:q.z)-d.z))<.5&&off(Math.atan2((q.ME?player.x:q.x)-d.x,(q.ME?player.z:q.z)-d.z),d.face)<.9);
   if(ahead&&(d.wait+=dt)<1.4)return 0;if(!ahead)d.wait=0;if(!d.way.length){s.end=[d.x,d.z];if(s.a==null){d.left-=dt;if(d.left<0)quit(d,true);return 0}d.stage='in'}else if(step(...d.way[0]))d.way.shift();return sp}
  if(d.stage==='in'){const to=s.thin?.[d.thin||=0];if(to){if(step(...to))d.thin++;return sp}const there=step(...s.stance);if(there){turnTo(d,s.a,dt*7);if(off(d.face,s.a)<.12){d.stage='on';d.at=0}}return sp}
- if(d.stage==='on'){d.left-=dt;const lying=d.act==='lie';d.down=Math.min(1,d.down+dt/1.1);if(d.down===1)d.lay=Math.max(0,Math.min(1,d.lay+(lying?1:-1)*dt/1.5));if(s.y===undefined)turnTo(d,s.a+(d.look||0),dt*5);if(d.left<0||d.done){d.done=0;quit(d)}}
+ if(d.stage==='on'){if(d.act==='open'){d.left=9;sp=openStep(d,dt)}d.left-=dt;const lying=d.act==='lie';d.down=Math.min(1,d.down+dt/1.1);if(d.down===1)d.lay=Math.max(0,Math.min(1,d.lay+(lying?1:-1)*dt/1.5));if(s.y===undefined)turnTo(d,s.a+(d.look||0),dt*5);if(d.left<0||d.done){d.done=0;quit(d)}}
  if(d.stage==='off'){emptyHands(d);if(d.lay>0)d.lay=Math.max(0,d.lay-dt/(d.hush||1.3));else if(d.down>0){d.down=Math.max(0,d.down-dt/(d.hush||1));if(!d.down)melt(p,.5)}else if(d.thin>0){if(step(...s.thin[d.thin-1]))d.thin--}else if(!s.end||step(...s.end))quit(d,true)}
  return sp}
 /* from one pose to the next without a jump. `shown` is how the figure looked in the last picture; after `melt` it goes from there to whatever the poses ask for, in `s` seconds. While that lasts the bones hold a mixture, so `thaw` puts back what was asked for before the next step is worked out */
@@ -4923,7 +4952,7 @@ function atEase(d,p,u,f,n){if(p.chair)return;const B=p.B,w=Math.tanh(2.6*Math.si
  ['l','r'].forEach((s,i)=>{const g=sideOf(s),free=Math.max(0,-g*w),q=feet[i];footAt(p,s,[q.x+g*(.022+.03*free)*u*f,q.y,q.z+(.075*free-.02)*u*f],[g*(.16+.2*free),.1,1],1,0,g*(.14+.16*free)*f)})}
 const idly=(n,a,b)=>Math.sin(n*a)*.6+Math.sin(n*b+1.3)*.4;
 const POSES={
- walk(){},
+ walk(){},open(q){openPose(q)},
  sit({d,p,B,u,k,l,n,hand}){if(l>.01)return POSES.lie(arguments[0]);if(!p.chair){d.cross??=Math.random()<.5&&d.spot.y<.6;d.crossK=Math.max(0,Math.min(1,(d.crossK||0)+(d.down===1&&d.stage==='on'&&d.at>2?.012:-.05)))}
   B.head.rotation.y=.45*idly(n,.31,.17)*k;B.neck_01.rotation.y=.15*idly(n,.31,.17)*k;const c=d.crossK||0;for(const s of['l','r'])onThigh(p,s,k,s===d.side?.7:.58)},
  lie({d,p,B,u,k,l,n,hand}){d.kneeUp??=Math.random()<.6;d.behind??=Math.random()<.6;d.cross=false;d.crossK=0;const m=smooth(l);B.head.rotation.y=.35*idly(n,.13,.07)*m;for(const s of['l','r'])if(m<1)onThigh(p,s,k);if(m>0){const s=d.side,o=s==='l'?'r':'l',g=sideOf(s),br=Math.sin(n*1.7)*.003;onBelly(p,o,-g*.02,d.behind?-.13:-.17,m,br);if(d.behind)handAt(p,s,crownAt(p,g*.035,.07,-.105),turned(p,'head',[-g,.3,0]),turned(p,'head',[0,0,1]),turned(p,'head',[g,.5,-.1]),m,.15);else onBelly(p,s,g*.05,-.07,m,br)}},
@@ -4958,19 +4987,253 @@ function viewing(d,dt){if(d.at>.9&&!d.tv&&tvOn(d.set,d)){d.tv=d.set;TELE.get(d.t
  const v=TELE.get(d.tv);if(v&&(d.zap||d.at>d.zapAt)){zap(v);v.by.add(d);d.press=1;d.zapAt=d.zap?d.at+14:d.at+(--d.flips>0?1.6+Math.random()*1.4:14+Math.random()*16);if(d.flips<=0)d.flips=1+Math.random()*4|0;d.zap=0}d.press=Math.max(0,(d.press||0)-dt*1.3);return!!v}
 /* in the frame loop, after you have taken your step */
 let idleFor=0;
-function liveUse(dt,moving){if(self1.of!==person)quit(self1,true);self1.b=person;self1.fat=R;self1.g=avatar;const ok=canUse(self1)&&!stand&&!eventOn&&!calling&&!duel&&!liftHome&&!editing;
+function liveUse(dt,moving){if(self1.of!==person){quit(self1,true);if(self1.dr)doorEnd(self1)}self1.b=person;self1.fat=R;self1.g=avatar;const ok=canUse(self1)&&!stand&&!eventOn&&!calling&&!duel&&!liftHome&&!editing;
  if(self1.stage&&(!ok||moving))quit(self1,true);if(self1.stage&&self1.stage!=='go'&&player.target)quit(self1,true);self1.of=person;
- if(self1.stage){idleFor=0;const s=carryOn(self1,dt);if(self1.stage&&self1.stage!=='go'){if(s){player.walkT+=dt*s*3.6;stride(0,s)}figure(self1,dt);if(self1.stage){ring.visible=false;avatar.position.set(self1.gx??self1.x,0,self1.gz??self1.z);avatar.rotation.y=self1.yaw??self1.face;if(view!=='first'){player.face=avatar.rotation.y;self1.faced=''}
+ if(self1.dr)idleFor=0;else if(self1.stage){idleFor=0;const s=carryOn(self1,dt);if(self1.stage&&self1.stage!=='go'){if(s){player.walkT+=dt*s*3.6;stride(0,Math.abs(s))}figure(self1,dt);if(self1.stage){ring.visible=false;avatar.position.set(self1.gx??self1.x,0,self1.gz??self1.z);avatar.rotation.y=self1.yaw??self1.face;if(view!=='first'){player.face=avatar.rotation.y;self1.faced=''}
    // first person starts by looking where the figure looks, and is free to turn from there
-   else if(self1.stage==='on'&&self1.faced!==self1.act+self1.spot.key){self1.faced=self1.act+self1.spot.key;const b=self1.act==='lie'&&self1.spot.bed;player.face=(b?b.a:self1.spot.a)+Math.PI;player.fpPitch=b?.12:self1.act==='art'?0:REST}}}if(!self1.stage){self1.gx=self1.gz=self1.yaw=undefined}}
+   else if(self1.stage==='on'&&self1.faced!==self1.act+self1.spot.key){self1.faced=self1.act+self1.spot.key;const b=self1.act==='lie'&&self1.spot.bed;player.face=(b?b.a:self1.spot.a+(self1.act==='open'?openGlance(self1):0))+Math.PI;player.fpPitch=b?.12:self1.act==='art'?0:REST}}}if(!self1.stage){self1.gx=self1.gz=self1.yaw=undefined}}
  // left alone for a while, you find something to do in the same room
- else if(ok&&view==='third'&&!moving&&!player.target&&!stroll.length&&!still.matches&&indoors(player.x,player.z)&&!VISIT&&!document.body.classList.contains('drawer')&&performance.now()-touched>25000){if((idleFor+=dt)>8){idleFor=0;self1.x=player.x;self1.z=player.z;const r=roomIn1(self1.x,self1.z),was=self1.was;if(choose(self1,['sit','tv','art','mirror','drink','read','view'])&&roomIn1(...self1.spot.stance)!==r){quit(self1,true);self1.was=was}}}
- flow(person,avatar,dt);livePads(dt);if(TELE.size)liveTele(dt);if(!VISIT)feelOne(dt)}
+ else if(ok&&view==='third'&&!moving&&!player.target&&!stroll.length&&!still.matches&&indoors(player.x,player.z)&&!VISIT&&!document.body.classList.contains('drawer')&&performance.now()-touched>25000){if((idleFor+=dt)>8){idleFor=0;self1.x=player.x;self1.z=player.z;const r=roomIn1(self1.x,self1.z),was=self1.was;if(choose(self1,['sit','tv','art','mirror','drink','read','view','robe'])&&roomIn1(...self1.spot.stance)!==r){quit(self1,true);self1.was=was}}}
+ if(self1.dr)doorHand(self1,avatar,dt);flow(person,avatar,dt);livePads(dt);if(TELE.size)liveTele(dt);if(ajar.size)liveAjar(dt);if(!VISIT)feelOne(dt)}
 let touched=performance.now();for(const e of['pointerdown','keydown','wheel'])addEventListener(e,()=>touched=performance.now(),{capture:true,passive:true});
 // one step for somebody who lives here (27b); once they are done they stand about for a moment
 function liveOne(f,dt){const sp=carryOn(f,dt);if(!f.stage)f.left=1.5+Math.random()*4;f.gx=f.gz=f.yaw=undefined;return sp}
 // first person sees from where the head is
-const headNow=new THREE.Vector3();function eyesAt(eye){if(self1.stage&&self1.stage!=='go'&&self1.spot.y!==undefined&&person&&!person.cat){avatar.updateWorldMatrix(true,false);frameOf(person,person.B.head,a1,q1);headNow.copy(a1.add(a2.set(0,.07,.08).applyQuaternion(q1)).multiplyScalar(person.k)).applyMatrix4(avatar.matrixWorld);headNow.y+=.24*self1.lay;return headNow}return headNow.set(player.x,eye,player.z)}
+const headNow=new THREE.Vector3();function eyesAt(eye){if(self1.stage&&self1.stage!=='go'&&self1.spot.y!==undefined&&person&&!person.cat){avatar.updateWorldMatrix(true,false);frameOf(person,person.B.head,a1,q1);headNow.copy(a1.add(a2.set(0,.07,.08).applyQuaternion(q1)).multiplyScalar(person.k)).applyMatrix4(avatar.matrixWorld);headNow.y+=.24*self1.lay;return headNow}if(self1.act==='open'&&self1.stage==='on')return headNow.set(self1.x,eye,self1.z);return headNow.set(player.x,eye,player.z)}
+/* ---------- doors: whoever comes to a shut one takes the handle, opens it, walks through and shuts it behind them. A tap on a door opens or shuts it for good. Pets, babies and a wheelchair find it opening by itself ---------- */
+// the floor an open leaf takes up where it stays. A door that rests shut takes none, since people open it
+function leafBoxes(){const bb=new THREE.Box3();return doorLeaves.filter(g=>g.userData.dr.rest).map(g=>{const D=g.userData.dr,k=D.k,y=g.scale.y;D.k=1;g.scale.y=1;setLeaf(g);g.updateMatrixWorld(true);bb.setFromObject(g);D.k=k;g.scale.y=y;setLeaf(g);g.updateMatrixWorld(true);const q=[bb.min.x,bb.min.z,bb.max.x,bb.max.z];q.leaf=1;return q})}
+const dV=new THREE.Vector3(),clamp1=v=>Math.max(0,Math.min(1,v));
+// from the door's own measure (c along the opening from the hinge, o out on the side it swings to) to the home, and back
+const doorSpotAt=(D,c,o)=>[D.hx+D.c[0]*c+D.o[0]*o,D.hz+D.c[1]*c+D.o[1]*o],doorIn=(D,x,z)=>[(x-D.hx)*D.c[0]+(z-D.hz)*D.c[1],(x-D.hx)*D.o[0]+(z-D.hz)*D.o[1]];
+// the grip that faces side s (1 where the leaf swings to), with the leaf open by k: its place, the way the grip runs and the way it looks
+function gripOf(g,s,k=g.userData.dr.k){const D=g.userData.dr,was=D.k,y=g.scale.y,at=k=>{D.k=k;setLeaf(g);g.updateMatrixWorld(true)},out=h=>dV.set(0,0,Math.sign(h.z)).transformDirection(h.g.matrixWorld);g.scale.y=1;
+ if(D.hand[0].side===undefined){at(0);for(const h of D.hand){out(h);h.side=dV.x*D.o[0]+dV.z*D.o[1]>0?1:-1}}
+ at(k);const h=D.hand.find(h=>h.side===s),p=new THREE.Vector3(h.x,1,h.z).applyMatrix4(h.g.matrixWorld),a=new THREE.Vector3(1,0,0).transformDirection(h.g.matrixWorld);out(h);const q={x:p.x,y:1,z:p.z,up:h.up,axis:h.up?[0,1,0]:[a.x,0,a.z],face:[dV.x,dV.z]};
+ g.scale.y=y;at(was);return q}
+const handy=d=>canUse(d)&&!d.b.chair,hereOf=d=>d.ME?player:d;
+// how far off, over the floor, a hand still gets hold of something at height y
+const reachOf=(p,y=1)=>{const u=tallOf(p),r=.6*u,h=1.42*u-y;return .88*(Math.sqrt(Math.max(.03,r*r-h*h))+.25*u)};
+// how far a leaf sweeps out from its hinge
+const sweepOf=D=>D.m==='slide'?0:D.m==='fold'?D.len/2:D.len;
+// the first shut door on somebody's way, and how far off it is
+function doorAhead(d,pts,far=1.25){const me=hereOf(d);let x=me.x,z=me.z,run=0;for(const[X1,Z1]of pts){const L=Math.hypot(X1-x,Z1-z);if(L>1e-6)for(const g of doorLeaves){const D=g.userData.dr;if(D.rest||D.k>.9&&(!D.by||D.by===d))continue;const[c0,o0]=doorIn(D,x,z),[c1,o1]=doorIn(D,X1,Z1);if(o0*o1>0||Math.abs(o0-o1)<1e-6)continue;const t=o0/(o0-o1),c=c0+(c1-c0)*t;if(c<-.05||c>D.len+.1)continue;const at=run+L*t;if(at<far)return{g,D,at,s:o0>=0?1:-1}}run+=L;if(run>far)return null;x=X1;z=Z1}return null}
+const freeFor=(x,z,fat)=>inHome(x,z)&&!colliders.some(([a,b,c,e])=>x>a-fat&&x<c+fat&&z>b-fat&&z<e+fat);
+/* where to stand at a door: `near` with the handle in front of you, `clear` out of the way of the leaf */
+function standsOf(D,s,fat,p){const n0=p?Math.max(.32,Math.min(.44,reachOf(p)*.72)):.44;const w=sweepOf(D),L=D.len,at=(c,o)=>doorSpotAt(D,c,o*s);
+ const pick=(c0,o0,min)=>{let b=null,bd=1e9;for(let c=.1;c<L+.75;c+=.07)for(let o=.3;o<1.15;o+=.07){if(s>0&&Math.hypot(Math.max(0,c),o)<min)continue;const d=Math.hypot(c-c0,(o-o0)*1.15);if(d<bd&&freeFor(...at(c,o),fat)){bd=d;b=[c,o]}}return b||[c0,o0]};
+ const f=Math.max(.16,fat-.02),sl=D.m==='slide',near=pick(sl?L*.55:L-.16,n0,0),clear=s>0&&w?pick(D.b?L*.85:L+.1,.56,w+f+.05):sl?near:pick(L*.62,.44,0);return{near:at(...near),clear:at(...clear),nc:near,cc:clear}}
+// is anybody else standing where the leaf would go
+function inSweep(D,but){if(D.m==='slide')return bodies().some(q=>q!==but&&(([c,o])=>c>-.1&&c<D.len&&Math.abs(o)<.28)(doorIn(D,q.x,q.z)));const w=sweepOf(D);return bodies().some(q=>{if(q===but)return false;const[c,o]=doorIn(D,q.x,q.z);if(Math.abs(o)<.3&&c>0&&c<D.len)return true;return o>0&&c>-.1&&Math.hypot(c,o)<w+.16&&Math.atan2(o,Math.max(.01,c))/(Math.PI/2)<D.k+.05})}
+function bodies(){const l=[...castIn.values()];if(!liftHome&&person)l.push(player);for(const p of pals4.values())if(p.b)l.push(p);for(const m of folk.values())if(m.g.visible)l.push(m.g.position);if(mate?.g.visible)l.push(mate.g.position);return l}
+/* starting: `to` is 1 or 0 when the door is to stay that way, and absent when somebody only wants to get through */
+function doorAct(d,g,s,o={}){const D=g.userData.dr;if(D.by)return false;const st=standsOf(D,s,d.fat||R,d.b);D.by=d;d.dr={g,D,s,st,ph:'to',t:0,k:0,w:0,all:0,...o};return true}
+function doorEnd(d,linger=0){const a=d.dr;if(!a)return;a.D.by=null;a.D.linger=linger;d.dr=null;if(d.b?.used&&!(d.stage&&d.stage!=='go')){melt(d.b,.4);loosen(d.b)}
+ // on from here
+ if(d.ME){if(d.stage==='go'&&d.spot){const e=d.spot.way.at(-1);if(e){player.target=null;d.way=wayTo({x:player.x,z:player.z,fat:R},nearest(...e))||d.way}}else if(stroll.length||player.target){const e=stroll.at(-1)||[player.target.x,player.target.z];if(indoors(...e)){const w=wayTo({x:player.x,z:player.z,fat:R},nearest(...e));if(w?.length){player.target=null;stroll=w}}}}
+ else if(d.way?.length){const e=d.way.at(-1);d.way=wayTo(d,nearest(...e))||d.way}}
+const setRest=(D,v)=>{D.rest=v;v===D.home?doorRest.delete(D.id):doorRest.set(D.id,v);colliders=[...colliders.filter(q=>!q.leaf),...leafBoxes()];persistUI()};
+// a step of it: answers with the pace, below nought when walking backwards
+function doorStep(d,dt){const a=d.dr,D=a.D,g=a.g,me=hereOf(d),L=D.len,u=tallOf(d.b),reachR=reachOf(d.b);if(!doorLeaves.includes(g)||!handy(d)){doorEnd(d);return 0}
+ a.t+=dt;a.all+=dt;if(a.all>14){doorEnd(d,.5);return 0}let sp=0;
+ const look=(x,z,r=6)=>{const w=Math.atan2(x-me.x,z-me.z);if(!d.ME)turnTo(d,w,dt*r);else if(view!=='first'){const f={face:player.face};turnTo(f,w,dt*r);player.face=f.face}},faceNow=()=>d.ME?player.face:d.face;
+ const go=(x,z,v)=>{const dx=x-me.x,dz=z-me.z,n=Math.hypot(dx,dz),m=Math.min(n,v*dt);if(n>1e-4){me.x+=dx/n*m;me.z+=dz/n*m}const f=faceNow(),along=n>1e-4?(dx*Math.sin(f)+dz*Math.cos(f))/n:1;sp=n>.02?(along<-.2?-1:1)*m/dt:0;return n-m<.015};
+ const grip=()=>gripOf(g,a.gs??=a.s),far=q=>Math.hypot(q.x-me.x,q.z-me.z),
+  // the body turns towards the door more than towards the handle
+  turnIn=(q,r)=>{const n=[-D.o[0]*a.s,-D.o[1]*a.s];look(me.x+n[0]*.3+(q.x-me.x)*.75,me.z+n[1]*.3+(q.z-me.z)*.75,r)};
+ // the hand holds the face it can see. When the leaf turns edge-on it lets go, and takes the other lever if it is still near
+ const holdOn=(w,q)=>{const e=D.m==='slide'?0:doorIn(D,me.x,me.z),n=D.k*Math.PI/2,sees=e?(e[1]*Math.cos(n)-e[0]*Math.sin(n))/(Math.hypot(...e)||1):0,v=sees>.06?1:sees<-.06?-1:0;if(e&&!D.b&&v!==a.gs){w=0;if(v&&a.w<.15)a.gs=v}a.want=w*clamp1(1-(far(q)-reachR-.06*u)/.12)};a.want=0;
+ // the hand on the side of the hinge, so that the leaf passes in front of nobody; for shutting from inside, the other one
+ const choose=q=>{const f=Math.atan2(-D.o[0]*a.s,-D.o[1]*a.s),h=doorSpotAt(D,0,0),x=(h[0]-me.x)*Math.cos(f)-(h[1]-me.z)*Math.sin(f);a.hand=d.b.elder?'l':(x>0?'l':'r')};
+ if(a.ph==='walk'){// to a door that was tapped from further off
+  const w=a.way[0];if(!w){a.ph=a.to===0?'shut':'to';a.t=0;return 0}const n=Math.hypot(w[0]-me.x,w[1]-me.z);look(w[0],w[1],9);const o=off(Math.atan2(w[0]-me.x,w[1]-me.z),faceNow());if(go(w[0],w[1],(n<.05?.5:1.5)*(view!=='first'&&o>1.1?.2:1)))a.way.shift();return sp}
+ if(a.ph==='to'){const[x,z]=a.st.near,n=Math.hypot(x-me.x,z-me.z);if(n>.5)look(x,z,9);else turnIn(grip(),8);const there=go(x,z,n>.4?1.25:.8),q=grip(),w=Math.atan2(q.x-me.x,q.z-me.z);if(there&&(view==='first'&&d.ME||off(w,faceNow())<.75)||a.t>3){a.ph='open';a.t=0;a.k0=D.k;choose()}return sp}
+ if(a.ph==='open'){const k=smooth(clamp1((a.t-.55)/1.05));D.k=Math.max(D.k,a.k0+(1-a.k0)*k);a.press=clamp1((a.t-.4)/.12)*clamp1((1-a.t)/.3);const q=grip();holdOn(1,q);if(a.t<.55)turnIn(q,6);
+  if(a.s>0){const e=smooth(clamp1((a.t-.55)/.7));if(e>0){const[x0,z0]=a.st.near,[x1,z1]=a.st.clear;go(x0+(x1-x0)*e,z0+(z1-z0)*e,1.2)}turnIn(q,4)}
+  else if(k>.22&&D.m!=='slide'){const[x,z]=doorSpotAt(D,L*.6,a.to===1?-.18:-.05);go(x,z,.75);turnIn(q,3)}else turnIn(q,4);
+  if(a.to===1){if(a.t>1.75){if(!D.rest)setRest(D,1);a.ph='end';a.t=0}}
+  else if(a.keys&&a.t>1.2){doorEnd(d,1.6);return sp}
+  else if(a.s>0?a.t>1.35:a.t>1){a.ph='thru';a.t=0;const c=D.b?L*.66:a.s>0?Math.min(L*.58,.43):L*.6;a.go=a.s>0?[doorSpotAt(D,c,.3),doorSpotAt(D,c,-(D.m==='steel'?.55:.5))]:[doorSpotAt(D,c,0),doorSpotAt(D,c,.62)]}
+  return sp}
+ if(a.ph==='thru'){D.k=Math.min(1,D.k+dt*1.5);const[x,z]=a.go[0];if(a.s<0){const q=grip();holdOn(1,q)}look(x,z,7);const near=go(x,z,1.05*(WHO[d.ME?who:d.k]?.v||1));if(near)a.go.shift();
+  const[,o]=doorIn(D,me.x,me.z),next=a.go.length?0:1;
+  if(D.rest){if(next)doorEnd(d);return sp}
+  if(!next&&!(a.s>0?o<.38:o>.5))return sp;
+  // somebody else is coming, or the door is wanted open: leave it to them
+  if(performance.now()-(D.asked||-1e9)<500||bodies().some(q=>q!==me&&(([c,o])=>c>-.1&&c<L+.1&&Math.abs(o)<.35)(doorIn(D,q.x,q.z)))){doorEnd(d,1.2);return sp}
+  a.s=a.gs=-a.s;if(a.s>0&&!D.b&&D.m!=='slide')a.gs=-1;a.st=standsOf(D,a.s,d.fat||R,d.b);a.ph='shut';a.t=0;a.w=Math.min(a.w,.3);return sp}
+ if(a.ph==='shut'){
+  if(a.hand2===undefined){a.hand2=1;a.stand=a.s>0?a.st.clear:doorSpotAt(D,L*(D.b?.62:.55),-.42);
+   // which hand: the one that will be nearest the handle once the body has turned to the door
+   const f=Math.atan2(-D.o[0]*a.s,-D.o[1]*a.s),q=gripOf(g,a.s,a.s>0?.6:.15),x=(q.x-a.stand[0])*Math.cos(f)-(q.z-a.stand[1])*Math.sin(f);const h=d.b.elder?'l':x>0?'l':'r';if(h!==a.hand){a.hand=h;a.w=0;melt(d.b,.35)}a.caught=0}
+  const q=grip(),dist=far(q);turnIn(q,a.t<.6?7:5);
+  if(!a.caught){holdOn(clamp1(a.t/.25),q);if(a.w>.75||a.t>1.1)a.caught=1;
+   // on the inside the walk goes on while the hand finds the handle
+   if(a.s<0&&dist>reachR*.8)go(...doorSpotAt(D,Math.min(L*.5,.36),D.b?.2:Math.min(.5,L*.45)),.5);return sp}
+  const slow=D.k>.05&&dist>reachR?.08:a.s>0?.62:.55,still=go(a.stand[0],a.stand[1],slow);
+  // the leaf follows the hand: as far shut as it must be to stay within reach, and on by itself once the feet are still
+  let k=D.k;for(;k>0;k-=.02){const e=gripOf(g,a.s,k);if(Math.hypot(e.x-me.x,e.z-me.z)<=reachR)break}k=Math.max(0,k);let to=still?0:Math.min(D.k,k);
+  if(a.s>0&&sweepOf(D)){const[c,o]=doorIn(D,me.x,me.z);if(Math.hypot(c,o)<sweepOf(D)+.17)to=Math.max(to,Math.min(D.k,Math.atan2(o,Math.max(.01,c))/(Math.PI/2)+.3))}
+  if(to<D.k&&!inSweep(D,me)){a.v=Math.min(1.15,(a.v||0)+dt*3);const pace=a.v*Math.min(1,.3+D.k*3);D.k=Math.max(to,D.k-pace*dt)}else a.v=0;
+  holdOn(1,grip());if(D.k<=.001){D.k=0;a.done=(a.done||0)+dt;if(a.done>.16){if(a.to===0&&D.rest)setRest(D,0);a.ph='end';a.t=0}}else if(a.t>6){doorEnd(d,.3)}return sp}
+ // let go of the handle
+ a.want=0;if(a.t>.3)doorEnd(d);return sp}
+/* the hand on the handle, laid over walking or standing. Called once the figure is in its place */
+const dA=new THREE.Vector3(),dF=new THREE.Vector3();
+function reachOut(d,grp,q,w,hand,o={}){const p=d.b,B=p.B,u=tallOf(p),yaw=grp.rotation.y,C=Math.cos(yaw),N=Math.sin(yaw),X=q.x-grp.position.x,Z=q.z-grp.position.z,lx=X*C-Z*N,lz=X*N+Z*C,turn=(v,x,z)=>v.set(x*C-z*N,v.y,x*N+z*C),g=sideOf(hand);
+ // the back gives a little towards something further off
+ const more=clamp1((Math.hypot(lx,lz)-.36*u)/(.3*u))*w;B.spine_01.rotation.x+=.13*more;B.spine_02.rotation.x+=.08*more;B.spine_02.rotation.y+=-g*.2*more+.22*Math.max(-1,Math.min(1,Math.atan2(lx,Math.max(.1,lz))))*w;B.neck_01.rotation.x+=.1*w;B.head.rotation.y+=.35*Math.max(-1,Math.min(1,Math.atan2(lx,Math.max(.1,lz))))*w;
+ dA.set(0,q.axis[1],0);turn(dA,q.axis[0],q.axis[2]);dF.set(0,0,0);turn(dF,-q.face[0],-q.face[1]);
+ if(q.up){// an upright bar: the thumb is on top
+  holdAt(p,hand,[lx,q.y,lz],dA,dF,.012,[g*.7,-1,-.35],w,1.15,.8,.7)}
+ else{// a lever: the palm lies on it with the fingers over the far side, and turns on it as the leaf swings
+  dA.copy(dF);dA.y=0;handAt(p,hand,[lx,q.y+.013,lz],dA,[dF.x*.25,-1,dF.z*.25],[g*.6,-1,-.35],w,1.0,.65,.92,-.35)}}
+function doorHand(d,grp,dt){const a=d.dr;if(!a)return;const p=d.b;a.w+=Math.max(-dt*3.6,Math.min(dt*3.2,(a.want||0)-a.w));if(a.w<.004||!a.hand)return;
+ p.used=1;p.idle=0;p.fid='';unfidget(p);p.nk=1;for(const s of['l','r']){curl(p,s,.35,.2);limp(p,s)}const q=gripOf(a.g,a.gs??a.s);q.y=1.0-.022*(a.press||0);reachOut(d,grp,q,smooth(a.w),a.hand)}
+/* you: the door takes over for the second or so it needs, and hands the walk back. Answers with the pace, or null when there is no door in it */
+function doorMe(dt,ix,iz,yaw){const d=self1;d.b=person;d.fat=R;if(!d.stage||d.stage==='go'){d.x=player.x;d.z=player.z;d.face=avatar.rotation.y}const keys1=(ix||iz)&&view!=='top';if(liftHome||eventOn?.scene||editing||!person){if(d.dr)doorEnd(d);return null}
+ let dir=null;if(keys1){const l=Math.hypot(ix,iz);dir=[(Math.cos(yaw)*ix+Math.sin(yaw)*iz)/l,(-Math.sin(yaw)*ix+Math.cos(yaw)*iz)/l]}
+ if(d.dr){const a=d.dr;if(!keys1||a.keys&&dir[0]*a.dir[0]+dir[1]*a.dir[1]>-.2&&a.ph!=='shut'&&a.ph!=='end'){return doorStep(d,dt)}doorEnd(d,1.2)}
+ if(d.stage&&d.stage!=='go')return null;
+ const pts=keys1?[[player.x+dir[0]*.8,player.z+dir[1]*.8]]:player.target?[[player.target.x,player.target.z],...(d.stage==='go'?d.way:stroll)]:null,h=pts&&doorAhead(d,pts,keys1?.62:1.1);if(!h)return null;
+ if(handy(d)&&!stand){if(doorAct(d,h.g,h.s,keys1?{keys:1,dir}:{}))return doorStep(d,dt);h.D.asked=performance.now();return 0}
+ h.D.call=performance.now();return h.D.k<.8&&h.at<(h.s>0?sweepOf(h.D)+R+.12:.5)?0:null}
+// the others: true while they wait for a door that opens by itself or that somebody else has in hand
+function doorWait(f){const h=f.way?.length&&(!f.stage||f.stage==='go')&&doorAhead(f,f.way);if(!h)return false;if(handy(f)&&!editing&&doorAct(f,h.g,h.s))return false;if(h.D.by)h.D.asked=performance.now();else h.D.call=performance.now();return h.D.k<.85&&h.at<(h.s>0?sweepOf(h.D)+f.fat+.2:.55)}
+// doors nobody has a hand on
+function liveDoors(dt){const now=performance.now();for(const g of doorLeaves){const D=g.userData.dr;if(D.by){if(D.by.dr?.D===D){setLeaf(g);continue}D.by=null}D.linger=Math.max(0,(D.linger||0)-dt);let to=D.rest;
+  if(!D.rest){if(D.linger>0||now-(D.call||-1e9)<600)to=1;else for(const q of bodies()){const[c,o]=doorIn(D,q.x,q.z);if(c<-.15||c>D.len+.15||Math.abs(o)>.95)continue;const own=q===player&&!stand&&handy({b:person})||castIn.size&&[...castIn.values()].includes(q)&&handy(q);if(Math.abs(o)<.4||!own)to=1}}
+  if(to<D.k&&inSweep(D))to=D.k;if(to!==D.k){D.v=Math.min(1.3,(D.v||0)+dt*2.5);const n=D.v*Math.min(1,.25+4*Math.min(1,Math.abs(to-D.k)));D.k=to>D.k?Math.min(to,D.k+n*dt):Math.max(to,D.k-n*dt);redraw=true;setLeaf(g)}else D.v=0}}
+// a tap on a leaf: you go there and open it, or shut it, and so it stays
+function doorTap(e){if(eventOn&&!eventOn.hall||calling||duel||liftHome||!person)return false;setRay(e);const seen=g=>g.visible&&(g.userData.k??1)>.5,h=ray.intersectObjects(doorLeaves.filter(seen),true)[0];if(!h)return false;
+ const it=ray.intersectObjects(furn.children,true).find(q=>q.object.visible&&q.object.parent.visible&&!CAT[q.object.userData.root?.userData.item.t]?.flat),w=ray.intersectObjects(wallMeshes.filter(m=>m.visible),false)[0];if(it&&it.distance<h.distance||w&&w.distance<h.distance-.03)return false;
+ let g=h.object;while(g&&!doorLeaves.includes(g))g=g.parent;const D=g.userData.dr,to=D.rest?0:1;if(D.by)return true;if(stand||person.crawl)return false;if(self1.dr)doorEnd(self1);
+ if(!handy(self1)){if(!canUse(self1))return false;setRest(D,to);return true}
+ // from whichever side is nearer on foot
+ let best=null,bl=1e9;for(const s of[1,-1]){const st=standsOf(D,s,R,person),p=to?st.near:doorSpotAt(D,D.len*.6,s>0?(D.m==='slide'?.44:D.b?.6:.62):.3*s),w=wayTo({x:player.x,z:player.z,fat:R},nearest(...p));if(!w)continue;const e=w.at(-1)||[player.x,player.z];if(Math.hypot(e[0]-p[0],e[1]-p[1])>.5)continue;let l=0,x=player.x,z=player.z,cross=0;for(const[a,b]of w){l+=Math.hypot(a-x,b-z);const o0=doorIn(D,x,z),o1=doorIn(D,a,b);if(o0[1]*o1[1]<0&&!D.rest)cross=3;x=a;z=b}l+=cross;if(l<bl){bl=l;best={s,way:[...w,p]}}}
+ if(!best)return false;quit(self1,true);self1.fat=R;player.target=null;stroll=[];marker.visible=false;return doorAct(self1,g,best.s,{to,ph:'walk',way:best.way,all:-Math.min(20,bl)})}
+/* ---------- fridges, wardrobes and tall cupboards open. The piece itself is a solid block; while somebody uses it, a second copy stands in for it: hollow, filled, with its fronts on hinges (`leafOf` and `hollow` in 10). Afterwards the copy goes and the block is back ---------- */
+var OPENS1=new Set(['fridge','wardrobe','tallcab']),ajar=new Map();
+// left and right of the opening behind the fronts that are used
+function ajarSpan(w){const n=Math.max(1,Math.round(w/.5)),l=AJAR.pick;return[-w/2+w/n*Math.min(...l),-w/2+w/n*(Math.max(...l)+1)]}
+/* what is inside. `inner` is the hollow: [left, right, bottom, top, back, front] */
+const jarOf=(g,x,y,z,r,h,c,lid='#e9e6de')=>{cyl(g,r,r,h,M(c,{roughness:.25}),x,y+h/2,z,20);cyl(g,r*.92,r*.92,.014,M(lid,{roughness:.5}),x,y+h+.006,z,20)};
+const flaskOf=(g,x,y,z,h,c,cap='#f2f0ea',r=.031)=>{lat(g,'fl'+h.toFixed(2)+r,[[0,0],[r,0],[r,h*.6],[r*.5,h*.78],[r*.42,h*.95],[0,h*.95]],M(c,{roughness:.2}),x,y,z);cyl(g,r*.48,r*.48,h*.07,M(cap,{roughness:.5}),x,y+h*.965,z,14)};
+const cartonOf=(g,x,y,z,c)=>{box(g,.07,.17,.07,M('#f6f5f0',{roughness:.6}),x,y+.085,z);box(g,.0705,.07,.0705,M(c,{roughness:.6}),x,y+.06,z,false);const t=box(g,.05,.05,.069,M('#f6f5f0',{roughness:.6}),x,y+.17,z);t.rotation.z=Math.PI/4;box(g,.006,.03,.07,M(c,{roughness:.6}),x,y+.215,z,false)};
+function coldIn(g,[x0,x1,y0,y1,z0,z1]){const w=x1-x0,cx=(x0+x1)/2,h=y1-y0,ledge=M('#cfe0e4',{roughness:.12,emissive:'#dff0f6',emissiveIntensity:.25,envMapIntensity:.9}),f=z1-.115,d=f-z0,zc=(z0+f)/2,wine=AJAR.o.st==='wine',n=Math.max(1,Math.round(h/(wine?.14:.27))),S=[],want=AJAR.tall*.63-(AJAR.o.y||0);
+ // the light at the top
+ box(g,w*.5,.012,.05,lit2('#ffffff',1.6),cx,y1-.008,f-.05,false);
+ for(let i=0;i<n;i++){const y=y0+h*i/n;S.push(y+.007);if(i){box(g,w-.004,.012,d,wine?wood('#b07a48'):ledge,cx,y,zc,false);if(!wine)box(g,w-.004,.018,.01,M('#f7fafa',{roughness:.35}),cx,y,f,false)}}
+ // the shelf the bottle stands on: nearest to a comfortable height for this person, with room above it
+ let s=0;S.forEach((y,i)=>{if((S[i+1]??y1)-y>.23&&Math.abs(y+.1-want)<Math.abs(S[s]+.1-want))s=i});const bx=cx+AJAR.free*Math.min(.09,w*.16);
+ AJAR.bottle=[bx,S[s]+(wine?.045:.107),f-.05];const r=rng(7),gapAt=x=>Math.abs(x-bx)<.075;
+ S.forEach((y,i)=>{const room=(S[i+1]??y1)-y-.03;if(wine){for(let x=x0+.05;x<x1-.03;x+=.085){if(i===s&&gapAt(x))continue;const q=cyl(g,.034,.034,.2,M(['#3c1a22','#25382a','#4a1f28','#1f2a22'][r()*4|0],{roughness:.18}),x,y+.036,f-.13,18);q.rotation.x=Math.PI/2;const k=cyl(g,.014,.014,.08,M('#8d2a2f',{roughness:.4}),x,y+.036,f-.02,14);k.rotation.x=Math.PI/2}return}
+  if(!i&&n>2){// a drawer for vegetables, seen through its front
+   for(let k=0;k<7;k++)sph(g,.036+r()*.012,M(['#d8452f','#6fa23c','#f0a63a','#4f8a3a','#e8d24a'][k%5],{roughness:.5}),x0+.06+(w-.12)*k/6,y+.06+r()*.04,f-.09-r()*.08);box(g,w-.012,Math.min(.1,room*.5),.008,M('#d6e6ea',{roughness:.1,emissive:'#d6e6ea',emissiveIntensity:.2}),cx,y+Math.min(.05,room*.25),f-.012);box(g,w*.4,.012,.012,M('#ffffff'),cx,y+Math.min(.1,room*.5)-.01,f-.004,false);return}
+  let x=x0+.05,k=(i*3+1)%7;while(x<x1-.045){if(i===s&&gapAt(x)){x+=.03;continue}const z=f-.07-r()*.05,t=k++%7,o=Math.min(room,.24);
+   if(t===0&&o>.22){cartonOf(g,x,y,z,'#3f7fb5');x+=.09}else if(t===1){jarOf(g,x,y,z,.034,Math.min(.1,o-.03),'#b8472f');x+=.082}else if(t===2&&x<x1-.13){box(g,.13,.055,.1,M('#f2c14b',{roughness:.6}),x+.035,y+.028,z);box(g,.12,.05,.095,M('#e7ddc8',{roughness:.7}),x+.035,y+.08,z);x+=.16}else if(t===3&&o>.2){flaskOf(g,x,y,z,.2,'#d98b2b');x+=.075}else if(t===4&&x<x1-.09){cyl(g,.055,.04,.05,M('#f4f1ea',{roughness:.35}),x+.015,y+.025,z,24);for(let a=0;a<4;a++)sph(g,.022,M(a%2?'#7a2f4a':'#5f9440',{roughness:.4}),x+.015+Math.sin(a*1.6)*.024,y+.058,z+Math.cos(a*1.6)*.024);x+=.125}else if(t===5){jarOf(g,x,y,z,.03,Math.min(.085,o-.03),'#5d7f3a','#c9a24b');x+=.075}else{flaskOf(g,x,y,z,Math.min(.19,o-.02),'#9c3b34','#ffffff',.027);x+=.07}}
+  // a second row at the back, so that the shelf looks used
+  for(let q=x0+.07;q<x1-.06;q+=.13+r()*.05)box(g,.08,Math.min(room-.03,.08+r()*.09),.06,M(['#e6e0d2','#c8d8c4','#e4c3a8','#bcd0dc'][r()*4|0],{roughness:.7}),q,y+Math.min(room-.03,.08+r()*.09)/2,z0+.06)})}
+// the inside of a fridge door: its lining and the racks on it
+function coldDoor(g,xc,w,y0,y1,z){if(!AJAR)return;const m=coldM(),h=y1-y0,W=w-.1,n=h>.7?3:h>.5?2:1,r=rng(3+xc*9|0);box(g,W,h-.09,.022,m,xc,(y0+y1)/2,z-.01,false);
+ for(let i=0;i<n;i++){const y=y0+.07+(h-.16)*i/n,b=M('#e4eef0',{roughness:.2,emissive:'#eaf4ff',emissiveIntensity:.25});box(g,W-.02,.01,.085,b,xc,y,z-.062);box(g,W-.02,.05,.006,b,xc,y+.03,z-.103);for(const s of[-1,1])box(g,.006,.05,.085,b,xc+s*(W/2-.013),y+.03,z-.062);
+  for(let x=xc-W/2+.055;x<xc+W/2-.04;x+=.072+r()*.02){const t=r();if(t<.2)continue;const H=Math.min((h-.16)/n-.05,.16+r()*.1);t<.55?flaskOf(g,x,y+.005,z-.06,H,['#c0392b','#e0a92e','#37523a','#d9d3c3'][r()*4|0],['#ffffff','#c0392b'][r()*2|0],.026):jarOf(g,x,y+.005,z-.06,.027,H*.5,['#d6b25a','#8c3b2e','#6d8a45'][r()*3|0])}}}
+/* clothes on a rail, side on, as they hang in a wardrobe */
+const clothG=k=>cg('cloth'+k,()=>{const[L,W,sl]=[[.72,.4,.2],[.98,.42,.44],[.8,.36,0]][k],s=new THREE.Shape(),H=W/2;s.moveTo(-.055,0);s.quadraticCurveTo(0,-.035,.055,0);s.lineTo(H-.02,-.055);if(sl){s.quadraticCurveTo(H+.03,-.09,H+.035,-sl);s.lineTo(H-.035,-sl-.01);s.lineTo(H-.05,-.17)}else s.lineTo(H-.03,-.14);s.lineTo(H-.03+(k===2?.05:0),-L);s.lineTo(-H+.03-(k===2?.05:0),-L);if(sl){s.lineTo(-H+.05,-.17);s.lineTo(-H+.035,-sl-.01);s.lineTo(-H-.035,-sl);s.quadraticCurveTo(-H-.03,-.09,-H+.02,-.055)}else{s.lineTo(-H+.03,-.14);s.lineTo(-H+.02,-.055)}
+ const g=new THREE.ExtrudeGeometry(s,{depth:.018,bevelEnabled:true,bevelSize:.008,bevelThickness:.009,bevelSegments:3,curveSegments:8});g.translate(0,0,-.009);g.rotateY(Math.PI/2);return g});
+const RAIL=1.78;
+function robeIn(g,[x0,x1,y0,y1,z0,z1],p){const w=x1-x0,cx=(x0+x1)/2,zc=(z0+z1)/2-.01,m=M(shade(p.cab||'#e8e2d6',.97),{roughness:.6}),ch=chrome(),r=rng(11),rail=Math.min(RAIL,y1-.36),cols=[p.fab1||p.fabric||'#7d8b92','#f1ece1','#39424c','#c9b79a','#8fa197','#b5654a','#d9d6cf','#54606b','#e3d3bd','#2f3338'];
+ box(g,w,.022,z1-z0-.02,m,cx,rail+.09,(z0+z1)/2,true);const q=cyl(g,.013,.013,w,ch,cx,rail,zc,16);q.rotation.z=Math.PI/2;
+ // folded things and a box above, shoes and a box below
+ for(let i=0,x=x0+.17;x<x1-.12;i++,x+=.33){const y=rail+.101;if(i%2){rbox(g,.27,Math.min(.2,y1-y-.02),.34,weave('plain','#c9a878','#a98658'),x,y+Math.min(.1,(y1-y)/2-.01),zc,.015)}else for(let k=0;k<4;k++)rbox(g,.26-r()*.02,.04,.32,M(cols[(k*3+i+1)%cols.length],{roughness:.95}),x+(r()-.5)*.015,y+.021+k*.041,zc,.015)}
+ const low=y0+.3;box(g,w,.018,z1-z0-.05,m,cx,low,(z0+z1)/2,true);for(let x=x0+.13,i=0;x<x1-.08;x+=.25,i++)for(const s of[-1,1]){const c=M(['#f0eee8','#4a3527','#23262b'][i%3],{roughness:.6});rbox(g,.078,.05,.25,c,x+s*.046,y0+.027,zc+.04,.024);rbox(g,.074,.06,.11,c,x+s*.046,y0+.06,zc-.03,.026)}
+ for(let x=x0+.15,i=0;x<x1-.1;x+=.31,i++)rbox(g,.26,.13,.32,M(['#d9cbb2','#9aa79a','#e9e2d4'][i%3],{roughness:.85}),x,low+.075,zc,.01);
+ const n=Math.max(4,Math.floor((w-.1)/.068)),far=Math.round(n*.5+AJAR.free*.8);for(let i=0;i<n;i++){const x=x0+.06+(w-.12)*i/(n-1),k=[0,1,0,2,1][i*2%5],c=new THREE.Group();c.position.set(x,rail-.075,zc);c.rotation.y=(r()-.5)*.12;const o=new THREE.Mesh(clothG(k),M(cols[(i*7+3)%cols.length],{roughness:.95}));o.castShadow=o.receiveShadow=true;c.add(o);const hk=new THREE.Mesh(cg('hook',()=>new THREE.TorusGeometry(.018,.0022,6,16,Math.PI*1.25)),ch);hk.rotation.y=Math.PI/2;hk.position.y=.068;c.add(hk);cyl(c,.0022,.0022,.055,ch,0,.026,0,8);
+  if(i===far){AJAR.slide=c;c.traverse(e=>{e.userData.own=1})}g.add(c)}
+ AJAR.touch=[x0+.06+(w-.12)*far/(n-1),Math.min(rail-.2,AJAR.tall*.8-(AJAR.o.y||0)),zc+.13]}
+function shelvesIn(g,[x0,x1,y0,y1,z0,z1],p){const w=x1-x0,cx=(x0+x1)/2,n=Math.max(2,Math.round((y1-y0)/.36)),m=M(shade(p.cab||'#e8e2d6',.97),{roughness:.6}),r=rng(23),f=z1-.03,S=[];const want=AJAR.tall*.68-(AJAR.o.y||0);for(let i=0;i<n;i++){const y=y0+(y1-y0)*i/n;S.push(y+.01);if(i)box(g,w,.02,f-z0,m,cx,y,(z0+f)/2)}
+ let s=0;S.forEach((y,i)=>{if(Math.abs(y+.09-want)<Math.abs(S[s]+.09-want))s=i});const tx=cx+AJAR.free*Math.min(.12,w*.16);AJAR.touch=[tx,S[s]+.1,f-.06];
+ {const c=new THREE.Group();c.position.set(tx,S[s],f-.1);jarOf(c,0,0,0,.045,.15,'#d8a24a','#8a6a45');c.traverse(e=>{e.userData.own=1});g.add(c);AJAR.slide=c}
+ S.forEach((y,i)=>{const h=(y1-y0)/n-.03;let x=x0+.03,k=i*2;while(x<x1-.08){const t=k++%4,left=x1-x;if(i===s&&x>tx-.2&&x<tx+.06){x=tx+.07;continue}const lim=i===s&&x<tx?tx-.06-x:left;
+   if(t===0&&lim>.32){rbox(g,.28,Math.min(h-.04,.2),.34,weave('plain','#c9a878','#a98658'),x+.15,y+Math.min(h-.04,.2)/2,f-.19,.018);x+=.32}else if(t===1&&lim>.25){for(let q=0;q<4;q++)rbox(g,.22,.045,.3,M(['#f3efe6','#c7d1cc','#e6d6bf','#9fb0b4'][(q+i)%4],{roughness:.98}),x+.12,y+.023+q*.046,f-.17,.018);x+=.26}else if(t===2){for(let q=0;q<2&&x<x1-.09&&(i!==s||x<tx-.12||x>tx);q++){jarOf(g,x+.045,y,f-.1,.04,.1+r()*.06,['#d9c7a0','#7a4a30','#c9d2b4','#e9e2d2'][r()*4|0],'#b58a5a');x+=.1}x+=.02}else if(lim>.2){rbox(g,.17,Math.min(h-.05,.24),.27,M(['#8fa197','#e2d5bd','#5b6770'][k%3],{roughness:.85}),x+.095,y+Math.min(h-.05,.24)/2,f-.16,.008);x+=.2}else x+=.06}})}
+/* a piece's own measure: x along it, z out of its front, in metres of the home */
+const inPiece=(o,x,z)=>{const a=(o.r||0)*D2R,X=x-o.x,Z=z-o.z;return[X*Math.cos(a)-Z*Math.sin(a),X*Math.sin(a)+Z*Math.cos(a)]};
+const gone=A=>{if(A.dead)return;A.dead=true;ajar.delete(A.o.id);for(const l of A.leaves)unbake(l.g);unbake(A.G);if(A.bottle)scrap(A.bottle);scene.remove(A.G);if(A.on)for(const m of A.hid)m.layers.set(0);redraw=true};
+/* builds the copy for person d: which fronts, and what goes where. `free` is the side (1 right) of the hand that takes something */
+function ajarFor(d,o,nth=0){const g0=objById.get(o.id);if(!g0||ajar.has(o.id))return null;const n=o.t==='fridge'?0:Math.max(1,Math.round((size(o).w)/.5)),[mx]=inPiece(o,d.x,d.z);let pick=null,free=1;
+ if(n){const w=size(o).w,l=[];for(let i=0;i<n;i+=2)l.push(i+1<n?[i,i+1]:[i]);const at=q=>Math.abs(-w/2+w/n*(q[0]+q.length/2)-mx);pick=l.sort((a,b)=>at(a)-at(b))[nth];if(!pick)return null;if(pick.length===1&&(n===1||pick[0]%2))free=-1}
+ else free=o.st==='french'||o.st==='wine'?1:-1;
+ const G=new THREE.Group(),p=PAL(),was=AJAR;let a;AJAR=a={o,pick,leaves:[],tall:d.b.tall*d.b.k*(d.b.chair?.8:1),free};try{CAT[o.t].b(G,o,p,catColor(o.t,o,p));stretch(G,o)}finally{AJAR=was}
+ if(!a.leaves.length)return null;const A={o,by:d,g0,G,free,leaves:a.leaves,touch:a.touch,slide:a.slide,k:0,at:[o.x,o.z,o.r,baseY(o)].join()};
+ // hung things keep a mesh of their own. They are out of the group while it is baked
+ const root=a.leaves[0].g.parent;if(a.bottle){const b=A.bottle=HANDS.bottle();b.position.set(...a.bottle);if(o.st==='wine')b.rotation.x=Math.PI/2;b.traverse(m=>{m.userData.own=1});root.add(b)}
+ for(const l of a.leaves){l.g.removeFromParent();const x=l.g.position.clone();l.g.position.set(0,0,0);bake(l.g);l.g.position.copy(x);l.hx=x.x;l.z=x.z}bake(G);for(const l of a.leaves)root.add(l.g);
+ G.position.set(o.x,baseY(o),o.z);G.rotation.y=(o.r||0)*D2R;G.updateMatrixWorld(true);A.root=root;const sc=root.getWorldScale(new THREE.Vector3());for(const l of a.leaves){l.W=l.w*sc.x;l.X=l.hx*sc.x;l.F=l.z*sc.z;l.sc=sc}A.F=a.leaves[0].F;return A}
+// the copy takes the block's place
+function showAjar(A){if(A.on)return;A.on=true;A.hid=[];A.g0.traverse(m=>{if(m.isMesh&&!m.layers.isEnabled(APART)){A.hid.push(m);m.layers.set(APART)}});scene.add(A.G);redraw=true}
+const WIDE=1.68,turnLeaf=(l,k)=>{l.g.rotation.y=-l.s*k*WIDE*(l.most??1);l.g.updateMatrixWorld(true)};
+/* where a hand holds a front that is open by its present angle: on the handle at first, and further round on the edge, which is what a hand does as a door comes past */
+function leafGrip(A,l,want){const G=l.grip,sc=l.sc,e=smooth(clamp1((Math.abs(l.g.rotation.y)-.5)/.5)),y0=baseY(A.o),y=Math.max(G.y[0],Math.min(G.y[1],(want-y0)/sc.y))+e*.12,x=mixN(G.x,l.hx+l.s*l.w,e)-l.hx,z=mixN(G.z-l.z,.022,e),p=new THREE.Vector3(x,y,z).applyMatrix4(l.g.matrixWorld),out=new THREE.Vector3(0,0,1).transformDirection(l.g.matrixWorld),ax=new THREE.Vector3(G.flat?1-e:0,G.flat?e:1,0).normalize().transformDirection(l.g.matrixWorld);return{p,out,ax,e}}
+/* where to stand. A single front is opened from beyond its handle, out of its way; a pair from the middle, a step back while they come round */
+// `nth`: the fronts nearest to you first, then the next ones when there is no room there
+function openAct(d,o,nth=0){const A=ajarFor(d,o,nth);if(!A)return o.t==='fridge'&&begin(d,'drink',standBy(d,o,0,size(o).d/2,size(o).d/2+.3));
+ const u=tallOf(d.b),fat=d.fat,ch=d.b.chair?.12:0,W=(x,z)=>{const q=onAt(o,x,A.F+z);return[q[0],q[2]]},near=(x0,z0,ok,far=.42)=>{let b=null,bd=far;for(let i=-6;i<=6;i++)for(let j=-4;j<=8;j++){const x=x0+i*.06,z=z0+j*.06,c=Math.hypot((x-x0)*1.1,z-z0);if(z<.3||c>=bd||ok&&!ok(x,z)||!freeFor(...W(x,z),fat-.03))continue;b=[x,z];bd=c}return b};
+ const L=A.leaves,pair=L.length>1,l=L[0],w=l.W,mid=pair?(L[0].X+L[1].X)/2:0,off1=l.s*.17*u,s={o,key:o.id+'/s',a:(o.r||0)*D2R+Math.PI,A};
+ for(const q of L){// how far it can turn before it meets a wall or another piece
+  q.most=1;const hit=k=>[.55,1].some(f=>{const a=k*WIDE,X=q.X+q.s*Math.cos(a)*q.W*f,Z=Math.sin(a)*q.W*f+.05;const[x,z]=W(X,Z);return!inHome(x,z)||colliders.some(([a,b,c,e])=>x>a&&x<c&&z>b&&z<e)});for(let k=.3;k<=1.001;k+=.05)if(hit(k)){q.most=k-.05;break}}
+ const no=()=>{gone(A);return o.t!=='fridge'?openAct(d,o,nth+1):o.t==='fridge'&&begin(d,'drink',standBy(d,o,0,size(o).d/2,size(o).d/2+.3))};if(L.some(q=>q.most<.55))return no();
+ const P0=pair?near(mid,.42*u+ch):near(l.X+l.s*(w-.05)+off1,.44*u+ch);if(!P0)return no();
+ const clear=(x,z)=>L.every(q=>Math.hypot(Math.max(0,(x-q.X)*q.s),z)>q.W+.17+ch),P1=pair?near(mid,w+.2+ch,null,.5):near(P0[0]+l.s*.05,P0[1]+.12*u,clear,.7);if(!P1)return no();
+ const P2=(pair?near(mid,.37*u+ch):near(l.X+l.s*Math.max(w*.5,.3*u),.37*u+ch))||P1,line=(a,b)=>[.25,.5,.75].every(f=>inHome(...W(mixN(a[0],b[0],f),mixN(a[1],b[1],f))));if(!line(P0,P1)||!line(P1,P2)||!line(P2,P0))return no();const way=wayTill(d,...W(...P0),.6);if(!way||doers().some(q=>q!==d&&q.stage&&q.spot?.key===s.key))return no();
+ s.stance=W(...P0);s.way=way;s.P=[P0,P1,P2].map(q=>W(...q));A.pair=pair;A.free=pair?A.free:l.s;ajar.set(o.id,A);if(!begin(d,'open',s)){gone(A);return false}d.op=null;d.robe=o.t!=='fridge';return true}
+/* one round of opening: from 0 the hand goes to the handle, then the front swings, a step in, the other hand goes in, a step back, and shut. Answers with how far everything is at time t */
+const E2=(t,a,b)=>smooth(clamp1((t-a)/(b-a)));
+const BROWSE=3.2;
+function roundAt(t,stay){const c=2.75+stay;return{w:E2(t,0,.45)*(1-E2(t,1.0,1.4))+E2(t,c-.15,c+.25)*(1-E2(t,c+1.5,c+1.8)),k:E2(t,.45,1.6)*(1-E2(t,c+.3,c+1.5)),in:t>1.15&&t<c+.2,back:t>.4&&t<c+1.4,hand:E2(t,1.65,2.2)*(1-E2(t,2.35+stay,2.85+stay)),end:c+1.8,mid:2.28}}
+const SIPS=[1.3,3.4,5.2];
+function openStep(d,dt){const s=d.spot,A=s.A,t=d.at;if(!A||A.dead){d.done=1;return 0}const r1=roundAt(t,d.robe?BROWSE:0);let r=r1,turn=0,sip=0,has=0;
+ if(d.robe){if(t>r1.end+.2)d.done=1}
+ else{const T=t-r1.end+.35,B=r1.end+6.6;has=t>r1.mid;turn=E2(T,0,1)*(1-E2(T,6,6.9));sip=SIPS.reduce((a,q)=>Math.max(a,E2(T,q,q+.65)*(1-E2(T,q+1.15,q+1.75))),0);if(t>B){r=roundAt(t-B,0);has=t-B<r.mid;if(t-B>r.end+.1)d.done=1}}
+ const O=d.op={r,sip,has,turn,t};d.look=2.4*turn*(A.free<0?1:-1);if(r.w>.3)showAjar(A);
+ // half way round there is no good hold on a door that swings past: the hand lets it swing and takes it again further on
+ r.w0=r.w;r.w*=1-.9*E2(r.k,.22,.42)*(1-E2(r.k,.66,.84));
+ for(const l of A.leaves)turnLeaf(l,r.k);if(A.on)redraw=true;A.k=r.k;if(A.bottle)A.bottle.visible=!has;
+ if(A.slide&&d.robe){A.x0??=A.slide.position.x;const m=E2(t,2.3,3)-E2(t,3.6,4.3)*1.6+E2(t,4.8,5.3)*.6;A.dx=m*.035;A.slide.position.x=A.x0+(A.o.t==='wardrobe'?A.dx/A.leaves[0].sc.x:0)}
+ // the feet
+ const p=s.P[r.in?2:r.back?1:0],dx=p[0]-d.x,dz=p[1]-d.z,n=Math.hypot(dx,dz);if(n<.012||turn>.05)return 0;const v=Math.min(.75,.25+n*3),m=Math.min(n,v*dt);d.x+=dx/n*m;d.z+=dz/n*m;return(dx*Math.sin(d.face)+dz*Math.cos(d.face)<-.3*n?-1:1)*v}
+function openPose({d,p,B,u,k,n,dt}){const s=d.spot,A=s.A,O=d.op;if(!A||!O||d.stage!=='on')return;const{r,sip,has,turn}=O,C=Math.cos(d.yaw),N=Math.sin(d.yaw),local=v=>[(v.x-d.gx)*C-(v.z-d.gz)*N,v.y,(v.x-d.gx)*N+(v.z-d.gz)*C],dirL=v=>[v.x*C-v.z*N,v.y,v.x*N+v.z*C];
+ const still=d.quiet=Math.max(0,Math.min(1,(d.quiet??1)+(Math.hypot(d.x-(d.px??d.x),d.z-(d.pz??d.z))>.002?-dt*5:dt*3)));d.px=d.x;d.pz=d.z;
+ // what each hand is after. Somebody who faces the piece has it the same way round
+ const want=1.08*tallOf(p)*(p.chair?.72:1),holds=A.leaves.map(l=>{const g=leafGrip(A,l,want);return{l,g,hand:l.s<0?'r':'l',at:local(g.p)}});
+ const hf=A.pair?'r':holds[0].hand==='l'?'r':'l',sf=sideOf(hf),goal=A.bottle?local(A.bottle.getWorldPosition(new THREE.Vector3())):local(new THREE.Vector3(...A.touch).add(new THREE.Vector3(A.dx||0,0,0)).applyMatrix4(A.root.matrixWorld));
+ // down to a low one: the knees give and the back leans, the feet stay
+ const lowest=Math.min(r.hand>0?goal[1]:9,r.w>0?holds[0].at[1]:9),dn=p.chair?0:clamp1((.92*u-lowest)/(.55*u))*Math.max(r.w,r.hand),low=O.low=mixN(d.lowWas??0,dn,Math.min(1,dt*5));d.lowWas=low;
+ if(low>.01){const feet=['l','r'].map(e=>frameOf(p,B['foot_'+e],a1,q1).clone().multiplyScalar(p.k));B.pelvis.position.y=p.y*(1-.36*low);B.pelvis.position.z=-.13*low*p.tall/1.72;B.pelvis.rotation.set(.42*low,0,0);B.spine_01.rotation.set(.22*low,0,0);B.spine_02.rotation.set(.16*low,0,0);B.neck_01.rotation.set(-.12*low,0,0);['l','r'].forEach((e,i)=>{const g=sideOf(e),q=feet[i];footAt(p,e,[q.x+g*.015*low*u,q.y,q.z+(e===hf?-.12:.07)*low*u],[g*.1,.1,1],1,0,g*.12*low)})}
+ else atEase(d,p,u,still*(1-Math.max(r.w,r.hand)*.7),n);
+ // the look goes to what the hand does
+ const eye=r.hand>.05?goal:r.w>.05?holds[0].at:null,f=Math.max(r.hand,r.w*.7);if(eye&&turn<.05){B.head.rotation.y=.55*f*Math.max(-1,Math.min(1,Math.atan2(eye[0],Math.max(.15,eye[2]))));B.head.rotation.x=f*Math.max(-.3,Math.min(.45,(1.45*u-eye[1])*.5-.05))}
+ // the back gives towards something further off
+ const lean=(q,w)=>{const m=clamp1((Math.hypot(q[0],q[2])-.36*u)/(.3*u))*w*(1-low);B.spine_01.rotation.x+=.12*m;B.spine_02.rotation.x+=.09*m;return m};if(r.hand>0){const m=lean(goal,r.hand);B.spine_02.rotation.y+=-sf*.16*m}else if(r.w>0)lean(holds[0].at,r.w);
+ if(r.w0>0)for(const h of holds){const g=sideOf(h.hand),far=Math.hypot(h.at[0]-g*.17*u,h.at[2])-.56*u;if(h.g.e>=.5)r.w*=1-clamp1(far/.05);const o=dirL(h.g.out),ax=dirL(h.g.ax);if(A.o.t==='fridge'&&h.l.grip.flat&&ax[0]*g<0&&h.g.e<.5)ax[0]*=-1,ax[2]*=-1;if(r.w<r.w0)handAt(p,h.hand,chestAt(p,g*.24,-.2,.34),dirL(new THREE.Vector3(0,0,-1).applyQuaternion(A.G.quaternion)),[-g,-.35,0],[g*.6,-1,-.4],r.w0,.45,.35);
+  if(h.g.e<.5)holdAt(p,h.hand,h.at,ax,h.l.grip.flat?[-o[0]*.4,-.8,-o[2]]:[-o[0],.12,-o[2]],.011,[g*.8,-1,-.3],r.w,1.2,.75,.75);
+  // the edge: the palm on it, the fingers hooked round to the outside
+  else{const T=dirL(new THREE.Vector3(-h.l.s,0,0).transformDirection(h.l.g.matrixWorld)),q=h.at.map((v,i)=>v-o[i]*.012-T[i]*.012);handAt(p,h.hand,q,[o[0],o[1]+.1,o[2]],T,[g*.5,-1,-.5],r.w,1.05,.35,.6,-.1)}}
+ if(d.robe){// a hand goes through what is there
+  if(r.hand>0)A.o.t==='wardrobe'?handAt(p,hf,[goal[0],goal[1]+.03*Math.sin(O.t*1.7),goal[2]+.012],[-sf*.2,.35,1],[-sf,0,-.15],[sf*.8,-1,-.2],r.hand,.35,.2,.75):holdAt(p,hf,[goal[0],goal[1]-.02,goal[2]-.04],[0,1,0],[-sf*.2,0,1],.047,[sf*.8,-1,-.2],r.hand,.75,.6,.8);return}
+ // the bottle: from the shelf to in front of the chest, to the lips and back
+ const wine=A.o.st==='wine',go=r.hand,here=has?1:go;if(here<=0)return;const b=inHand(d,'bottle');b.visible=!!has;b.cap.visible=sip<.05&&turn<.2;
+ const L=bulkOf(p).lips,a=wine?.5*sip:(.25+1.25*sip)*Math.min(1,sip*4),ax=new THREE.Vector3(0,Math.cos(a),-Math.sin(a)),lip=wine?chestAt(p,sf*.05,.1,.27):crownAt(p,0,L[1]-.002,L[2]+.004),car=chestAt(p,sf*.13,-.13,Math.max(.2,frontOf(p,sf*.13,-.13)+.1)),top=.092,hp=wine?lip:[lip[0]-ax.x*top,lip[1]-ax.y*top,lip[2]-ax.z*top];
+ const c=[0,1,2].map(i=>mixN(mixN(car[i],hp[i],sip),goal[i],has?go:1));if(sip>0&&sip<1)c[2]+=.05*Math.sin(sip*Math.PI);
+ // lying in a rack, it is taken by the neck and comes upright on the way out
+ const tip=wine?go:0;if(tip>0)ax.applyAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2*tip*-1).normalize();
+ holdAt(p,hf,[c[0]-ax.x*.03,c[1]-ax.y*.03,c[2]-ax.z*.03],ax,[mixN(-sf*.3,-sf*.6,sip),mixN(.1,.5,sip),mixN(1,.5,sip)],.031,[mixN(sf*.6,sf*.75,sip),-1,mixN(-.3,.1,sip)],here,.95,.75);
+ b.position.set(...c);b.quaternion.setFromUnitVectors(a6.set(0,1,0),ax);if(!wine){B.head.rotation.x+=-.3*sip;B.neck_01.rotation.x-=.08*sip}}
+// first person starts by looking half way towards the opening, since you stand beside it
+function openGlance(d){const A=d.spot.A,l=A.leaves,x=l.length>1?(l[0].X+l[1].X)/2:l[0].X+l[0].s*l[0].W/2,q=onAt(A.o,x,A.F);return off2(Math.atan2(q[0]-d.x,q[2]-d.z)-d.spot.a)*.5}
+const off2=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// left open: it shuts by itself, and the block comes back
+function liveAjar(dt){for(const A of ajar.values()){const d=A.by,mine=d.spot?.A===A&&d.stage&&d.stage!=='off'&&d.b;if(objById.get(A.o.id)!==A.g0||A.at!==[A.o.x,A.o.z,A.o.r,baseY(A.o)].join()||editing&&mine!==true&&!mine){gone(A);continue}if(mine){A.G.visible=A.g0.visible&&furn.visible;continue}
+  A.k=Math.max(0,A.k-dt*1.1);if(A.bottle)A.bottle.visible=true;for(const l of A.leaves)turnLeaf(l,A.k);redraw=true;if(!A.k)gone(A)}}
 /* ---------- the avatar creator: your figure on a plain stage, with parts, colours and sliders beside it ---------- */
 let making=false,stage=null,mtab='body',mspin=.35,mzoom=0,mgoal=0,mback=null;const stageCam=new THREE.PerspectiveCamera(26,1,.1,30),faces=new Map(),snaps=new Map();
 function lights(s){s.environment=envTex;const l=new THREE.DirectionalLight('#fff3e2',2.1);l.position.set(2,4,5);s.add(l,new THREE.HemisphereLight('#ffffff','#b9a890',1.1))}

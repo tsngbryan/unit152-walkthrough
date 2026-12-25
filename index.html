@@ -4542,7 +4542,7 @@ const turned=(p,b,v)=>{frameOf(p,p.B[b],a1,q1);return a2.set(...v).applyQuaterni
 function foldArms(p,k,chin){const b=bulkOf(p),y=-.025,z=x=>frontOf(p,x,y),C=(x,Y,Z)=>chestAt(p,x,Y,Z),T=v=>turned(p,'spine_03',v),w=b.fore+.008;
  handAt(p,'l',C(-.11,-.01,Math.max(z(-.11)+.012,z(-.04)+w-.03)),T([-1,.9,Math.max(-.9,(z(-.18)-z(-.06))/.12)]),T([-.3,0,-1]),T([.55,-1,.12]),k,.25,.1);
  const S=frameOf(p,p.B.upperarm_l,a1,q1).clone(),E=frameOf(p,p.B.lowerarm_l,a1,q1).clone(),ax=E.clone().sub(S).normalize(),N=new THREE.Vector3(...T([.3,.15,1]));N.addScaledVector(ax,-N.dot(ax)).normalize();const M=S.lerp(E,.62).addScaledVector(N,(b.upper+.006)*p.tall/1.72).multiplyScalar(p.k),F=N.clone().negate().toArray();
- if(chin<1)handAt(p,'r',M.toArray(),T([1,.3,-.2]),F,T([-1,-.4,1.8]),k,.45,.2);
+ if(chin<1)handAt(p,'r',M.toArray(),T([1,.3,-.2]),F,T([-1,-.4,1.8]),k,.28,.15);
  if(chin>0){const c=b.chin;handAt(p,'r',crownAt(p,-.012,c[1]-.012,c[2]+.004),turned(p,'head',[.25,1,-.12]),turned(p,'head',[.35,.1,-1]),T([-.25,-1,.6]),k*chin,.95,.25)}}
 const OUT={l:[.7,-.6,-.5],r:[-.7,-.6,-.5]},sideOf=s=>s==='l'?1:-1;
 /* things in their hands */

@@ -19,7 +19,7 @@ function update(dt){if(making)return pose(dt);if(unboxing)return boxPose(dt);key
  else if(player.target){const dx=player.target.x-player.x,dz=player.target.z-player.z,dd=Math.hypot(dx,dz);if(dd<.08){player.target=null;marker.visible=false}else{speed=Math.min(2.4*(WHO[who].v||1),dd*4);const st=Math.min(dd,speed*dt);const ox=player.x,oz=player.z;tryMove(dx/dd*st,dz/dd*st);if(view!=='first')player.face=Math.atan2(dx,dz);const went=Math.hypot(player.x-ox,player.z-oz)/(st||1);speed*=Math.min(1,went);if(went<.2){if((stuck+=dt)>.3){player.target=null;marker.visible=false;stuck=0}}else stuck=0}}
  // avatar
  const nd=nudge();lean[0]+=(nd[0]-lean[0])*Math.min(1,dt*10);lean[1]+=(nd[1]-lean[1])*Math.min(1,dt*10);avatar.position.set(player.x+lean[0],0,player.z+lean[1]);const cur=avatar.rotation.y;let df=player.face-cur;df=Math.atan2(Math.sin(df),Math.cos(df));avatar.rotation.y=cur+df*Math.min(1,dt*12);
- player.walkT+=dt*speed*3.6;if(person)person.room=speed>.05?roomAhead():1;stride(dt,speed);liveUse(dt,ix||iz);walkMate(dt);livePets(dt);liveCast(dt);playFrame(dt);if(!still.matches)wind.value=(wind.value+dt)%6283;
+ player.walkT+=dt*speed*3.6;if(person)person.room=speed>.05?roomAhead():1;thaw(person);stride(dt,speed);liveUse(dt,ix||iz);walkMate(dt);livePets(dt);liveCast(dt);playFrame(dt);if(!still.matches)wind.value=(wind.value+dt)%6283;
  avatar.visible=view!=='first';if(turn.visible)room();const eye=eyeY();
  // camera
  keepNear();if(view==='first'){camera.fov=camera.aspect<1?Math.min(100,wideFov+14):wideFov;const E=eyesAt(eye),p=player.fpPitch;camera.position.copy(E);camera.lookAt(E.x-Math.sin(player.face)*Math.cos(p),E.y+Math.sin(p),E.z-Math.cos(player.face)*Math.cos(p))}

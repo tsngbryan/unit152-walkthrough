@@ -45,6 +45,7 @@
 
 - Designs are at version `m:3`: kitchen, yard and bathroom pieces are ordinary items. `fit()` (05) and `fitMap()` (26) add them once to older ones, by fixed ids. Another layout for the rooms leaves them where they are (`isFixed`).
 
+- People who live here (27b): `cast` holds their names (saved with the other settings in `persistUI()`), `castIn` maps a name to `{b: figure, g: group, x, z, face, way}`, `liveCast(dt)` moves them. `MOST` characters; pets are items, and `petRoom()` keeps them to 2 cats or 1 dog wherever one is added.
 - Furniture is a tab that is also a mode: `setEdit()` (24) turns it on and off and puts the tab from before back. Save my version and Start over (`#vers`) hang on the right of the camera bar, and under it on an upright phone, where they show with the menu.
 
 ## Checks

@@ -49,24 +49,26 @@ $('todg').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t==='real
 $('rst').oninput=e=>{rsMin=+e.target.value;applyLighting()};$('rst').onchange=persistUI;$('rsd').oninput=e=>{rsDate=new Date(rsDate.getFullYear(),+e.target.value,21);applyLighting();drawTod()};$('rsd').onchange=persistUI;
 $('sun').onclick=()=>{if(real){real=false;setEvening(false)}else setReal(true)};
 $('buildx').onclick=()=>setEdit(false);$('undo').onclick=undo;$('redo').onclick=redo;$('wire').onclick=()=>{showWire=!showWire;$('wire').classList.toggle('on',showWire)};
-// people first, then one card for cats and one for dogs that opens their breeds
-const face=([k,w])=>`<button data-who="${k}" aria-label="${w.n}" title="${w.n}"><img src="people/${k}.webp" alt="" width="54" height="72" loading="lazy"><small class="mb"></small></button>`,PET={cat:'cat',dog:'poodle'};
-$('whog').innerHTML=Object.entries(WHO).filter(([,w])=>!w.p&&!w.you).map(face).join('')+Object.keys(PET).map(p=>`<button data-pet="${p}" aria-label="${p==='cat'?'Cats':'Dogs'}"><img alt="" width="54" height="72"><small class="mb"></small></button>`).join('');
+// the People tab: your avatar, then pets and people who live here. A tap adds one, another tap chooses it for the sliders below, the cross takes it out
+const face=([k,w])=>`<div class="one"><button data-who="${k}" aria-label="${w.n}" title="${w.n}"><img src="people/${k}.webp" alt="" width="54" height="72" loading="lazy"><small class="mb"></small></button><button class="x" data-off="${k}" aria-label="Take out: ${w.n}" title="Take out" hidden>✕</button></div>`,PET={cat:'cat',dog:'poodle'};let kinOpen='';
+$('whog').innerHTML=Object.entries(WHO).filter(([,w])=>!w.p&&!w.you).map(face).join('');
+$('kinds').innerHTML=Object.keys(PET).map(p=>`<button data-pet="${p}" aria-expanded="false"><img alt="" width="54" height="72"><small class="mb">${p==='cat'?'Cats':'Dogs'}</small></button>`).join('');
 // the size under each face, or a tick once it is on this device
-function markPeople(){for(const b of document.querySelectorAll('#whog button,#breeds button')){const t=toFetch(['people/'+(PET[b.dataset.pet]||b.dataset.who)+'.bin']);b.lastChild.textContent=t||'✓ Ready';b.lastChild.classList.toggle('here',!t)}}
-function drawWho(){const w=WHO[who],l=lookOf(who),kin=w.p||'';if(kin)PET[kin]=who;$('whog').querySelectorAll('button').forEach(b=>{const p=b.dataset.pet;b.classList.toggle('on',p?p===kin:b.dataset.who===who);if(p)b.firstChild.src=`people/${PET[p]}.webp`});
- drawYou();$('tallr').hidden=$('wider').hidden=!!w.you;
- if($('breeds').dataset.p!==kin){$('breeds').dataset.p=kin;$('breeds').innerHTML=kin?Object.entries(WHO).filter(([,v])=>v.p===kin).map(face).join(''):''}$('breeds').hidden=$('breedn').hidden=!kin;$('breeds').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.who===who));$('breedn').textContent=w.n;
- markPeople();
- drawFit();
- $('dyes').replaceChildren(...DYE.flatMap(([part,icon,list],i)=>{if(w.you||part==='apron'&&who!=='cook'||w.p&&i||who==='baby'&&part==='legs')return[];if(w.p)icon='🎀';const r=document.createElement('div'),t=document.createElement('span');r.className='dye';t.textContent=icon;r.append(t,...list.map((c,n)=>{const b=document.createElement('button');b.style.background=c;b.className=l[i+2]===n?'on':'';b.setAttribute('aria-label',part+' colour '+(n+1));b.onclick=()=>{l[i+2]=l[i+2]===n?-1:n;refit();drawWho()};return b}));return[r]}))}
-const refit=()=>{if(person)dress(person,lookOf(who));persistUI()};
+function markPeople(){for(const b of document.querySelectorAll('#whog [data-who],#breeds [data-who]')){const t=toFetch(['people/'+b.dataset.who+'.bin']);b.lastChild.textContent=t||'✓ Ready';b.lastChild.classList.toggle('here',!t)}}
+function drawWho(){if(chosen&&!livesHere(chosen))chosen='';drawYou();$('petsec').hidden=$('folksec').hidden=!!VISIT;$('castn').textContent=cast.length+' of '+MOST;
+ for(const b of $('kinds').children){const p=b.dataset.pet,own=state.items.find(o=>o.t==='pet'+p);if(own)PET[p]=breed(own);b.firstChild.src=`people/${PET[p]}.webp`;b.classList.toggle('in',!!own);b.classList.toggle('open',kinOpen===p);b.setAttribute('aria-expanded',String(kinOpen===p))}
+ if($('breeds').dataset.p!==kinOpen){$('breeds').dataset.p=kinOpen;$('breeds').innerHTML=kinOpen?Object.entries(WHO).filter(([,v])=>v.p===kinOpen).map(face).join(''):''}$('breeds').hidden=!kinOpen;
+ document.querySelectorAll('#whog .one,#breeds .one').forEach(d=>{const k=d.firstChild.dataset.who,on=livesHere(k);d.firstChild.classList.toggle('in',on);d.firstChild.classList.toggle('on',k===chosen);d.firstChild.setAttribute('aria-pressed',String(on));d.lastChild.hidden=!on});
+ markPeople();const A=$('adjust');A.hidden=!chosen;if(!chosen)return;const w=WHO[chosen],l=lookOf(chosen);$(w.p?'petsec':'folksec').append(A);$('adjn').textContent=w.n;$('wider').firstChild.textContent=w.p?'Chest':'Waist';drawFit();
+ $('dyes').replaceChildren(...DYE.flatMap(([part,name,list],i)=>{if(part==='apron'&&chosen!=='cook'||w.p&&i||chosen==='baby'&&part==='legs')return[];const r=document.createElement('div'),t=document.createElement('span');r.className='dye';t.textContent=w.p?'Collar':name;r.append(t,...list.map((c,n)=>{const b=document.createElement('button');b.style.background=c;b.className=l[i+2]===n?'on':'';b.setAttribute('aria-label',(w.p?'Collar':name)+' colour '+(n+1));b.onclick=()=>{l[i+2]=l[i+2]===n?-1:n;refit();drawWho()};return b}));return[r]}))}
+const refit=()=>{const l=lookOf(chosen);if(person&&who===chosen)dress(person,l);const f=castIn.get(chosen)?.b;if(f)dress(f,l);for(const p of pals4.values())if(p.b&&p.k===chosen)dress(p.b,l);persistUI()};
 // height and build of the chosen figure, both in cm
-function drawFit(){const w=WHO[who],l=lookOf(who),[a,b]=girth(who,l).map(Math.round),c=waist(who,l);for(const k of['tall','talln']){$(k).min=w.lo||HI[0];$(k).max=w.hi||HI[1];$(k).value=l[0]||w.h}for(const k of['wide','widen']){$(k).min=a;$(k).max=b;$(k).value=c}}
-const setTall=v=>{const w=WHO[who],l=lookOf(who);if(v)l[0]=Math.max(w.lo||HI[0],Math.min(w.hi||HI[1],Math.round(v)));refit();drawFit()},setWide=v=>{const l=lookOf(who);if(v)l[1]=buildOf(who,l,v);refit();drawFit()};
+function drawFit(){const w=WHO[chosen],l=lookOf(chosen),[a,b]=girth(chosen,l).map(Math.round),c=waist(chosen,l);for(const k of['tall','talln']){$(k).min=w.lo||HI[0];$(k).max=w.hi||HI[1];$(k).value=l[0]||w.h}for(const k of['wide','widen']){$(k).min=a;$(k).max=b;$(k).value=c}}
+const setTall=v=>{const w=WHO[chosen],l=lookOf(chosen);if(v)l[0]=Math.max(w.lo||HI[0],Math.min(w.hi||HI[1],Math.round(v)));refit();drawFit()},setWide=v=>{const l=lookOf(chosen);if(v)l[1]=buildOf(chosen,l,v);refit();drawFit()};
 $('tall').oninput=$('talln').onchange=e=>setTall(+e.target.value);$('wide').oninput=$('widen').onchange=e=>setWide(+e.target.value);
 $('talln').onkeydown=$('widen').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
-$('whog').onclick=$('breeds').onclick=e=>{const b=e.target.closest('button')?.dataset,w=b&&(b.who||PET[b.pet]);if(w&&w!==who){loadPerson(w);persistUI()}};
+$('whog').onclick=$('breeds').onclick=e=>{const b=e.target.closest('button')?.dataset;if(b?.off)return dropWho(b.off);if(!b?.who)return;if(!livesHere(b.who))return addWho(b.who);chosen=chosen===b.who?'':b.who;drawWho()};
+$('kinds').onclick=e=>{const p=e.target.closest('button')?.dataset.pet;if(!p)return;kinOpen=kinOpen===p?'':p;drawWho()};
 // the map of one block's homes, with the chosen one filled in
 function drawHomes(el,b,sel){const w=WAYS[+b],T='text-anchor="middle" dominant-baseline="central" font-size="3.1" font-weight="700"',L=[[0,2.5],[4.1,2.5],[4.1,0],[9,0],[9,2],[10.7,2],[10.7,1.2],[12.4,1.2],[12.4,7.5],[9.3,7.5],[9.3,9.1],[0,9.1]],L3=[[0,2.9],[3.4,2.9],[3.4,.2],[6.6,.2],[6.6,1.9],[8.1,1.9],[8.1,1.2],[9.8,1.2],[9.8,7.5],[6.6,7.5],[6.6,8.8],[0,8.8]],
  sh=(n,p,c)=>`<g role="button" tabindex="0" data-u="${n}" aria-label="Unit ${n}" aria-pressed="${n===sel}" style="cursor:pointer"><polygon points="${p.map(q=>q.map(v=>v.toFixed(1)).join()).join(' ')}" fill="${n===sel?'var(--acc)':'var(--chip)'}" stroke="var(--soft)" stroke-width=".25" stroke-linejoin="round"/><text x="${c[0]}" y="${c[1]}" ${T} fill="${n===sel?'#fff':'currentColor'}">${n}</text></g>`;
@@ -118,7 +120,7 @@ let carry=null,carried=false;
  drop=keep=>{if(!carry)return;const c=carry;carry=null;document.body.classList.remove('carrying');$('carry').style.display='none';if(!c.live)return;setTimeout(()=>carried=false,60);if(c.o){if(keep&&c.ok){pushUndo(c.before);saveChange();setShop(false,true);select(c.o.id)}else{takeOut(c.o);refreshColliders()}drawCount()}};
  // with a mouse any drag lifts a piece; on a touch screen a sideways drag or a short hold does, so that the shelf still scrolls
  const start=(e,b,w)=>{if(!b||e.button||carry)return;carry={...w,x:e.clientX,y:e.clientY,id:e.pointerId,b};if(e.pointerType==='touch'){const c=carry;setTimeout(()=>{if(carry===c&&!c.live)go(e)},380)}},
- go=e=>{if(!roomFor()){carry=null;return}carry.live=carried=true;carry.before=snapshot();placing=null;select(null);$('carry').src=shotOf(carry.t,carry.st);document.body.classList.add('carrying');navigator.vibrate?.(10);lift(e)};
+ go=e=>{if(!roomFor(carry.o?'':carry.t)){carry=null;return}carry.live=carried=true;carry.before=snapshot();placing=null;select(null);$('carry').src=shotOf(carry.t,carry.st);document.body.classList.add('carrying');navigator.vibrate?.(10);lift(e)};
  $('goods').addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-t]');if(b)start(e,b,{t:b.dataset.t,st:b.dataset.st,c:trueC(b.dataset.t,b.dataset.st)})});
  $('pkimg').addEventListener('pointerdown',e=>start(e,e.target,{...wanted}));
  $('shop').addEventListener('touchmove',e=>{if(carry?.live)e.preventDefault()},{passive:false});$('shop').addEventListener('contextmenu',e=>{if(carry)e.preventDefault()});

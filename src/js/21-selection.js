@@ -28,7 +28,7 @@ const findItem=id=>state.items.find(o=>o.id===id)||autos.get(id);
 function rotateSel(deg){const o=findItem(selected);if(!o)return;if(CAT[o.t].wall)return;pushUndo(snapshot());const on=ridersOf(o);o.r=((o.r||0)+deg+540)%360-180;place(o);carryAlong(o,on);refreshColliders();persist()}
 function delSel(){const o=findItem(selected);if(!o)return;pushUndo(snapshot());const on=ridersOf(o);takeOut(o);settle(on);select(null);saveChange()}
 // a copy lands beside the piece: whole inside the home, on the same table for a small one, on the same wall for a picture
-function dupSel(){const o=findItem(selected);if(!o||!roomFor())return;const d=CAT[o.t],n=JSON.parse(JSON.stringify(o)),z=size(o),a=(o.r||0)*D2R,c=Math.cos(a),s=Math.sin(a);n.id=uid();
+function dupSel(){const o=findItem(selected);if(!o||!roomFor(o.t))return;const d=CAT[o.t],n=JSON.parse(JSON.stringify(o)),z=size(o),a=(o.r||0)*D2R,c=Math.cos(a),s=Math.sin(a);n.id=uid();
  if(d.wall){const back=(x,q)=>wallMeshes.some(m=>{const[a,b,e,f]=m.userData.box,w=m.userData.wall;return w.a<.5&&w.b>2&&x>a-.03&&x<e+.03&&q>b-.03&&q<f+.03}),k=[1,-1].map(v=>v*(z.w+.1)).find(k=>{const x=o.x+c*k,q=o.z-s*k,h=z.w/2-.03;return indoors(x+s*.3,q+c*.3)&&[-h,h].every(t=>back(x+c*t-s*.06,q-s*t-c*.06))});if(!k){toast('No room beside it');return}n.x=+(o.x+c*k).toFixed(3);n.z=+(o.z-s*k).toFixed(3);if(n.s)n.s=Math.floor(Math.random()*1e5)}
  else{const small=SMALL.has(n.t)&&n.y>0,list=small&&holders(),spots=[.4,.25].flatMap(k=>[[k,k],[-k,k],[k,-k],[-k,-k],[k,0],[-k,0],[0,k],[0,-k]]),mid=([x,q])=>indoors(o.x+x,o.z+q)&&(!d.lk||roomIn1(o.x+x,o.z+q)>=0),
    whole=([x,q])=>mid([x,q])&&(d.ceil||[[-1,-1],[1,-1],[1,1],[-1,1]].every(([i,j])=>{const u=i*(z.w/2-.03),v=j*(z.d/2-.03);return indoors(o.x+x+u*c+v*s,o.z+q-u*s+v*c)})),

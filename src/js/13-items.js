@@ -60,7 +60,7 @@ function homeLoad(){let parts=0,tris=0,mb=0;const seen=new Set(),half=coarse?1:4
  return Math.max((state.items.filter(countable).length-GIVEN+Math.max(0,given))/FULL.n,parts/FULL.parts,tris/FULL.tris,mb/FULL.mb)}
 let homeFull=0;function drawMeter(){homeFull=homeLoad();const v=Math.min(1,homeFull);document.querySelectorAll('.meter').forEach(m=>{m.dataset.at=v<.7?'ok':v<1?'near':'full';m.querySelector('i').style.width=Math.max(3,v*100)+'%';m.setAttribute('aria-valuenow',Math.round(v*100));m.title='Home '+Math.round(v*100)+'% full';m.onclick=()=>toast(m.title)})}
 // every way of adding a piece asks here first. What is already in a home always stays
-function roomFor(){drawMeter();if(homeFull<1)return true;toast('Your home is full. Remove a piece to add another.');return false}
+function roomFor(t){if(CAT[t]?.pet&&!petOk(t))return false;drawMeter();if(homeFull<1)return true;toast('Your home is full. Remove a piece to add another.');return false}
 function rebuildAll(){furn.children.forEach(unbake);furn.clear();objById.clear();state.items.forEach(o=>{if(!o.id)o.id=uid();buildItem(o);const g=objById.get(o.id);if(g)g.userData.off=unhung(o)});wallsSnapPending();layFloors();refreshColliders();refreshLights();if(selected&&!objById.has(selected))select(null);drawMeter()}
 // one piece in, one piece out, and what every change ends with: where people can walk, the light, and saving
 function putIn(o){state.items.push(o);buildItem(o)}

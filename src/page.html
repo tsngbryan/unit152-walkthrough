@@ -96,11 +96,17 @@
     <button class="fold" data-f="altarf"><b>Altar</b><span></span></button>
     <div><div class="grp" id="altar"></div></div>
   </section>
-  <section data-pane="people" style="padding-top:12px">
-    <div id="youg" class="faces"></div><div id="whog" class="faces"></div><div id="breeds" class="faces" hidden></div><b id="breedn" hidden></b>
-    <div class="fit" id="tallr"><span>↕</span><input type="range" id="tall" step="1" aria-label="Height"><i><input type="number" id="talln" inputmode="numeric" aria-label="Height in cm"> cm</i></div>
-    <div class="fit" id="wider"><span>↔</span><input type="range" id="wide" step="1" aria-label="Waist"><i><input type="number" id="widen" inputmode="numeric" aria-label="Waist in cm"> cm</i></div>
-    <div id="dyes"></div>
+  <section data-pane="people">
+    <h2>Customise Avatar</h2>
+    <div id="youg" class="faces"></div>
+    <div id="petsec"><h2>Add Pets<small>2 cats or 1 dog</small></h2>
+      <div id="kinds" class="faces"></div><div id="breeds" class="faces" hidden></div></div>
+    <div id="folksec"><h2>Add Characters<small id="castn"></small></h2>
+      <div id="whog" class="faces"></div></div>
+    <div id="adjust" hidden><b id="adjn"></b>
+      <div class="fit" id="tallr"><span>Height</span><input type="range" id="tall" step="1" aria-label="Height"><i><input type="number" id="talln" inputmode="numeric" aria-label="Height in cm"> cm</i></div>
+      <div class="fit" id="wider"><span>Waist</span><input type="range" id="wide" step="1" aria-label="Waist"><i><input type="number" id="widen" inputmode="numeric" aria-label="Waist in cm"> cm</i></div>
+      <div id="dyes"></div></div>
   </section>
   <section data-pane="view">
     <h2>Walls</h2>
@@ -163,7 +169,7 @@
 <div id="hint" class="ui"></div>
 <div id="mini" class="ui" title="Click to jump there, drag to move the map"><canvas id="mc" width="400" height="314"></canvas></div>
 <div id="joy"><b></b></div>
-<div id="maker" class="ui" hidden><div class="mtabs" role="tablist"><button data-m="body" aria-label="Body">🧍</button><button data-m="face" aria-label="Face">🙂</button><button data-m="hair" aria-label="Hair">💇</button><button data-m="fit" aria-label="Clothes">👕</button><button data-m="dice" aria-label="Surprise me">🎲</button><button data-m="done" class="go">Done</button></div><div id="mpane"></div></div>
+<div id="maker" class="ui" hidden><div class="mtabs" role="tablist"><button data-m="body">Body</button><button data-m="face">Face</button><button data-m="hair">Hair</button><button data-m="fit">Clothes</button><button data-m="dice" aria-label="Surprise me">🎲</button><button data-m="done" class="go">Done</button></div><div id="mpane"></div></div>
 <div id="mode" class="ui seg" role="group" aria-label="Mode" hidden><button id="m-design">🛋️ Design</button><button id="m-play">🎈 Experience</button></div>
 <div id="games" hidden><button id="stars" class="ui" aria-label="Homemaker points"><span>⭐</span><b></b></button><button id="parcelb" class="ui" aria-label="Open the parcel at your door" title="A parcel is at your door" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 7.500 12 3l8.500 4.500v9L12 21l-8.500-4.500zM3.500 7.500 12 12l8.500-4.500M12 12v9M7.700 5.200l8.600 4.600"/></svg><b></b></button><button id="callb" class="ui" hidden><span></span><small></small></button><button id="fbb" class="ui" aria-label="Tell us what you think" title="Tell us what you think">💬</button></div>
 <div id="fade" hidden></div><div id="task" class="ui" hidden><b></b><button id="taskx" aria-label="Stop">✕</button></div><button id="skip" class="ui" hidden>Skip ⏭</button><button id="gatebar" class="ui" aria-label="Knock on the gate" hidden><span>👊</span><i class="bar"><u></u></i><b>0%</b></button><div id="talk" class="ui" role="dialog" aria-label="Talk" hidden><b></b><p></p><div id="talkc"></div></div><div id="today" class="ui" hidden></div><div id="hallbar" class="ui" hidden></div><div id="liftp" class="ui" role="dialog" aria-label="Lift" hidden></div><div id="deckbar" class="ui" hidden></div><div id="pins"></div><div id="folk"></div><button id="chatb" class="ui" aria-label="Say something" hidden><span>👋</span><b></b></button><div id="chat" class="ui" hidden><div id="emotes"></div><div id="lines"></div></div>

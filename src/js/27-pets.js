@@ -1,12 +1,13 @@
 /* ---------- pets that live here: each has a bed, and spends the day as it likes. Also their toys, the button that swaps you with your pet, and how people fidget ---------- */
-const pals4=new Map(),CELL=.14;let petMap=null,petLook=0,wasIn=true;
+const pals4=new Map(),CELL=.14;const petMaps=new Map();let petLook=0,wasIn=true;
 // how each kind likes to spend its time: walking, napping, sitting, company, running about; then pace
 const NATURE={cat:[4,4,3,2,1,.65],british:[2,7,4,1,0,.5],siamese:[5,2,2,5,1,.75],ragdoll:[2,5,3,5,0,.5],singapura:[6,2,2,2,3,.8],calico:[4,4,3,1,1,.65],poodle:[4,2,2,5,2,.9],shihtzu:[2,6,3,3,0,.6],pug:[2,7,3,3,1,.6],chihuahua:[5,2,3,5,2,.95],jack:[6,1,1,3,6,1.1],pom:[4,2,3,4,3,.85],schnauzer:[4,3,4,3,1,.9],special:[5,3,3,4,3,1.1]};
-function floorMap(){if(petMap?.of===colliders)return petMap;const nx=Math.ceil(1010*S/CELL),nz=Math.ceil(740*S/CELL),ok=new Uint8Array(nx*nz),W=WALK.slice(0,-1),g=.1;for(let i=0;i<ok.length;i++){const x=(i%nx+.5)*CELL,z=((i/nx|0)+.5)*CELL;ok[i]=W.some(([a,b,c,d])=>x>a-.02&&x<c+.02&&z>b-.02&&z<d+.02)&&!colliders.some(([a,b,c,d])=>x>a-g&&x<c+g&&z>b-g&&z<d+g)?1:0}return petMap={of:colliders,nx,nz,ok}}
+// the floor that is free for someone g metres wide on each side
+function floorMap(g=.1){const had=petMaps.get(g);if(had?.of===colliders)return had;const nx=Math.ceil(1010*S/CELL),nz=Math.ceil(740*S/CELL),ok=new Uint8Array(nx*nz),W=WALK.slice(0,-1);for(let i=0;i<ok.length;i++){const x=(i%nx+.5)*CELL,z=((i/nx|0)+.5)*CELL;ok[i]=W.some(([a,b,c,d])=>x>a-.02&&x<c+.02&&z>b-.02&&z<d+.02)&&!colliders.some(([a,b,c,d])=>x>a-g&&x<c+g&&z>b-g&&z<d+g)?1:0}const m={of:colliders,nx,nz,ok};petMaps.set(g,m);return m}
 const cellOf=(m,x,z)=>Math.max(0,Math.min(m.nz-1,z/CELL|0))*m.nx+Math.max(0,Math.min(m.nx-1,x/CELL|0)),spotOf=(m,i)=>[(i%m.nx+.5)*CELL,((i/m.nx|0)+.5)*CELL];
 const clearLine=(m,[a,b],[c,d])=>{const n=Math.ceil(Math.hypot(c-a,d-b)/.06);for(let i=0;i<=n;i++)if(!m.ok[cellOf(m,a+(c-a)*i/n,b+(d-b)*i/n)])return false;return true};
 // floods outward from the pet; `pick` chooses among everywhere it can reach
-function wayTo(p,pick){const m=floorMap();let s=cellOf(m,p.x,p.z);if(!m.ok[s]){let d=1e9,t=s;for(let i=0;i<m.ok.length;i++)if(m.ok[i]){const[x,z]=spotOf(m,i),e=(x-p.x)**2+(z-p.z)**2;if(e<d){d=e;t=i}}s=t}
+function wayTo(p,pick){const m=floorMap(p.fat);let s=cellOf(m,p.x,p.z);if(!m.ok[s]){let d=1e9,t=s;for(let i=0;i<m.ok.length;i++)if(m.ok[i]){const[x,z]=spotOf(m,i),e=(x-p.x)**2+(z-p.z)**2;if(e<d){d=e;t=i}}s=t}
  const from=new Int32Array(m.ok.length).fill(-1),q=[s];from[s]=s;for(let h=0;h<q.length;h++){const i=q[h],x=i%m.nx,go=(j,ok)=>{if(ok&&from[j]<0&&m.ok[j]){from[j]=i;q.push(j)}};go(i-1,x>0);go(i+1,x<m.nx-1);go(i-m.nx,i>=m.nx);go(i+m.nx,i+m.nx<m.ok.length)}
  let i=pick(m,q);if(i===undefined)return null;const w=[];while(i!==s){w.push(spotOf(m,i));i=from[i]}w.push(spotOf(m,s));w.reverse();const out=[];let a=[p.x,p.z],k=0;while(k<w.length){let j=k;while(j+1<w.length&&clearLine(m,a,w[j+1]))j++;a=w[j];out.push(a);k=j+1}return out}
 const nearest=(x,z)=>(m,q)=>{let d=1e9,b;for(const i of q){const[a,c]=spotOf(m,i),e=(a-x)**2+(c-z)**2;if(e<d){d=e;b=i}}return b},anywhere=(m,q)=>q[Math.random()*q.length|0];
@@ -78,8 +79,8 @@ const breed=styOf;
 function livePets(dt){petLook-=dt;if(petLook<=0){petLook=.4;const own=state.items.filter(o=>CAT[o.t]?.pet).slice(0,6),ids=new Set(own.map(o=>o.id));
   for(const[id,p]of pals4)if(!ids.has(id)||p.k!==breed(p.item=own.find(o=>o.id===id))){if(p.me)beHuman();scene.remove(p.g);if(p.b)scrap(p.b.g);p.tag.remove();p.gone=true;pals4.delete(id)}
   for(const o of own)if(!pals4.has(o.id)){const k=breed(o),p={k,item:o,g:new THREE.Group(),x:o.x,z:o.z,y:0,face:Math.random()*6,t:0,do:'nap',act:'',at:0,ae:0,left:3+Math.random()*6,lie:1,sit:0,glad:0,sayT:0,pad:.035,pady:.035,curl:1,curled:1,spin:0,tag:document.createElement('div')};p.tag.className='petsay';p.tag.style.display='none';$('labels').append(p.tag);pals4.set(o.id,p);
-   makePerson(k).then(b=>{if(!b)return;if(p.gone){scrap(b.g);return}dress(b,[WHO[k].h,0,-1,-1,-1,-1]);p.b=b;p.g.add(b.g);scene.add(p.g);if(newPet===o.id){newPet='';p.do='sit';p.lie=0;p.left=1;greet(p)}drawForm()}).catch(()=>{})}
-  const now=indoors(player.x,player.z);if(now&&!wasIn)for(const p of pals4.values())if(!p.me&&(p.b?.dog||Math.random()<.3))greet(p);wasIn=now;drawForm()}
+   makePerson(k).then(b=>{if(!b)return;if(p.gone){scrap(b.g);return}dress(b,VISIT?[WHO[k].h,0,-1,-1,-1,-1]:lookOf(k));p.b=b;p.g.add(b.g);scene.add(p.g);if(newPet===o.id){newPet='';p.do='sit';p.lie=0;p.left=1;greet(p)}drawForm()}).catch(()=>{})}
+  const now=indoors(player.x,player.z);if(now&&!wasIn)for(const p of pals4.values())if(!p.me&&(p.b?.dog||Math.random()<.3))greet(p);wasIn=now;drawForm();drawHouse()}
  for(const p of pals4.values()){if(!p.b)continue;if(p.me){p.tag.style.display='none';continue}p.glad=Math.max(0,p.glad-dt);p.at+=dt;let sp=0;
   if(p.item.id===selected||carry?.o===p.item)Object.assign(p,{x:p.item.x,z:p.item.z,y:0,way:null,hops:null,jump:null,aim:null,do:'nap',act:'',left:4,spin:0,pad:.035});
   if(p.do==='play'&&!p.jump)playOn(p,dt);if(p.do==='bring'&&!p.jump)bringOn(p,dt);
@@ -157,7 +158,7 @@ function drawLitter(){$('petpick').innerHTML=Object.entries(WHO).filter(([,w])=>
 $('petpick').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;$('petpick').hidden=true;addPet(k)};
 addEventListener('pointerdown',e=>{if(!$('petpick').hidden&&!e.target.closest('#petpick,#form'))$('petpick').hidden=true},true);
 // a pet moves in: its bed goes to a free spot nearby, and it comes to say hello
-function addPet(k){if(!roomFor())return;const o={id:uid(),t:WHO[k].p==='cat'?'petcat':'petdog',x:0,z:0,r:0,st:k},c=indoors(player.x,player.z)?player:CEN,s=floorSpot(o,c.x-Math.sin(player.yaw)*.6,c.z-Math.cos(player.yaw)*.6),before=snapshot();o.x=+s.x.toFixed(2);o.z=+s.z.toFixed(2);state.items.push(o);buildItem(o);pushUndo(before);refreshColliders();persist();petLook=0;newPet=o.id;toast(WHO[k].n+' has moved in')}
+function addPet(k){if(!roomFor(WHO[k].p==='cat'?'petcat':'petdog'))return;const o={id:uid(),t:WHO[k].p==='cat'?'petcat':'petdog',x:0,z:0,r:0,st:k},c=indoors(player.x,player.z)?player:CEN,s=floorSpot(o,c.x-Math.sin(player.yaw)*.6,c.z-Math.cos(player.yaw)*.6),before=snapshot();o.x=+s.x.toFixed(2);o.z=+s.z.toFixed(2);state.items.push(o);buildItem(o);pushUndo(before);refreshColliders();persist();petLook=0;newPet=o.id;toast(WHO[k].n+' has moved in')}
 /* people fidget when they stand still: they look about, shift their weight and stretch. wave is a throw */
 function fidget(p,dt,m){const B=p.B;if(p.wave>0){p.wave-=dt;const u=1-Math.max(0,p.wave)/.7,k=Math.sin(u*Math.PI);if(!p.elder)turnX(B.upperarm_r.quaternion,-2.5*k*(1-u*.4));B.spine_02.rotation.y+=.25*k;return}
  if(m>.15){p.idle=0;p.fid='';return}p.idle=(p.idle||0)+dt;if(p.idle<4)return;if(!p.fid){p.fid=oneOf(p.elder?['look','sway']:['look','look','sway','reach','watch']);p.ft=0;p.fs=Math.random()<.5?1:-1}

@@ -1,125 +1,192 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Rajah Summit in 3D</title>
-<meta name="claude:search" content="An introduction page for a 3D model of the Rajah Summit homes. Scrolling flies from the whole estate into one home, where furniture drops into place. Visitors then see one living room through the eyes of an adult, a baby, a pet, an elderly person and a wheelchair user, and pick a unit that lights up in the block. A website landing page with a scroll film.">
+<meta name="claude:search" content="An introduction page for a 3D model of the Rajah Summit homes. Scrolling flies from the whole estate into one home, where furniture drops into place. Visitors then follow an adult, a baby, a dog, an elderly person and a wheelchair user through the rooms, watch a cat play, change the look and the hour, and pick a unit that lights up in the block. A website landing page with a scroll film.">
 <meta name="description" content="Fly over Rajah Summit in 3D, build your home and walk through it.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0c1526">
+<meta name="theme-color" content="#cfe4f3">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
 <style>
-/* one flight: from the whole estate into one home. The pictures are filmed from the site's own 3D (tools/film) */
-:root{color-scheme:dark;--blue:#2f86e4;--glow:#ffc24a;--deep:#0c1526}
+/* words stand beside the picture, never on it. The page starts in the colour of the film's own sky. Films come from tools/film */
+:root{color-scheme:light;--sky:#cfe4f3;--ink:#10233a;--soft:#4b6078;--blue:#1f73cd;--glow:#ffc24a;--bar:64px;--side:max(4vw,20px);--full:calc(100vh - var(--bar))}
+@supports(height:1svh){:root{--full:calc(100svh - var(--bar))}}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--deep);color:#fff;font:500 17px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font:800 clamp(38px,5.4vw,76px)/1.02 Manrope,system-ui,sans-serif;letter-spacing:-.035em;margin:0;text-wrap:balance}
-h2{font-size:clamp(34px,4.4vw,60px)}
-p{margin:12px 0 0;max-width:27em;font-size:clamp(16px,1.3vw,19px)}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-.go{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:17px;text-decoration:none;transition:background .2s}
-.go:hover{background:#1f73cd}
-:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
-header{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:14px max(4vw,18px) 44px;background:linear-gradient(rgba(8,14,26,.62),transparent);pointer-events:none}
-header>*{pointer-events:auto}header b{font-weight:800;font-size:18px;letter-spacing:-.02em}
-header a{color:#0c1526;background:#fff;font-weight:800;font-size:15px;text-decoration:none;border-radius:10px;padding:0 16px;min-height:44px;display:flex;align-items:center}
-.full{position:relative;height:100vh;height:100svh;overflow:hidden}
-.full::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(14deg,rgba(8,14,26,.86) 6%,rgba(8,14,26,.5) 30%,transparent 56%)}
-.fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#fly{height:620vh}#stage{position:sticky;top:0}
-.say{position:absolute;z-index:2;left:max(4vw,20px);bottom:9vh;width:min(620px,calc(100% - 40px))}
-#stage .say{opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .35s,transform .35s,visibility .35s}
-#stage .say.on{opacity:1;visibility:visible;transform:none}
-.say .go{margin-top:24px}
-#tray{display:flex;gap:8px;margin-top:20px}
-#tray img{width:76px;height:76px;object-fit:contain;background:#f4f1ea;border-radius:12px;padding:5px;opacity:.38;transition:opacity .3s,transform .3s}
-#tray img.in{opacity:1;transform:translateY(-6px)}
-/* eyes */
-#eyes .fill{opacity:0;transition:opacity .4s}#eyes .fill.on{opacity:1}
-#eyes .say{width:calc(100% - 2*max(4vw,20px))}
-#who{display:flex;gap:10px;margin-top:22px}
-#who button{width:116px;padding:0 0 9px;border-radius:14px;background:rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:700;font-size:15px;overflow:hidden}
-#who img{display:block;width:100%;height:92px;object-fit:contain;object-position:50% 100%;margin:7px 0 6px}
-#who [aria-pressed=true]{background:#fff;color:#0c1526}
-#cm{font-variant-numeric:tabular-nums}
-/* claim */
-#claim{height:auto;min-height:100vh;min-height:100svh;display:grid;align-items:end}
-#claim .say{position:relative;left:0;bottom:0;margin:96px max(4vw,20px) 24px;width:min(470px,calc(100% - 40px))}
-#glow{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+html{scroll-behavior:smooth;scroll-padding-top:var(--bar)}
+body{margin:0;background:#fff;color:var(--ink);font:500 17px/1.5 Manrope,system-ui,sans-serif}
+h1,h2{font:800 clamp(36px,3.9vw,66px)/1.04 Manrope,system-ui,sans-serif;letter-spacing:-.035em;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,3.3vw,54px)}
+p{margin:14px 0 0;color:var(--soft);font-size:clamp(16px,1.25vw,19px)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+header{position:sticky;z-index:5;top:0;height:var(--bar);display:flex;justify-content:space-between;align-items:center;padding:0 var(--side);background:var(--sky);transition:background .4s,color .4s}
+header b{font-weight:800;font-size:19px;letter-spacing:-.02em}
+header a{color:#fff;background:var(--blue);font-weight:800;font-size:15px;text-decoration:none;border-radius:10px;padding:0 18px;min-height:44px;display:flex;align-items:center;transition:opacity .25s,visibility .25s}
+.there header a{opacity:0;visibility:hidden}.there header{background:#17162a;color:#fff}.past header{background:#fff}.there.past header{background:#17162a}
+/* every part: words on the left, picture on the right */
+.part{display:grid;grid-template-columns:minmax(300px,31fr) 69fr;gap:max(2.4vw,24px);height:var(--full);min-height:480px;max-height:1100px;padding:0 var(--side);align-items:center}
+#stage{padding-right:0}
+.pic{position:relative;height:calc(100% - 40px);border-radius:20px;overflow:hidden;background:#e8edf1}
+.pic canvas,.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fly{height:1150vh;background:var(--sky)}
+#stage{position:sticky;top:var(--bar);max-height:none}
+#stage .pic{height:100%;border-radius:0;background:none;-webkit-mask:linear-gradient(90deg,#0000,#000 13%);mask:linear-gradient(90deg,#0000,#000 13%)}
+.says{display:grid}.says>div{grid-area:1/1;align-self:center;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .2s,transform .3s,visibility .2s}
+.says>.on{opacity:1;visibility:visible;transform:none;transition-delay:.18s}
+#stage p{color:#33495f}
+#tray{display:grid;grid-template-columns:repeat(3,minmax(0,92px));gap:10px;margin-top:24px}
+#tray img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:14px;padding:6px;opacity:.45;transition:opacity .3s,transform .3s}
+#tray .in{opacity:1;transform:translateY(-5px)}
+.list{display:grid;gap:6px;margin-top:24px}
+.list button{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;text-align:left;padding:7px 14px 7px 8px;border-radius:14px;background:#eef3f7;transition:background .2s}
+.list button:not([aria-pressed=true]):hover{background:#e2eaf1}
+.list img{width:52px;height:52px;object-fit:contain;border-radius:9px;background:#f6f3ec}
+.list b{display:block;font-weight:800;line-height:1.25}.list span{display:block;font-size:14px;line-height:1.35;color:var(--soft)}
+.list i{font-style:normal;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.list [aria-pressed=true]{background:var(--ink);color:#fff}.list [aria-pressed=true] span{color:#b9c9da}
+#pets .two{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;height:calc(100% - 40px)}
+figure{margin:0;display:flex;flex-direction:column}figure .pic{flex:1;height:auto}figcaption{font-weight:700;font-size:15px;padding-top:8px}
+.looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:24px}
+.looks button{border-radius:13px;padding:5px 5px 8px;font-weight:700;font-size:14px;line-height:1.25;background:#eef3f7}
+.looks img{display:block;width:100%;aspect-ratio:1.25;object-fit:cover;border-radius:9px;margin-bottom:6px}
+.looks [aria-pressed=true]{background:var(--ink);color:#fff}
+#look .pic img{opacity:0;transition:opacity .45s}#look .pic .on{opacity:1}
+#hour{font:800 clamp(38px,3.6vw,58px)/1 Manrope,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:26px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--blue);cursor:pointer}
+#claim{background:#17162a;color:#fff;margin-top:24px}
+#claim .part{padding-block:0;min-height:600px}
+#glow{position:absolute;inset:0;width:100%;height:100%}
 #glow path{fill:var(--glow);fill-opacity:.92;stroke:#fff;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 0 14px #ffb52e)}
 #glow line{stroke:#fff;stroke-width:1.5}#glow text{fill:#0c1526;font:800 17px Manrope,sans-serif;text-anchor:middle;dominant-baseline:central}#glow rect{fill:#fff}
-.lab{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin:18px 0 7px}
+.lab{display:flex;justify-content:space-between;font-weight:700;font-size:15px;margin:16px 0 6px}
 .units{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.units button{min-height:46px;border-radius:10px;background:rgba(255,255,255,.15);font-weight:700;padding:0}
+.units button{min-height:46px;border-radius:10px;background:#34324f;font-weight:700;font-size:15px}
 .units [aria-pressed=true]{background:var(--glow);color:#241600}
-input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--glow);cursor:pointer}
-#claim .go{width:100%;margin-top:10px;background:var(--glow);color:#241600;min-height:60px;font-size:19px}
-#claim .go:hover{background:#ffd072}
-small{display:block;margin-top:12px;font-size:13px;color:#c3cbdd}
-@media(max-width:760px),(max-aspect-ratio:1){
- .full::after{background:linear-gradient(0deg,rgba(8,14,26,.95) 6%,rgba(8,14,26,.76) 28%,transparent 56%)}
- .say{bottom:26px}.say .go{margin-top:16px}p{margin-top:8px}
- #tray{gap:6px}#tray img{flex:1;width:0;height:auto;aspect-ratio:1;padding:3px}
- #who{gap:6px}#who button{flex:1;width:0;font-size:12px;letter-spacing:-.03em;border-radius:11px}#who img{height:70px}
- #claim .fill{height:auto;aspect-ratio:800/1280}#claim .say{margin-top:404px;margin-inline:20px;width:auto}
-}
-@media(max-height:480px) and (min-aspect-ratio:1){h1,h2{font-size:30px}p{font-size:15px;margin-top:4px}.say{bottom:12px}.say .go{margin-top:10px;min-height:46px}#tray img{width:50px;height:50px}#who{margin-top:8px}#who img{height:52px}#who button{width:92px;font-size:13px}#claim .say{margin-top:64px;margin-bottom:12px;width:44vw}#dusk,#glow{transform:translateX(14%)}#dusk{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}}
+#claim input{accent-color:var(--glow)}
+.go{display:flex;align-items:center;justify-content:center;min-height:58px;margin-top:8px;border-radius:12px;background:var(--glow);color:#241600;font-weight:800;font-size:19px;text-decoration:none}
+.go:hover{background:#ffd072}#claim small{display:block;margin-top:10px;font-size:14px;color:#c0c4da}
+footer{background:#17162a;color:#a9aec8;font-size:14px;padding:10px var(--side) 22px}
+footer button{min-height:44px;text-decoration:underline;text-underline-offset:3px}
+dialog{border:0;border-radius:16px;padding:24px;max-width:min(420px,calc(100vw - 40px));color:var(--ink)}dialog::backdrop{background:#0b1424b0}
+dialog b{font-size:20px}dialog p{font-size:15px;margin-top:10px}dialog button{margin-top:18px;min-height:44px;padding:0 20px;border-radius:10px;background:var(--ink);color:#fff;font-weight:700}
+@media(max-height:700px) and (min-aspect-ratio:1){.list button{padding-block:3px}.list img{width:44px;height:44px}.list button{grid-template-columns:44px 1fr auto}.list,.looks,#tray{margin-top:14px}.lab{margin:9px 0 4px}.units button{min-height:42px}h1{font-size:clamp(30px,3.4vw,50px)}h2{font-size:clamp(28px,2.8vw,42px)}}
+@media(max-height:560px) and (min-aspect-ratio:1){:root{--bar:50px}header a{min-height:38px}.part{height:auto;min-height:var(--full);max-height:none;padding-block:12px;grid-template-columns:minmax(270px,42fr) 58fr}#stage{height:var(--full);padding-block:0}.part>.pic,#pets .two{height:calc(var(--full) - 24px);position:sticky;top:calc(var(--bar) + 12px);align-self:start}#stage .pic{position:relative;top:0;height:100%}#claim .part{min-height:0}#tray{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#tray img{padding:3px;border-radius:9px}p{margin-top:8px;font-size:15px}.list i{font-size:13px}}
+/* upright screens: picture above, words below */
+@media(max-width:760px),(max-aspect-ratio:1){:root{--bar:58px;--side:20px}h1,h2{font-size:clamp(31px,8.6vw,52px)}
+ .part{display:flex;flex-direction:column;align-items:stretch;gap:0;height:auto;min-height:0;max-height:none;padding:0 0 44px}
+ .part>.pic{order:-1;width:100%;height:auto;aspect-ratio:1.12;border-radius:0;margin-bottom:20px}.part>.words{padding:0 var(--side)}
+ #stage{height:var(--full);padding:0}#stage .pic{flex:1;aspect-ratio:auto;height:auto;margin:0;-webkit-mask:linear-gradient(0deg,#0000,#000 13%);mask:linear-gradient(0deg,#0000,#000 13%)}#stage .words{height:212px}.says>div{align-self:start}
+ #tray{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:14px;max-width:480px}#tray img{border-radius:10px;padding:3px}
+ #pets .two{order:-1;grid-template-columns:1fr;height:auto;gap:10px;margin-bottom:20px}#pets .pic{flex:none;aspect-ratio:1.45;border-radius:0}figcaption{padding:6px var(--side) 0}
+ #claim .part{min-height:0;padding-bottom:8px}#claim .pic{aspect-ratio:.95}.list,.looks{margin-top:18px}p{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
 <header><b>smarthomepicker</b><a href="#claim">Claim your unit</a></header>
 <main>
-<section id="fly" aria-label="From the whole estate into one home"><div id="stage" class="full">
- <canvas id="film" class="fill" role="img" aria-label="Both blocks of Rajah Summit among their streets and canal. The view circles down to one home, opens it, and furniture drops into its rooms."></canvas>
- <div class="say on"><h1>All of Rajah Summit, in 3D</h1><p>Scroll to fly home.</p><a class="go" href="#claim">Claim your unit</a></div>
- <div class="say"><h2>Down to your own door</h2><p>Every storey, every home, drawn from the floor plans.</p></div>
- <div class="say"><h2>Build it your way</h2><p>Pick a piece, drop it in, move it around. Everything is true to size.</p><div id="tray" aria-hidden="true"></div></div>
+<section id="fly" aria-label="From the whole estate into one home"><div id="stage" class="part">
+ <div class="words says"><div class="on"><h1>All of Rajah Summit, in 3D</h1><p>Scroll to fly home.</p></div>
+ <div><h2>Down to your own door</h2><p>Every storey, every home, drawn from the floor plans.</p></div>
+ <div><h2>Build it your way</h2><p>Pick a piece, drop it in. Everything is true to size.</p><div id="tray" aria-hidden="true"></div></div></div>
+ <div class="pic"><canvas id="film" role="img" aria-label="Both blocks of Rajah Summit among their streets and canal. The view circles down to one home, opens it, and furniture drops into its rooms."></canvas></div>
 </div></section>
-<section id="eyes" class="full"><div class="say"><h2>Step inside as anyone</h2><p>Eye level <b id="cm" aria-live="polite">163 cm</b></p><div id="who" role="group" aria-label="Whose eyes"></div></div></section>
-<section id="claim" class="full"><img id="dusk" class="fill" alt="The two blocks at dusk, with the unit you pick lit up"><svg id="glow" aria-hidden="true"></svg>
- <div class="say"><h2>Claim your unit today</h2>
+<section id="eyes" class="part"><div class="words"><h2>Step inside as anyone</h2><div id="who" class="list" role="group" aria-label="Whose eyes"></div></div>
+ <div class="pic"><canvas id="seen" role="img" aria-label="Walking through the home at the eye level of the person you pick"></canvas></div></section>
+<section id="pets" class="part"><div class="words"><h2>Pets with plans of their own</h2><p>They chase yarn, pounce and climb where they like.</p></div>
+ <div class="two"><figure><div class="pic"><canvas id="cat" role="img" aria-label="A ginger cat chases a ball of yarn, pounces and climbs its tower"></canvas></div><figcaption>Up close</figcaption></figure>
+ <figure><div class="pic"><canvas id="cateye" role="img" aria-label="The same moment through the cat's eyes"></canvas></div><figcaption>What it sees</figcaption></figure></div></section>
+<section id="look" class="part"><div class="words"><h2>Try another look</h2><p>One tap changes the whole home.</p><div class="looks" role="group" aria-label="Looks"></div></div><div class="pic"></div></section>
+<section id="day" class="part"><div class="words"><h2>Watch evening come in</h2><div id="hour" aria-hidden="true">5:30 pm</div><input type="range" id="clock" min="0" max="125" value="0" aria-label="Time of day"></div>
+ <div class="pic"><canvas id="sun" role="img" aria-label="The home from above as daylight fades and the lamps come on"></canvas></div></section>
+<section id="claim"><div class="part"><div class="words"><h2>Claim your unit today</h2>
   <div class="lab">Block 126A</div><div class="units" id="b126"></div>
   <div class="lab">Block 125A</div><div class="units" id="b125"></div>
   <label class="lab" for="storey">Storey <span id="sn">20</span></label><input type="range" id="storey" min="2" max="40" value="20">
-  <a class="go" id="claimit" href="https://smarthomepicker.com/">Claim #20-146</a>
-  <small>Opens your floor plan, ready to furnish. No sign-up needed. Map data: © OpenStreetMap contributors, Overture Maps Foundation</small></div>
-</section>
+  <a class="go" id="claimit" href="https://smarthomepicker.com/">Open #20-146</a><small>No sign-up needed.</small></div>
+ <div class="pic"><img id="dusk" alt="The two blocks at dusk, with the unit you pick lit up"><svg id="glow" aria-hidden="true"></svg></div></div></section>
 </main>
+<footer><button type="button" id="credits">Credits</button></footer>
+<dialog id="credit"><b>Credits</b><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a></p><form method="dialog"><button>Close</button></form></dialog>
 <script>{
-const $=q=>document.querySelector(q),SITE='https://smarthomepicker.com/',N=56,FLY=34,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const phone=matchMedia('(max-width:760px),(max-aspect-ratio:1)'),near=(box,f)=>new IntersectionObserver((e,o)=>{if(e.some(q=>q.isIntersecting)){o.disconnect();f()}},{rootMargin:'900px'}).observe(box);
-/* ---- the flight: a picture for every step of the scroll ---- */
-const film=$('#film'),pen=film.getContext('2d'),says=[...document.querySelectorAll('#stage .say')];let shots=[],set='',shown=-1,at=0,want=0,going=0;
-// the first picture, then a coarse flight, then the steps between. A phone gets every second step
-function load(){const s=phone.matches?'t':'w';if(s===set)return;set=s;shots=[];shown=-1;[film.width,film.height]=s==='t'?[720,1152]:[1200,750];
- const light=s==='t'||navigator.connection?.saveData,order=[0];for(const step of light?[8,4,2]:[8,4,2,1])for(let i=0;i<N;i+=step)if(!order.includes(i))order.push(i);if(light)order.push(N-1);
- const next=()=>{if(set!==s||!order.length)return;const i=order.shift(),im=new Image();im.onload=()=>{if(set===s){shots[i]=im;draw()}next()};im.onerror=next;im.src=`img/${s}/${String(i).padStart(2,'0')}.webp`};
- next();setTimeout(()=>{next();next()},150)}
-const TRAY=[['sofa.sofa',35],['coffee.coffee',37],['dining',39],['bed.bed',42],['lounge',45],['lamp.lamp',37]];
+const $=q=>document.querySelector(q),SITE='https://smarthomepicker.com/',calm=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px),(max-aspect-ratio:1)'),light=navigator.connection?.saveData;
+/* ---- films. A film is a small video file that is decoded picture by picture, so that a scroll, a slider or a clock can stand on any of them. KEY: every so many pictures stand on their own ---- */
+const KEY=16,CODECS=window.VideoDecoder?[['v','vp09.00.40.08'],['h','avc1.640028']]:[];let codec;
+const pickCodec=()=>codec??=(async()=>{for(const[k,c]of CODECS)try{if((await VideoDecoder.isConfigSupported({codec:c,codedWidth:1280,codedHeight:800})).supported)return[k,c]}catch{}return null})();
+class Film{
+ constructor(cv,name,n){Object.assign(this,{cv,pen:cv.getContext('2d'),name,n,data:[],have:new Map(),spare:[],fed:-1,target:0,way:1,shown:-1,on:false,loop:false})}
+ // the first picture at once, then the film itself
+ async open(){if(this.opened)return;this.opened=true;const im=new Image();im.onload=()=>{if(this.shown<0&&!this.gone){this.size(im.width,im.height);this.pen.drawImage(im,0,0)}};im.src=`img/f/${this.name}.webp`;
+  const c=await pickCodec();if(this.gone)return;if(!c)return this.stills();this.codec=c;
+  try{const r=await fetch(`img/f/${this.name}.${c[0]}.ivf`);if(!r.ok)throw 0;const rd=r.body.getReader();let b=new Uint8Array(0),head=true;for(;;){const{done,value}=await rd.read();if(done||this.gone)break;const m=new Uint8Array(b.length+value.length);m.set(b);m.set(value,b.length);b=m;let at=0;if(head){if(b.length<32)continue;at=32;head=false}
+    while(at+12<=b.length){const l=b[at]|b[at+1]<<8|b[at+2]<<16|b[at+3]<<24;if(at+12+l>b.length)break;this.data.push(b.slice(at+12,at+12+l));at+=12+l}b=b.slice(at);this.pump()}}
+  catch{if(!this.data.length)this.stills()}}
+ // a browser without a decoder gets the coarse set of pictures
+ stills(){if(this.name.startsWith('fly')){this.pics=[];const s=this.name.slice(4);for(let i=0;i<this.n;i+=16){const im=new Image();im.onload=()=>{this.pics[i/16]=im;this.show()};im.src=`img/f/s/${s}${String(i/16).padStart(2,'0')}.webp`}}}
+ size(w,h){if(this.cv.width!==w||this.cv.height!==h){this.cv.width=w;this.cv.height=h}}
+ start(){const d=this.dec=new VideoDecoder({output:f=>{if(d!==this.dec)return f.close();const i=f.timestamp,w=f.displayWidth,h=f.displayHeight;this.size(w,h);let c=this.spare.pop();if(!c){c=document.createElement('canvas');c.width=w;c.height=h;c.pen=c.getContext('2d',{alpha:false})}c.pen.drawImage(f,0,0);f.close();const old=this.have.get(i);if(old)this.spare.push(old);this.have.set(i,c);this.tidy();this.show();this.pump()},error:()=>{if(d===this.dec){this.dec=null;this.fed=-1}}});
+  d.configure({codec:this.codec[1],optimizeForLatency:true});this.fed=-1}
+ seek(i,way){i=Math.max(0,Math.min(this.n-1,Math.round(i)));if(way)this.way=way;else if(i!==this.target)this.way=i>this.target?1:-1;this.target=i;this.show();this.pump()}
+ far(i){let d=i-this.target;if(this.loop&&d<-this.n/2)d+=this.n;return Math.abs(d)}
+ tidy(){const most=36;while(this.have.size>most){let k,m=-1;for(const i of this.have.keys())if(this.far(i)>m){m=this.far(i);k=i}this.spare.push(this.have.get(k));this.have.delete(k)}while(this.spare.length>3)this.spare.pop()}
+ show(){if(this.pics){let k=-1;this.pics.forEach((_,i)=>{if(k<0||Math.abs(i*16-this.target)<Math.abs(k*16-this.target))k=i});if(k>=0&&k!==this.shown){this.shown=k;const p=this.pics[k];this.size(p.width,p.height);this.pen.drawImage(p,0,0)}return}
+  let k=-1,m=1e9;for(const i of this.have.keys()){const d=this.far(i);if(d<m){m=d;k=i}}if(k<0||k===this.shown||this.shown>=0&&!this.stale&&m>Math.abs(this.shown-this.target)&&!this.loop)return;this.shown=k;this.pen.drawImage(this.have.get(k),0,0)}
+ // feeds the decoder what comes next: a few pictures ahead, or, going back, the stretch before
+ pump(){if(!this.on||!this.data.length||!this.codec)return;if(!this.dec)this.start();const d=this.dec,n=Math.min(this.n,this.data.length),t=Math.min(this.target,n-1),key=i=>i-i%KEY,ask=[];
+  if(this.way>0)for(let i=t;i<=t+5;i++){if(i<n)ask.push(i);else if(this.loop&&n===this.n)ask.push(i-n)}else{for(let i=t;i>=key(t);i--)ask.push(i);if(t-key(t)<11)for(let i=key(t)-1;i>=0&&i>=key(t)-KEY;i--)ask.push(i)}
+  const miss=ask.filter(i=>!this.have.has(i)&&!(i<=this.fed&&i>=this.from&&this.fed-i<d.decodeQueueSize+3));if(!miss.length)return;
+  // far away from what is still waiting: start again there
+  if(d.decodeQueueSize>10&&Math.abs(this.fed-t)>KEY*2){d.reset();d.configure({codec:this.codec[1],optimizeForLatency:true});this.fed=-1;this.from=0}
+  if(d.decodeQueueSize>20)return;const to=this.way>0?miss.at(-1)<miss[0]?miss.filter(i=>i>=miss[0]).at(-1):miss.at(-1):Math.max(...miss.filter(i=>key(i)===key(miss[0])));let a=this.way>0?miss[0]:key(miss[0]);
+  if(this.fed>=0&&this.fed<a&&key(a)<=this.fed+1)a=this.fed+1;else a=this.fed===a-1&&this.fed>=0?a:key(a);if(a>to)return;if(a!==this.fed+1)this.from=a;
+  for(let i=a;i<=to;i++){d.decode(new EncodedVideoChunk({type:i%KEY?'delta':'key',timestamp:i,data:this.data[i]}));this.fed=i}}
+ rest(){this.on=false;this.dec?.state!=='closed'&&this.dec?.close();this.dec=null;this.fed=-1;this.from=0;this.have.clear();this.spare=[]}
+ wake(){this.open();if(!this.on){this.on=true;this.pump()}}
+ drop(){this.gone=true;this.rest();this.data=[]}
+ // plays round and round
+ play(){if(this.playing)return;this.playing=true;this.loop=true;let was=0;const step=t=>{if(!this.on||calm&&this.shown>=0){this.playing=false;return}const dt=Math.min(100,t-(was||t));was=t;if(this.data.length>this.at0+3||this.data.length===this.n)this.at0=(this.at0+dt*.024)%this.n;this.seek(Math.floor(this.at0),1);requestAnimationFrame(step)};this.at0??=0;requestAnimationFrame(step)}}
+const near=(box,on,off,m='60%')=>new IntersectionObserver(e=>{e.at(-1).isIntersecting?on():off?.()},{rootMargin:m+' 0px'}).observe(box);
+/* ---- the flight ---- */
+const N=720,HOME=430,ROOMS=486,film=$('#film'),says=[...document.querySelectorAll('.says>div')];let fly=null,at=0,want=0,going=0,last=0;
+function flight(){const n='fly-'+(phone.matches?'tall':'wide');if(fly?.name===n)return;fly?.drop();fly=new Film(film,n,N);near1&&fly.wake();fly.seek(at*(N-1))}
+const TRAY=[['sofa.sofa',505,658],['coffee.coffee',522,648],['lamp.lamp',532,652],['dining',556,585],['bed.bed',574,506],['lounge',612,548]];
 $('#tray').innerHTML=TRAY.map(([k])=>`<img src="img/shop/${k}.webp" alt="" loading="lazy">`).join('');const tray=[...$('#tray').children];
-function draw(){const f=at*(N-1);let best=-1;for(const i in shots)if(best<0||Math.abs(i-f)<Math.abs(best-f))best=+i;
- if(best>=0&&best!==shown){shown=best;pen.drawImage(shots[best],0,0,film.width,film.height)}
- const say=f<11?0:f<FLY-1?1:2;says.forEach((e,i)=>e.classList.toggle('on',i===say));tray.forEach((e,i)=>e.classList.toggle('in',f>=TRAY[i][1]))}
-const glide=()=>{const d=want-at;at=calm||Math.abs(d)<.0008?want:at+d*.2;draw();going=at===want?0:requestAnimationFrame(glide)};
-function scrolled(){const r=$('#fly').getBoundingClientRect();want=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));if(!going)going=requestAnimationFrame(glide)}
-/* ---- one room through five pairs of eyes ---- */
-const EYES=[['man','You',163],['baby','Baby',36],['cat','Pet',28],['elder','Elderly',148],['chair','Wheelchair',125]],eyes=$('#eyes');let eye=0,awake=false;
-$('#who').innerHTML=EYES.map(([k,n])=>`<button type="button"><img src="img/who/${k}.webp" alt="" loading="lazy">${n}</button>`).join('');const ims=EYES.map(([k,n])=>{const im=new Image();im.className='fill';im.alt=`The living room as seen by: ${n.toLowerCase()}`;eyes.prepend(im);return im});
-const see=i=>{eye=i;[...$('#who').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));$('#cm').textContent=EYES[i][2]+' cm';if(!awake)return;const src=`img/pov-${EYES[i][0]}${phone.matches?'-tall':''}.webp`;if(ims[i].getAttribute('src')!==src)ims[i].src=src;ims[i].decode().catch(()=>{}).then(()=>{if(eye===i)ims.forEach((m,j)=>m.classList.toggle('on',i===j))})};
+function draw(){const f=at*(N-1);fly.seek(f);const say=f<120?0:f<ROOMS?1:2;says.forEach((e,i)=>e.classList.toggle('on',i===say));tray.forEach((e,i)=>e.classList.toggle('in',f>=TRAY[i][phone.matches?2:1]))}
+// follows the scroll with a little weight, the same on every screen whatever its refresh rate, so that the steps of a mouse wheel run into each other
+const follow=t=>{const dt=Math.min(64,t-last);last=t;const d=want-at;at=calm||Math.abs(d)<.0003?want:at+d*(1-Math.exp(-dt/130));draw();going=at===want?0:requestAnimationFrame(follow)};
+function scrolled(){const r=$('#fly').getBoundingClientRect(),b=$('header').offsetHeight;want=Math.min(1,Math.max(0,(b-r.top)/(r.height-innerHeight+b)));document.body.classList.toggle('past',r.bottom<b+8);document.body.classList.toggle('there',$('#claim').getBoundingClientRect().top<innerHeight*.5);if(!going){last=performance.now();going=requestAnimationFrame(follow)}}
+let near1=true;flight();near($('#fly'),()=>{near1=true;fly.wake()},()=>{near1=false;fly.rest()},'10%');
+/* ---- one home through five pairs of eyes, each on a way of their own ---- */
+const EYES=[['man','You','Coming home',163,144],['baby','Baby','Under the coffee table',34,144],['dog','Dog','After the ball',38,130],['elder','Elderly','To the bathroom at night',148,178],['chair','Wheelchair','Into the kitchen',120,154]];let eye=0,eyeOn=false,looking=null;const pals=[];
+$('#who').innerHTML=EYES.map(([k,n,w,h])=>`<button type="button"><img src="img/who/${k}.webp" alt="" loading="lazy"><div><b>${n}</b><span>${w}</span></div><i>${h} cm</i></button>`).join('');
+const see=i=>{eye=i;[...$('#who').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));if(!eyeOn)return;if(looking&&looking!==pals[i])looking.rest();const f=looking=pals[i]??=new Film($('#seen'),EYES[i][0],EYES[i][4]);f.shown=-1;f.at0=0;f.target=0;f.wake();f.play()};
 $('#who').onclick=e=>{const b=e.target.closest('button');if(b)see([...$('#who').children].indexOf(b))};see(0);
-near(eyes,()=>{awake=true;see(eye);setTimeout(()=>EYES.forEach(([k])=>new Image().src=`img/pov-${k}${phone.matches?'-tall':''}.webp`),1200)});
+near($('#eyes'),()=>{eyeOn=true;see(eye)},()=>{eyeOn=false;looking?.rest()},'30%');
+/* ---- the cat, twice at the same moment ---- */
+const cats=[new Film($('#cat'),'near',164),new Film($('#cateye'),'cat',164)];near($('#pets'),()=>cats.forEach(c=>{c.wake();c.play()}),()=>cats.forEach(c=>c.rest()),'30%');
+/* ---- looks ---- */
+const LOOKS=['Japandi calm','Maximalist jewel','Scandi studio','Midnight lounge','Terracotta warm','Coastal light'];
+document.querySelector('.looks').innerHTML=LOOKS.map((n,i)=>`<button type="button" aria-pressed="${i===0}"><img src="img/look/${i}s.webp" alt="" loading="lazy">${n}</button>`).join('');const rooms=LOOKS.map(n=>{const im=new Image();im.alt='The home in the look '+n;$('#look .pic').append(im);return im});
+const wear=i=>{const im=rooms[i];if(!im.src)im.src=`img/look/${i}.webp`;document.querySelectorAll('.looks button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));wear.i=i;im.decode().catch(()=>{}).then(()=>{if(wear.i===i)rooms.forEach((m,j)=>m.classList.toggle('on',i===j))})};
+document.querySelector('.looks').onclick=e=>{const b=e.target.closest('button');if(b)wear([...b.parentNode.children].indexOf(b))};near($('#look'),()=>wear.i??wear(0));
+/* ---- evening: runs once by itself, then follows the slider ---- */
+const sun=new Film($('#sun'),'sun',126),clock=$('#clock');let sunAt=0,mine=calm,sunRun=0;
+const hour=()=>{const m=1050+Math.round(sunAt),t=`${(m/60|0)-12}:${String(m%60).padStart(2,'0')} pm`;$('#hour').textContent=t;clock.setAttribute('aria-valuetext',t);sun.seek(sunAt)};
+clock.oninput=()=>{mine=true;sunAt=+clock.value;hour()};
+near($('#day'),()=>{sun.wake();hour()},()=>sun.rest());near($('#day .pic'),()=>{if(mine||sunRun)return;let was=0;const go=t=>{const dt=Math.min(100,t-(was||t));was=t;if(mine||!sun.on){sunRun=0;return}if(sun.data.length>sunAt+3||sun.data.length===sun.n)sunAt=Math.min(125,sunAt+dt*.016);clock.value=sunAt;hour();if(sunAt<125)sunRun=requestAnimationFrame(go);else mine=true};sunRun=requestAnimationFrame(go)},null,'-35%');
 /* ---- claim: the unit lights up where it stands. VIEW holds the camera of each picture and the corners of every home, in metres ---- */
 const VIEW={"wide":{"storey":7,"m":[-0.788778,0.512381,0.773245,0.772386,0,2.048726,-0.295849,-0.29552,1.083641,0.37296,0.562842,0.562217,4.455982,-80.082895,209.797641,212.562996],"u":{"130":[33.1,41.6,30.7,45.2,28.5,43.7,25.7,47.9,27.4,49.1,26.4,50.5,25.7,50.1,24.7,51.5,30.2,55.2,32,52.5,33.3,53.5,38.7,45.5],"132":[18.6,63.2,20.9,59.6,18.8,58.2,21.6,54,23.3,55.1,24.3,53.7,23.6,53.2,24.6,51.7,30,55.4,28.2,58.1,29.6,59,24.2,67],"134":[-0.9,49.9,3.1,51.4,4,49,8.8,50.8,8,52.8,9.7,53.4,10,52.6,11.6,53.2,9.3,59.3,6.3,58.2,5.7,59.7,-3.3,56.3],"136":[-6.8,48.1,-10,46.8,-9,44.2,-12.1,43,-12.8,44.7,-14.2,44.1,-14,43.4,-15.6,42.8,-18,48.9,-14.9,50.1,-15.3,51.3,-8.9,53.8],"138":[-28.3,39.4,-24.3,40.9,-23.4,38.5,-18.6,40.3,-19.4,42.2,-17.7,42.9,-17.4,42.1,-15.8,42.7,-18.1,48.8,-21.1,47.7,-21.7,49.2,-30.7,45.8],"140":[-18.6,35.8,-14.6,37.3,-15.5,39.8,-10.8,41.6,-10.1,39.6,-8.4,40.3,-8.7,41,-7.1,41.7,-4.7,35.6,-7.7,34.4,-7.1,32.9,-16.1,29.4],"142":[5.7,45.1,1.7,43.6,0.8,46,-3.9,44.2,-3.2,42.3,-4.8,41.6,-5.1,42.4,-6.8,41.8,-4.4,35.7,-1.4,36.8,-0.8,35.3,8.2,38.7],"144":[58.4,6.4,56,9.9,53.9,8.4,51,12.5,52.7,13.7,51.7,15.2,51,14.7,50,16.2,55.3,19.9,57.2,17.3,58.5,18.2,64.1,10.3],"146":[43.8,27.3,46.2,23.9,44.1,22.4,47,18.2,48.7,19.4,49.7,18,49,17.5,50,16,55.4,19.8,53.5,22.4,54.9,23.4,49.4,31.3],"148":[32.9,4.9,36.3,7.4,37.8,5.2,42,8.2,40.8,9.9,42.2,10.9,42.7,10.2,44.2,11.2,40.4,16.6,37.8,14.7,36.8,16.1,28.9,10.5],"150":[23.2,3,19.7,3,19.7,0.2,16.3,0.2,16.3,2,14.8,2,14.8,1.2,13,1.2,13,7.8,16.3,7.8,16.3,9.1,23.2,9.1],"152":[0,2.6,4.3,2.6,4.3,0,9.3,0,9.3,2.1,11.1,2.1,11.1,1.2,12.9,1.2,12.9,7.8,9.6,7.8,9.6,9.4,0,9.4],"154":[11.3,-6.6,14.9,-6.6,14.9,-3.8,18.2,-3.8,18.2,-5.6,19.7,-5.6,19.7,-4.9,21.5,-4.9,21.5,-11.4,18.2,-11.4,18.2,-12.8,11.3,-12.8],"156":[37.3,-4.1,33.1,-4.1,33.1,-1.5,28,-1.5,28,-3.6,26.2,-3.6,26.2,-2.7,24.4,-2.7,24.4,-9.3,27.7,-9.3,27.7,-10.9,37.3,-10.9]}},"tall":{"storey":7,"m":[-2.019272,0.512381,0.773159,0.772386,0,2.048726,-0.295816,-0.29552,2.774122,0.37296,0.562779,0.562217,-55.700193,-61.741196,235.377968,238.141208],"u":{"130":[33.1,41.6,30.7,45.2,28.5,43.7,25.7,47.9,27.4,49.1,26.4,50.5,25.7,50.1,24.7,51.5,30.2,55.2,32,52.5,33.3,53.5,38.7,45.5],"132":[18.6,63.2,20.9,59.6,18.8,58.2,21.6,54,23.3,55.1,24.3,53.7,23.6,53.2,24.6,51.7,30,55.4,28.2,58.1,29.6,59,24.2,67],"134":[-0.9,49.9,3.1,51.4,4,49,8.8,50.8,8,52.8,9.7,53.4,10,52.6,11.6,53.2,9.3,59.3,6.3,58.2,5.7,59.7,-3.3,56.3],"136":[-6.8,48.1,-10,46.8,-9,44.2,-12.1,43,-12.8,44.7,-14.2,44.1,-14,43.4,-15.6,42.8,-18,48.9,-14.9,50.1,-15.3,51.3,-8.9,53.8],"138":[-28.3,39.4,-24.3,40.9,-23.4,38.5,-18.6,40.3,-19.4,42.2,-17.7,42.9,-17.4,42.1,-15.8,42.7,-18.1,48.8,-21.1,47.7,-21.7,49.2,-30.7,45.8],"140":[-18.6,35.8,-14.6,37.3,-15.5,39.8,-10.8,41.6,-10.1,39.6,-8.4,40.3,-8.7,41,-7.1,41.7,-4.7,35.6,-7.7,34.4,-7.1,32.9,-16.1,29.4],"142":[5.7,45.1,1.7,43.6,0.8,46,-3.9,44.2,-3.2,42.3,-4.8,41.6,-5.1,42.4,-6.8,41.8,-4.4,35.7,-1.4,36.8,-0.8,35.3,8.2,38.7],"144":[58.4,6.4,56,9.9,53.9,8.4,51,12.5,52.7,13.7,51.7,15.2,51,14.7,50,16.2,55.3,19.9,57.2,17.3,58.5,18.2,64.1,10.3],"146":[43.8,27.3,46.2,23.9,44.1,22.4,47,18.2,48.7,19.4,49.7,18,49,17.5,50,16,55.4,19.8,53.5,22.4,54.9,23.4,49.4,31.3],"148":[32.9,4.9,36.3,7.4,37.8,5.2,42,8.2,40.8,9.9,42.2,10.9,42.7,10.2,44.2,11.2,40.4,16.6,37.8,14.7,36.8,16.1,28.9,10.5],"150":[23.2,3,19.7,3,19.7,0.2,16.3,0.2,16.3,2,14.8,2,14.8,1.2,13,1.2,13,7.8,16.3,7.8,16.3,9.1,23.2,9.1],"152":[0,2.6,4.3,2.6,4.3,0,9.3,0,9.3,2.1,11.1,2.1,11.1,1.2,12.9,1.2,12.9,7.8,9.6,7.8,9.6,9.4,0,9.4],"154":[11.3,-6.6,14.9,-6.6,14.9,-3.8,18.2,-3.8,18.2,-5.6,19.7,-5.6,19.7,-4.9,21.5,-4.9,21.5,-11.4,18.2,-11.4,18.2,-12.8,11.3,-12.8],"156":[37.3,-4.1,33.1,-4.1,33.1,-1.5,28,-1.5,28,-3.6,26.2,-3.6,26.2,-2.7,24.4,-2.7,24.4,-9.3,27.7,-9.3,27.7,-10.9,37.3,-10.9]}}};
 let unit=146,storey=20;const top=u=>[150,152,154].includes(u)?28:40,range=$('#storey'),glow=$('#glow');
 const LIST=[[126,[144,146,148,150,152,154,156]],[125,[130,132,134,136,138,140,142]]];
 for(const[b,l]of LIST)$('#b'+b).innerHTML=l.map(u=>`<button type="button" data-u="${u}">${u}</button>`).join('');
 function hull(p){p.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const half=l=>{const h=[];for(const q of l){while(h.length>1){const[a,b]=h.slice(-2);if((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0])<=0)h.pop();else break}h.push(q)}h.pop();return h};return[...half(p),...half([...p].reverse())]}
-function light(){const v=VIEW[phone.matches?'tall':'wide'],[iw,ih]=phone.matches?[800,1280]:[1360,850],W=glow.clientWidth,H=glow.clientHeight,im=$('#dusk').getBoundingClientRect(),k=Math.max(im.width/iw,im.height/ih),m=v.m,l=v.u[unit],p=[];
- const py=phone.matches?0:.5;for(let i=0;i<l.length;i+=2)for(const y of[(storey-v.storey)*2.8,(storey-v.storey)*2.8+2.8]){const x=l[i],z=l[i+1],w=m[3]*x+m[7]*y+m[11]*z+m[15],a=(m[0]*x+m[4]*y+m[8]*z+m[12])/w,b=(m[1]*x+m[5]*y+m[9]*z+m[13])/w;p.push([W/2+a*iw/2*k,(im.height-ih*k)*py+(1-b)/2*ih*k])}
+function lit(){const v=VIEW[phone.matches?'tall':'wide'],[iw,ih]=phone.matches?[800,1280]:[1360,850],W=glow.clientWidth,H=glow.clientHeight,k=Math.max(W/iw,H/ih),m=v.m,l=v.u[unit],p=[];
+ for(let i=0;i<l.length;i+=2)for(const y of[(storey-v.storey)*2.8,(storey-v.storey)*2.8+2.8]){const x=l[i],z=l[i+1],w=m[3]*x+m[7]*y+m[11]*z+m[15],a=(m[0]*x+m[4]*y+m[8]*z+m[12])/w,b=(m[1]*x+m[5]*y+m[9]*z+m[13])/w;p.push([W/2+a*iw/2*k,H/2-b*ih/2*k])}
  const h=hull(p),cx=h.reduce((s,q)=>s+q[0],0)/h.length,cy=Math.min(...h.map(q=>q[1])),n='#'+String(storey).padStart(2,'0')+'-'+unit;
  glow.innerHTML=`<path d="M${h.map(q=>q.map(c=>c.toFixed(1)).join()).join('L')}Z"/><line x1="${cx}" x2="${cx}" y1="${cy}" y2="${cy-26}"/><rect x="${cx-48}" y="${cy-60}" width="96" height="34" rx="9"/><text x="${cx}" y="${cy-42}">${n}</text>`;
- document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.u===unit));range.max=top(unit);range.value=storey;$('#sn').textContent=storey;$('#claimit').textContent='Claim '+n;$('#claimit').href=`${SITE}#home-${String(storey).padStart(2,'0')}-${unit}`}
-$('#claim').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b){unit=+b.dataset.u;storey=Math.min(storey,top(unit));light()}});range.oninput=()=>{storey=+range.value;light()};
-near($('#claim'),()=>{const im=$('#dusk'),s=()=>{im.src=`img/claim${phone.matches?'-tall':''}.webp`};s();phone.addEventListener('change',s)});
-load();draw();scrolled();light();addEventListener('scroll',scrolled,{passive:true});addEventListener('resize',()=>{load();scrolled();draw();light()});phone.addEventListener('change',()=>see(eye));
+ document.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.u===unit));range.max=top(unit);range.value=storey;$('#sn').textContent=storey;$('#claimit').textContent='Open '+n;$('#claimit').href=`${SITE}#home-${String(storey).padStart(2,'0')}-${unit}`}
+$('#claim').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b){unit=+b.dataset.u;storey=Math.min(storey,top(unit));lit()}});range.oninput=()=>{storey=+range.value;lit()};
+let dusk=false;const night=()=>{if(dusk)$('#dusk').src=`img/claim${phone.matches?'-tall':''}.webp`};near($('#claim'),()=>{dusk=true;night()},null,'100%');
+$('#credits').onclick=()=>$('#credit').showModal();
+scrolled();lit();addEventListener('scroll',scrolled,{passive:true});addEventListener('resize',()=>{scrolled();lit()});phone.addEventListener('change',()=>{flight();night();lit()});
 }</script>
 </body></html>

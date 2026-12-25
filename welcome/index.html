@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Rajah Summit in 3D</title>
-<meta name="claude:search" content="An introduction page for a 3D model of the Rajah Summit homes. Scrolling flies from the whole estate into one home, where furniture drops into place. Visitors then follow an adult, a baby, a dog, an elderly person and a wheelchair user through the rooms, watch a cat play, change the look and the hour, and pick a unit that lights up in the block. A website landing page with a scroll film.">
+<meta name="claude:search" content="An introduction page for a 3D model of the Rajah Summit homes. Scrolling flies from the whole estate into one home, where furniture drops into place and a family moves in. Visitors then see an adult, a baby, a dog, an elderly person and a wheelchair user walk the rooms beside what each of them sees, watch a cat play, change the look and the hour, and pick a unit that lights up in the block. A website landing page with a scroll film.">
 <meta name="description" content="Fly over Rajah Summit in 3D, build your home and walk through it.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#cfe4f3">
@@ -29,7 +29,7 @@ header a{color:#fff;background:var(--blue);font-weight:800;font-size:15px;text-d
 #stage{padding-right:0}
 .pic{position:relative;height:calc(100% - 40px);border-radius:20px;overflow:hidden;background:#e8edf1}
 .pic canvas,.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#fly{height:1150vh;background:var(--sky)}
+#fly{height:1390vh;background:var(--sky)}
 #stage{position:sticky;top:var(--bar);max-height:none}
 #stage .pic{height:100%;border-radius:0;background:none;-webkit-mask:linear-gradient(90deg,#0000,#000 13%);mask:linear-gradient(90deg,#0000,#000 13%)}
 .says{display:grid}.says>div{grid-area:1/1;align-self:center;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .2s,transform .3s,visibility .2s}
@@ -45,7 +45,7 @@ header a{color:#fff;background:var(--blue);font-weight:800;font-size:15px;text-d
 .list b{display:block;font-weight:800;line-height:1.25}.list span{display:block;font-size:14px;line-height:1.35;color:var(--soft)}
 .list i{font-style:normal;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .list [aria-pressed=true]{background:var(--ink);color:#fff}.list [aria-pressed=true] span{color:#b9c9da}
-#pets .two{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;height:calc(100% - 40px)}
+.two{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;height:calc(100% - 40px)}#eyes .two{grid-template-columns:1fr 1.35fr}
 figure{margin:0;display:flex;flex-direction:column}figure .pic{flex:1;height:auto}figcaption{font-weight:700;font-size:15px;padding-top:8px}
 .looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:24px}
 .looks button{border-radius:13px;padding:5px 5px 8px;font-weight:700;font-size:14px;line-height:1.25;background:#eef3f7}
@@ -71,14 +71,15 @@ footer button{min-height:44px;text-decoration:underline;text-underline-offset:3p
 dialog{border:0;border-radius:16px;padding:24px;max-width:min(420px,calc(100vw - 40px));color:var(--ink)}dialog::backdrop{background:#0b1424b0}
 dialog b{font-size:20px}dialog p{font-size:15px;margin-top:10px}dialog button{margin-top:18px;min-height:44px;padding:0 20px;border-radius:10px;background:var(--ink);color:#fff;font-weight:700}
 @media(max-height:700px) and (min-aspect-ratio:1){.list button{padding-block:3px}.list img{width:44px;height:44px}.list button{grid-template-columns:44px 1fr auto}.list,.looks,#tray{margin-top:14px}.lab{margin:9px 0 4px}.units button{min-height:42px}h1{font-size:clamp(30px,3.4vw,50px)}h2{font-size:clamp(28px,2.8vw,42px)}}
-@media(max-height:560px) and (min-aspect-ratio:1){:root{--bar:50px}header a{min-height:38px}.part{height:auto;min-height:var(--full);max-height:none;padding-block:12px;grid-template-columns:minmax(270px,42fr) 58fr}#stage{height:var(--full);padding-block:0}.part>.pic,#pets .two{height:calc(var(--full) - 24px);position:sticky;top:calc(var(--bar) + 12px);align-self:start}#stage .pic{position:relative;top:0;height:100%}#claim .part{min-height:0}#tray{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#tray img{padding:3px;border-radius:9px}p{margin-top:8px;font-size:15px}.list i{font-size:13px}}
+@media(max-height:560px) and (min-aspect-ratio:1){:root{--bar:50px}header a{min-height:38px}.part{height:auto;min-height:var(--full);max-height:none;padding-block:12px;grid-template-columns:minmax(270px,42fr) 58fr}#stage{height:var(--full);padding-block:0}.part>.pic,.two{height:calc(var(--full) - 24px);position:sticky;top:calc(var(--bar) + 12px);align-self:start}#stage .pic{position:relative;top:0;height:100%}#claim .part{min-height:0}#tray{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}#tray img{padding:3px;border-radius:9px}p{margin-top:8px;font-size:15px}.list i{font-size:13px}}
 /* upright screens: picture above, words below */
 @media(max-width:760px),(max-aspect-ratio:1){:root{--bar:58px;--side:20px}h1,h2{font-size:clamp(31px,8.6vw,52px)}
  .part{display:flex;flex-direction:column;align-items:stretch;gap:0;height:auto;min-height:0;max-height:none;padding:0 0 44px}
  .part>.pic{order:-1;width:100%;height:auto;aspect-ratio:1.12;border-radius:0;margin-bottom:20px}.part>.words{padding:0 var(--side)}
  #stage{height:var(--full);padding:0}#stage .pic{flex:1;aspect-ratio:auto;height:auto;margin:0;-webkit-mask:linear-gradient(0deg,#0000,#000 13%);mask:linear-gradient(0deg,#0000,#000 13%)}#stage .words{height:212px}.says>div{align-self:start}
  #tray{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:14px;max-width:480px}#tray img{border-radius:10px;padding:3px}
- #pets .two{order:-1;grid-template-columns:1fr;height:auto;gap:10px;margin-bottom:20px}#pets .pic{flex:none;aspect-ratio:1.45;border-radius:0}figcaption{padding:6px var(--side) 0}
+ .two{order:-1;grid-template-columns:1fr;height:auto;gap:10px;margin-bottom:20px}.two .pic{flex:none;aspect-ratio:1.45;border-radius:0}#eyes .two{grid-template-columns:1fr 1fr;gap:4px}#eyes .pic{aspect-ratio:.6}#eyes figure+figure figcaption{padding-left:6px}
+ #who{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr)}#who button{display:flex;flex-direction:column;gap:5px;padding:6px 2px 8px;text-align:center}#who b{font-size:12.5px;letter-spacing:-.02em}#who span,#who i{display:none}figcaption{padding:6px var(--side) 0}
  #claim .part{min-height:0;padding-bottom:8px}#claim .pic{aspect-ratio:.95}.list,.looks{margin-top:18px}p{margin-top:8px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
@@ -87,11 +88,13 @@ dialog b{font-size:20px}dialog p{font-size:15px;margin-top:10px}dialog button{ma
 <section id="fly" aria-label="From the whole estate into one home"><div id="stage" class="part">
  <div class="words says"><div class="on"><h1>All of Rajah Summit, in 3D</h1><p>Scroll to fly home.</p></div>
  <div><h2>Down to your own door</h2><p>Every storey, every home, drawn from the floor plans.</p></div>
- <div><h2>Build it your way</h2><p>Pick a piece, drop it in. Everything is true to size.</p><div id="tray" aria-hidden="true"></div></div></div>
- <div class="pic"><canvas id="film" role="img" aria-label="Both blocks of Rajah Summit among their streets and canal. The view circles down to one home, opens it, and furniture drops into its rooms."></canvas></div>
+ <div><h2>Build it your way</h2><p>Pick a piece, drop it in. Everything is true to size.</p><div id="tray" aria-hidden="true"></div></div>
+ <div><h2>Then move in</h2><p>People walk, cook, sit down and pick a channel.</p></div></div>
+ <div class="pic"><canvas id="film" role="img" aria-label="Both blocks of Rajah Summit among their streets and canal. The view circles down to one home, opens it, furniture drops into its rooms, and a family walks in: one cooks, two take the sofa and the TV comes on."></canvas></div>
 </div></section>
 <section id="eyes" class="part"><div class="words"><h2>Step inside as anyone</h2><div id="who" class="list" role="group" aria-label="Whose eyes"></div></div>
- <div class="pic"><canvas id="seen" role="img" aria-label="Walking through the home at the eye level of the person you pick"></canvas></div></section>
+ <div class="two"><figure><div class="pic"><canvas id="walker" role="img" aria-label="The person you pick, walking through the home"></canvas></div><figcaption></figcaption></figure>
+ <figure><div class="pic"><canvas id="seen" role="img" aria-label="The same moment at their eye level"></canvas></div><figcaption></figcaption></figure></div></section>
 <section id="pets" class="part"><div class="words"><h2>Pets with plans of their own</h2><p>They chase yarn, pounce and climb where they like.</p></div>
  <div class="two"><figure><div class="pic"><canvas id="cat" role="img" aria-label="A ginger cat chases a ball of yarn, pounces and climbs its tower"></canvas></div><figcaption>Up close</figcaption></figure>
  <figure><div class="pic"><canvas id="cateye" role="img" aria-label="The same moment through the cat's eyes"></canvas></div><figcaption>What it sees</figcaption></figure></div></section>
@@ -142,15 +145,15 @@ class Film{
  rest(){this.on=false;this.dec?.state!=='closed'&&this.dec?.close();this.dec=null;this.fed=-1;this.from=0;this.have.clear();this.spare=[]}
  wake(){this.open();if(!this.on){this.on=true;this.pump()}}
  drop(){this.gone=true;this.rest();this.data=[]}
- // plays round and round
- play(){if(this.playing)return;this.playing=true;this.loop=true;let was=0;const step=t=>{if(!this.on||calm&&this.shown>=0){this.playing=false;return}const dt=Math.min(100,t-(was||t));was=t;if(this.data.length>this.at0+3||this.data.length===this.n)this.at0=(this.at0+dt*.024)%this.n;this.seek(Math.floor(this.at0),1);requestAnimationFrame(step)};this.at0??=0;requestAnimationFrame(step)}}
+ // plays round and round. mate: a second film of the same moments, always on the same picture
+ play(){if(this.playing)return;this.playing=true;const two=this.mate?[this,this.mate]:[this];two.forEach(f=>f.loop=true);let was=0;const step=t=>{if(!this.on||calm&&this.shown>=0){this.playing=false;return}const dt=Math.min(100,t-(was||t));was=t;if(two.every(f=>f.pics||f.data.length>this.at0+3||f.data.length===f.n))this.at0=(this.at0+dt*.024)%this.n;two.forEach(f=>f.seek(Math.floor(this.at0),1));requestAnimationFrame(step)};this.at0??=0;requestAnimationFrame(step)}}
 const near=(box,on,off,m='60%')=>new IntersectionObserver(e=>{e.at(-1).isIntersecting?on():off?.()},{rootMargin:m+' 0px'}).observe(box);
 /* ---- the flight ---- */
-const N=720,HOME=430,ROOMS=486,film=$('#film'),says=[...document.querySelectorAll('.says>div')];let fly=null,at=0,want=0,going=0,last=0;
+const N=870,ROOMS=486,PEOPLE=724,film=$('#film'),says=[...document.querySelectorAll('.says>div')];let fly=null,at=0,want=0,going=0,last=0;
 function flight(){const n='fly-'+(phone.matches?'tall':'wide');if(fly?.name===n)return;fly?.drop();fly=new Film(film,n,N);near1&&fly.wake();fly.seek(at*(N-1))}
 const TRAY=[['sofa.sofa',505,658],['coffee.coffee',522,648],['lamp.lamp',532,652],['dining',556,585],['bed.bed',574,506],['lounge',612,548]];
 $('#tray').innerHTML=TRAY.map(([k])=>`<img src="img/shop/${k}.webp" alt="" loading="lazy">`).join('');const tray=[...$('#tray').children];
-function draw(){const f=at*(N-1);fly.seek(f);const say=f<120?0:f<ROOMS?1:2;says.forEach((e,i)=>e.classList.toggle('on',i===say));tray.forEach((e,i)=>e.classList.toggle('in',f>=TRAY[i][phone.matches?2:1]))}
+function draw(){const f=at*(N-1);fly.seek(f);const say=f<120?0:f<ROOMS?1:f<PEOPLE?2:3;says.forEach((e,i)=>e.classList.toggle('on',i===say));tray.forEach((e,i)=>e.classList.toggle('in',f>=TRAY[i][phone.matches?2:1]))}
 // follows the scroll with a little weight, the same on every screen whatever its refresh rate, so that the steps of a mouse wheel run into each other
 const follow=t=>{const dt=Math.min(64,t-last);last=t;const d=want-at;at=calm||Math.abs(d)<.0003?want:at+d*(1-Math.exp(-dt/130));draw();going=at===want?0:requestAnimationFrame(follow)};
 function scrolled(){const r=$('#fly').getBoundingClientRect(),b=$('header').offsetHeight;want=Math.min(1,Math.max(0,(b-r.top)/(r.height-innerHeight+b)));document.body.classList.toggle('past',r.bottom<b+8);document.body.classList.toggle('there',$('#claim').getBoundingClientRect().top<innerHeight*.5);if(!going){last=performance.now();going=requestAnimationFrame(follow)}}
@@ -158,11 +161,12 @@ let near1=true;flight();near($('#fly'),()=>{near1=true;fly.wake()},()=>{near1=fa
 /* ---- one home through five pairs of eyes, each on a way of their own ---- */
 const EYES=[['man','You','Coming home',163,144],['baby','Baby','Under the coffee table',34,144],['dog','Dog','After the ball',38,130],['elder','Elderly','To the bathroom at night',148,178],['chair','Wheelchair','Into the kitchen',120,154]];let eye=0,eyeOn=false,looking=null;const pals=[];
 $('#who').innerHTML=EYES.map(([k,n,w,h])=>`<button type="button"><img src="img/who/${k}.webp" alt="" loading="lazy"><div><b>${n}</b><span>${w}</span></div><i>${h} cm</i></button>`).join('');
-const see=i=>{eye=i;[...$('#who').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));if(!eyeOn)return;if(looking&&looking!==pals[i])looking.rest();const f=looking=pals[i]??=new Film($('#seen'),EYES[i][0],EYES[i][4]);f.shown=-1;f.at0=0;f.target=0;f.wake();f.play()};
+const see=i=>{eye=i;[...$('#who').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));const[k,n,,,len]=EYES[i],say=document.querySelectorAll('#eyes figcaption');say[0].textContent=n;say[1].textContent=k==='man'?'What you see':k==='dog'?'What it sees':'What they see';
+ if(!eyeOn)return;if(looking&&looking!==pals[i]){looking.rest();looking.mate.rest()}const f=looking=pals[i]??=new Film($('#walker'),k+'2',len);f.mate??=new Film($('#seen'),k,len);for(const q of[f,f.mate]){q.shown=-1;q.target=0;q.wake()}f.at0=0;f.play()};
 $('#who').onclick=e=>{const b=e.target.closest('button');if(b)see([...$('#who').children].indexOf(b))};see(0);
-near($('#eyes'),()=>{eyeOn=true;see(eye)},()=>{eyeOn=false;looking?.rest()},'30%');
+near($('#eyes'),()=>{eyeOn=true;see(eye)},()=>{eyeOn=false;looking?.rest();looking?.mate.rest()},'30%');
 /* ---- the cat, twice at the same moment ---- */
-const cats=[new Film($('#cat'),'near',164),new Film($('#cateye'),'cat',164)];near($('#pets'),()=>cats.forEach(c=>{c.wake();c.play()}),()=>cats.forEach(c=>c.rest()),'30%');
+const cats=[new Film($('#cat'),'near',164),new Film($('#cateye'),'cat',164)];cats[0].mate=cats[1];near($('#pets'),()=>{cats.forEach(c=>c.wake());cats[0].play()},()=>cats.forEach(c=>c.rest()),'30%');
 /* ---- looks ---- */
 const LOOKS=['Japandi calm','Maximalist jewel','Scandi studio','Midnight lounge','Terracotta warm','Coastal light'];
 document.querySelector('.looks').innerHTML=LOOKS.map((n,i)=>`<button type="button" aria-pressed="${i===0}"><img src="img/look/${i}s.webp" alt="" loading="lazy">${n}</button>`).join('');const rooms=LOOKS.map(n=>{const im=new Image();im.alt='The home in the look '+n;$('#look .pic').append(im);return im});

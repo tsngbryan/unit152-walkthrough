@@ -168,7 +168,7 @@ if (homes) Object.assign(api, homes);
 const backedUp = daily({ db, dir, env: process.env });
 // a figure's look: height, build and four colour choices, all whole numbers
 const isLook = l => Array.isArray(l) && (l.length === 6 || l.length === 25) && l.every(n => Number.isInteger(n) && n >= -100 && n <= 210);
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp', bin: 'application/octet-stream', json: 'application/json' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp', bin: 'application/octet-stream', ivf: 'video/x-ivf', json: 'application/json' };
 // only scripts written in our own pages may run: each inline one is allowed by its hash
 const csp = html => {
   const hashes = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].filter(m => m[1].trim()).map(m => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
@@ -177,13 +177,13 @@ const csp = html => {
 const files = new Map();
 // a file is packed the first time somebody asks for it, so that the start stays quick
 // text travels as Brotli, about a tenth smaller than gzip; models do too when the page can put them back together (tight.js)
-const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext !== 'png' && ext !== 'webp', br: ['html', 'js', 'json'].includes(ext) ? brotli(b) : null, type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
+const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext !== 'png' && ext !== 'webp' && ext !== 'ivf', br: ['html', 'js', 'json'].includes(ext) ? brotli(b) : null, type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
 // the 3D walkthrough is the site; /planner/ stays only so earlier plans and private links still open
 add('/planner/', 'app/public/index.html');
 add('/terms', 'app/public/terms.html');
 // the introduction page: one day in the flat, told by scrolling
 add('/welcome/', 'welcome/index.html');
-for (const f of fs.readdirSync(path.join(root, 'welcome/img'), { recursive: true })) if (f.endsWith('.webp')) add('/welcome/img/' + f, 'welcome/img/' + f);
+for (const f of fs.readdirSync(path.join(root, 'welcome/img'), { recursive: true })) if (/\.(webp|ivf)$/.test(f)) add('/welcome/img/' + f, 'welcome/img/' + f);
 for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'surroundings.json', 'surroundings-far.json', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', ...SCANS.map(f => 'furniture/' + f), ...SHOP.map(f => 'shop/' + f), ...PEOPLE.filter(p => !p.startsWith('me')).flatMap(p => [`people/${p}.bin`, `people/${p}.webp`]), ...AVATAR.map(f => 'people/' + f)]) add('/' + f, f);
 add('/', 'index.html');
 // the page asks for models with a mark of their contents (tools/build.mjs), so a match can be kept for good

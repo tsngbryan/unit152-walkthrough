@@ -49,7 +49,9 @@ function cutaway(dt){
  // door frames sink with their walls instead of blinking out
  doorFrames.forEach(g=>{const u=g.userData;const t=low(u.box,u)?0:1;u.k=u.k===undefined?t:u.k+(t-u.k)*Math.min(1,dt*10);g.visible=u.k>.03;g.scale.y=Math.max(.03,u.k)});
  const wire=showWire||editing&&curCat==='Wiring';
- furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil&&!d.hang)g.visible=!!(fp||lampLayer||mode==='up'&&!d.lk||d.e&&wire);if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
+ // feature walls sink like the others, with what hangs on them, except the one being placed
+ const FW=furn.children.filter(g=>g.userData.item.t==='fwall');for(const g of FW){const o=g.userData.item,u=g.userData,h=fwSize(o).h;if(h<1.4)continue;const b=footBoxes(g),B=[0,1].map(i=>Math.min(...b.map(q=>q[i]))).concat([2,3].map(i=>Math.max(...b.map(q=>q[i])))),s=low(B,u.cw||={})&&selected!==o.id&&carry?.o!==o;u.sunk=s;g.scale.y+=((s?.3/h:1)-g.scale.y)*Math.min(1,dt*10);if(Math.abs(g.scale.y-1)<.002)g.scale.y=1}
+ furn.children.forEach(g=>{const o=g.userData.item,d=CAT[o.t];if(d.wall){const on=FW.find(f=>fwHolds(f.userData.item)&&fwOn(f.userData.item,o));if(on){g.visible=!g.userData.off&&!on.userData.sunk;return}const n=[Math.sin(o.r*D2R),Math.cos(o.r*D2R)];const b=[o.x-n[0]*.15,o.z-n[1]*.15,o.x-n[0]*.15,o.z-n[1]*.15];g.userData.cw=g.userData.cw||{};g.visible=!g.userData.off&&!low(b,g.userData.cw,n)}else if(d.ceil&&!d.hang)g.visible=!!(fp||lampLayer||mode==='up'&&!d.lk||d.e&&wire);if(d.e)g.children.forEach(m=>{if(m.userData.badge){m.visible=wire;g.visible=g.visible||wire}})});
  ceiling.visible=lits.visible=fp;{const afar=roam&&free.whole>.98&&arm.dist>90;furn.visible=!afar&&!liftHome;shell.visible=!liftHome;for(const g of PORCH)g.visible=!afar}tickLit(fp);over.visible=fp||whole;
 }
 let running=true;

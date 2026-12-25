@@ -184,15 +184,17 @@ const csp = html => {
 const files = new Map();
 // a file is packed the first time somebody asks for it, so that the start stays quick
 // text travels as Brotli, about a tenth smaller than gzip; models do too when the page can put them back together (tight.js)
-const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), ext = file.split('.').pop(); files.set(url, { b, z: ext !== 'png' && ext !== 'jpg' && ext !== 'webp' && ext !== 'ivf', br: ['html', 'js', 'json'].includes(ext) ? brotli(b) : null, type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
+const add = (url, file, b = fs.readFileSync(path.join(root, file))) => { const ext = file.split('.').pop(); files.set(url, { b, z: ext !== 'png' && ext !== 'jpg' && ext !== 'webp' && ext !== 'ivf', br: ['html', 'js', 'json'].includes(ext) ? brotli(b) : null, type: TYPES[ext], csp: ext === 'html' && csp(b.toString()), long: file.startsWith('vendor/'), tag: '"' + crypto.createHash('sha1').update(b).digest('base64url') + '"' }); };
 // the 3D walkthrough is the site; /planner/ stays only so earlier plans and private links still open
 add('/planner/', 'app/public/index.html');
 add('/terms', 'app/public/terms.html');
 // the picture in invitation emails, which mail programs show on their own pages
 add('/mail.jpg', 'app/public/mail.jpg');
 // the introduction page: one day in the flat, told by scrolling
-add('/welcome/', 'welcome/index.html');
 for (const f of fs.readdirSync(path.join(root, 'welcome/img'), { recursive: true })) if (/\.(webp|ivf)$/.test(f)) add('/welcome/img/' + f, 'welcome/img/' + f);
+// a mark of all its films and pictures, written into the page: the mark changes when any of them does, so phones and the CDN can keep them for good
+const FILMS = crypto.createHash('sha256').update([...files].filter(([u]) => u.startsWith('/welcome/img/')).map(([u, f]) => u + f.tag).sort().join()).digest('hex').slice(0, 12);
+add('/welcome/', 'welcome/index.html', Buffer.from(fs.readFileSync(path.join(root, 'welcome/index.html'), 'utf8').replace('?v=FILMS', '?v=' + FILMS)));
 for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'surroundings.json', 'surroundings-far.json', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', ...SCANS.map(f => 'furniture/' + f), ...SHOP.map(f => 'shop/' + f), ...PEOPLE.filter(p => !p.startsWith('me')).flatMap(p => [`people/${p}.bin`, `people/${p}.webp`]), ...AVATAR.map(f => 'people/' + f)]) add('/' + f, f);
 add('/', 'index.html');
 // the page asks for models with a mark of their contents (tools/build.mjs), so a match can be kept for good
@@ -230,7 +232,7 @@ http.createServer(async (req, res) => {
     if (p === '/walkthrough' || p === '/walkthrough/') return send(302, '', { Location: '/' });
     // old address: the planner page hands saved plans and designs over to the new one
     const f = files.get(SITE && host === OLD && p === '/' ? '/planner/' : p); if (!f) throw new Refuse(404, 'Not found.');
-    const h = { 'Content-Type': f.type, ETag: f.tag, Vary: 'Accept-Encoding', 'Cache-Control': MARK && url.searchParams.get('v') === MARK && !f.csp ? 'public, max-age=31536000, immutable' : f.long || f.type.startsWith('image/') ? 'public, max-age=86400' : 'no-cache' };
+    const h = { 'Content-Type': f.type, ETag: f.tag, Vary: 'Accept-Encoding', 'Cache-Control': MARK && url.searchParams.get('v') === (p.startsWith('/welcome/') ? FILMS : MARK) && !f.csp ? 'public, max-age=31536000, immutable' : f.long || f.type.startsWith('image/') ? 'public, max-age=86400' : 'no-cache' };
     if (p === '/mail.jpg') h['Cross-Origin-Resource-Policy'] = 'cross-origin';
     if (f.csp) h['Content-Security-Policy'] = f.csp;
     if (req.headers['if-none-match'] === f.tag) return send(304, undefined, h);
@@ -239,7 +241,8 @@ http.createServer(async (req, res) => {
     }
     if (f.br && /\bbr\b/.test(req.headers['accept-encoding'] || '')) { h['Content-Encoding'] = 'br'; return send(200, f.br, h); }
     if (f.z && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) { if (f.z === true) f.z = await gzip(f.b); h['Content-Encoding'] = 'gzip'; return send(200, f.z, h); }
-    send(200, f.b, h);
+    // the length lets the CDN tell a download that broke off from a whole one, which it may keep for a year
+    send(200, f.b, { ...h, 'Content-Length': f.b.length });
   } catch (e) {
     if (!(e instanceof Refuse)) console.error(e);
     if (!res.headersSent) sendJson(e.code >= 400 && e.code < 600 ? e.code : 500, { error: e instanceof Refuse ? e.message : 'Something went wrong. Try again.' }); else res.end();

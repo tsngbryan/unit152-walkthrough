@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -64,6 +65,16 @@ test('the page matches its source, and files marked with its contents are kept',
   const a = await boot(4104, {}); t.after(() => a.p.kill());
   const v = (await (await fetch(a.u + '/')).text()).match(/\?v=([0-9a-f]{12})/)[1], keep = async q => (await fetch(a.u + q)).headers.get('cache-control');
   assert.match(await keep('/furniture/sofa.bin?v=' + v), /immutable/); assert.equal(await keep('/furniture/sofa.bin?v=000000000000'), 'no-cache'); assert.equal(await keep('/furniture/sofa.bin'), 'no-cache'); assert.equal(await keep('/?v=' + v), 'no-cache');
+});
+test('the introduction page marks its films, and only a film with today\'s mark is kept', async t => {
+  const a = await boot(4106, {}); t.after(() => a.p.kill());
+  const page = await fetch(a.u + '/welcome/'), html = await page.text(), v = html.match(/FILMS='\?v=([0-9a-f]{12})'/)?.[1]; assert.ok(v);
+  const main = (await (await fetch(a.u + '/')).text()).match(/\?v=([0-9a-f]{12})/)[1], keep = async q => (await fetch(a.u + q)).headers.get('cache-control'), film = '/welcome/img/f/near.v.ivf';
+  assert.match(await keep(film + '?v=' + v), /public.*immutable/); for (const q of ['', '?v=000000000000', '?v=' + main]) assert.equal(await keep(film + q), 'no-cache');
+  assert.equal(page.headers.get('cache-control'), 'no-cache'); assert.equal(await keep('/welcome/?v=' + v), 'no-cache'); assert.equal(await keep('/health?v=' + v), 'no-store');
+  assert.equal((await fetch(a.u + film)).headers.get('content-length'), String(fs.statSync(path.join(import.meta.dirname, '../../welcome/img/f/near.v.ivf')).size));
+  // the script changed by the mark must still be one that the page's own rules allow
+  const own = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m => crypto.createHash('sha256').update(m[1]).digest('base64')); assert.ok(own.length && own.every(h => page.headers.get('content-security-policy').includes(h)));
 });
 test('many phones behind one address, and models packed beside the server', async t => {
   const a = await boot(4105, { DATA_DIR: fs.mkdtempSync(path.join(os.tmpdir(), 'plan-')) }); t.after(() => a.p.kill());

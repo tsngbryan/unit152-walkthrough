@@ -2979,7 +2979,7 @@ function pickItem(e){setRay(e);const hs=ray.intersectObjects(furn.children,true)
 function pickWall(e){setRay(e);const hs=ray.intersectObjects(wallMeshes.filter(m=>m.visible&&m.userData.wall.a<.5&&m.userData.cur>2),false);return hs[0]||null}
 /* ---------- measuring: one thing at a time, sizes drawn along its edges. Traced parts of the flat are marked as about ---------- */
 let measuring=false,held=null,looked=0;
-const mMat=new THREE.MeshBasicMaterial({color:'#c0532b',depthTest:false,transparent:true}),mBars=[0,1,2,3].map(()=>{const m=new THREE.Mesh(BOX,mMat);m.renderOrder=9;m.visible=false;scene.add(m);return m}),mDir=new THREE.Vector3();
+const mMat=new THREE.MeshBasicMaterial({color:'#c0532b',depthTest:false,transparent:true}),mBars=[0,1,2,3].map(()=>{const m=new THREE.Mesh(BOX,mMat);m.renderOrder=9;m.visible=false;scene.add(m);return m}),mDir=new THREE.Vector3(),mTo=new THREE.Vector3();
 const mEls=[0,1,2,3].map(()=>{const d=document.createElement('div');d.className='cm';d.style.display='none';$('labels').append(d);return d});
 // the thing's own box: where it stands, how it is turned, and its size in that turn
 function boxOf(g,o,only){const q=g.rotation.y,b=new THREE.Box3();g.rotation.y=0;g.updateMatrixWorld(true);const all=[];g.traverse(m=>{if(m.isMesh)all.push(new THREE.Box3().setFromObject(m))});all.forEach(k=>b.union(k));
@@ -2988,26 +2988,44 @@ function boxOf(g,o,only){const q=g.rotation.y,b=new THREE.Box3();g.rotation.y=0;
  else{const w=new THREE.Box3().setFromObject(only),near=k=>['x','z'].every(v=>Math.abs(k.max[v]-w.max[v])<.1&&Math.abs(k.min[v]-w.min[v])<.1)&&k.min.y<w.max.y+.03&&k.max.y>w.min.y-.03;b.makeEmpty();all.filter(near).forEach(k=>b.union(k))}
 g.rotation.y=q;g.updateMatrixWorld(true);if(b.isEmpty())return null;
  const c=g.position,t={x:c.x,z:c.z,q,a:[b.min.x-c.x,b.min.y,b.min.z-c.z],b:[b.max.x-c.x,b.max.y,b.max.z-c.z]};if(o&&CAT[o.t].bi){const z=size(o);t.real=[z.w,z.h,z.d]}return t}
+// a wall as the room sees it: from corner to corner and floor to ceiling, past its doors and windows, whatever pieces it is built from
+const mFace=new THREE.Mesh(BOX,new THREE.MeshBasicMaterial({color:'#c0532b',depthTest:false,transparent:true,opacity:.16}));mFace.renderOrder=8;mFace.visible=false;scene.add(mFace);
+function wallFace(hit){const own=hit.object.userData.box,p=hit.point,n=hit.face.normal,flat=Math.abs(n.y)>.5,k=flat?(own[2]-own[0]>own[3]-own[1]?1:0):Math.abs(n.x)>.5?0:1,l=1-k,at=k?p.z:p.x,t=l?p.z:p.x,
+  first=flat?(at>(own[k]+own[k+2])/2?1:-1):Math.sign(k?n.z:n.x),boxes=wallMeshes.map(m=>m.userData.box);
+ // the side that was tapped; from outside the home, the side that faces the room
+ for(const s of[first,-first]){const f=own[s>0?k+2:k],q=f+s*.06;
+  let run=[own[l],own[l+2]];const line=boxes.filter(b=>Math.abs(b[s>0?k+2:k]-f)<.04);for(let grew=true;grew;){grew=false;for(const b of line)if(b[l]<run[1]+.02&&b[l+2]>run[0]-.02&&(b[l]<run[0]||b[l+2]>run[1])){run=[Math.min(run[0],b[l]),Math.max(run[1],b[l+2])];grew=true}}
+  // walls that meet it are its corners
+  let free=[run];for(const b of boxes)if(b[k]<q&&b[k+2]>q)free=free.flatMap(([a,c])=>b[l]>=c||b[l+2]<=a?[[a,c]]:[[a,b[l]],[b[l+2],c]]);
+  free=free.filter(([a,c])=>c-a>.03&&(k?roomIn1((a+c)/2,q):roomIn1(q,(a+c)/2))>=0);if(!free.length)continue;
+  const off=([a,c])=>Math.max(a-t,t-c,0),[a,c]=free.sort((x,y)=>off(x)-off(y))[0],r=k?[a,f,c,f]:[f,a,f,c];
+  return{...flatBox(r,0,H,k?2:0),face:1,tap:[Math.max(r[0],Math.min(r[2],p.x)),p.y,Math.max(r[1],Math.min(r[3],p.z))]}}
+ return null}
 const flatBox=([x1,z1,x2,z2],y1,y2,skip)=>({x:0,z:0,q:0,a:[x1,y1,z1],b:[x2,y2,z2],about:1,skip});
 function lookAt(e){setRay(e);const seen=o=>{for(;o&&o!==scene;o=o.parent)if(!o.visible&&!o.userData.apart)return false;return true},all=ray.intersectObjects([furn,...doorFrames,...glassMeshes,...wallMeshes,...floorMeshes],true).filter(h=>seen(h.object)),of=h=>{let o=h.object;while(o&&!o.userData.item&&!o.userData.glass)o=o.parent;return o?.userData},
   // a window behind its curtain is what people mean
   hit=of(all[0]||{})?.item?.t==='curtain'&&all.find(h=>of(h)?.glass&&h.distance<all[0].distance+1)||all[0];if(!hit)return null;
  for(let o=hit.object;o;o=o.parent){const u=o.userData;if(u.item)return()=>objById.has(u.item.id)&&boxOf(objById.get(u.item.id),u.item);
-  const thin=b=>b[2]-b[0]>b[3]-b[1]?2:0;if(u.glass)return()=>flatBox(u.box,u.glass.a,u.glass.b,thin(u.box));if(u.wall)return()=>flatBox(u.box,u.wall.a,u.wall.b,-1);if(doorFrames.includes(o))return()=>flatBox(u.box,0,2.1,thin(u.box));
+  const thin=b=>b[2]-b[0]>b[3]-b[1]?2:0;if(u.glass)return()=>flatBox(u.box,u.glass.a,u.glass.b,thin(u.box));if(u.wall){const w=wallFace(hit)||flatBox(u.box,u.wall.a,u.wall.b,-1);return()=>w}if(doorFrames.includes(o))return()=>flatBox(u.box,0,2.1,thin(u.box));
   if(u.floor){const r=ROOMS.flatMap(q=>q.r).map(([a,b,c,d])=>[X(a),Z(b),X(c),Z(d)]).find(([a,b,c,d])=>hit.point.x>a&&hit.point.x<c&&hit.point.z>b&&hit.point.z<d);return r?()=>flatBox(r,.01,.01,1):null}}return null}
-function setMeasure(on){measuring=on;held=null;$('rule').classList.toggle('on',on);$('rule').setAttribute('aria-pressed',on);if(on)toast(view==='first'?'Look at anything, or tap it':'Tap anything')}
+function setMeasure(on){measuring=on;held=null;$('rule').classList.toggle('on',on);$('rule').setAttribute('aria-pressed',on);if(on)toast(view==='first'?'Look at a wall or a piece, or tap it':'Tap a wall or a piece')}
 $('rule').onclick=()=>setMeasure(!measuring);
-function drawMeasure(){const hide=()=>{mBars.forEach(m=>m.visible=false);mEls.forEach(d=>d.style.display='none')};$('aim').classList.toggle('on',measuring&&view==='first');if(!measuring){if(mBars.some(m=>m.visible))hide();return}
+function drawMeasure(){const hide=()=>{mFace.visible=false;mBars.forEach(m=>m.visible=false);mEls.forEach(d=>d.style.display='none')};$('aim').classList.toggle('on',measuring&&view==='first');if(!measuring){if(mBars.some(m=>m.visible))hide();return}
  const now=performance.now();if(editing&&selected){const id=selected;held=()=>objById.has(id)&&boxOf(objById.get(id),findItem(id))}else if(view==='first'&&now-looked>300){looked=now;const r=canvas.getBoundingClientRect();held=lookAt({clientX:r.left+r.width/2,clientY:r.top+r.height/2})}
  const t=held&&held();if(!t||!t.a){hide();return}
  const c=Math.cos(t.q),s=Math.sin(t.q),wx=camera.position.x-t.x,wz=camera.position.z-t.z,lx=wx*c-wz*s,lz=wx*s+wz*c,[x1,y1,z1]=t.a,[x2,y2,z2]=t.b,fx=lx>(x1+x2)/2?x2:x1,fz=lz>(z1+z2)/2?z2:z1,y=camera.position.y>y2?y2:y1,P=(a,b,d)=>[t.x+a*c+d*s,b,t.z-a*s+d*c],
   L=[[P(x1,y,fz),P(x2,y,fz),t.real?.[0]??x2-x1,0],[P(fx,y,z1),P(fx,y,z2),t.real?.[2]??z2-z1,2],[P(fx===x1?x2:x1,y1,fz),P(fx===x1?x2:x1,y2,fz),t.real?.[1]??y2-y1,1],[P(fx,0,fz),P(fx,y1,fz),y1,3]],thin=t.skip===-1?(x2-x1>z2-z1?2:0):t.skip;
- const said=[];L.forEach(([a,b,m,k],i)=>{const ok=k===3?m>.12&&t.skip!==1:k!==thin&&m>.015,d=mEls[i],bar=mBars[i];bar.visible=ok;if(!ok){d.style.display='none';return}
-  mDir.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const len=mDir.length();bar.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);const th=.0035*Math.max(.8,Math.min(camera.position.distanceTo(bar.position),30));bar.scale.set(len,th,th);bar.quaternion.setFromUnitVectors(AX,mDir.normalize());
+ // a wall gets a frame and a tint, so that its full size reads where the view has lowered it; its sizes move to another edge, or to where it was tapped, when their own edge is off screen
+ mFace.visible=!!t.face;if(t.face){const far=y===y1?y2:y1,end=(q,b)=>q?[x2,b,z2]:[x1,b,z1],wide=b=>[end(0,b),end(1,b)],tall=q=>[end(q,y1),end(q,y2)],[a,b,c]=t.tap;
+  mFace.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);mFace.scale.set(Math.max(x2-x1,.002),y2-y1,Math.max(z2-z1,.002));
+  L.splice(0,4,[...wide(y),Math.max(x2-x1,z2-z1),2-thin,wide(far),wide(b)],[...tall(0),y2-y1,1,tall(1),[[a,y1,c],[a,y2,c]]],[...wide(far),1,-1],[...tall(1),1,-1])}
+ const said=[];L.forEach(([a,b,m,k,...more],i)=>{const ok=k===3?m>.12&&t.skip!==1:k!==thin&&m>.015,d=mEls[i],bar=mBars[i];bar.visible=ok;if(!ok){d.style.display='none';return}
+  mDir.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]);const len=mDir.length();bar.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);const th=.0035*Math.max(.8,Math.min(camera.position.distanceTo(bar.position),30));bar.scale.set(len,th,th);bar.quaternion.setFromUnitVectors(AX,mDir.normalize());if(k<0){d.style.display='none';return}
   if(view==='first'){d.style.display='none';said.push('↔↕⤢↥'[thin===0&&k===2?0:k]+' '+Math.round(m*100));return}
   // the label sits in the middle of the part of the line that is on screen
-  let n=0,px=0,py=0;for(let f=0;f<=16;f++){v3.set(...a).addScaledVector(mDir,len*f/16).project(camera);if(v3.z<1&&Math.abs(v3.x)<.95&&Math.abs(v3.y)<.85){n++;px+=v3.x;py+=v3.y}}if(!n){d.style.display='none';return}v3.set(px/n,py/n,0);
-  d.style.display='block';d.textContent=(k===3?'↥ ':'')+(t.about||k===3?'≈ ':'')+Math.round(m*100)+' cm';d.style.left=Math.max(40,Math.min(innerWidth-40,(v3.x*mir+1)/2*innerWidth))+'px';d.style.top=Math.max(76,Math.min(innerHeight-20,(1-v3.y)/2*innerHeight+(k===3?0:k===1?0:k===2?-12:12)))+'px'});
+  let n=0,px=0,py=0;for(const[u,w]of[[a,b],...more]){for(let f=0;f<=16;f++){v3.set(...u).lerp(mTo.set(...w),f/16).project(camera);if(v3.z<1&&Math.abs(v3.x)<.95&&Math.abs(v3.y)<.85){n++;px+=v3.x;py+=v3.y}}if(n)break}if(!n){d.style.display='none';return}v3.set(px/n,py/n,0);
+  d.style.display='block';d.textContent=(k===3?'↥ ':t.face?(k===1?'↕ ':'↔ '):'')+(t.about||k===3?'≈ ':'')+Math.round(m*100)+' cm';d.style.left=Math.max(t.face?104:40,Math.min(innerWidth-(t.face?52:40),(v3.x*mir+1)/2*innerWidth))+'px';d.style.top=Math.max(76,Math.min(innerHeight-20,(1-v3.y)/2*innerHeight+(k===3?0:k===1?0:k===2?-12:12)))+'px';
+  if(t.face&&k===1){const o=mEls[0];if(o.style.display!=='none'&&Math.abs(parseFloat(o.style.left)-parseFloat(d.style.left))<100&&Math.abs(parseFloat(o.style.top)-parseFloat(d.style.top))<28)d.style.top=parseFloat(o.style.top)+(parseFloat(o.style.top)>innerHeight/2?-30:30)+'px'}});
  if(view==='first'&&said.length){const d=mEls[0];d.style.display='block';d.textContent=(t.about?'≈ ':'')+said.join('   ')+' cm';d.style.left='50%';d.style.top=innerHeight/2+30+'px'}}
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 // two fingers zoom, turn and pan; holding a finger on furniture picks it up for editing
@@ -3071,7 +3089,7 @@ canvas.addEventListener('pointerup',e=>{fingers.delete(e.pointerId);clearTimeout
  if(d.moved){if(roam&&d.btn!==2)throwFree();return}if(roam||duel)return;
  const now=e.timeStamp,twice=tapped&&now-tapped.t<500&&Math.hypot(e.clientX-tapped.x,e.clientY-tapped.y)<(d.mouse?8:24);tapped=d.btn||twice?null:{t:now,x:e.clientX,y:e.clientY};if(twice&&pickUp(e))return;
  if(measuring&&!editing){held=lookAt(e);looked=view==='first'?performance.now()+4000:0;return}
- if(editing){setRay(e);if(!selected&&playTap(ray.ray))return;select(null);return}
+ if(editing){if(measuring){select(null);held=lookAt(e);return}setRay(e);if(!selected&&playTap(ray.ray))return;select(null);return}
  // the first of two taps on a ceiling light: stay put, so the second one lands on it too
  if(lampLayer&&view!=='first'){const g=pickItem(e);if(g&&CAT[g.userData.item.t].lk)return}
  setRay(e);if(!editing&&playTap(ray.ray))return;

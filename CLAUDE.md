@@ -45,6 +45,8 @@
 
 - Designs are at version `m:3`: kitchen, yard and bathroom pieces are ordinary items. `fit()` (05) and `fitMap()` (26) add them once to older ones, by fixed ids. Another layout for the rooms leaves them where they are (`isFixed`).
 
+- Furniture is a tab that is also a mode: `setEdit()` (24) turns it on and off and puts the tab from before back. Save my version and Start over (`#vers`) hang on the right of the camera bar, and under it on an upright phone, where they show with the menu.
+
 ## Checks
 
 - `npm test`: the server, accounts, backups, the small form of models (`app/tight.js`) and the build (Node 24). `BACKUPS.md` says how to restore.

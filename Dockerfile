@@ -5,5 +5,6 @@ COPY vendor ./vendor
 COPY people ./people
 COPY furniture ./furniture
 COPY shop ./shop
+COPY welcome ./welcome
 COPY app ./app
 CMD ["node", "app/server.js"]

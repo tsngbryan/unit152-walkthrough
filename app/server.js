@@ -181,6 +181,9 @@ const add = (url, file) => { const b = fs.readFileSync(path.join(root, file)), e
 // the 3D walkthrough is the site; /planner/ stays only so earlier plans and private links still open
 add('/planner/', 'app/public/index.html');
 add('/terms', 'app/public/terms.html');
+// the introduction page: one day in the flat, told by scrolling
+add('/welcome/', 'welcome/index.html');
+for (const f of fs.readdirSync(path.join(root, 'welcome/img'), { recursive: true })) if (f.endsWith('.webp')) add('/welcome/img/' + f, 'welcome/img/' + f);
 for (const f of ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'surroundings.json', 'surroundings-far.json', 'vendor/three/three.module.min.js', 'vendor/three/RoundedBoxGeometry.js', 'vendor/three/RoomEnvironment.js', ...SCANS.map(f => 'furniture/' + f), ...SHOP.map(f => 'shop/' + f), ...PEOPLE.filter(p => !p.startsWith('me')).flatMap(p => [`people/${p}.bin`, `people/${p}.webp`]), ...AVATAR.map(f => 'people/' + f)]) add('/' + f, f);
 add('/', 'index.html');
 // the page asks for models with a mark of their contents (tools/build.mjs), so a match can be kept for good
@@ -214,6 +217,7 @@ http.createServer(async (req, res) => {
       const id = p.slice(7); if (!db || !ID.test(id) || !fs.existsSync(photoFile(id))) throw new Refuse(404, 'Not found.');
       return send(200, fs.readFileSync(photoFile(id)), { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=31536000, immutable' });
     }
+    if (p === '/welcome') return send(301, '', { Location: '/welcome/' });
     if (p === '/walkthrough' || p === '/walkthrough/') return send(302, '', { Location: '/' });
     // old address: the planner page hands saved plans and designs over to the new one
     const f = files.get(SITE && host === OLD && p === '/' ? '/planner/' : p); if (!f) throw new Refuse(404, 'Not found.');

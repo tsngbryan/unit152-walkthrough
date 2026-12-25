@@ -254,6 +254,8 @@ const POSES={
   // the arms: one tucked in, one over it, and now and then a hand goes up to the chin
   foldArms(p,f,chin)},
  mirror({d,u,p,B,n,t,k,hand}){const f=smooth(Math.min(1,t/.8))*k,s=Math.floor(t/3.2)%2?'l':'r',g=sideOf(s),c=t%3.2,e=smooth(Math.max(0,Math.min(1,c*2,(3-c)*2)));atEase(d,p,u,f,n);B.head.rotation.y=-.35*g*e*f;B.head.rotation.z=.08*g*e;handAt(p,s,crownAt(p,g*(bulkOf(p).wide+.018+.006*Math.sin(t*5)),.1+.02*Math.sin(t*4),.0),turned(p,'head',[-g*.25,1,-.35]),turned(p,'head',[-g,0,.0]),[g,-.2,.25],e*f,.3)},
+ // a wave: the hand beside the head, the palm to whoever comes, the forearm swinging from the elbow; the head tips and the weight goes to one leg
+ hello({d,p,B,u,n,t}){atEase(d,p,u,1,n);const e=smooth(Math.max(0,Math.min(1,t/.7,(4.6-t)/.7)));if(e<=0)return;const w=Math.sin(t*8.2)*smooth(Math.max(0,Math.min(1,(t-.5)*2)));B.head.rotation.z=.07*e;B.neck_01.rotation.y=.05*e;B.spine_02.rotation.z+=.03*e;if(p.elder)return;handAt(p,'r',chestAt(p,-.31-.07*w,.36-.012*Math.abs(w),.15),turned(p,'spine_03',[-.12-.42*w,1,.05]),turned(p,'spine_03',[.05,.05,1]),[-.75,-1,-.15],e,.1,.12,.55,-.1)},
  view({d,u,p,B,n,t,k,hand}){const f=smooth(Math.min(1,t/1))*k;B.head.rotation.y=.5*idly(n,.33,.19)*f;atEase(d,p,u,f,n);B.spine_02.rotation.y=.1*idly(n,.33,.19)*f;for(const s of['l','r'])handAt(p,s,chestAt(p,sideOf(s)*.01,-.27,bulkOf(p).back-(s==='l'?.034:.066)),turned(p,'spine_03',[-sideOf(s),-.35,-.05]),turned(p,'spine_03',[0,0,-1]),[sideOf(s),-.1,-.5],f,s==='l'?.5:.95,s==='l'?.3:.7)},
  drink({d,p,B,u,k,t,n,hand}){const e=(a,b)=>smooth(Math.max(0,Math.min(1,(t-a)/(b-a)))),T=1/(d.sipT||1);
   // reach out, pour, put the jug back, turn round, three sips, glass down

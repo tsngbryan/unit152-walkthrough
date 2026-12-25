@@ -83,7 +83,7 @@ const drawStorey=()=>{$('mine').textContent='#'+String(storey).padStart(2,'0')+'
 let welcoming=false,guest=false;
 function welcome(again,pick){let b=pick?in125(pick[0]):again?B5:false,u=pick?pick[0]:again?unit:0,n=pick?pick[1]:again?storey:7;welcoming=!again;const w=$('hello');$('hx').hidden=!again;$('hx').onclick=()=>{w.hidden=true};w.hidden=false;const D=()=>{drawHomes($('hmap'),b,u);$('hblk').querySelectorAll('button').forEach(e=>e.classList.toggle('on',(e.dataset.b==='1')===b));const top=u?topOf(u):40;n=Math.min(n,top);$('hsty').max=top;$('hsty').value=n;$('hn').textContent=n;$('hgo').disabled=!u;$('hgo').textContent=u?'Open #'+String(n).padStart(2,'0')+'-'+u:'Tap your unit'};
  $('hblk').onclick=e=>{const t=e.target.closest('button');if(t){b=t.dataset.b==='1';u=0;D()}};$('hmap').onclick=e=>{const t=+e.target.closest('[data-u]')?.dataset.u;if(t){u=t;D()}};$('hmap').onkeydown=e=>{const t=+e.target.closest('[data-u]')?.dataset.u;if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();u=t;D();$('hgo').focus()}};
- $('hsty').oninput=e=>{n=+e.target.value;D()};$('hgo').onclick=()=>{welcoming=false;w.hidden=true;setUnit(u,n);if(!leaving){setStorey(n);drawStorey();persistUI()}};D()}
+ $('hsty').oninput=e=>{n=+e.target.value;D()};$('hgo').onclick=()=>{const first=welcoming;welcoming=false;w.hidden=true;if(first)firstTime.on=true;setUnit(u,n);if(!leaving){setStorey(n);drawStorey();persistUI();if(first)openScene()}};D()}
 $('move').onclick=()=>{setDrawer(false);welcome(true)};
 $('lbl').onclick=()=>{showLabels=!showLabels;$('lbl').classList.toggle('on',showLabels)};
 $('minib').onclick=()=>{const off=!document.body.classList.toggle('nomini');$('minib').classList.toggle('on',off);persistUI()};
